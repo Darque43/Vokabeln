@@ -38,6 +38,7 @@ Vokabeltrainer für **Latein** und **Englisch** in einer einzigen HTML-Datei (`l
 - **Vokabeln**: Lektionen per Foto einlesen (Texterkennung) oder selbst eintippen – eine Vokabel pro Zeile, z. B.
   - `amor, amoris m. = die Liebe`
   - `to go, went, gone = gehen`
+  - Über „So ist deine Vokabelliste aufgebaut“ stellst du einmal ein, wie dein Buch aussieht. Bei Latein ist **Latein · Latein · Deutsch** voreingestellt: Spalte 1 und 2 (Wort und Formen) werden zum lateinischen Wort zusammengefügt, Spalte 3 ist die deutsche Bedeutung. Außerdem gibt es „Latein · Deutsch“ und „Automatisch“.
   - Nach dem Foto ziehst du einen **Rahmen um die Vokabeln** (4 Ecken, mit Lupe). Alles außerhalb wird ignoriert, schräg fotografierte Seiten werden dabei gerade gerückt.
   - Die Spalten werden automatisch erkannt, z. B. Grundform | Formen | Deutsch | Notizen. Spalten links der Bedeutung werden zum Wort zusammengefügt, Beispielsätze und Notizen weggelassen. Unter **„Was steht in welcher Spalte?“** kannst du jede Spalte selbst auf Latein/Englisch, Deutsch oder „–“ stellen; die App merkt sich das fürs nächste Foto.
   - Danach kommt eine Prüfliste, in der man Fehler korrigiert, Zeilen löscht oder die Seiten tauscht. Vollständige Vokabeln werden gespeichert, unvollständige bleiben zum Ergänzen stehen. Ein angefangener Import bleibt auch nach dem Neuladen erhalten.
