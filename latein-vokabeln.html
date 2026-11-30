@@ -3333,6 +3333,12 @@ function deCase(lw, asRead, prev){
 }
 // ein deutsches Wort prüfen/korrigieren. Ergebnis: {t:Text, ok:bekannt?}
 function deFixWord(tok, conf, prev){
+  // „de!“, „persän!ich“: ein ! oder | an einem Buchstaben ist meist ein l, i, r oder t
+  if(DE && /\p{L}[!|]|[!|]\p{L}/u.test(tok)){
+    const sub = r=>tok.replace(/(?<=\p{L})[!|]|[!|](?=\p{L})/gu, r);
+    for(const r of ["l","i","r","t"]){ const f = deFixWord(sub(r), 0, prev); if(f.ok && !f.fixed) return f; }
+    if(/\p{L}[!|]\p{L}/u.test(tok)){ const f = deFixWord(sub("l"), 0, prev); return f.ok ? f : {t:tok, ok:false}; }
+  }
   const m = tok.match(/^([^\p{L}]*)(\p{L}+)([^\p{L}]*)$/u);
   if(!m || !DE) return {t:tok, ok:true};
   const core = m[2], lw = core.toLowerCase(), pw = String(prev||"").replace(/[^\p{L}]/gu, "");
@@ -3340,15 +3346,17 @@ function deFixWord(tok, conf, prev){
     const asRead = core.length>1 && core!==core.toUpperCase() ? core[0]+core.slice(1).toLowerCase() : core;   // „ZurüCk“ → „Zurück“
     return {t:m[1]+(core.length>1 ? deCase(lw, asRead, pw) : core)+m[3], ok:true};
   }
-  if(core.length<4 || conf>=88) return {t:tok, ok:false};              // zu kurz zum Raten oder sicher gelesen (vielleicht ein Name) → so lassen
-  let best = DE.memo.get(lw);
-  if(best===undefined){ best = deNearest(lw); DE.memo.set(lw, best); }
+  if(core.length<4) return {t:tok, ok:false};                          // zu kurz zum Raten
+  // sicher gelesen (vielleicht ein Name): nur typische Lesefehler korrigieren („begreiten“ → „begreifen“)
+  const key = (conf>=88 ? "!" : "")+lw;
+  let best = DE.memo.get(key);
+  if(best===undefined){ best = deNearest(lw, conf>=88 ? .85 : 0); DE.memo.set(key, best); }
   if(!best) return {t:tok, ok:false};                                    // kein eindeutiger Treffer → nicht raten
   return {t:m[1]+deCase(best, core[0]===core[0].toUpperCase() ? deCap(best) : best, pw)+m[3], ok:true, fixed:true};
 }
 // nächstes Wörterbuchwort (gewichteter Abstand); null, wenn keins nah genug ist oder zwei fast gleich nah sind
-function deNearest(lw){
-  const n = lw.length, max = n<=4 ? 1 : n<=7 ? 1.4 : n<=10 ? 2 : 2.4, margin = .35;
+function deNearest(lw, cap){
+  const n = lw.length, max = cap || (n<=4 ? 1 : n<=7 ? 1.4 : n<=10 ? 2 : 2.4), margin = .35;
   let best = null, bd = Infinity, second = Infinity;
   for(let L=n-Math.floor(max); L<=n+Math.floor(max); L++){
     const list = DE.byLen.get(L); if(!list) continue;
@@ -3389,19 +3397,23 @@ function deLines(ls, cf){
     let toks = l.split(/\s+/), confs = cf && cf[i] && cf[i].length===toks.length ? cf[i].slice() : null;
     const fr = dropFragments(toks, confs); toks = fr.t; confs = fr.c;
     if(DE){
-      const res = [];
+      const res = []; let unk = 0, wl = 0;
       toks.forEach((t,j)=>{
+        if(j<toks.length-1) t = t.replace(/(\p{L})[!|]$/u, "$1");                                // „die! Hilfe“
+        if(/^\p{L}$/u.test(t)) return;                                                           // einzelner Buchstabe („merken, r verstehen“)
         const c = confs ? confs[j] : 70, f = deFixWord(t, c, j ? res[res.length-1] : last), letters = (t.match(/\p{L}/gu)||[]).length;
-        const abbr = /^\(?(etw|jdn|jdm|jds|jmd|sth|sb|Pl|Sg|Adv|Subst|Akk|Dat|Gen|Abl|Nom|Präp|bzw|usw|z|B)\.?\)?[,;]?$/i.test(t);
+        const abbr = /^\(?(etw|jdn|jdm|jds|jmd|sth|sb|Pl|Sg|Adv|Subst|Akk|Dat|Gen|Abl|Nom|Präp|bzw|usw|z|B)\.?\)?[,;]?$/i.test(t) || /^\(?\p{L}{1,5}\.\)?[,;]?$/u.test(t);   // Abkürzungen („Subst.“, „Konj.“)
         if(!f.ok && !abbr && c<35) return;                                                         // sehr unsicher und kein Wort („dieMachtoe“)
         if(!f.ok && !abbr && letters<=4){
           if(c<60) return;                                                                         // unsicherer Fetzen
           const p = res[res.length-1], nx = String(toks[j+1]||"").replace(/[^\p{L}]/gu, "");
           if((!p || /[,;]$/.test(p)) && DE_ART.test(nx) && !/[()]/.test(t)) return;               // „ismf der Priester“, „Mittel, MI der Reichtum“
         }
-        if(!f.ok && letters>=3) unsure = true;
+        if(letters>=3 && !abbr){ wl++; if(!f.ok){ unk++; unsure = true; } }
         res.push(f.t);
       });
+      // fast nur unbekannte Wörter → kein Deutsch (z. B. der lateinische Beispielsatz „Animōs comitum cōnfirmō.“)
+      if(unk>=2 && unk>=wl*.67){ if(/[.!?]["“”)]*$/.test(l)) break; continue; }
       toks = res;
     }
     l = toks.join(" ").trim(); if(!l) continue;
@@ -3445,15 +3457,22 @@ function bandRows(all, nc, H, cv, rules){
   const rows = [...bands.keys()].sort((a,b)=>a-b).map(b=>{
     const cols = Array.from({length:nc}, ()=>[]);
     bands.get(b).forEach(w=>cols[Math.min(nc-1, w.col||0)].push(w));
-    const lines = cols.map(cw=>{
+    const lines = [];
+    for(let k=0; k<nc; k++){
       // Zeilen nach der Höhe relativ zur Trennlinie bilden (gleicht Schräglage und Wölbung aus)
       const ls = [];
-      cw.slice().sort((a,b)=>a.rel-b.rel).forEach(w=>{
+      cols[k].slice().sort((a,b)=>a.rel-b.rel).forEach(w=>{
         const l = ls.find(l=>Math.abs(l.y-w.rel)<H*.55);
         if(l){ l.ws.push(w); l.y += (w.rel-l.y)/l.ws.length; } else ls.push({y:w.rel, ws:[w]});
       });
-      return ls.sort((a,b)=>a.y-b.y).map(l=>{ l.ws.sort((a,b)=>a.x0-b.x0); return {y:l.y, t:l.ws.map(w=>w.t).join(" "), c:l.ws.map(w=>Math.round(w.c||0))}; });
-    });
+      ls.forEach(l=>{
+        l.ws.sort((a,b)=>a.x0-b.x0);
+        // großer Abstand mitten in der Zeile = da beginnt die nächste Spalte („genug     satt“, „kurz     der Brief“)
+        const cut = k ? l.ws.findIndex((w,i)=>i && w.x0-l.ws[i-1].x1 > H*2.6) : -1;
+        if(cut>0){ const rest = l.ws.splice(cut); if(k<nc-1) cols[k+1].push(...rest); }
+      });
+      lines.push(ls.sort((a,b)=>a.y-b.y).map(l=>({y:l.y, t:l.ws.map(w=>w.t).join(" "), c:l.ws.map(w=>Math.round(w.c||0))})));
+    }
     // über der ersten bzw. unter der letzten Linie nur, was nah genug dran ist (sonst: Überschriften, Wiederholungswörter, Bilder)
     if(b===0) lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y > -bandH*1.8); });
     if(b===rules.length) lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y < bandH*1.6); });
