@@ -345,8 +345,19 @@ input[type=search]:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3
 .rrow.miss .rde{border-color:var(--bad);background:var(--badbg)}
 .rrow .rdel{background:none;color:var(--mute);padding:6px 0;font-size:1rem}
 .rrow .rdel:hover{color:var(--bad)}
-.ropts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--mute);margin:0 0 10px}
-.ropts .seg button{padding:6px 12px;font-size:.82rem;white-space:nowrap}
+.ropts{margin:0 0 12px;padding:12px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.ropts>b{display:block;font:600 .92rem var(--disp);margin-bottom:8px}
+.ropts>p{margin:6px 0 0}
+.rcol{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 11px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:6px}
+.rcol .rcs{flex:1;min-width:0}
+.rcol .rcs b{display:block;font-size:.8rem}
+.rcol .rcs span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.76rem;line-height:1.3;color:var(--mute);overflow:hidden;overflow-wrap:anywhere}
+.rcol .seg{flex:none;padding:3px}
+.rcol .seg button{padding:7px 9px;font-size:.78rem;white-space:nowrap}
+.rcol.r-fw{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.rcol.r-de{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.rcol.r-de .seg button.on{background:color-mix(in srgb,var(--ok) 22%,var(--card));color:var(--ok)}
+.rcol.r-x .rcs{opacity:.55}
 .rtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .rtools button{background:none;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:.84rem;color:var(--mute)}
 .rtools button:hover{color:var(--ink)}
@@ -806,6 +817,24 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .fthumb::before{content:"";position:absolute;inset:-8px -4px -8px -22px}
 .fthumb::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:10px;margin:-5px 0 0 -2px;background:repeating-linear-gradient(var(--accInk) 0 1.5px,transparent 1.5px 4px);opacity:.55}
 .fscroll.drag .fthumb{width:12px;right:0}
+/* ---------- Foto zuschneiden ---------- */
+.crop{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0b0d12;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.crop[hidden]{display:none}
+.crophead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 1.08rem var(--disp)}
+.crophead span{font:500 .8rem var(--body);color:#aab0be;white-space:nowrap}
+.crophint{margin:6px 0 12px;font-size:.84rem;line-height:1.4;color:#c8ccd6}
+.cropstage{position:relative;flex:1;min-height:0;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
+.cropstage img{position:absolute;display:block;max-width:none;-webkit-user-drag:none}
+#cropSvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#cropMask{fill:rgba(0,0,0,.58);fill-rule:evenodd}
+#cropPoly{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}
+.ch{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border-radius:50%;background:transparent;border:0;touch-action:none;cursor:grab}
+.ch::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6);transition:inset .12s}
+.ch.on::after,.ch:focus-visible::after{inset:9px}
+.loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.6);pointer-events:none;z-index:2}
+.cropbar{display:flex;gap:8px;margin-top:12px}
+.cropbar button{flex:1;padding:13px 6px;border-radius:14px;background:#1d212b;color:#fff;border:1px solid #2e3443;font-weight:600;font-size:.9rem}
+.cropbar .primary{flex:1.3;background:var(--acc);color:var(--accInk);border-color:transparent}
 /* ---------- Navigation ---------- */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
 @supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
@@ -1283,8 +1312,9 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div id="review" hidden>
       <div class="ph" style="margin:16px 2px 8px"><b id="rTitle">Deine Vokabeln</b><span id="rCount"></span></div>
       <div class="ropts" id="rOpts" hidden>
-        <span>Die Bedeutung steht in</span>
-        <div class="seg" id="rCol"><button data-v="1">Spalte 2</button><button data-v="2">Spalte 3</button></div>
+        <b>Was steht in welcher Spalte?</b>
+        <div id="rCols"></div>
+        <p class="small" id="rColHint"></p>
       </div>
       <div id="rrows"></div>
       <textarea id="rtext" spellcheck="false" hidden></textarea>
@@ -1355,6 +1385,21 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <button class="primary" id="wOk">Los geht's</button>
     <button class="ghost" id="wSkip" style="position:relative;margin-top:6px">Später</button>
   </div>
+</div>
+
+<div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT">
+  <div class="crophead"><b id="cropT">Rahmen um die Vokabeln ziehen</b><span id="cropN"></span></div>
+  <p class="crophint">Zieh die 4 Punkte an die Ecken der Vokabel-Liste. Was außerhalb liegt, wird nicht gelesen – und schiefe Fotos werden gerade gerückt.</p>
+  <div class="cropstage" id="cropStage">
+    <img id="cropImg" alt="Dein Foto" draggable="false">
+    <svg id="cropSvg" aria-hidden="true"><path id="cropMask"/><polygon id="cropPoly"/></svg>
+    <button class="ch" data-i="0" aria-label="Ecke oben links verschieben"></button>
+    <button class="ch" data-i="1" aria-label="Ecke oben rechts verschieben"></button>
+    <button class="ch" data-i="2" aria-label="Ecke unten rechts verschieben"></button>
+    <button class="ch" data-i="3" aria-label="Ecke unten links verschieben"></button>
+    <canvas class="loupe" id="cropLoupe" width="240" height="240" hidden></canvas>
+  </div>
+  <div class="cropbar"><button id="cropCancel">Abbrechen</button><button id="cropFull">Ganzes Foto</button><button class="primary" id="cropGo">Weiter ✓</button></div>
 </div>
 
 <div class="fscroll" id="fscroll" hidden aria-hidden="true"><div class="fthumb" id="fthumb"></div></div>
@@ -2833,7 +2878,7 @@ $("mcancel").onclick = ()=>{ editRef = null; show("medit",false); };
 /* ================= Vokabeln einlesen (Foto & Eintippen) ================= */
 const OCR_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 const OCR_TIP = "Tipp: Fotografiere nur die Vokabelliste – gerade von oben, hell und scharf.";
-const newRV = ()=>({mode:"rows", rows:[], base:[], raw:null, ncols:0, deCol:1, swap:false});
+const newRV = ()=>({mode:"rows", rows:[], base:[], raw:null, ncols:0, deCol:1, roles:null, swap:false});
 let RV = newRV(), ocrBusy = false;
 const median = a=>{ if(!a.length) return 0; const q = [...a].sort((x,y)=>x-y), m = q.length>>1; return q.length%2 ? q[m] : (q[m-1]+q[m])/2; };
 
@@ -2845,77 +2890,207 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
-// Foto auf eine gute Größe bringen: riesige Handyfotos verkleinern (schneller, weniger Speicher), winzige vergrößern
-function prepImage(file){
+function loadImg(file){
   return new Promise((res, rej)=>{
     const url = URL.createObjectURL(file), img = new Image();
-    img.onload = ()=>{
-      try{
-        const w0 = img.naturalWidth, h0 = img.naturalHeight, long = Math.max(w0, h0);
-        const sc = long>2600 ? 2600/long : long<1200 ? 1200/long : 1;
-        const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0*sc)); c.height = Math.max(1, Math.round(h0*sc));
-        const g = c.getContext("2d", {willReadFrequently:true}); g.imageSmoothingQuality = "high";
-        g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-        g.drawImage(img, 0, 0, c.width, c.height);
-        // Graustufen + Kontrast strecken (hellstes Papier → weiß, dunkelste Schrift → schwarz)
-        const id = g.getImageData(0, 0, c.width, c.height), d = id.data, hist = new Uint32Array(256), n = c.width*c.height;
-        for(let i=0;i<d.length;i+=4){ const y = (d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0; d[i] = y; hist[y]++; }
-        let lo = 0, hi = 255, acc = 0;
-        while(lo<254 && (acc += hist[lo]) < n*.01) lo++;
-        acc = 0; while(hi>lo+1 && (acc += hist[hi]) < n*.05) hi--;
-        const span = Math.max(60, hi-lo);
-        for(let i=0;i<d.length;i+=4){ const v = Math.max(0, Math.min(255, (d[i]-lo)*255/span)); d[i] = d[i+1] = d[i+2] = v; }
-        g.putImageData(id, 0, 0);
-        URL.revokeObjectURL(url); res(c);
-      }catch(e){ URL.revokeObjectURL(url); rej(e); }
-    };
+    img.onload = ()=>res({img, url});
     img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("Das Bild konnte nicht geöffnet werden. Versuche ein JPG- oder PNG-Foto.")); };
     img.src = url;
   });
 }
-// Wörter mit Position → Zeilen → Spalten (Fremdsprache | Deutsch | Notizen)
+const isFullQuad = (q, W, H)=>!q || q.every(([x,y],i)=>Math.abs(x-[0,W,W,0][i])<2 && Math.abs(y-[0,0,H,H][i])<2);
+// Vierecks-Ausschnitt eines schräg fotografierten Blatts gerade rücken (Perspektive entzerren) – in Graustufen
+function warpImage(img, q){
+  const w0 = img.naturalWidth, h0 = img.naturalHeight, s0 = Math.min(1, 3200/Math.max(w0, h0));
+  const sw = Math.max(2, Math.round(w0*s0)), sh = Math.max(2, Math.round(h0*s0));
+  const sc = document.createElement("canvas"); sc.width = sw; sc.height = sh;
+  const sg = sc.getContext("2d", {willReadFrequently:true}); sg.imageSmoothingQuality = "high";
+  sg.fillStyle = "#fff"; sg.fillRect(0, 0, sw, sh); sg.drawImage(img, 0, 0, sw, sh);
+  const sd = sg.getImageData(0, 0, sw, sh).data, gray = new Uint8Array(sw*sh);
+  for(let i=0, j=0; i<sd.length; i+=4, j++) gray[j] = (sd[i]*299+sd[i+1]*587+sd[i+2]*114)/1000;
+  const P = q.map(([x,y])=>[x*s0, y*s0]), dist = (a,b)=>Math.hypot(a[0]-b[0], a[1]-b[1]);
+  let W = Math.max(dist(P[0],P[1]), dist(P[3],P[2])), H = Math.max(dist(P[0],P[3]), dist(P[1],P[2]));
+  const long = Math.max(W, H), k = long>2600 ? 2600/long : long<1200 ? 1200/long : 1;
+  W = Math.max(8, Math.round(W*k)); H = Math.max(8, Math.round(H*k));
+  // Abbildung Einheitsquadrat → Viereck (Heckbert)
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = P;
+  const dx1 = x1-x2, dx2 = x3-x2, dx3 = x0-x1+x2-x3, dy1 = y1-y2, dy2 = y3-y2, dy3 = y0-y1+y2-y3;
+  let a, b, c = x0, d, e, f = y0, g = 0, h = 0;
+  if(Math.abs(dx3)<1e-6 && Math.abs(dy3)<1e-6){ a = x1-x0; b = x2-x1; d = y1-y0; e = y2-y1; }
+  else {
+    const den = dx1*dy2-dx2*dy1 || 1e-9;
+    g = (dx3*dy2-dx2*dy3)/den; h = (dx1*dy3-dx3*dy1)/den;
+    a = x1-x0+g*x1; b = x3-x0+h*x3; d = y1-y0+g*y1; e = y3-y0+h*y3;
+  }
+  const out = new ImageData(W, H), od = out.data;
+  for(let j=0; j<H; j++){
+    const v = (j+.5)/H;
+    for(let i=0; i<W; i++){
+      const u = (i+.5)/W, z = g*u+h*v+1, x = (a*u+b*v+c)/z-.5, y = (d*u+e*v+f)/z-.5;
+      let val = 255;
+      if(x>=0 && y>=0 && x<sw-1 && y<sh-1){
+        const xi = x|0, yi = y|0, fx = x-xi, fy = y-yi, p = yi*sw+xi;
+        val = (gray[p]*(1-fx)+gray[p+1]*fx)*(1-fy)+(gray[p+sw]*(1-fx)+gray[p+sw+1]*fx)*fy;
+      }
+      const o = (j*W+i)*4; od[o] = od[o+1] = od[o+2] = val; od[o+3] = 255;
+    }
+  }
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  cv.getContext("2d", {willReadFrequently:true}).putImageData(out, 0, 0);
+  return cv;
+}
+// Foto auf eine gute Größe bringen (riesige Handyfotos verkleinern, winzige vergrößern), ggf. zuschneiden, dann Kontrast verbessern
+function prepImage(img, quad){
+  const w0 = img.naturalWidth, h0 = img.naturalHeight;
+  let c;
+  if(!isFullQuad(quad, w0, h0)) c = warpImage(img, quad);
+  else {
+    const long = Math.max(w0, h0), sc = long>2600 ? 2600/long : long<1200 ? 1200/long : 1;
+    c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0*sc)); c.height = Math.max(1, Math.round(h0*sc));
+    const g0 = c.getContext("2d", {willReadFrequently:true}); g0.imageSmoothingQuality = "high";
+    g0.fillStyle = "#fff"; g0.fillRect(0, 0, c.width, c.height);
+    g0.drawImage(img, 0, 0, c.width, c.height);
+  }
+  const g = c.getContext("2d", {willReadFrequently:true});
+  // Graustufen + Kontrast strecken (hellstes Papier → weiß, dunkelste Schrift → schwarz)
+  const id = g.getImageData(0, 0, c.width, c.height), dd = id.data, hist = new Uint32Array(256), n = c.width*c.height;
+  for(let i=0;i<dd.length;i+=4){ const y = (dd[i]*299+dd[i+1]*587+dd[i+2]*114)/1000|0; dd[i] = y; hist[y]++; }
+  let lo = 0, hi = 255, acc = 0;
+  while(lo<254 && (acc += hist[lo]) < n*.01) lo++;
+  acc = 0; while(hi>lo+1 && (acc += hist[hi]) < n*.05) hi--;
+  const span = Math.max(60, hi-lo);
+  for(let i=0;i<dd.length;i+=4){ const v = Math.max(0, Math.min(255, (dd[i]-lo)*255/span)); dd[i] = dd[i+1] = dd[i+2] = v; }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+
+/* ---------- Zuschneide-Fenster ---------- */
+let CROP = null;
+function cropDialog(im, i, n){
+  return new Promise(res=>{
+    const W = im.img.naturalWidth, H = im.img.naturalHeight;
+    CROP = {W, H, img:im.img, res, drag:-1, pts:[[0,0],[W,0],[W,H],[0,H]]};
+    $("cropImg").src = im.url;
+    $("cropN").textContent = n>1 ? "Foto "+(i+1)+" von "+n : "";
+    show("crop", true); document.body.style.overflow = "hidden";
+    requestAnimationFrame(()=>{ cropLayout(); const b = $("cropGo"); try{ b.focus({preventScroll:true}); }catch(e){} });
+  });
+}
+function cropClose(val){
+  if(!CROP) return;
+  const r = CROP.res; CROP = null;
+  show("crop", false); document.body.style.overflow = ""; $("cropLoupe").hidden = true;
+  r(val);
+}
+function cropLayout(){
+  if(!CROP) return;
+  const st = $("cropStage"), sw = st.clientWidth, sh = st.clientHeight, pad = 14;
+  const k = Math.max(.01, Math.min((sw-2*pad)/CROP.W, (sh-2*pad)/CROP.H)), w = CROP.W*k, h = CROP.H*k;
+  Object.assign(CROP, {k, ox:(sw-w)/2, oy:(sh-h)/2});
+  const im = $("cropImg"); im.style.width = w+"px"; im.style.height = h+"px"; im.style.left = CROP.ox+"px"; im.style.top = CROP.oy+"px";
+  const svg = $("cropSvg"); svg.setAttribute("width", sw); svg.setAttribute("height", sh);
+  cropDraw();
+}
+function cropDraw(){
+  const P = CROP.pts.map(([x,y])=>[CROP.ox+x*CROP.k, CROP.oy+y*CROP.k]);
+  document.querySelectorAll("#cropStage .ch").forEach((h,i)=>{ h.style.left = P[i][0]+"px"; h.style.top = P[i][1]+"px"; });
+  $("cropPoly").setAttribute("points", P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "));
+  const x0 = CROP.ox, y0 = CROP.oy, x1 = x0+CROP.W*CROP.k, y1 = y0+CROP.H*CROP.k;
+  $("cropMask").setAttribute("d", "M"+x0+" "+y0+"H"+x1+"V"+y1+"H"+x0+"Z M"+P.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")+" Z");
+}
+function cropLoupe(x, y){
+  const c = $("cropLoupe"), g = c.getContext("2d"), s = 120/(CROP.k*2.6);
+  g.fillStyle = "#000"; g.fillRect(0, 0, 240, 240);
+  try{ g.drawImage(CROP.img, x-s/2, y-s/2, s, s, 0, 0, 240, 240); }catch(e){}
+  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.beginPath(); g.moveTo(120,96); g.lineTo(120,144); g.moveTo(96,120); g.lineTo(144,120); g.stroke();
+  const st = $("cropStage"), px = CROP.ox+x*CROP.k, py = CROP.oy+y*CROP.k;
+  const lx = Math.max(0, Math.min(st.clientWidth-120, px-60)), ly = py>160 ? py-150 : py+30;
+  c.style.left = lx+"px"; c.style.top = ly+"px"; c.hidden = false;
+}
+function cropMove(e){
+  const r = $("cropStage").getBoundingClientRect();
+  const x = Math.max(0, Math.min(CROP.W, (e.clientX-r.left-CROP.ox)/CROP.k)), y = Math.max(0, Math.min(CROP.H, (e.clientY-r.top-CROP.oy)/CROP.k));
+  CROP.pts[CROP.drag] = [x, y]; cropDraw(); cropLoupe(x, y);
+}
+document.querySelectorAll("#cropStage .ch").forEach((h,i)=>{
+  h.addEventListener("pointerdown", e=>{ if(!CROP) return; e.preventDefault(); CROP.drag = i; try{ h.setPointerCapture(e.pointerId); }catch(err){} h.classList.add("on"); cropMove(e); });
+  h.addEventListener("pointermove", e=>{ if(CROP && CROP.drag===i) cropMove(e); });
+  const end = ()=>{ if(CROP) CROP.drag = -1; h.classList.remove("on"); $("cropLoupe").hidden = true; };
+  h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
+  h.addEventListener("keydown", e=>{
+    if(!CROP) return;
+    const st = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key]; if(!st) return;
+    e.preventDefault(); const p = CROP.pts[i];
+    CROP.pts[i] = [Math.max(0, Math.min(CROP.W, p[0]+st[0]*CROP.W*.01)), Math.max(0, Math.min(CROP.H, p[1]+st[1]*CROP.H*.01))]; cropDraw();
+  });
+});
+$("cropFull").onclick = ()=>{ if(!CROP) return; CROP.pts = [[0,0],[CROP.W,0],[CROP.W,CROP.H],[0,CROP.H]]; cropDraw(); sfx("tap"); };
+$("cropCancel").onclick = ()=>cropClose(null);
+$("cropGo").onclick = ()=>{ if(CROP){ const q = CROP.pts.map(p=>p.slice()); sfx("tap"); cropClose(q); } };
+addEventListener("resize", ()=>{ if(CROP) cropLayout(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && CROP) cropClose(null); });
+
+// Wörter mit Position → Zeilen → Spalten (z. B. Grundform | Formen | Deutsch | Notizen)
 function extractRows(data){
   const okWord = w=>{
     if(!w || !w.bbox || !w.text) return false;
-    const n = (w.text.match(/[\p{L}\d]/gu)||[]).length, c = w.confidence;
+    const t = w.text.trim(), n = (t.match(/[\p{L}\d]/gu)||[]).length, c = w.confidence;
+    if(/^[mfnMFN][.,]?$/.test(t)) return c>=30;                                 // Geschlecht ist wichtig, auch wenn unsicher erkannt
+    if(n>24) return false;                                                         // Störstreifen (Seitenrand, Bilder)
+    if(/^\p{Lu}{6,}$/u.test(t.replace(/[^\p{L}]/gu,"")) && c<75) return false;
     return n>0 && !(n<=2 && c<80) && !(n<=4 && c<40);
   };
   const lines = arr(data.lines).map(l=>arr(l.words).filter(okWord).map(w=>({t:w.text.trim(), x0:w.bbox.x0, x1:w.bbox.x1, y0:w.bbox.y0, y1:w.bbox.y1}))).filter(ws=>ws.length);
   const all = lines.flat(); if(!all.length) return [];
   const H = median(all.map(w=>w.y1-w.y0)) || 20;
+  // Schräglage schätzen und herausrechnen (Zeilen und Spalten)
   const sl = [];
   lines.forEach(ws=>{ if(ws.length<2) return; const a = ws[0], b = ws[ws.length-1], dx = (b.x0+b.x1-a.x0-a.x1)/2; if(dx>H*4) sl.push((b.y0+b.y1-a.y0-a.y1)/2/dx); });
   const slope = median(sl);
-  all.forEach(w=>{ w.yy = (w.y0+w.y1)/2 - slope*(w.x0+w.x1)/2; });
+  all.forEach(w=>{ const xc = (w.x0+w.x1)/2, yc = (w.y0+w.y1)/2; w.yy = yc-slope*xc; w.xx = w.x0+slope*yc; w.xe = w.x1+slope*yc; });
   all.sort((a,b)=>a.yy-b.yy);
   const rows = []; let cur = null;
   all.forEach(w=>{
     if(cur && w.yy-cur.y < H*.6){ cur.ws.push(w); cur.y += (w.yy-cur.y)/cur.ws.length; }
     else { cur = {y:w.yy, ws:[w]}; rows.push(cur); }
   });
-  rows.forEach(r=>r.ws.sort((a,b)=>a.x0-b.x0));
-  const cand = [];
-  rows.forEach(r=>{ for(let i=1;i<r.ws.length;i++) if(r.ws[i].x0-r.ws[i-1].x1 > H*1.2) cand.push(r.ws[i].x0); });
+  // Zellen: Wörter, die eng beieinanderstehen, gehören zusammen
+  rows.forEach(r=>{
+    r.ws.sort((a,b)=>a.xx-b.xx); r.cells = [];
+    r.ws.forEach((w,i)=>{ const p = r.ws[i-1]; if(!p || w.xx-p.xe > H*1.2) r.cells.push({x:w.xx, ws:[w]}); else r.cells[r.cells.length-1].ws.push(w); });
+  });
+  // Spaltenanfänge: Stellen, an denen in vielen Zeilen eine neue Zelle beginnt
+  const cand = []; rows.forEach(r=>r.cells.slice(1).forEach(c=>cand.push(c.x)));
   cand.sort((a,b)=>a-b);
   const cl = [];
   cand.forEach(x=>{ const c = cl[cl.length-1]; if(c && x-c.max <= H*1.5){ c.n++; c.sum += x; c.max = x; } else cl.push({n:1, sum:x, max:x}); });
   const need = Math.max(2, Math.round(rows.length*.15));
-  const starts = cl.filter(c=>c.n>=need).map(c=>c.sum/c.n).sort((a,b)=>a-b).slice(0,3);
+  let strong = cl.filter(c=>c.n>=need);
+  if(strong.length>4) strong = strong.sort((a,b)=>b.n-a.n).slice(0,4);
+  const starts = strong.map(c=>c.sum/c.n).sort((a,b)=>a-b);
+  const text = r=>r.ws.map(w=>w.t).join(" ");
+  if(!starts.length) return rows.map(r=>({cols:[text(r)], text:text(r)}));
+  const S = [Math.min(median(rows.map(r=>r.cells[0].x)), starts[0]-H), ...starts];
+  // Jede Zelle kommt in die Spalte, deren Anfang am nächsten liegt (verträgt leicht verschobene Zeilen)
   return rows.map(r=>{
-    const cols = [];
-    r.ws.forEach(w=>{ let k = 0; starts.forEach((st,i)=>{ if(w.x0 >= st-H) k = i+1; }); (cols[k] = cols[k] || []).push(w.t); });
-    const out = []; for(let k=0;k<=starts.length;k++) out.push(cols[k] ? cols[k].join(" ") : "");
-    return {cols: starts.length ? out : [out[0]], text: r.ws.map(w=>w.t).join(" ")};
+    const out = S.map(()=>[]); let last = 0;
+    r.cells.forEach(c=>{
+      let k = 0, best = Infinity;
+      S.forEach((st,i)=>{ const d = Math.abs(c.x-st); if(d<best){ best = d; k = i; } });
+      if(k<last) k = last;
+      last = k; out[k].push(c.ws.map(w=>w.t).join(" "));
+    });
+    return {cols:out.map(a=>a.join(" ")), text:text(r)};
   });
 }
-const HEAD_RE = /^(lektion|kapitel|unit|lesson|vocabulary|vokabular|wortschatz|lernwortschatz|grundwortschatz|vokabeln|seite|page|übung|exercise)\b/i;
+const HEAD_RE = /^(lern\S*|grundw\S*|wortsch\S*|vokab\S*|wortliste|w\S{1,2}rter|lektion|kapitel|unit|lesson|vocabulary|seite|page|übung|exercise)(?![\p{L}])/iu;
 const cleanPart = s=>String(s||"").replace(/[|_«»"„“”•·©®]+/g," ").replace(/\s+/g," ").replace(/^[\s—–\-.,;:]+/,"").replace(/[\s—–\-,;:]+$/,"").trim();
 function cleanFw(s){
   s = cleanPart(s);
   if(lang==="la"){
     s = s.normalize("NFD").replace(/([aeiouyAEIOUY])[\u0300-\u036f]+/g, "$1\u0304").normalize("NFC"); // Längenstriche werden oft als ä, ó, à … gelesen
     s = s.replace(/(^|[\s,])[I1l|](?=$|[\s,.])/g, "$1i");          // "servus, I m." → "servus, i m."
-    s = s.replace(/\b[A-ZĀĒĪŌŪ]{3,}\b/g, w=>w.toLowerCase());     // "VOCO" → "voco"
+    s = s.replace(/(^|[^\p{L}])(\p{Lu}{3,})(?=$|[^\p{L}])/gu, (m, a, w)=>a+w.toLowerCase());     // "VOCŌ" → "vocō"
   }
   return s;
 }
@@ -2927,27 +3102,52 @@ function splitLine(t){
 }
 const deScore = s=>(s.match(/\b(der|die|das|den|dem|des|ein|eine|einen|und|oder|sich|etw|jdn|jdm|nicht|zu|mit|von|auf|für|im|ist|sein|werden)\b/gi)||[]).length
   + (s.match(/[äöüß]/g)||[]).length*.5 + (s.match(/\p{L}{3,}(en|ern|eln)\b/gu)||[]).length*.5 + (s.match(/(^|\s)\p{Lu}\p{Ll}{2,}/gu)||[]).length*.3;
-// Welche Spalte ist Deutsch? Alles links davon gehört zum Fremdwort (Grundform, Formen, Geschlecht)
+// Welche Spalte ist Deutsch? Alles links davon gehört zum Fremdwort (Grundform, Formen, Geschlecht), rechts davon sind Notizen
 function guessDeCol(raw, n){
-  if(n<3) return 1;
+  if(n<2) return 1;
+  const body = raw.filter(r=>r.cols.filter(x=>x && x.trim()).length>=2), rows = body.length>=3 ? body : raw;
   let best = 1, bs = -1;
-  for(let k=1;k<n;k++){ const sc = raw.reduce((a,r)=>a+deScore(r.cols[k]||""), 0); if(sc > bs*1.15){ bs = sc; best = k; } }
+  for(let k=1;k<n;k++){
+    const filled = rows.filter(r=>(r.cols[k]||"").trim()).length;
+    if(filled < rows.length*.3) continue;                       // fast leere Spalte (z. B. Notizen) ist nicht die Bedeutung
+    const sc = rows.reduce((a,r)=>a+deScore(r.cols[k]||""), 0)/filled*Math.sqrt(filled);
+    if(sc > bs*1.15){ bs = sc; best = k; }
+  }
   return best;
+}
+const rolesFor = (n, de)=>Array.from({length:Math.max(1, n)}, (_,k)=>k<de ? "fw" : k===de ? "de" : "x");
+// Spalten links der Bedeutung gehören zum Wort – außer es sind Beispielsätze
+function guessRoles(raw, n){
+  const de = guessDeCol(raw, n), roles = rolesFor(n, de);
+  const body = raw.filter(r=>r.cols.filter(x=>x && x.trim()).length>=2);
+  for(let k=1;k<de;k++){
+    const cells = body.map(r=>(r.cols[k]||"").trim()).filter(Boolean); if(!cells.length) continue;
+    const words = c=>c.split(/\s+/).length;
+    const sent = cells.filter(c=>words(c)>=3 && ((/[.?!]$/.test(c) && !/(^|\s)[mfn]\.$/.test(c)) || /^\p{Lu}/u.test(c))).length;
+    if(sent>=cells.length*.5 || cells.reduce((a,c)=>a+words(c), 0)/cells.length>=4.5) roles[k] = "x";
+  }
+  return roles;
 }
 const GENDER_RE = /^[mfn]\.?(\s*\/\s*[mfn]\.?)?$/i;
 function joinParts(parts){
   return parts.map(x=>cleanPart(x)).filter(Boolean).reduce((acc, x)=>!acc ? x : acc+(/[,;]$/.test(acc) || GENDER_RE.test(x) ? " " : ", ")+x, "");
 }
-function buildEntries(raw, deCol, swap){
+function buildEntries(raw, roles, swap){
+  if(!Array.isArray(roles)) roles = rolesFor(Math.max(1, ...arr(raw).map(r=>r.cols.length)), +roles || 1);   // alte Entwürfe: Spaltennummer
   const out = [];
   arr(raw).forEach(r=>{
-    let fw, de;
-    if(r.cols.length>1){ fw = r.cols.slice(0, Math.min(deCol, r.cols.length)).filter(Boolean).join(", "); de = r.cols[deCol] || ""; }
-    else [fw, de] = splitLine(r.text);
-    const fw0 = String(fw||"").trim(), cont = /[,;]$/.test(fw0);   // endet mit Komma → Formen gehen in der nächsten Zeile weiter
-    fw = r.cols.length>1 ? joinParts(r.cols.slice(0, Math.min(deCol, r.cols.length))) : cleanPart(fw); de = cleanPart(de);
+    let fw, de, fw0;
+    if(r.cols.length>1){
+      const fp = r.cols.filter((c,k)=>(roles[k]||"x")==="fw"), dp = r.cols.filter((c,k)=>roles[k]==="de");
+      fw0 = fp.filter(x=>x && x.trim()).join(", ").trim(); fw = joinParts(fp); de = dp.map(cleanPart).filter(Boolean).join(", ");
+    } else { [fw, de] = splitLine(r.text); fw0 = String(fw||"").trim(); fw = cleanPart(fw); de = cleanPart(de); }
+    const cont = /[,;]$/.test(fw0);   // endet mit Komma → Formen gehen in der nächsten Zeile weiter
+    // Formen und Bedeutung sind in eine Spalte gerutscht ("amīcī m. der Freund")
+    const g = lang==="la" && de.match(/^((?:\S+\s){0,3}?\S*\s?[mfn]\.(?:\s*\/\s*[mfn]\.)?)\s+(\S.*)$/);
+    if(g && deScore(g[1])<1 && deScore(g[2])>=deScore(g[1])){ fw = joinParts([fw, g[1]]); de = cleanPart(g[2]); }
     const all = (fw+" "+de).trim(), prev = out[out.length-1];
-    if(!/\p{L}{2}/u.test(all) || HEAD_RE.test(all)) return;
+    if(!/\p{L}{2}/u.test(all) || (HEAD_RE.test(all) && (!de || /^[\d\s.,:-]*$/.test(de)))) return;   // Überschrift (aber z. B. „lesson = die Stunde“ bleibt)
+    if(all.split(/\s+/).length>16) return;                                                       // Fließtext (z. B. ein Lesestück)
     if(!fw && de){ if(prev) prev.de = prev.de ? prev.de+", "+de : de; return; }                 // Bedeutung geht in der nächsten Zeile weiter
     const sameStem = prev && nFw(fw).slice(0,3).length===3 && nFw(fw).slice(0,3)===nFw(parseFw(prev.fw).head).slice(0,3);
     if(fw && !de && prev && (prev.cont || /^[-–,]/.test(fw0) || GENDER_RE.test(fw) || sameStem)){ prev.fw = joinParts([prev.fw, fw]); prev.cont = cont; return; } // Formen gehen weiter
@@ -2961,44 +3161,64 @@ async function runOCR(files){
   if(ocrBusy) return;
   const st = $("ocrStatus"), L = LANGS[lang];
   ocrBusy = true; $("photoBtn").disabled = true;
-  show("ocrProg", true); $("ocrBar").style.width = "2%";
-  let worker = null, cur = 0;
+  let worker = null, workerP = null, cur = 0, n = files.length, live = true;
+  const jobs = [];
   try{
-    st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
-    await loadScript(OCR_SRC);
-    worker = await Tesseract.createWorker(L.ocr, 1, {logger:m=>{
+    // Texterkennung lädt im Hintergrund, während die Fotos zugeschnitten werden
+    workerP = loadScript(OCR_SRC).then(()=>Tesseract.createWorker(L.ocr, 1, {logger:m=>{
+      if(!live) return;
       if(m.status==="recognizing text"){
-        $("ocrBar").style.width = Math.max(2, (cur+m.progress)/files.length*100)+"%";
-        st.textContent = "Lese Foto "+(cur+1)+" von "+files.length+" … "+Math.round(m.progress*100)+" %";
-      } else if(/load/.test(m.status||"") && !cur) st.textContent = "Lade Sprachdaten für "+L.name+" …";
-    }});
+        $("ocrBar").style.width = Math.max(2, (cur+m.progress)/n*100)+"%";
+        st.textContent = "Lese Foto "+(cur+1)+" von "+n+" … "+Math.round(m.progress*100)+" %";
+      } else if(/load/.test(m.status||"") && !cur && !CROP) st.textContent = "Lade Sprachdaten für "+L.name+" …";
+    }}));
+    workerP.catch(()=>{});
+    for(let i=0;i<files.length;i++){
+      st.textContent = "Wähle den Bereich mit den Vokabeln aus …";
+      const im = await loadImg(files[i]); jobs.push(im);
+      const quad = await cropDialog(im, i, files.length);
+      if(!quad){ st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto wählen."; return; }
+      im.quad = quad;
+    }
+    show("ocrProg", true); $("ocrBar").style.width = "2%";
+    st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
+    worker = await workerP;
     const raw = [];
-    for(cur=0; cur<files.length; cur++){
-      st.textContent = "Bereite Foto "+(cur+1)+" von "+files.length+" vor …";
-      try{ if($("scanImg").src) URL.revokeObjectURL($("scanImg").src); $("scanImg").src = URL.createObjectURL(files[cur]); show("scan", true); }catch(e){}
-      const img = await prepImage(files[cur]);
+    for(cur=0; cur<n; cur++){
+      st.textContent = "Bereite Foto "+(cur+1)+" von "+n+" vor …";
+      await new Promise(r=>setTimeout(r, 30));
+      const img = prepImage(jobs[cur].img, jobs[cur].quad);
+      try{ $("scanImg").src = img.toDataURL("image/jpeg", .55); show("scan", true); }catch(e){}
       const r = await worker.recognize(img, {rotateAuto:true});
       raw.push(...extractRows(r.data));
     }
     syncFromText();
     const ncols = Math.max(1, ...raw.map(r=>r.cols.length));
+    let roles = guessRoles(raw, ncols), fromMem = false;
+    const mem = objOr(load("vok_ocrcols_"+lang, null));
+    if(ncols>=2 && mem.n===ncols && Array.isArray(mem.roles) && mem.roles.length===ncols && mem.roles.includes("fw") && mem.roles.includes("de")){ roles = mem.roles.slice(); fromMem = true; }
     RV.mode = "rows"; RV.base = RV.rows.slice(); RV.raw = raw; RV.ncols = ncols; RV.swap = false;
-    RV.deCol = guessDeCol(raw, ncols);
-    RV.rows = RV.base.concat(buildEntries(raw, RV.deCol, false));
+    RV.roles = roles; RV.deCol = roles.indexOf("de");
+    RV.rows = RV.base.concat(buildEntries(raw, roles, false));
     const neu = RV.rows.length-RV.base.length;
     if(!neu){ st.textContent = "Auf dem Foto wurden keine Vokabeln gefunden. "+OCR_TIP; if(!RV.rows.length) RV.raw = null; return; }
     const miss = RV.rows.slice(RV.base.length).filter(r=>!isComplete(r)).length;
     $("rStatus").textContent = "";
     renderReview(); saveDraft();
-    st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+". Prüfe kurz alles und tippe dann auf „In Lektion speichern“.";
+    st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+"."
+      +(ncols>=2 ? (fromMem ? " Spalten wie beim letzten Mal zugeordnet." : " Prüfe oben, ob die Spalten stimmen.") : "")+" Dann auf „In Lektion speichern“ tippen.";
     $("review").scrollIntoView({block:"start", behavior: RM ? "auto" : "smooth"});
     stagger($("rrows"), true); sfx("ok");
   }catch(err){
     st.textContent = "Das Foto konnte nicht gelesen werden: "+((err && err.message) || err)+" "+OCR_TIP;
   }finally{
+    live = false;
+    if(CROP) cropClose(null);
     if(worker) worker.terminate().catch(()=>{});
+    else if(workerP) workerP.then(w=>w && w.terminate()).catch(()=>{});
+    jobs.forEach(j=>{ try{ URL.revokeObjectURL(j.url); }catch(e){} });
     ocrBusy = false; $("photoBtn").disabled = false; show("ocrProg", false); show("scan", false);
-    try{ if($("scanImg").src){ URL.revokeObjectURL($("scanImg").src); $("scanImg").removeAttribute("src"); } }catch(e){}
+    try{ $("scanImg").removeAttribute("src"); }catch(e){}
   }
 }
 
@@ -3038,8 +3258,8 @@ function renderReview(){
   show("rrows", !text); $("rtext").hidden = !text;
   $("rMode").textContent = text ? "Als Liste bearbeiten" : "Als Text bearbeiten";
   show("rAdd", !text);
-  show("rOpts", !text && !!RV.raw && RV.ncols>=3);
-  $("rCol").querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.v===RV.deCol));
+  show("rOpts", !text && !!RV.raw && RV.ncols>=2);
+  if(!text && RV.raw && RV.ncols>=2) renderRoles();
   $("rHint").textContent = text ? "Eine Vokabel pro Zeile, z. B. "+L.ex+". Du kannst hier auch eine geteilte Lektion einfügen."
     : "Rot heißt: Die Bedeutung fehlt noch. Mit ✕ löschst du Zeilen, die nicht dazugehören. Steht links Deutsch, tippe auf „Seiten tauschen“.";
   if(!text){
@@ -3048,6 +3268,37 @@ function renderReview(){
     RV.rows.forEach(r=>box.appendChild(rowEl(r)));
   }
   updateCount();
+}
+function colSample(k){
+  const v = [];
+  arr(RV.raw).forEach(r=>{ const c = (r.cols[k]||"").trim(); if(v.length<3 && c && r.cols.filter(x=>x && x.trim()).length>=2) v.push(c.length>28 ? c.slice(0,27)+"…" : c); });
+  return v.length ? v.join(" · ") : "(fast leer)";
+}
+function renderRoles(){
+  if(!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols) RV.roles = rolesFor(RV.ncols, RV.deCol||1);
+  const box = $("rCols"), L = LANGS[lang]; box.innerHTML = "";
+  for(let k=0;k<RV.ncols;k++){
+    const role = RV.roles[k] || "x", row = E("div","rcol r-"+role), info = E("div","rcs");
+    info.appendChild(E("b","","Spalte "+(k+1))); info.appendChild(E("span","",colSample(k))); row.appendChild(info);
+    const seg = E("div","seg");
+    [["fw", L.name], ["de", "Deutsch"], ["x", "–"]].forEach(([r,t])=>{
+      const b = E("button", r===role ? "on" : "", t); b.dataset.r = r;
+      b.setAttribute("aria-pressed", r===role ? "true" : "false");
+      b.setAttribute("aria-label", "Spalte "+(k+1)+": "+(r==="x" ? "nicht verwenden" : t));
+      b.onclick = ()=>setRole(k, r); seg.appendChild(b);
+    });
+    row.appendChild(seg); box.appendChild(row);
+  }
+  const nf = RV.roles.filter(r=>r==="fw").length, nd = RV.roles.filter(r=>r==="de").length;
+  $("rColHint").textContent = !nd ? "⚠️ Wähle die Spalte, in der Deutsch steht." : !nf ? "⚠️ Wähle die Spalte(n), in denen "+L.name+" steht."
+    : (nf>1 ? "Die "+L.name+"-Spalten werden zusammengefügt (z. B. Grundform + Formen). " : "Tippe an, was in jeder Spalte steht. ")+"Die App merkt sich deine Auswahl fürs nächste Foto.";
+}
+function setRole(k, r){
+  if(!RV.raw || RV.roles[k]===r) return;
+  RV.roles[k] = r; RV.deCol = RV.roles.indexOf("de");
+  save("vok_ocrcols_"+lang, {n:RV.ncols, roles:RV.roles.slice()});
+  RV.rows = RV.base.concat(buildEntries(RV.raw, RV.roles, RV.swap));
+  renderReview(); saveDraft(); sfx("tap");
 }
 function rstat(msg, err){ const s = $("rStatus"); s.textContent = msg; s.classList.toggle("err", !!err); s.scrollIntoView({block:"nearest", behavior: RM ? "auto" : "smooth"}); }
 function saveDraft(){
@@ -3060,6 +3311,7 @@ function restoreDraft(){
   const ok = r=>r && typeof r.fw==="string" && typeof r.de==="string";
   RV = Object.assign(newRV(), d.rv); RV.rows = arr(RV.rows).filter(ok); RV.base = arr(RV.base).filter(ok);
   if(RV.raw && !Array.isArray(RV.raw)) RV.raw = null;
+  if(RV.raw && (!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols)) RV.roles = rolesFor(RV.ncols, RV.deCol||1);
   if(d.name && !$("vname").value) $("vname").value = d.name;
   if(RV.mode==="text") $("rtext").value = d.text || "";
   if(RV.rows.length || (RV.mode==="text" && $("rtext").value.trim())){
@@ -3086,15 +3338,10 @@ $("rMode").onclick = ()=>{
   renderReview(); saveDraft();
 };
 $("rAdd").onclick = ()=>{ const r = {fw:"", de:""}; RV.rows.push(r); const el = rowEl(r); $("rrows").appendChild(el); el.querySelector("input").focus(); updateCount(); };
-$("rCol").querySelectorAll("button").forEach(b=>b.onclick = ()=>{
-  if(!RV.raw) return;
-  RV.deCol = +b.dataset.v; RV.rows = RV.base.concat(buildEntries(RV.raw, RV.deCol, RV.swap));
-  renderReview(); saveDraft();
-});
 $("rSwap").onclick = ()=>{
   const sw = r=>{ const t = r.fw; r.fw = r.de; r.de = t; };
   if(RV.mode==="text"){ syncFromText(); RV.rows.forEach(sw); $("rtext").value = rowsToText(RV.rows); }
-  else if(RV.raw){ RV.swap = !RV.swap; RV.base.forEach(sw); RV.rows = RV.base.concat(buildEntries(RV.raw, RV.deCol, RV.swap)); }
+  else if(RV.raw){ RV.swap = !RV.swap; RV.base.forEach(sw); RV.rows = RV.base.concat(buildEntries(RV.raw, RV.roles, RV.swap)); }
   else RV.rows.forEach(sw);
   renderReview(); saveDraft();
 };
