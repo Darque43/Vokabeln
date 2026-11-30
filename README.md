@@ -38,7 +38,9 @@ Vokabeltrainer für **Latein** und **Englisch** in einer einzigen HTML-Datei (`l
 - **Vokabeln**: Lektionen per Foto einlesen (Texterkennung) oder selbst eintippen – eine Vokabel pro Zeile, z. B.
   - `amor, amoris m. = die Liebe`
   - `to go, went, gone = gehen`
-  - Beim Foto werden die Spalten der Vokabelliste automatisch erkannt (Fremdwort | Deutsch | Notizen). Danach kommt eine Prüfliste, in der man Fehler korrigiert, Zeilen löscht oder die Seiten tauscht. Vollständige Vokabeln werden gespeichert, unvollständige bleiben zum Ergänzen stehen. Ein angefangener Import bleibt auch nach dem Neuladen erhalten.
+  - Nach dem Foto ziehst du einen **Rahmen um die Vokabeln** (4 Ecken, mit Lupe). Alles außerhalb wird ignoriert, schräg fotografierte Seiten werden dabei gerade gerückt.
+  - Die Spalten werden automatisch erkannt, z. B. Grundform | Formen | Deutsch | Notizen. Spalten links der Bedeutung werden zum Wort zusammengefügt, Beispielsätze und Notizen weggelassen. Unter **„Was steht in welcher Spalte?“** kannst du jede Spalte selbst auf Latein/Englisch, Deutsch oder „–“ stellen; die App merkt sich das fürs nächste Foto.
+  - Danach kommt eine Prüfliste, in der man Fehler korrigiert, Zeilen löscht oder die Seiten tauscht. Vollständige Vokabeln werden gespeichert, unvollständige bleiben zum Ergänzen stehen. Ein angefangener Import bleibt auch nach dem Neuladen erhalten.
 - **Als App installieren**: Auf dem Handy über „Zum Home-Bildschirm“ (iPhone) bzw. „App installieren“ (Android). Läuft dann auch offline.
 - **Suche** über alle Lektionen, Lektionen **teilen** (z. B. per Chat) und **Backup** speichern/laden, um auf ein anderes Gerät umzuziehen.
 - **Animationen & Töne**: Avatar blinzelt, springt bei richtigen Antworten und schüttelt sich bei falschen; großes Level-Fenster, fliegende Münzen, Serien-Einblendungen, hochzählende Ergebnisse, Scan-Ansicht beim Foto-Import. Töne, Vibration und „Weniger Animationen“ lassen sich unter Vokabeln → Einstellungen abschalten.
