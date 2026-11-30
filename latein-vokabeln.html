@@ -3356,7 +3356,7 @@ function deFixWord(tok, conf, prev){
 }
 // nächstes Wörterbuchwort (gewichteter Abstand); null, wenn keins nah genug ist oder zwei fast gleich nah sind
 function deNearest(lw, cap){
-  const n = lw.length, max = cap || (n<=4 ? 1 : n<=7 ? 1.4 : n<=10 ? 2 : 2.4), margin = .35;
+  const n = lw.length, max = cap || (n<=5 ? 1 : n<=7 ? 1.4 : n<=10 ? 2 : 2.4), margin = .35;
   let best = null, bd = Infinity, second = Infinity;
   for(let L=n-Math.floor(max); L<=n+Math.floor(max); L++){
     const list = DE.byLen.get(L); if(!list) continue;
@@ -3402,7 +3402,7 @@ function deLines(ls, cf){
         if(j<toks.length-1) t = t.replace(/(\p{L})[!|]$/u, "$1");                                // „die! Hilfe“
         if(/^\p{L}$/u.test(t)) return;                                                           // einzelner Buchstabe („merken, r verstehen“)
         const c = confs ? confs[j] : 70, f = deFixWord(t, c, j ? res[res.length-1] : last), letters = (t.match(/\p{L}/gu)||[]).length;
-        const abbr = /^\(?(etw|jdn|jdm|jds|jmd|sth|sb|Pl|Sg|Adv|Subst|Akk|Dat|Gen|Abl|Nom|Präp|bzw|usw|z|B)\.?\)?[,;]?$/i.test(t) || /^\(?\p{L}{1,5}\.\)?[,;]?$/u.test(t);   // Abkürzungen („Subst.“, „Konj.“)
+        const abbr = /^\(?(etw|jdn|jdm|jds|jmd|sth|sb|Pl|Sg|Adv|Subst|Akk|Dat|Gen|Abl|Nom|Präp|bzw|usw|z|B)\.?\)?[,;]?$/i.test(t) || /^\(?\p{Lu}\p{Ll}{1,4}\.\)?[,;]?$/u.test(t);   // Abkürzungen („Subst.“, „Konj.“)
         if(!f.ok && !abbr && c<35) return;                                                         // sehr unsicher und kein Wort („dieMachtoe“)
         if(!f.ok && !abbr && letters<=4){
           if(c<60) return;                                                                         // unsicherer Fetzen
@@ -3454,25 +3454,40 @@ function bandRows(all, nc, H, cv, rules){
     if(!bands.has(b)) bands.set(b, []); bands.get(b).push(w);
   });
   const gaps = rules.slice(1).map((r,i)=>r.ym-rules[i].ym), bandH = gaps.length ? median(gaps) : H*2.5;
-  const rows = [...bands.keys()].sort((a,b)=>a-b).map(b=>{
+  // Zeilen nach der Höhe relativ zur Trennlinie bilden (gleicht Schräglage und Wölbung aus)
+  const bandIds = [...bands.keys()].sort((a,b)=>a-b);
+  const mkLines = cw=>{
+    const ls = [];
+    cw.slice().sort((a,b)=>a.rel-b.rel).forEach(w=>{
+      const l = ls.find(l=>Math.abs(l.y-w.rel)<H*.55);
+      if(l){ l.ws.push(w); l.y += (w.rel-l.y)/l.ws.length; } else ls.push({y:w.rel, ws:[w]});
+    });
+    ls.forEach(l=>l.ws.sort((a,b)=>a.x0-b.x0));
+    return ls;
+  };
+  const segs = l=>{ const g = [[l.ws[0]]]; for(let i=1; i<l.ws.length; i++){ if(l.ws[i].x0-l.ws[i-1].x1 > H*2.6) g.push([]); g[g.length-1].push(l.ws[i]); } return g; };
+  const RAW = bandIds.map(b=>{
     const cols = Array.from({length:nc}, ()=>[]);
     bands.get(b).forEach(w=>cols[Math.min(nc-1, w.col||0)].push(w));
-    const lines = [];
-    for(let k=0; k<nc; k++){
-      // Zeilen nach der Höhe relativ zur Trennlinie bilden (gleicht Schräglage und Wölbung aus)
-      const ls = [];
-      cols[k].slice().sort((a,b)=>a.rel-b.rel).forEach(w=>{
-        const l = ls.find(l=>Math.abs(l.y-w.rel)<H*.55);
-        if(l){ l.ws.push(w); l.y += (w.rel-l.y)/l.ws.length; } else ls.push({y:w.rel, ws:[w]});
-      });
-      ls.forEach(l=>{
-        l.ws.sort((a,b)=>a.x0-b.x0);
-        // großer Abstand mitten in der Zeile = da beginnt die nächste Spalte („genug     satt“, „kurz     der Brief“)
-        const cut = k ? l.ws.findIndex((w,i)=>i && w.x0-l.ws[i-1].x1 > H*2.6) : -1;
-        if(cut>0){ const rest = l.ws.splice(cut); if(k<nc-1) cols[k+1].push(...rest); }
-      });
-      lines.push(ls.sort((a,b)=>a.y-b.y).map(l=>({y:l.y, t:l.ws.map(w=>w.t).join(" "), c:l.ws.map(w=>Math.round(w.c||0))})));
-    }
+    return cols.map(mkLines);
+  });
+  // Großer Abstand mitten in einer Zeile = zwei Spalten in einer Zeile („genug     satt“, „ismf     der Priester“):
+  // der Teil, der am üblichen Spaltenanfang (aus den Nachbarzeilen) beginnt, bleibt; was rechts davon steht, gehört zur nächsten Spalte
+  const st0 = Array.from({length:nc}, ()=>[]);
+  RAW.forEach((L,bi)=>L.forEach((ls,k)=>ls.forEach(l=>{ if(segs(l).length===1) st0[k].push({bi, x:l.ws[0].x0}); })));
+  const refX = (k,bi)=>{ let p = st0[k].filter(q=>Math.abs(q.bi-bi)<=3); if(p.length<2) p = st0[k]; return p.length ? median(p.map(q=>q.x)) : null; };
+  RAW.forEach((L,bi)=>{
+    for(let k=1; k<nc; k++) L[k].forEach(l=>{
+      const g = segs(l), rx = g.length>1 ? refX(k, bi) : null; if(rx==null) return;
+      let best = 0; g.forEach((s,i)=>{ if(Math.abs(s[0].x0-rx) < Math.abs(g[best][0].x0-rx)) best = i; });
+      l.ws = g[best];
+      const rest = g.slice(best+1).flat();
+      if(rest.length && k<nc-1) L[k+1].push({y:l.y, ws:rest});
+    });
+  });
+  const rows = RAW.map((L,bi)=>{
+    const b = bandIds[bi];
+    const lines = L.map(ls=>ls.filter(l=>l.ws.length).sort((a,b)=>a.y-b.y).map(l=>({y:l.y, t:l.ws.map(w=>w.t).join(" "), c:l.ws.map(w=>Math.round(w.c||0))})));
     // über der ersten bzw. unter der letzten Linie nur, was nah genug dran ist (sonst: Überschriften, Wiederholungswörter, Bilder)
     if(b===0) lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y > -bandH*1.8); });
     if(b===rules.length) lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y < bandH*1.6); });
@@ -3725,7 +3740,7 @@ function buildEntries(raw, roles, swap){
             ws = ws.filter((_,i)=>keep[i]); if(cs) cs = cs.filter((_,i)=>keep[i]);
           }
           const fr = dropFragments(ws, cs); fp.push(fr.t.join(" "));
-          if(fr.c && fr.c.some((c,i)=>c<60 && (fr.t[i].match(/\p{L}/gu)||[]).length>=3)) unsureFw = true;
+          if(fr.c && fr.c.some((c,i)=>c<50 && (fr.t[i].match(/\p{L}/gu)||[]).length>=3)) unsureFw = true;
         } else if(role==="de"){ const d = deLines(arr(ls), CF[k]); dp.push(d.t); if(d.unsure) unsureDe = true; }
       });
       fw0 = fp.filter(x=>x && x.trim()).join(", ").trim(); fw = joinParts(fp); de = dp.map(cleanPart).filter(Boolean).join(", ");
