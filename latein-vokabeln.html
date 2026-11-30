@@ -817,6 +817,12 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .fthumb::before{content:"";position:absolute;inset:-8px -4px -8px -22px}
 .fthumb::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:10px;margin:-5px 0 0 -2px;background:repeating-linear-gradient(var(--accInk) 0 1.5px,transparent 1.5px 4px);opacity:.55}
 .fscroll.drag .fthumb{width:12px;right:0}
+.laybox{margin:14px 0 12px}
+.laybox .lbl{margin:0 2px 6px}
+#layout button{display:flex;align-items:center;justify-content:center;gap:3px;padding:9px 4px;font-size:.8rem;white-space:nowrap}
+#layout i.lyf,#layout i.lyd{display:inline-block;position:static;font:700 .66rem var(--disp);font-style:normal;padding:3px 5px;border-radius:5px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+#layout i.lyd{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+#layTxt{margin:6px 2px 0}
 /* ---------- Foto zuschneiden ---------- */
 .crop{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0b0d12;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
 .crop[hidden]{display:none}
@@ -1301,6 +1307,11 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <input id="vname" type="text" maxlength="30" placeholder="z. B. Lektion 15" autocomplete="off" list="vnames">
     </label>
     <datalist id="vnames"></datalist>
+    <div class="laybox">
+      <div class="lbl">So ist deine Vokabelliste aufgebaut</div>
+      <div class="seg" id="layout" role="group" aria-label="Aufbau der Vokabelliste"></div>
+      <p class="small" id="layTxt"></p>
+    </div>
     <div class="two">
       <button id="photoBtn" class="primary">📷 Foto einlesen</button>
       <button id="typeBtn">✎ Selbst eintippen</button>
@@ -2316,7 +2327,7 @@ function setLang(l, initial){
   troubleMode = dueMode = false; $("vsearch").value = ""; $("sres").innerHTML = "";
   RV = newRV(); show("review",false); $("rtext").value = ""; $("rStatus").textContent = "";
   try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
-  applyLabels(); renderLessonSel(); rebuildCards(); restoreDraft();
+  applyLabels(); renderLayout(); renderLessonSel(); rebuildCards(); restoreDraft();
   if(!initial) tab(curTab);
 }
 document.querySelectorAll("#langbar button").forEach(b=>b.onclick = ()=>{ if(b.dataset.lang!==lang) setLang(b.dataset.lang); });
@@ -3031,7 +3042,7 @@ addEventListener("resize", ()=>{ if(CROP) cropLayout(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && CROP) cropClose(null); });
 
 // Wörter mit Position → Zeilen → Spalten (z. B. Grundform | Formen | Deutsch | Notizen)
-function extractRows(data){
+function extractRows(data, want){
   const okWord = w=>{
     if(!w || !w.bbox || !w.text) return false;
     const t = w.text.trim(), n = (t.match(/[\p{L}\d]/gu)||[]).length, c = w.confidence;
@@ -3054,20 +3065,34 @@ function extractRows(data){
     if(cur && w.yy-cur.y < H*.6){ cur.ws.push(w); cur.y += (w.yy-cur.y)/cur.ws.length; }
     else { cur = {y:w.yy, ws:[w]}; rows.push(cur); }
   });
-  // Zellen: Wörter, die eng beieinanderstehen, gehören zusammen
-  rows.forEach(r=>{
-    r.ws.sort((a,b)=>a.xx-b.xx); r.cells = [];
-    r.ws.forEach((w,i)=>{ const p = r.ws[i-1]; if(!p || w.xx-p.xe > H*1.2) r.cells.push({x:w.xx, ws:[w]}); else r.cells[r.cells.length-1].ws.push(w); });
-  });
+  // Zellen: Wörter, die eng beieinanderstehen, gehören zusammen – ein Wort genau an einem Spaltenanfang beginnt immer eine neue Zelle
+  rows.forEach(r=>r.ws.sort((a,b)=>a.xx-b.xx));
+  const cellsOf = (r, gap, B)=>{
+    const cells = [];
+    r.ws.forEach((w,i)=>{
+      const p = r.ws[i-1], snap = B && p && B.some(st=>Math.abs(w.xx-st)<H*.8 && p.xe<st);
+      if(!p || w.xx-p.xe>gap || snap) cells.push({x:w.xx, ws:[w]}); else cells[cells.length-1].ws.push(w);
+    });
+    return cells;
+  };
   // Spaltenanfänge: Stellen, an denen in vielen Zeilen eine neue Zelle beginnt
-  const cand = []; rows.forEach(r=>r.cells.slice(1).forEach(c=>cand.push(c.x)));
-  cand.sort((a,b)=>a-b);
-  const cl = [];
-  cand.forEach(x=>{ const c = cl[cl.length-1]; if(c && x-c.max <= H*1.5){ c.n++; c.sum += x; c.max = x; } else cl.push({n:1, sum:x, max:x}); });
-  const need = Math.max(2, Math.round(rows.length*.15));
-  let strong = cl.filter(c=>c.n>=need);
-  if(strong.length>4) strong = strong.sort((a,b)=>b.n-a.n).slice(0,4);
-  const starts = strong.map(c=>c.sum/c.n).sort((a,b)=>a-b);
+  const clusters = (gap, needF)=>{
+    const cand = []; rows.forEach(r=>cellsOf(r, gap).slice(1).forEach(c=>cand.push(c.x)));
+    cand.sort((a,b)=>a-b);
+    const cl = [];
+    cand.forEach(x=>{ const c = cl[cl.length-1]; if(c && x-c.max <= H*1.5){ c.n++; c.sum += x; c.max = x; } else cl.push({n:1, sum:x, max:x}); });
+    const need = Math.max(2, Math.round(rows.length*needF));
+    return cl.filter(c=>c.n>=need);
+  };
+  const mid = c=>c.sum/c.n;
+  let strong = clusters(H*1.2, .15);
+  if(want && strong.length<want-1){       // erwartete Spalten fehlen: auch engere Abstände prüfen
+    const extra = clusters(H*.7, .08).filter(c=>!strong.some(t=>Math.abs(mid(t)-mid(c))<H*2)).sort((a,b)=>b.n-a.n);
+    strong = strong.concat(extra.slice(0, want-1-strong.length));
+  }
+  if(strong.length>4) strong = strong.sort((a,b)=>b.n-a.n).slice(0, 4);
+  const starts = strong.map(mid).sort((a,b)=>a-b);
+  rows.forEach(r=>{ r.cells = cellsOf(r, H*1.2, starts); });
   const text = r=>r.ws.map(w=>w.t).join(" ");
   if(!starts.length) return rows.map(r=>({cols:[text(r)], text:text(r)}));
   const S = [Math.min(median(rows.map(r=>r.cells[0].x)), starts[0]-H), ...starts];
@@ -3116,6 +3141,51 @@ function guessDeCol(raw, n){
   return best;
 }
 const rolesFor = (n, de)=>Array.from({length:Math.max(1, n)}, (_,k)=>k<de ? "fw" : k===de ? "de" : "x");
+// Aufbau der Liste (pro Sprache): ffd = Wort | Formen | Deutsch, fd = Wort | Deutsch, auto = selbst herausfinden
+const curLay = ()=>SET["lay_"+lang] || (lang==="la" ? "ffd" : "auto");
+const LAY_COLS = {ffd:3, fd:2, auto:0};
+function rolesByLayout(lay, raw, n){
+  if(n<2) return rolesFor(n, 1);
+  if(lay==="fd") return rolesFor(n, 1);
+  if(lay==="ffd"){
+    // Deutsch ist die rechte Spalte (die letzte, die gut gefüllt ist), alles davor ist das Wort mit seinen Formen
+    const body = raw.filter(r=>r.cols.filter(x=>x && x.trim()).length>=2), rows = body.length>=3 ? body : raw;
+    // Spalten, die nach Deutsch aussehen und gut gefüllt sind; Notizen o. Ä. rechts davon fallen weg
+    const fill = k=>rows.filter(r=>(r.cols[k]||"").trim()).length;
+    const sc = k=>fill(k) ? rows.reduce((a,r)=>a+deScore(r.cols[k]||""), 0)/fill(k) : 0;
+    let best = 0; for(let k=1;k<n;k++) best = Math.max(best, sc(k));
+    const G = k=>fill(k) >= rows.length*.3 && sc(k) >= best*.4;
+    let r = n-1;
+    if(best < .15){ while(r>1 && fill(r) < rows.length*.3) r--; return rolesFor(n, r); }
+    while(r>1 && !G(r)) r--;
+    let l = r; while(l-1>=2 && G(l-1)) l--;         // Bedeutung über mehrere Spalten verteilt
+    return Array.from({length:n}, (_,k)=>k<l ? "fw" : k<=r ? "de" : "x");
+  }
+  return guessRoles(raw, n);
+}
+function renderLayout(){
+  const L = LANGS[lang], ab = lang==="la" ? "LA" : "EN", cur = curLay(), box = $("layout"); box.innerHTML = "";
+  [["ffd", [ab, ab, "DE"], L.name+", "+L.name+", Deutsch"], ["fd", [ab, "DE"], L.name+", Deutsch"], ["auto", null, "Automatisch"]].forEach(([k, cols, lab])=>{
+    const b = E("button", k===cur ? "on" : "");
+    if(cols) cols.forEach((c,i)=>{ if(i) b.appendChild(document.createTextNode("·")); b.appendChild(E("i", c==="DE" ? "lyd" : "lyf", c)); });
+    else b.appendChild(document.createTextNode("Automatisch"));
+    b.setAttribute("aria-label", "Spalten: "+lab); b.setAttribute("aria-pressed", k===cur ? "true" : "false");
+    b.onclick = ()=>setLay(k); box.appendChild(b);
+  });
+  $("layTxt").textContent = cur==="ffd" ? "Spalte 1 und 2: "+L.name+" (Wort und Formen) · Spalte 3: Deutsch"
+    : cur==="fd" ? "Spalte 1: "+L.name+" · Spalte 2: Deutsch · weitere Spalten werden weggelassen"
+    : "Die App findet selbst heraus, in welcher Spalte Deutsch steht.";
+}
+function setLay(k){
+  if(k===curLay()) return;
+  SET["lay_"+lang] = k; save("vok_set", SET);
+  try{ localStorage.removeItem("vok_ocrcols_"+lang); }catch(e){}
+  renderLayout(); sfx("tap");
+  if(RV.raw && RV.ncols>=2){
+    RV.roles = rolesByLayout(k, RV.raw, RV.ncols); RV.deCol = RV.roles.indexOf("de");
+    RV.rows = RV.base.concat(buildEntries(RV.raw, RV.roles, RV.swap)); renderReview(); saveDraft();
+  }
+}
 // Spalten links der Bedeutung gehören zum Wort – außer es sind Beispielsätze
 function guessRoles(raw, n){
   const de = guessDeCol(raw, n), roles = rolesFor(n, de);
@@ -3162,6 +3232,7 @@ async function runOCR(files){
   const st = $("ocrStatus"), L = LANGS[lang];
   ocrBusy = true; $("photoBtn").disabled = true;
   let worker = null, workerP = null, cur = 0, n = files.length, live = true;
+  const lay = curLay();
   const jobs = [];
   try{
     // Texterkennung lädt im Hintergrund, während die Fotos zugeschnitten werden
@@ -3190,13 +3261,13 @@ async function runOCR(files){
       const img = prepImage(jobs[cur].img, jobs[cur].quad);
       try{ $("scanImg").src = img.toDataURL("image/jpeg", .55); show("scan", true); }catch(e){}
       const r = await worker.recognize(img, {rotateAuto:true});
-      raw.push(...extractRows(r.data));
+      raw.push(...extractRows(r.data, LAY_COLS[lay]));
     }
     syncFromText();
     const ncols = Math.max(1, ...raw.map(r=>r.cols.length));
-    let roles = guessRoles(raw, ncols), fromMem = false;
+    let roles = rolesByLayout(lay, raw, ncols), fromMem = false;
     const mem = objOr(load("vok_ocrcols_"+lang, null));
-    if(ncols>=2 && mem.n===ncols && Array.isArray(mem.roles) && mem.roles.length===ncols && mem.roles.includes("fw") && mem.roles.includes("de")){ roles = mem.roles.slice(); fromMem = true; }
+    if(ncols>=2 && mem.lay===lay && mem.n===ncols && Array.isArray(mem.roles) && mem.roles.length===ncols && mem.roles.includes("fw") && mem.roles.includes("de")){ roles = mem.roles.slice(); fromMem = true; }
     RV.mode = "rows"; RV.base = RV.rows.slice(); RV.raw = raw; RV.ncols = ncols; RV.swap = false;
     RV.roles = roles; RV.deCol = roles.indexOf("de");
     RV.rows = RV.base.concat(buildEntries(raw, roles, false));
@@ -3206,7 +3277,7 @@ async function runOCR(files){
     $("rStatus").textContent = "";
     renderReview(); saveDraft();
     st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+"."
-      +(ncols>=2 ? (fromMem ? " Spalten wie beim letzten Mal zugeordnet." : " Prüfe oben, ob die Spalten stimmen.") : "")+" Dann auf „In Lektion speichern“ tippen.";
+      +(ncols>=2 ? (fromMem ? " Spalten wie beim letzten Mal zugeordnet." : lay==="auto" ? " Prüfe oben, ob die Spalten stimmen." : "") : "")+" Prüfe kurz alles und tippe dann auf „In Lektion speichern“.";
     $("review").scrollIntoView({block:"start", behavior: RM ? "auto" : "smooth"});
     stagger($("rrows"), true); sfx("ok");
   }catch(err){
@@ -3275,7 +3346,7 @@ function colSample(k){
   return v.length ? v.join(" · ") : "(fast leer)";
 }
 function renderRoles(){
-  if(!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols) RV.roles = rolesFor(RV.ncols, RV.deCol||1);
+  if(!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols) RV.roles = rolesByLayout(curLay(), RV.raw, RV.ncols);
   const box = $("rCols"), L = LANGS[lang]; box.innerHTML = "";
   for(let k=0;k<RV.ncols;k++){
     const role = RV.roles[k] || "x", row = E("div","rcol r-"+role), info = E("div","rcs");
@@ -3296,7 +3367,7 @@ function renderRoles(){
 function setRole(k, r){
   if(!RV.raw || RV.roles[k]===r) return;
   RV.roles[k] = r; RV.deCol = RV.roles.indexOf("de");
-  save("vok_ocrcols_"+lang, {n:RV.ncols, roles:RV.roles.slice()});
+  save("vok_ocrcols_"+lang, {n:RV.ncols, roles:RV.roles.slice(), lay:curLay()});
   RV.rows = RV.base.concat(buildEntries(RV.raw, RV.roles, RV.swap));
   renderReview(); saveDraft(); sfx("tap");
 }
@@ -3311,7 +3382,7 @@ function restoreDraft(){
   const ok = r=>r && typeof r.fw==="string" && typeof r.de==="string";
   RV = Object.assign(newRV(), d.rv); RV.rows = arr(RV.rows).filter(ok); RV.base = arr(RV.base).filter(ok);
   if(RV.raw && !Array.isArray(RV.raw)) RV.raw = null;
-  if(RV.raw && (!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols)) RV.roles = rolesFor(RV.ncols, RV.deCol||1);
+  if(RV.raw && (!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols)) RV.roles = rolesByLayout(curLay(), RV.raw, RV.ncols);
   if(d.name && !$("vname").value) $("vname").value = d.name;
   if(RV.mode==="text") $("rtext").value = d.text || "";
   if(RV.rows.length || (RV.mode==="text" && $("rtext").value.trim())){
