@@ -1,7 +1,7 @@
 // Offline-Unterstützung: Die App lädt immer zuerst die neueste Version aus dem Netz
 // und greift nur ohne Internet auf die gespeicherte Kopie zurück.
-const CACHE = "vokabeln-v2";
-const CORE = ["./latein-vokabeln.html", "./grammatik.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CACHE = "vokabeln-v3";
+const CORE = ["./latein-vokabeln.html", "./grammatik.js", "./saetze.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
