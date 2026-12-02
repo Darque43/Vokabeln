@@ -845,8 +845,9 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .cropstage{position:relative;flex:1;min-height:0;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
 #cropCv{position:absolute;display:block}
 .crophint b{color:#fff}
-.croptools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.croptools button{padding:8px 13px;border-radius:99px;background:#1d212b;color:#fff;border:1px solid #2e3443;font-size:.82rem;font-weight:600}
+.croprest{width:100%;margin-top:8px;padding:10px 8px;border-radius:14px;background:transparent;color:#d6dbe6;border:1px dashed #3a4152;font-weight:600;font-size:.84rem}
+.croptools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.croptools button{padding:8px 10px;border-radius:99px;background:#1d212b;color:#fff;border:1px solid #2e3443;font-size:.82rem;font-weight:600}
 #cropDone polygon{fill:rgba(46,204,113,.18);stroke:#2ecc71;stroke-width:2;stroke-dasharray:7 5}
 #cropDone text{fill:#fff;font:700 15px var(--disp);paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px}
 #cropSvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
@@ -1315,7 +1316,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 12</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 13</p>
     </div>
   </div>
 </section>
@@ -1338,6 +1339,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <button id="typeBtn">✎ Selbst eintippen</button>
     </div>
     <input type="file" id="photo" accept="image/*" multiple hidden>
+    <input type="file" id="photoMore" accept="image/*" multiple hidden>
     <p class="small" id="ocrStatus" aria-live="polite"></p>
     <p class="ocrwarn" id="ocrWarn" role="status" hidden></p>
     <div class="prog" id="ocrProg" hidden><i id="ocrBar"></i></div>
@@ -1423,7 +1425,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT">
   <div class="crophead"><b id="cropT">Rahmen um die Vokabeln ziehen</b><span id="cropN"></span></div>
   <p class="crophint">Zieh die 4 Punkte an die Ecken einer Vokabel-Liste – oder tippe gleich auf „Weiter“, dann sucht die App die Liste selbst. <b>Doppelseite?</b> Erst eine Liste einrahmen, dann „＋ Bereich“ und die nächste.</p>
-  <div class="croptools"><button id="cropRot" aria-label="Foto drehen">↻ Drehen</button><button id="cropFull">Ganzes Foto</button><button id="cropAdd">＋ Bereich</button></div>
+  <div class="croptools"><button id="cropRot" aria-label="Foto drehen">↻ Drehen</button><button id="cropFull">Ganzes Foto</button><button id="cropAdd">＋ Bereich</button><button id="cropMore" aria-label="Noch ein Foto hinzufügen">＋ Foto</button></div>
   <div class="cropstage" id="cropStage">
     <canvas id="cropCv" aria-label="Dein Foto"></canvas>
     <svg id="cropSvg" aria-hidden="true"><path id="cropMask"/><g id="cropDone"></g><polygon id="cropPoly"/></svg>
@@ -1434,6 +1436,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <canvas class="loupe" id="cropLoupe" width="240" height="240" hidden></canvas>
   </div>
   <div class="cropbar"><button id="cropCancel">Abbrechen</button><button class="primary" id="cropGo">Weiter ✓</button></div>
+  <button class="croprest" id="cropRest" hidden></button>
 </div>
 
 <div class="fscroll" id="fscroll" hidden aria-hidden="true"><div class="fthumb" id="fthumb"></div></div>
@@ -2367,7 +2370,7 @@ function applyLabels(){
   $("vhead").textContent = "Neue "+L.name+"-Lektion";
   $("llh").textContent = "Deine "+L.name+"-Lektionen";
   document.querySelectorAll(".ex").forEach(x=>x.textContent = L.ex);
-  $("ocrStatus").textContent = "Fotografiere die Vokabelliste einer Lektion (gerade von oben, hell und scharf) oder tippe die Vokabeln selbst ein. Fürs Foto brauchst du Internet, der Text wird auf deinem Gerät ausgelesen.";
+  $("ocrStatus").textContent = "Fotografiere die Vokabelliste einer Lektion (gerade von oben, hell und scharf) oder tippe die Vokabeln selbst ein. Mehrere Seiten? Wähl einfach mehrere Fotos auf einmal aus oder tippe beim Einrahmen auf „＋ Foto“. Schwer lesbar? Fotografiere die Seite zweimal – die App nimmt dann für jede Vokabel die besser gelesene Stelle. Fürs Foto brauchst du Internet, der Text wird auf deinem Gerät ausgelesen.";
 }
 
 /* ================= Test ================= */
@@ -3044,7 +3047,7 @@ function findGutter(src){
   }catch(e){ return null; }
 }
 // Foto laden und – falls das Handy beim Fotografieren flach lag und die Schrift deshalb quer steht – richtig herum drehen
-async function loadImg(file, probe){
+async function loadImg(file, probe, rots){
   const im = await new Promise((res, rej)=>{
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = ()=>res({img, url});
@@ -3057,12 +3060,17 @@ async function loadImg(file, probe){
   g.drawImage(im.img, 0, 0, c.width, c.height);
   URL.revokeObjectURL(im.url); im.img = null;
   im.rot = 0;
+  if(Array.isArray(rots)){     // schon einmal geöffnet: genauso drehen wie damals (spart die Prüfung)
+    rots.forEach(d=>{ const r = rotCanvas(c, d); freeCanvas(c); c = r; });
+    im.rots = rots.slice(); im.src = c; return im;
+  }
+  im.rots = [];
   try{
     // eindeutig → sofort entscheiden; knapp → die Texterkennung liest einen Ausschnitt in beiden Lagen und entscheidet
     const ratio = textAxisRatio(c), ex = await exifOrientation(file), deg = ex===6 ? 270 : 90;
     let vert = ratio > 1.8;
     if(!vert && ratio >= .9 && probe){ let v = null; try{ v = await probe(c, deg); }catch(e){} vert = v===null ? ratio > 1.15 : v; }
-    if(vert){ im.rot = deg; const r = rotCanvas(c, deg); freeCanvas(c); c = r; }
+    if(vert){ im.rot = deg; im.rots = [deg]; const r = rotCanvas(c, deg); freeCanvas(c); c = r; }
   }catch(e){}
   im.src = c;
   return im;
@@ -3154,7 +3162,12 @@ function cropDialog(im, i, n){
 function cropReset(){
   const W = CROP.img.width, H = CROP.img.height;
   Object.assign(CROP, {W, H, pts:[[0,0],[W,0],[W,H],[0,H]]});
+  cropTitle();
+}
+function cropTitle(){
   $("cropN").textContent = [CROP.n>1 ? "Foto "+(CROP.i+1)+" von "+CROP.n : "", CROP.done.length ? "Bereich "+(CROP.done.length+1) : ""].filter(Boolean).join(" · ");
+  const rest = CROP.n-CROP.i-1, b = $("cropRest");
+  b.hidden = rest<1; b.textContent = rest===1 ? "Weiter ✓ – das letzte Foto ohne Rahmen lesen" : "Weiter ✓ – die übrigen "+rest+" Fotos ohne Rahmen lesen";
 }
 function cropClose(val){
   if(!CROP) return;
@@ -3216,15 +3229,28 @@ document.querySelectorAll("#cropStage .ch").forEach((h,i)=>{
 });
 $("cropFull").onclick = ()=>{ if(!CROP) return; CROP.pts = [[0,0],[CROP.W,0],[CROP.W,CROP.H],[0,CROP.H]]; cropDraw(); sfx("tap"); };
 $("cropCancel").onclick = ()=>cropClose(null);
-$("cropGo").onclick = ()=>{
+function cropFinish(rest){
   if(!CROP) return;
   const q = CROP.pts.map(p=>p.slice()), all = CROP.done.slice();
   if(!all.length || !isFullQuad(q, CROP.W, CROP.H)) all.push(q);
+  if(rest) all.rest = true;     // die übrigen Fotos ohne Rahmen: die App sucht die Liste selbst
   sfx("tap"); cropClose(all);
+}
+$("cropGo").onclick = ()=>cropFinish(false);
+$("cropRest").onclick = ()=>cropFinish(true);
+// Fotos des laufenden Imports – im Rahmen-Fenster kommen per „＋ Foto“ weitere dazu (z. B. direkt mit der Kamera)
+let OCR_FILES = null;
+$("cropMore").onclick = ()=>{ if(CROP && OCR_FILES) $("photoMore").click(); };
+$("photoMore").onchange = e=>{
+  const f = [...e.target.files]; e.target.value = "";
+  if(!f.length || !OCR_FILES) return;
+  OCR_FILES.push(...f);
+  if(CROP){ CROP.n = OCR_FILES.length; cropTitle(); }
+  toast("📷", f.length===1 ? "Foto dazugenommen" : f.length+" Fotos dazugenommen", "Jetzt sind es "+OCR_FILES.length+" Fotos – sie kommen nach diesem dran.");
 };
 $("cropRot").onclick = ()=>{
   if(!CROP) return;
-  const old = CROP.img; CROP.img = rotCanvas(old, 90); freeCanvas(old); CROP.im.src = CROP.img; CROP.done = [];
+  const old = CROP.img; CROP.img = rotCanvas(old, 90); freeCanvas(old); CROP.im.src = CROP.img; CROP.im.rots = arr(CROP.im.rots).concat(90); CROP.done = [];
   cropReset(); cropLayout(); sfx("tap");
 };
 $("cropAdd").onclick = ()=>{
@@ -4285,15 +4311,95 @@ function buildEntries(raw, roles, swap){
     const all = (fw+" "+de).trim(), prev = out[out.length-1];
     if(!/\p{L}{2}/u.test(all) || (HEAD_RE.test(all) && (!de || /^[\d\s.,:-]*$/.test(de)))) return;   // Überschrift (aber z. B. „lesson = die Stunde“ bleibt)
     if(all.split(/\s+/).length>(r.band ? 26 : 16)) return;                                       // Fließtext (z. B. ein Lesestück)
-    if(r.band){ out.push({fw, de, cont:false, fc:fcm, si:r.si, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined}); return; }   // Trennlinien: jede Zeile ist genau eine Vokabel
+    if(r.band){ out.push({fw, de, cont:false, fc:fcm, si:r.si, pic:r.pic, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined}); return; }   // Trennlinien: jede Zeile ist genau eine Vokabel
     if(!fw && de){ if(prev){ prev.de = prev.de ? prev.de+", "+de : de; if(r.si) prev.si = arr(prev.si).concat(r.si); } return; }                 // Bedeutung geht in der nächsten Zeile weiter
     const sameStem = prev && nFw(fw).slice(0,3).length===3 && nFw(fw).slice(0,3)===nFw(parseFw(prev.fw).head).slice(0,3);
     if(fw && !de && prev && (prev.cont || /^[-–,]/.test(fw0) || GENDER_RE.test(fw) || sameStem)){ prev.fw = joinParts([prev.fw, fw]); prev.cont = cont; if(r.si) prev.si = arr(prev.si).concat(r.si); if(prev.fc) fcm.forEach((v,k)=>prev.fc.set(k, Math.min(v, prev.fc.has(k) ? prev.fc.get(k) : 100))); return; } // Formen gehen weiter
-    if(fw) out.push({fw, de, cont, fc:fcm, si:r.si, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined});
+    if(fw) out.push({fw, de, cont, fc:fcm, si:r.si, pic:r.pic, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined});
   });
   out.forEach(e=>{ const fc = swap ? null : e.fc; delete e.fc; delete e.cont; if(!e.check) delete e.check; if(!e.si) delete e.si; if(swap){ const t = e.fw; e.fw = e.de; e.de = t; if(e.check) e.check = e.check.replace(/[fd]/g, c=>c==="f" ? "d" : "f"); } e.fw = cleanFw(e.fw); e.de = deClean(fixUml(cleanPart(e.de)));
-    if(lang==="la" && e.fw){ const r = laFixFw(e.fw, fc); e.fw = r.fw; if(r.unsure && window.OCR_LAMARK!==false && !/f/.test(e.check||"")) e.check = (e.check||"")+"f"; } });
-  return out.filter(e=>e.fw || e.de);
+    if(lang==="la" && e.fw){ const r = laFixFw(e.fw, fc); e.fw = r.fw; if(r.unsure && window.OCR_LAMARK!==false && !/f/.test(e.check||"")) e.check = (e.check||"")+"f"; }
+    if(lang==="la" && LA && window.OCR_LEAD!==false){     // Störfetzen vor dem Wort („Ecc redīre, redeō“): kein Latein, dahinter ein echtes Wort
+      const m = e.fw.match(/^(\p{Lu}\p{Ll}{1,3})\s+(?=(\p{Ll}{3,})[\s,])/u);
+      if(m && laKnown(m[1])===false && laKnown(m[2])===true) e.fw = e.fw.slice(m[0].length);
+    } });
+  return mergeDupes(out.filter(e=>e.fw || e.de));
+}
+// Dieselbe Vokabel auf mehreren Fotos (Seite zweimal fotografiert, Fotos überlappen): nur einmal behalten und
+// je Feld die besser gelesene Fassung nehmen – Wörter im Wörterbuch, keine Störzeichen, vollständig, sicher gelesen.
+// Knappe Fälle entscheidet das Foto, das insgesamt besser lesbar war; sind sich die Fotos uneinig, wird das Feld gelb.
+let MERGED = 0;
+const ABBR_RE = /^(adv|präp|prap|akk|subj|gen|dat|abl|nom|vok|subst|konj|part|perf|inf|adj|pron|interj|pl|sg|etw|jmd|jdn|jdm|bzw|usw)$/i;
+const DE_SHORT = /^(zu|ob|im|in|an|am|um|es|er|du|ab|so|da|wo|je|ja)$/i, LA_ART = /^(der|die|das|den|dem|des|und)$/i;
+function fieldScore(e, f){
+  const t = String(e[f]||"").trim(); if(!t || t==="???") return -99;
+  const la = f==="fw" && lang==="la", T = t.split(/[\s,;:()\/…]+/).filter(Boolean), C = T.map(w=>w.replace(/[^\p{L}]/gu, ""));
+  const verb = la && /(re|ri)$/.test(laNorm(C[0]||""));
+  let s = (e.check||"").includes(f==="fw" ? "f" : "d") ? -1 : 0;
+  T.forEach((w, i)=>{
+    const c = C[i];
+    if(/\d/.test(w) && /\p{L}/u.test(w)){ s -= 2; return; }                 // Störzeichen („c9Ö307“, „5X“)
+    if(!c) return;
+    if(ABBR_RE.test(c)){ s += .6; return; }                                  // „Adv.“, „Präp.“, „Pl.“ gehören dazu
+    if(la && /^[mfn]$/.test(c)){                                             // Geschlecht nur hinter einem Wort („lēgātī m“) oder als „m. Abl.“
+      const nx = C[i+1]||"", pv = C[i-1]||"";
+      s += ABBR_RE.test(nx) || (!verb && (/^[mfn]$/.test(pv) || (pv.length>=3 && !ABBR_RE.test(pv) && laKnown(pv)===true))) ? .6 : -.5; return;
+    }
+    if(c.length<3){ s += (la ? laKnown(c)===true && !/^\p{Lu}$/u.test(c) : f==="de" && DE_SHORT.test(c)) ? .2 : -.5; return; }   // „E, im Fragesatz“ statt „ne …“
+    if(la && LA_ART.test(c)){ s -= 1; return; }                              // deutscher Artikel in der Lateinspalte
+    const k = f==="de" ? (DE ? deKnown(c) : null) : (la ? laKnown(c) : null);
+    if(k===true) s += c.length>=4 ? 1 : .3; else if(k===false) s -= 1.5;
+  });
+  return s + Math.min(.5, (t.match(/\p{L}/gu)||[]).length*.01) + Math.min(.2, (t.match(/[āēīōūȳ]/g)||[]).length*.02) + Math.min(.15, (t.match(/,/g)||[]).length*.03);
+}
+function mergeDupes(list){
+  MERGED = 0;
+  const pics = new Set(list.map(e=>e.pic));
+  if(pics.size<2 || pics.has(undefined) || window.OCR_DEDUPE===false){ list.forEach(e=>{ delete e.pic; }); return list; }
+  const toks = s=>nFw(s).split(" ").filter(Boolean).map(t=>lang==="la" ? laNorm(t) : t);
+  const nrm = s=>nFw(s).slice(0, 60);
+  const sim = (a, b)=>{ a = nrm(a); b = nrm(b); const m = Math.max(a.length, b.length); return m ? 1-wlev(a, b, m)/m : 1; };
+  const same = (x, y)=>{
+    const fs = sim(x.e.fw, y.e.fw), dx = String(x.e.de||"").trim(), dy = String(y.e.de||"").trim(), nx = nrm(dx), ny = nrm(dy);
+    const ds = dx && dy ? (nx.startsWith(ny) || ny.startsWith(nx) ? 1 : sim(dx, dy)) : -1;     // eine Bedeutung nur abgeschnitten → gleich
+    if(x.k && x.k===y.k) return x.k.length>=3 ? !(ds>=0 && ds<.35 && fs<.5) : (fs>=.5 || ds>=.5);          // gleiches Wort vorne
+    if(x.k.length>=5 && y.k.length>=5 && wlev(x.k, y.k, 1)<=1) return fs>=.75 && (ds<0 || ds>=.6);       // vorne leicht verlesen
+    if([x.k, x.k2].some(k=>k.length>=3 && (k===y.k || k===y.k2)) && fs>=.6 && (ds<0 || ds>=.5)) return true;   // Störfetzen davor („Ecc redīre …“)
+    return ds>=.8 && Math.min(dx.length, dy.length)>=8 && (!x.k || !y.k || [...x.t].some(t=>y.t.has(t)) || fs>=.4);   // gleiche Bedeutung
+  };
+  const groups = [];
+  list.forEach(e=>{
+    const t = toks(e.fw), x = {e, k:t[0]||"", k2:t[1]||"", t:new Set(t.filter(w=>w.length>=3))};
+    const g = groups.find(g=>!g.pics.has(e.pic) && same(g.m[0], x));
+    if(g){ g.m.push(x); g.pics.add(e.pic); } else groups.push({m:[x], pics:new Set([e.pic])});
+  });
+  // Welches Foto liest besser? Zählt, wie oft seine Fassung klar gewinnt
+  const W = new Map(), T = new Map(), inc = (M, p)=>M.set(p, (M.get(p)||0)+1);
+  groups.forEach(g=>{ for(let i=0; i<g.m.length; i++) for(let j=i+1; j<g.m.length; j++) ["fw", "de"].forEach(f=>{
+    const a = g.m[i].e, b = g.m[j].e, sa = fieldScore(a, f), sb = fieldScore(b, f);
+    if((sa<=-99 && sb<=-99) || Math.abs(sa-sb)<1.5 || nrm(a[f])===nrm(b[f])) return;
+    inc(W, sa>sb ? a.pic : b.pic); inc(T, a.pic); inc(T, b.pic);
+  }); });
+  const prior = p=>((W.get(p)||0)+1)/((T.get(p)||0)+2);
+  const out = groups.map(g=>{
+    const base = g.m[0].e;
+    if(g.m.length>1){
+      const pick = (f, fl)=>{
+        const sc = g.m.map(x=>{ const s = fieldScore(x.e, f); return {e:x.e, s:s>-99 ? s+1.5*(prior(x.e.pic)-.5) : s}; }).sort((a, b)=>b.s-a.s);
+        const best = sc[0], nx = sc.find(y=>y.s>-99 && nrm(y.e[f])!==nrm(best.e[f]));
+        return {v:best.e[f], unsure:(best.s>-99 && nx && best.s-nx.s<.6) || (best.e.check||"").includes(fl)};
+      };
+      const F = pick("fw", "f"), D = pick("de", "d");
+      if(window.OCR_MERGEDBG) window.OCR_MERGEDBG.push(g.m.map(x=>x.e.pic+":"+x.e.fw+" = "+x.e.de+" ["+(x.e.check||"")+"] "+fieldScore(x.e,"fw").toFixed(2)+"/"+fieldScore(x.e,"de").toFixed(2)).concat("=> "+F.v+" = "+D.v+(F.unsure?" ?f":"")+(D.unsure?" ?d":"")));
+      base.fw = F.v; base.de = D.v;
+      const ch = (F.unsure ? "f" : "")+(D.unsure ? "d" : ""); if(ch) base.check = ch; else delete base.check;
+      const si = [].concat(...g.m.map(x=>arr(x.e.si))); if(si.length) base.si = si;
+      MERGED += g.m.length-1;
+    }
+    delete base.pic; return base;
+  });
+  if(window.OCR_MERGEDBG) window.OCR_MERGEDBG.push(["PRIOR "+[...pics].map(p=>p+":"+prior(p).toFixed(2)).join(" ")]);
+  return out;
 }
 // Schrifthöhe (Median der Wörter) im tatsächlich gelesenen Bild – hochskalierte Fotos zählen mit ihrer echten Größe
 function textHeight(data, up){
@@ -4307,7 +4413,7 @@ function ocrAdvice(qs, bad){
   if(qs.filter(q=>q.h && q.h<OCR_SMALL).length*2 >= qs.length)
     return "⚠️ Die Schrift ist auf dem Foto sehr klein – dabei passieren leicht Lesefehler. Geh näher ran oder fotografiere jede Seite einzeln, so dass die Vokabeln das Bild füllen.";
   if(qs.filter(q=>q.rq<OCR_POOR).length*2 >= qs.length || bad >= OCR_BAD)
-    return "⚠️ Viele Stellen waren schwer zu lesen – das Foto ist wohl etwas unscharf, blass oder zu klein. Halte das Handy ruhig, tippe zum Scharfstellen auf die Schrift, sorge für helles Licht ohne Spiegelung und geh nah genug ran.";
+    return "⚠️ Viele Stellen waren schwer zu lesen – das Foto ist wohl etwas unscharf, blass oder zu klein. Halte das Handy ruhig, tippe zum Scharfstellen auf die Schrift, sorge für helles Licht ohne Spiegelung und geh nah genug ran. Oder mach ein zweites Foto derselben Seite und wähl beide zusammen aus – die App nimmt dann für jede Vokabel die besser gelesene Stelle.";
   return "";
 }
 // Schwellen aus Testfotos: Schrift unter ~10 px (echte Größe) liest Tesseract schlecht; ab ~30 % gelb/rot war das Foto meist unscharf oder zu klein
@@ -4324,6 +4430,7 @@ async function runOCR(files){
   let worker = null, workerP = null, cur = 0, n = files.length, live = true, probing = false;
   const lay = curLay();
   const jobs = [], QS = [];
+  OCR_FILES = files;
   show("ocrWarn", false);
   try{
     // Texterkennung lädt im Hintergrund, während die Fotos zugeschnitten werden
@@ -4337,10 +4444,8 @@ async function runOCR(files){
     loadDe(); if(lang==="la") loadLa();     // Wörterbücher laden parallel (einmalig ~0,4 + 0,2 MB)
     workerP = workerP.then(async w=>{ if(window.OCR_PSM) await w.setParameters({tessedit_pageseg_mode:String(window.OCR_PSM)}); return w; });
     workerP.catch(()=>{});
-    for(let i=0;i<files.length;i++){
-      st.textContent = "Wähle den Bereich mit den Vokabeln aus …";
-      const im = await loadImg(files[i], async (c, deg)=>{
-        // Liegt das Foto quer? Mittleren Ausschnitt einmal so und einmal gedreht lesen – mehr sauber gelesene Wörter gewinnt
+    // Liegt das Foto quer? Mittleren Ausschnitt einmal so und einmal gedreht lesen – mehr sauber gelesene Wörter gewinnt
+    const probe = async (c, deg)=>{
         st.textContent = "Prüfe, wie herum das Foto liegt …"; probing = true;
         let a = null, b = null;
         try{
@@ -4354,16 +4459,33 @@ async function runOCR(files){
           const s0 = await good(a);
           return Math.max(s0, s1) < 15 ? null : s1 > s0;
         } finally { probing = false; freeCanvas(a); freeCanvas(b); }
-      });
+    };
+    // ganzes Foto einer Doppelseite: beide Seiten getrennt lesen
+    const split = (src, q, fi)=>{
+      const W = src.width, H = src.height, gx = isFullQuad(q, W, H) ? findGutter(src) : null;
+      if(!gx) return [{src, quad:q, fi}];
+      const xs = gx*W; return [{src, quad:[[0,0],[xs,0],[xs,H],[0,H]], auto:true, fi}, {src, quad:[[xs,0],[W,0],[W,H],[xs,H]], auto:true, fi}];
+    };
+    let restFrom = -1;
+    for(let i=0;i<files.length;i++){
+      if(restFrom>=0){ jobs.push({file:files[i], fi:i, lazy:true}); continue; }     // „die übrigen ohne Rahmen“: erst beim Lesen öffnen
+      st.textContent = "Wähle den Bereich mit den Vokabeln aus …";
+      const im = await loadImg(files[i], probe);
       const quads = await cropDialog(im, i, files.length);
-      if(!quads){ freeCanvas(im.src); st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto wählen."; return; }
-      quads.forEach(q=>{
-        // ganzes Foto einer Doppelseite: beide Seiten getrennt lesen
-        const W = im.src.width, H = im.src.height, gx = isFullQuad(q, W, H) ? findGutter(im.src) : null;
-        if(gx){ const xs = gx*W; jobs.push({src:im.src, quad:[[0,0],[xs,0],[xs,H],[0,H]], auto:true}, {src:im.src, quad:[[xs,0],[W,0],[W,H],[xs,H]], auto:true}); }
-        else jobs.push({src:im.src, quad:q});
-      });
+      if(!quads){ freeCanvas(im.src); jobs.forEach(j=>j.src && freeCanvas(j.src)); st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto wählen."; return; }
+      const mine = [].concat(...quads.map(q=>split(im.src, q, i)));
+      // mehrere Fotos: nicht alle gleichzeitig im Speicher halten (iPhone) – beim Lesen wird das Foto noch einmal geöffnet
+      if(files.length>1){ mine.forEach(j=>{ j.src = null; j.file = files[i]; j.rots = im.rots; }); freeCanvas(im.src); }
+      jobs.push(...mine);
+      if(quads.rest) restFrom = i+1;
     }
+    const loadJob = async c=>{
+      const J = jobs[c];
+      st.textContent = "Öffne Foto "+(J.fi+1)+" von "+files.length+" …";
+      const im = await loadImg(J.file, J.lazy ? probe : null, J.lazy ? null : J.rots);
+      if(J.lazy){ const W = im.src.width, H = im.src.height; jobs.splice(c, 1, ...split(im.src, [[0,0],[W,0],[W,H],[0,H]], J.fi)); n = jobs.length; }
+      else jobs.forEach(j=>{ if(j.file===J.file && !j.src) j.src = im.src; });
+    };
     n = jobs.length;
     show("ocrProg", true); $("ocrBar").style.width = "2%";
     st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
@@ -4372,6 +4494,7 @@ async function runOCR(files){
     for(cur=0; cur<n; cur++){
       st.textContent = "Bereite Foto "+(cur+1)+" von "+n+" vor …";
       await new Promise(r=>setTimeout(r, 30));
+      if(!jobs[cur].src) await loadJob(cur);
       let img = prepImage(jobs[cur].src, jobs[cur].quad);
       const tq = jobs[cur].auto ? autoTable(img) : null; if(tq){ const i0 = img; img = prepImage(i0, tq); img.up = (img.up||1)*(i0.up||1); freeCanvas(i0); }     // kein Rahmen gezogen, aber Tabelle mit Trennlinien gefunden → genau die ausschneiden
       try{ $("scanImg").src = img.toDataURL("image/jpeg", .55); show("scan", true); }catch(e){}
@@ -4408,7 +4531,9 @@ async function runOCR(files){
         try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){}
       }
       if(window.OCR_SNIPS!==false) addSnips(rows, img);
-      raw.push(...(lay==="ffd" ? canonCols(rows, lay) : rows));
+      const rr = lay==="ffd" ? canonCols(rows, lay) : rows;
+      rr.forEach(r=>{ r.pic = jobs[cur].fi; });     // von welchem Foto (gleiche Vokabel auf zwei Fotos → zusammenführen)
+      raw.push(...rr);
       freeCanvas(img);
       if(!jobs.slice(cur+1).some(j=>j.src===jobs[cur].src)) freeCanvas(jobs[cur].src);     // Foto fertig gelesen → Speicher frei
     }
@@ -4433,14 +4558,15 @@ async function runOCR(files){
     if(window.OCR_QDBG) window.OCR_QDBG.push({neu, miss, chk});
     $("rStatus").textContent = "";
     renderReview(); saveDraft();
-    st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+"."+(chk ? " "+chk+" gelb markierte bitte kurz prüfen." : "")
+    const nf = new Set(jobs.map(j=>j.fi)).size;
+    st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(nf>1 ? " (aus "+nf+" Fotos"+(MERGED ? "; "+MERGED+" doppelt fotografierte zusammengeführt" : "")+")" : "")+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+"."+(chk ? " "+chk+" gelb markierte bitte kurz prüfen." : "")
       +(ncols>=2 ? (fromMem ? " Spalten wie beim letzten Mal zugeordnet." : lay==="auto" ? " Prüfe oben, ob die Spalten stimmen." : "") : "")+" Prüfe kurz alles und tippe dann auf „In Lektion speichern“.";
     $("review").scrollIntoView({block:"start", behavior: RM ? "auto" : "smooth"});
     stagger($("rrows"), true); sfx("ok");
   }catch(err){
     st.textContent = "Das Foto konnte nicht gelesen werden: "+((err && err.message) || err)+" "+OCR_TIP;
   }finally{
-    live = false;
+    live = false; OCR_FILES = null;
     if(CROP) cropClose(null);
     if(worker) worker.terminate().catch(()=>{});
     else if(workerP) workerP.then(w=>w && w.terminate()).catch(()=>{});
