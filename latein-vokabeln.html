@@ -134,6 +134,7 @@ details[open] summary::before{transform:rotate(90deg)}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;min-width:0}
 .tile b{display:block;font:600 1.35rem/1.25 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile span{display:block;font-size:.74rem;color:var(--mute);line-height:1.3}
+.ocrwarn{margin:4px 0 12px;padding:9px 12px;border-radius:12px;border:1px solid #e0a800;background:rgba(255,210,63,.16);color:var(--ink);font-size:.86rem;line-height:1.4}
 .prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 16px}
 .prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .3s}
 
@@ -345,6 +346,12 @@ input[type=search]:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3
 .rrow.three textarea{padding:9px 8px;font-size:.88rem}
 .rrow.three{align-items:start}
 .rrow.three .rdel{margin-top:5px}
+.rbtns{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rcam{width:24px;height:24px;padding:0;border-radius:8px;font-size:.8rem;line-height:1;background:transparent;border:1px solid var(--line, rgba(127,127,127,.3));opacity:.75}
+.rcam.on{opacity:1;background:var(--soft, rgba(127,127,127,.15))}
+.rsnip{grid-column:1/-1;display:none;border-radius:9px;background:#fff;border:1px solid rgba(127,127,127,.25);overflow:hidden}
+.rrow.snipon .rsnip{display:block}
+.rsnip img{display:block;max-width:100%;height:auto}
 .rrow{margin-bottom:6px}
 .rrow input[type=text]{padding:10px 11px;font-size:.95rem;border-radius:11px;min-width:0}
 .rrow.miss .rde{border-color:var(--bad);background:var(--badbg)}
@@ -1308,7 +1315,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 9</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 11</p>
     </div>
   </div>
 </section>
@@ -1332,6 +1339,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     </div>
     <input type="file" id="photo" accept="image/*" multiple hidden>
     <p class="small" id="ocrStatus" aria-live="polite"></p>
+    <p class="ocrwarn" id="ocrWarn" role="status" hidden></p>
     <div class="prog" id="ocrProg" hidden><i id="ocrBar"></i></div>
     <div class="scan" id="scan" hidden><img id="scanImg" alt=""><i></i></div>
     <div id="review" hidden>
@@ -3043,7 +3051,7 @@ async function loadImg(file, probe){
     img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("Das Bild konnte nicht geöffnet werden. Versuche ein JPG- oder PNG-Foto.")); };
     img.src = url;
   });
-  const w0 = im.img.naturalWidth, h0 = im.img.naturalHeight, sc = Math.min(1, 2600/Math.max(w0, h0));
+  const w0 = im.img.naturalWidth, h0 = im.img.naturalHeight, sc = Math.min(1, (window.OCR_MAXPX||2600)/Math.max(w0, h0));
   let c = document.createElement("canvas"); c.width = Math.max(2, Math.round(w0*sc)); c.height = Math.max(2, Math.round(h0*sc));
   const g = ctx2d(c); g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(im.img, 0, 0, c.width, c.height);
@@ -3063,7 +3071,7 @@ const OCR_MIN = window.OCR_MIN || 2000;   // Mindestgröße (lange Seite) eines 
 const isFullQuad = (q, W, H)=>!q || q.every(([x,y],i)=>Math.abs(x-[0,W,W,0][i])<2 && Math.abs(y-[0,0,H,H][i])<2);
 // Vierecks-Ausschnitt eines schräg fotografierten Blatts gerade rücken (Perspektive entzerren) – in Graustufen
 function warpImage(img, q){
-  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, s0 = Math.min(1, 3200/Math.max(w0, h0));
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, s0 = Math.min(1, Math.max(3200, window.OCR_MAXPX||0)/Math.max(w0, h0));
   const sw = Math.max(2, Math.round(w0*s0)), sh = Math.max(2, Math.round(h0*s0));
   let sd;
   if(img.tagName==="CANVAS" && s0===1) sd = ctx2d(img, true).getImageData(0, 0, sw, sh).data;     // Fläche direkt lesen, keine Kopie
@@ -3077,7 +3085,7 @@ function warpImage(img, q){
   for(let i=0, j=0; i<sd.length; i+=4, j++) gray[j] = (sd[i]*299+sd[i+1]*587+sd[i+2]*114)/1000;
   const P = q.map(([x,y])=>[x*s0, y*s0]), dist = (a,b)=>Math.hypot(a[0]-b[0], a[1]-b[1]);
   let W = Math.max(dist(P[0],P[1]), dist(P[3],P[2])), H = Math.max(dist(P[0],P[3]), dist(P[1],P[2]));
-  const long = Math.max(W, H), k = long>2600 ? 2600/long : long<OCR_MIN ? Math.min(2.2, OCR_MIN/long) : 1;
+  const MX = window.OCR_MAXPX||2600, long = Math.max(W, H), k = long>MX ? MX/long : long<OCR_MIN ? Math.min(2.2, OCR_MIN/long) : 1;
   W = Math.max(8, Math.round(W*k)); H = Math.max(8, Math.round(H*k));
   // Abbildung Einheitsquadrat → Viereck (Heckbert)
   const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = P;
@@ -3104,6 +3112,7 @@ function warpImage(img, q){
   }
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   ctx2d(cv, true).putImageData(out, 0, 0);
+  cv.up = k;
   return cv;
 }
 // Foto auf eine gute Größe bringen (riesige Handyfotos verkleinern, winzige vergrößern), ggf. zuschneiden, dann Kontrast verbessern
@@ -3112,11 +3121,12 @@ function prepImage(img, quad){
   let c;
   if(!isFullQuad(quad, w0, h0)) c = warpImage(img, quad);
   else {
-    const long = Math.max(w0, h0), sc = long>2600 ? 2600/long : long<1200 ? 1200/long : 1;
+    const MX = window.OCR_MAXPX||2600, long = Math.max(w0, h0), sc = long>MX ? MX/long : long<1200 ? 1200/long : 1;
     c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0*sc)); c.height = Math.max(1, Math.round(h0*sc));
     const g0 = ctx2d(c, true); g0.imageSmoothingQuality = "high";
     g0.fillStyle = "#fff"; g0.fillRect(0, 0, c.width, c.height);
     g0.drawImage(img, 0, 0, c.width, c.height);
+    c.up = sc;
   }
   const g = ctx2d(c, true);
   // Graustufen + Kontrast strecken (hellstes Papier → weiß, dunkelste Schrift → schwarz)
@@ -3337,6 +3347,7 @@ function deKnown(core){
 }
 // Verwechslungen beim Lesen sind „billiger“ (f/t, ä/ö, l/i …) – so wird „begreiten“ zu „begreifen“, nicht zu „begleiten“
 const OCR_SWAP = new Set(["aä","äa","oö","öo","uü","üu","äö","öä","ft","tf","li","il","ce","ec","hb","bh","nu","un","qg","gq","ao","oa","ae","ea","rt","tr","ie","ei","sz","zs","hk","kh","mh","hm","vy","yv","ts","st","ür","rü"]);
+const OCR_SWAP2 = new Set(["nh","hn","ob","bo","se","es","da","ad","do","od","ce","ec","eo","oe","ri","ir","fl","lf","tl","lt","ja","aj"]);   // bei blasser Schrift („nerausqshen“, „selost“)
 const LEV_A = new Float32Array(64), LEV_B = new Float32Array(64);
 function wlev(a, b, max){
   const m = a.length, n = b.length;
@@ -3346,7 +3357,7 @@ function wlev(a, b, max){
   for(let i=1; i<=m; i++){
     cur[0] = i; let low = i; const ca = a[i-1];
     for(let j=1; j<=n; j++){
-      const cb = b[j-1], sub = ca===cb ? 0 : OCR_SWAP.has(ca+cb) ? .4 : 1;
+      const cb = b[j-1], sub = ca===cb ? 0 : OCR_SWAP.has(ca+cb) ? .4 : OCR_SWAP2.has(ca+cb) ? .6 : 1;
       let v = prev[j-1]+sub; if(prev[j]+1 < v) v = prev[j]+1; if(cur[j-1]+1 < v) v = cur[j-1]+1;
       cur[j] = v; if(v < low) low = v;
     }
@@ -3587,11 +3598,27 @@ function dropFragments(toks, confs, la){
 // Umlaut-Punkte werden oft als Akzent gelesen
 const fixUml = t=>t.replace(/[óò]/g,"ö").replace(/[ÓÒ]/g,"Ö").replace(/[áà]/g,"ä").replace(/[ÁÀ]/g,"Ä").replace(/[úù]/g,"ü").replace(/[ÚÙ]/g,"Ü");
 // doppelt gelesene Wörter in der Bedeutung („die die Macht, die Mittel, Mittel“ → „die Macht, die Mittel“), Störrest am Ende („wegen, für Ae“)
+const deArt = (noun, prev)=>{          // Artikel raten, wenn nur „de“ gelesen wurde: wie beim Wort davor mit gleicher Endung, sonst nach typischen Endungen
+  const pm = String(prev||"").match(/^(der|die|das)\s+\p{L}*?(\p{L}{2})$/iu);
+  if(pm && noun.slice(-2).toLowerCase()===pm[2].toLowerCase()) return pm[1].toLowerCase();
+  if(/(ung|heit|keit|schaft|ion|tät|ei|ie|ik|ur|enz|anz|in)$/.test(noun)) return "die";
+  if(/(chen|lein|um|ment|tum)$/.test(noun)) return "das";
+  if(/(ling|ismus|or)$/.test(noun)) return "der";
+  return null;
+};
 function deClean(t){
   if(!t) return t;
   let s = t.replace(/(^|[\s(])(\p{L}{2,})(?:\s+\2)+(?=$|[\s,;.)])/giu, "$1$2");
+  s = s.replace(/(^|[\s,;])[(\[{VWCIl1|]?\s?[ae][rt],\s*sie,\s*e[sxz]\)?(?=\s|,|$)/u, "$1(er, sie, es)");          // „Ver, sie, ex) selbst“
+  const cp = s.indexOf(")"), op = s.indexOf("(");
+  if(cp>0 && (op<0 || op>cp) && DE){                                                                 // „)“ ohne „(“: die Klammer wurde als V, C, I … gelesen
+    const m = s.slice(0, cp).match(/(^|[\s,;])[VWCIl1|\[{](\p{Ll}{2,})(?=[^()]*$)/u);
+    if(m && deKnown(m[2])) s = s.slice(0, m.index)+m[1]+"("+m[2]+s.slice(m.index+m[0].length);
+  }
   const out = [];
   s.split(/\s*,\s*/).forEach(x=>{
+    const am = x.match(/^(de|di|dle|dic|dee|cie|clie)\s+(\p{Lu}\p{Ll}{2,})/u);                   // „der Gesandte, de Bevollmächtigte“
+    if(am){ const a = deArt(am[2], out[out.length-1]); if(a) x = a+x.slice(am[1].length); }
     const k = x.toLowerCase().replace(/[^\p{L}\s]/gu, "").trim(), p = out.length ? out[out.length-1].toLowerCase().replace(/[^\p{L}\s]/gu, "").trim() : "";
     const n = k.replace(/\s/g, "").length;
     if(n>=5 && k===p || n>=3 && p.endsWith(" "+k)) return;      // („bald, bald“ bleibt)
@@ -3713,11 +3740,11 @@ function bandRows(all, nc, H, cv, rules){
     // die Vokabel ist die unterste Zeile der ersten Spalte, alles deutlich darüber wird weggelassen
     if(b===0 && lines[0].length>=2){ const ly = lines[0][lines[0].length-1].y; lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y>ly-H*.7); }); }
     else if(b===0 && lines[0].length===1 && HEAD_RE.test(lines[0][0].t) && lines.slice(1).some(ls=>ls.some(l=>l.y>lines[0][0].y+H*.7))){ const hy = lines[0][0].y; lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y>hy+H*.7); }); }
-    return {lines:lines.map(ls=>ls.map(l=>l.t)), conf:lines.map(ls=>ls.map(l=>l.c)), ly:lines.map(ls=>ls.map(l=>l.y)), n0:lines[0].length};
+    return {lines:lines.map(ls=>ls.map(l=>l.t)), conf:lines.map(ls=>ls.map(l=>l.c)), ly:lines.map(ls=>ls.map(l=>l.y)), n0:lines[0].length, b};
   });
   // passt das Muster? (pro Bereich zwischen zwei Linien höchstens 2 Zeilen in der ersten Spalte)
   if(median(rows.map(r=>r.n0).filter(n=>n>0))>2) return null;
-  return rows.filter(r=>r.lines.some(ls=>ls.length)).map(r=>({cols:r.lines.map(ls=>ls.join(" ")), lines:r.lines, conf:r.conf, ly:r.ly, lh:H, text:r.lines.flat().join(" "), band:true}));
+  return rows.filter(r=>r.lines.some(ls=>ls.length)).map(r=>({cols:r.lines.map(ls=>ls.join(" ")), lines:r.lines, conf:r.conf, ly:r.ly, lh:H, text:r.lines.flat().join(" "), band:true, b:r.b}));
 }
 // Tesseract dreht schräge Bilder intern gerade (rotateAuto) und liefert die Wortpositionen dann für das gedrehte Bild.
 // Hier werden sie auf unser Bild zurückgerechnet; die Drehrichtung wird geprüft: Die Kästen müssen auf schwarzer Schrift liegen.
@@ -3737,6 +3764,148 @@ function unrotateWords(ws, ang, cv){
     const best = [0, ang, -ang].map(a=>[a, ink(a)]).sort((p,q)=>q[1]-p[1])[0][0];
     if(best) ws.forEach(w=>{ const [dx, dy] = move(w, best); w.x0 += dx; w.x1 += dx; w.y0 += dy; w.y1 += dy; });
   }catch(e){}
+}
+// Foto-Ausschnitt jeder erkannten Zeile für die Prüfliste (📷): die Wörter der Zeile werden einzeln ausgeschnitten
+// und wie Text umbrochen – so passt die ganze Zeile aufs Handy. Nur im Speicher, nicht im Entwurf.
+const SNIPS = new Map(); let snipId = 0;
+function addSnips(rows, img){
+  const M = rows.meta || {}, R = M.rules, H0 = M.H || 20, W = img.width, IH = img.height;
+  let px; try{ px = ctx2d(img, true).getImageData(0, 0, W, IH).data; }catch(e){ return; }
+  const fy = (i, x)=>R[Math.max(0, Math.min(R.length-1, i))].f(x), band = R && R.length>=2;
+  const TW = 640, P = 8, DK = 165;                                                         // DK: auch grau gedruckte Wörter zählen als Schrift
+  const dark = (x, y)=>px[(y*W+x)*4] < DK;
+  // 1. Tinte je Pixelspalte innerhalb jeder Zeile (Trennlinien liegen außerhalb)
+  const RS = [];
+  rows.forEach(r=>{
+    let top, bot;
+    if(band && r.b!=null){
+      const m = H0*.1;
+      top = x=>(r.b>0 ? fy(r.b-1, x) : fy(0, x)-M.bandH)+m;
+      bot = x=>(r.b<R.length ? fy(r.b, x) : fy(R.length-1, x)+M.bandH)-m;
+    } else if(r.y0!=null){ const t0 = r.y0-H0*.25, b0 = r.y1+H0*.25; top = ()=>t0; bot = ()=>b0; }
+    else return;
+    const cnt = new Uint16Array(W), T = new Int32Array(W), B = new Int32Array(W);
+    for(let x=0; x<W; x++){
+      const t = Math.max(0, Math.round(top(x))), b = Math.min(IH-1, Math.round(bot(x))); T[x] = t; B[x] = b;
+      let c = 0; for(let y=t; y<=b; y++) if(dark(x, y)) c++;
+      cnt[x] = c;
+    }
+    const base = Array.from(cnt).sort((p, q)=>p-q)[Math.floor(W*.3)];                      // angeschnittene Linie = Grundrauschen
+    RS.push({r, cnt, T, B, base});
+  });
+  const ink = (o, x)=>o.cnt[x] > o.base+1;
+  // 2. Wörter = Tinte mit Lücken kleiner als ein Wortabstand; blasse Stücke („ī“, kursives „m“) gehören zum Nachbarwort
+  const wordsOf = (o, H)=>{
+    const {cnt, T, B, base} = o, chunks = []; let a = -1, last = -1;
+    for(let x=0; x<W; x++){
+      if(!ink(o, x)) continue;
+      if(a<0){ a = x; last = x; continue; }
+      if(x-last > H*.35){ chunks.push([a, last]); a = x; }
+      last = x;
+    }
+    if(a>=0) chunks.push([a, last]);
+    const kind = ([x0, x1])=>{
+      let s = 0, full = 0; for(let x=x0; x<=x1; x++){ s += cnt[x]-base; if(cnt[x] > (B[x]-T[x])*.7) full++; }
+      if(x1-x0 < H*.7 && full > (x1-x0+1)*.6) return 0;                                   // senkrechter Strich (Seitenrand, Spaltenlinie)
+      if((x0<=2 || x1>=W-3) && x1-x0 < H*2) return 0;                                      // angeschnittener Rand des Ausschnitts
+      return x1-x0 >= H*.12 && s > H*H*.04 ? 2 : 1;
+    };
+    const K = chunks.map(kind), words = [];
+    chunks.forEach((c, i)=>{ if(K[i]===2) words.push(c.slice()); });
+    chunks.forEach((c, i)=>{
+      if(K[i]!==1) return;
+      let best = null, bd = H*.9;
+      words.forEach(w=>{ const d = c[0]>w[1] ? c[0]-w[1] : w[0]>c[1] ? w[0]-c[1] : 0; if(d < bd){ bd = d; best = w; } });
+      if(best){ best[0] = Math.min(best[0], c[0]); best[1] = Math.max(best[1], c[1]); }
+    });
+    return words;
+  };
+  // Höhe der Schrift in einem Wort (relativ zur oberen Kante der Zeile)
+  const ext = (o, [x0, x1])=>{
+    let r0 = 1e9, r1 = -1e9;
+    for(let x=x0; x<=x1; x++){
+      if(!ink(o, x)) continue;
+      for(let y=o.T[x]; y<=o.B[x]; y++) if(dark(x, y)){ r0 = Math.min(r0, y-o.T[x]); break; }
+      for(let y=o.B[x]; y>=o.T[x]; y--) if(dark(x, y)){ r1 = Math.max(r1, y-o.T[x]); break; }
+    }
+    return r1>=r0 ? [r0, r1] : null;
+  };
+  // echte Schrifthöhe aus den Wörtern selbst (Tesseracts Kästen sind bei kleiner Schrift oft zu groß)
+  const hs = []; RS.forEach(o=>wordsOf(o, H0).forEach(w=>{ const e = ext(o, w); if(e) hs.push(e[1]-e[0]+1); }));
+  const H = hs.length>=5 ? Math.max(6, median(hs)) : H0, sc = 30/H;
+  // 3. Anordnen: Wortabstand klein, Spaltenabstand groß, Umbruch bei voller Breite
+  RS.forEach(o=>{
+    const words = wordsOf(o, H); if(!words.length) return;
+    let r0 = 1e9, r1 = -1e9;
+    words.forEach(w=>{ const e = ext(o, w); if(e){ r0 = Math.min(r0, e[0]); r1 = Math.max(r1, e[1]); } });     // gemeinsames Höhenfenster → eine Grundlinie
+    if(r1<r0) return;
+    r0 = Math.max(0, r0-3); r1 += 3;
+    const ch = Math.round((r1-r0)*sc), placed = []; let x = P, y = P, prev = null;
+    words.forEach(([x0, x1])=>{
+      let w = Math.round((x1-x0+6)*sc), h = ch;
+      if(w > TW-2*P){ h = Math.round(h*(TW-2*P)/w); w = TW-2*P; }
+      const gap = prev==null ? 0 : x0-prev > H*1.6 ? 30 : 11;
+      if(prev!=null && x+gap+w > TW-P){ x = P; y += ch+8; } else x += gap;
+      placed.push({x0, x1, x, y, w, h}); x += w; prev = x1;
+    });
+    const cw = y===P ? Math.min(TW, x+P) : TW, chH = y+ch+P;
+    try{
+      const c = document.createElement("canvas"); c.width = cw; c.height = chH;
+      const g = ctx2d(c); g.fillStyle = "#fff"; g.fillRect(0, 0, cw, chH); g.imageSmoothingQuality = "high";
+      placed.forEach(q=>{ const sx = Math.max(0, q.x0-3), xm = Math.round((q.x0+q.x1)/2), sy = o.T[xm]+r0;
+        g.drawImage(img, sx, sy, Math.min(W-sx, q.x1-q.x0+6), Math.min(IH-sy, r1-r0), q.x, q.y, q.w, q.h); });
+      const id = ++snipId; SNIPS.set(id, {u:c.toDataURL("image/jpeg", .7), w:cw}); freeCanvas(c);
+      o.r.si = [id];
+    }catch(e){}
+  });
+}
+// Lücken in der Tabelle nachlesen: Zellen, die leer geblieben oder kaum lesbar sind (z. B. „modus“, „opum f Pl.“, blasse Bedeutung),
+// werden einzeln ausgeschnitten, vergrößert und nochmal gelesen – nur sicher gelesene Wörter werden übernommen
+async function fillHoles(rows, img, worker){
+  const M = rows.meta, B = M.bounds, R = M.rules, nc = B.length-1, H = M.H || 20;
+  if(!R || R.length<2 || !nc) return 0;
+  const cells = k=>rows.filter(r=>(r.lines[k]||[]).length).length;
+  const content = Array.from({length:nc}, (_,k)=>cells(k) >= rows.length*.6);       // Spalte, in der fast immer etwas steht
+  const weak = (r,k)=>{ const c = (r.conf[k]||[]).flat(); return c.length && Math.max(...c) < 50; };
+  const todo = [];
+  rows.forEach(r=>{
+    if(r.b==null || r.lines.filter(l=>l.length).length<2) return;
+    for(let k=0; k<nc; k++) if(content[k] && !(nc>=4 && k===nc-1) && (!(r.lines[k]||[]).length || weak(r,k))) todo.push([r, k]);   // 4. Spalte = Notizen, nicht nötig
+  });
+  if(!todo.length || todo.length>16) return 0;
+  let n = 0;
+  try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){ return 0; }
+  for(const [r, k] of todo){
+    const x0 = Math.max(0, Math.round(B[k]-H*.2)), x1 = Math.min(img.width, Math.round(B[k+1])), xc = (x0+x1)/2;
+    const top = (r.b>0 ? R[r.b-1].f(xc) : R[0].f(xc)-M.bandH)+H*.15, bot = (r.b<R.length ? R[r.b].f(xc) : R[R.length-1].f(xc)+M.bandH)-H*.15;
+    const y0 = Math.max(0, Math.round(top)), y1 = Math.min(img.height, Math.round(bot));
+    if(x1-x0<H*2 || y1-y0<H*.8) continue;
+    const sc = Math.max(1, Math.min(3, 34/H)), c = document.createElement("canvas");
+    c.width = Math.round((x1-x0)*sc)+20; c.height = Math.round((y1-y0)*sc)+20;
+    const g = ctx2d(c, true); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high";
+    g.drawImage(img, x0, y0, x1-x0, y1-y0, 10, 10, c.width-20, c.height-20);
+    let res = null; try{ res = await worker.recognize(c, {rotateAuto:false}); }catch(e){}
+    freeCanvas(c);
+    const lines = arr(res && res.data.lines).map(l=>arr(l.words).filter(w=>{
+      const t = String(w.text||"").trim(), L = (t.match(/\p{L}/gu)||[]).length;
+      return L>=1 && (w.confidence>=70 || (L>=3 && w.confidence>=45) || /^[mfn][.,]?$/.test(t) && w.confidence>=40) && !/^[\W_]+$/.test(t);
+    })).filter(ws=>ws.length);
+    if(window.OCR_HOLEDBG) window.OCR_HOLEDBG.push({k, b:r.b, old:r.lines[k], x0, x1, y0, y1, text:arr(res && res.data.words).map(w=>w.text+":"+Math.round(w.confidence)).join(" ")});
+    if(!lines.length) continue;
+    const L3 = w=>(String(w.text||"").match(/\p{L}/gu)||[]).length>=3, flat = lines.flat();
+    const sure = w=>{ const t = String(w.text||"").replace(/[^\p{L}]/gu, ""); return t.length>=(k ? 3 : 2) && w.confidence>=(k ? 75 : 65) && (t.length>=5 || (LA && laKnown(t)) || (t.length>=3 && DE && deKnown(t))); };
+    if(!flat.some(sure)) continue;                                                           // nur „n“, „Ten“ … in einer leeren Zelle → nichts („-ne“ in der ersten Spalte zählt)
+    const oldN = (r.lines[k]||[]).join(" ").split(/\s+/).filter(t=>(t.match(/\p{L}/gu)||[]).length>=3).length;
+    if(lines.flat().filter(L3).length < oldN) continue;                                      // schwache Zelle: nichts verlieren („līberō, līberāvī“)
+    const kn = ts=>ts.map(t=>String(t).replace(/[^\p{L}]/gu, "")).filter(t=>t.length>=3 && ((LA && laKnown(t)) || (DE && deKnown(t)))).length;
+    if(kn(lines.flat().map(w=>w.text)) < kn((r.lines[k]||[]).join(" ").split(/\s+/))) continue;   // vorher echte Wörter („exiit“), jetzt Fetzen („xeó, ner“) → behalten
+    const conf = lines.map(ws=>ws.map(w=>Math.round(w.confidence))), mean = a=>a.length ? a.reduce((x,y)=>x+y, 0)/a.length : 0;
+    if((r.lines[k]||[]).length && (mean(conf.flat()) < 70 || mean(conf.flat()) < mean((r.conf[k]||[]).flat())+20)) continue;   // schwache Zelle: nur ersetzen, wenn jetzt wirklich sicher
+    const ref = (r.ly.find(a=>a && a.length)||[0])[0];
+    r.lines[k] = lines.map(ws=>ws.map(w=>String(w.text).trim()).join(" ")); r.conf[k] = conf; r.ly[k] = lines.map((_, i)=>ref+i*H*1.2);
+    r.cols[k] = r.lines[k].join(" "); r.text = r.lines.flat().join(" "); n++;
+  }
+  return n;
 }
 // Wörter mit Position → Zeilen → Spalten (z. B. Grundform | Formen | Deutsch | Notizen)
 function extractRows(data, want, cv, extra){
@@ -3849,12 +4018,14 @@ function extractRows(data, want, cv, extra){
   }
   // Gibt es Trennlinien zwischen den Vokabeln, bestimmen die, was zusammengehört (sicher auch bei gewölbten Seiten)
   const banded = rules ? bandRows(all, S.length, H, cv, rules) : null;
-  if(banded && banded.length){ banded.meta = {band:true, bounds}; return banded; }
-  return rows.map(r=>{
+  if(banded && banded.length){ banded.meta = {band:true, bounds, rules, H, bandH:median(rules.slice(1).map((r,i)=>r.ym-rules[i].ym))}; return banded; }
+  const res = rows.map(r=>{
     const out = S.map(()=>[]), cf = S.map(()=>[]);
     r.cells.forEach(c=>{ out[c.col].push(c.ws.map(w=>w.t).join(" ")); cf[c.col].push(...c.ws.map(w=>Math.round(w.c||0))); });
-    return {cols:out.map(a=>a.join(" ")), conf:cf.map(a=>[a]), text:text(r)};
+    return {cols:out.map(a=>a.join(" ")), conf:cf.map(a=>[a]), text:text(r), y0:Math.min(...r.ws.map(w=>w.y0)), y1:Math.max(...r.ws.map(w=>w.y1))};
   });
+  res.meta = {band:false, H};
+  return res;
 }
 const HEAD_RE = /^(lern\S*|grundw\S*|wortsch\S*|vokab\S*|wortliste|w\S{1,2}rter|lektion|kapitel|unit|lesson|vocabulary|seite|page|übung|exercise)(?![\p{L}])/iu;
 const cleanPart = s=>String(s||"").replace(/[|_«»"„“”•·©®]+/g," ").replace(/\s+/g," ").replace(/^[\s—–\-.,;:]+/,"").replace(/[\s—–\-,;:]+$/,"").trim();
@@ -3904,6 +4075,7 @@ function canonCols(rows, lay){
   return rows.map(row=>{
     const out = {cols:[], text:row.text, canon:true};
     if(row.band) out.band = true;
+    if(row.si) out.si = row.si;
     if(Array.isArray(row.lines)) out.lines = [];
     if(Array.isArray(row.conf)) out.conf = [];
     groups.forEach(g=>{
@@ -4019,16 +4191,33 @@ function buildEntries(raw, roles, swap){
     const all = (fw+" "+de).trim(), prev = out[out.length-1];
     if(!/\p{L}{2}/u.test(all) || (HEAD_RE.test(all) && (!de || /^[\d\s.,:-]*$/.test(de)))) return;   // Überschrift (aber z. B. „lesson = die Stunde“ bleibt)
     if(all.split(/\s+/).length>(r.band ? 26 : 16)) return;                                       // Fließtext (z. B. ein Lesestück)
-    if(r.band){ out.push({fw, de, cont:false, fc:fcm, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined}); return; }   // Trennlinien: jede Zeile ist genau eine Vokabel
-    if(!fw && de){ if(prev) prev.de = prev.de ? prev.de+", "+de : de; return; }                 // Bedeutung geht in der nächsten Zeile weiter
+    if(r.band){ out.push({fw, de, cont:false, fc:fcm, si:r.si, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined}); return; }   // Trennlinien: jede Zeile ist genau eine Vokabel
+    if(!fw && de){ if(prev){ prev.de = prev.de ? prev.de+", "+de : de; if(r.si) prev.si = arr(prev.si).concat(r.si); } return; }                 // Bedeutung geht in der nächsten Zeile weiter
     const sameStem = prev && nFw(fw).slice(0,3).length===3 && nFw(fw).slice(0,3)===nFw(parseFw(prev.fw).head).slice(0,3);
-    if(fw && !de && prev && (prev.cont || /^[-–,]/.test(fw0) || GENDER_RE.test(fw) || sameStem)){ prev.fw = joinParts([prev.fw, fw]); prev.cont = cont; if(prev.fc) fcm.forEach((v,k)=>prev.fc.set(k, Math.min(v, prev.fc.has(k) ? prev.fc.get(k) : 100))); return; } // Formen gehen weiter
-    if(fw) out.push({fw, de, cont, fc:fcm, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined});
+    if(fw && !de && prev && (prev.cont || /^[-–,]/.test(fw0) || GENDER_RE.test(fw) || sameStem)){ prev.fw = joinParts([prev.fw, fw]); prev.cont = cont; if(r.si) prev.si = arr(prev.si).concat(r.si); if(prev.fc) fcm.forEach((v,k)=>prev.fc.set(k, Math.min(v, prev.fc.has(k) ? prev.fc.get(k) : 100))); return; } // Formen gehen weiter
+    if(fw) out.push({fw, de, cont, fc:fcm, si:r.si, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined});
   });
-  out.forEach(e=>{ const fc = swap ? null : e.fc; delete e.fc; delete e.cont; if(!e.check) delete e.check; if(swap){ const t = e.fw; e.fw = e.de; e.de = t; if(e.check) e.check = e.check.replace(/[fd]/g, c=>c==="f" ? "d" : "f"); } e.fw = cleanFw(e.fw); e.de = deClean(fixUml(cleanPart(e.de)));
+  out.forEach(e=>{ const fc = swap ? null : e.fc; delete e.fc; delete e.cont; if(!e.check) delete e.check; if(!e.si) delete e.si; if(swap){ const t = e.fw; e.fw = e.de; e.de = t; if(e.check) e.check = e.check.replace(/[fd]/g, c=>c==="f" ? "d" : "f"); } e.fw = cleanFw(e.fw); e.de = deClean(fixUml(cleanPart(e.de)));
     if(lang==="la" && e.fw){ const r = laFixFw(e.fw, fc); e.fw = r.fw; if(r.unsure && window.OCR_LAMARK!==false && !/f/.test(e.check||"")) e.check = (e.check||"")+"f"; } });
   return out.filter(e=>e.fw || e.de);
 }
+// Schrifthöhe (Median der Wörter) im tatsächlich gelesenen Bild – hochskalierte Fotos zählen mit ihrer echten Größe
+function textHeight(data, up){
+  const h = arr(data && data.words).filter(w=>w.bbox && (String(w.text||"").match(/\p{L}/gu)||[]).length>=3).map(w=>w.bbox.y1-w.bbox.y0);
+  return h.length ? median(h)/Math.max(1, up||1) : 0;
+}
+// Hinweis, wenn das Foto zum Lesen eigentlich zu klein, unscharf oder blass ist
+// bad = Anteil der Vokabeln, die gelb oder rot sind (erst nach dem Lesen bekannt)
+function ocrAdvice(qs, bad){
+  if(!qs.length) return "";
+  if(qs.filter(q=>q.h && q.h<OCR_SMALL).length*2 >= qs.length)
+    return "⚠️ Die Schrift ist auf dem Foto sehr klein – dabei passieren leicht Lesefehler. Geh näher ran oder fotografiere jede Seite einzeln, so dass die Vokabeln das Bild füllen.";
+  if(qs.filter(q=>q.rq<OCR_POOR).length*2 >= qs.length || bad >= OCR_BAD)
+    return "⚠️ Viele Stellen waren schwer zu lesen – das Foto ist wohl etwas unscharf, blass oder zu klein. Halte das Handy ruhig, tippe zum Scharfstellen auf die Schrift, sorge für helles Licht ohne Spiegelung und geh nah genug ran.";
+  return "";
+}
+// Schwellen aus Testfotos: Schrift unter ~10 px (echte Größe) liest Tesseract schlecht; ab ~30 % gelb/rot war das Foto meist unscharf oder zu klein
+const OCR_SMALL = window.OCR_SMALL || 10, OCR_POOR = window.OCR_POOR || .5, OCR_BAD = window.OCR_BAD || .3;
 function readQuality(data){
   let good = 0, tot = 0;
   arr(data && data.words).forEach(w=>{ const k = (String(w.text||"").match(/\p{L}/gu)||[]).length; if(k<3) return; tot += k; if(w.confidence>=70) good += k; });
@@ -4040,7 +4229,8 @@ async function runOCR(files){
   ocrBusy = true; $("photoBtn").disabled = true;
   let worker = null, workerP = null, cur = 0, n = files.length, live = true, probing = false;
   const lay = curLay();
-  const jobs = [];
+  const jobs = [], QS = [];
+  show("ocrWarn", false);
   try{
     // Texterkennung lädt im Hintergrund, während die Fotos zugeschnitten werden
     workerP = loadScript(OCR_SRC).then(()=>Tesseract.createWorker(L.ocr, 1, {logger:m=>{
@@ -4089,7 +4279,7 @@ async function runOCR(files){
       st.textContent = "Bereite Foto "+(cur+1)+" von "+n+" vor …";
       await new Promise(r=>setTimeout(r, 30));
       let img = prepImage(jobs[cur].src, jobs[cur].quad);
-      const tq = jobs[cur].auto ? autoTable(img) : null; if(tq){ const i0 = img; img = prepImage(i0, tq); freeCanvas(i0); }     // kein Rahmen gezogen, aber Tabelle mit Trennlinien gefunden → genau die ausschneiden
+      const tq = jobs[cur].auto ? autoTable(img) : null; if(tq){ const i0 = img; img = prepImage(i0, tq); img.up = (img.up||1)*(i0.up||1); freeCanvas(i0); }     // kein Rahmen gezogen, aber Tabelle mit Trennlinien gefunden → genau die ausschneiden
       try{ $("scanImg").src = img.toDataURL("image/jpeg", .55); show("scan", true); }catch(e){}
       let r = await worker.recognize(img, {rotateAuto:window.OCR_ROT!==false});
       // kaum lesbar? Vielleicht steht der Ausschnitt auf dem Kopf – gedreht nochmal lesen und das Bessere nehmen
@@ -4097,6 +4287,9 @@ async function runOCR(files){
         const img2 = rotCanvas(img, 180), r2 = await worker.recognize(img2, {rotateAuto:window.OCR_ROT!==false});
         if(readQuality(r2.data) > readQuality(r.data)+.1){ freeCanvas(img); img = img2; r = r2; } else freeCanvas(img2);
       }
+      const q = {rq:readQuality(r.data), h:textHeight(r.data, img.up), up:img.up||1};
+      QS.push(q); if(window.OCR_QDBG) window.OCR_QDBG.push(q);
+      const adv = ocrAdvice(QS, 0); $("ocrWarn").textContent = adv; show("ocrWarn", !!adv);
       let rows = extractRows(r.data, LAY_COLS[lay], img);
       // Tabelle mit Trennlinien erkannt: jede Spalte nochmal einzeln lesen (Tesseract verliert bei Tabellen sonst gern ganze Zeilen)
       if(rows.meta && rows.meta.band && rows.meta.bounds.length>2 && window.OCR_STRIPS!==false){
@@ -4113,6 +4306,12 @@ async function runOCR(files){
         try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){}     // zurück auf den Standard von Tesseract.js (ein Textblock)
         if(extra.length===B.length-1){ const rows2 = extractRows(r.data, LAY_COLS[lay], img, extra); if(rows2.length) rows = rows2; }
       }
+      if(rows.meta && rows.meta.band && rows.meta.rules && window.OCR_HOLES!==false){
+        st.textContent = "Lese Foto "+(cur+1)+" von "+n+" genauer – Lücken …";
+        try{ await fillHoles(rows, img, worker); }catch(e){}
+        try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){}
+      }
+      if(window.OCR_SNIPS!==false) addSnips(rows, img);
       raw.push(...(lay==="ffd" ? canonCols(rows, lay) : rows));
       freeCanvas(img);
       if(!jobs.slice(cur+1).some(j=>j.src===jobs[cur].src)) freeCanvas(jobs[cur].src);     // Foto fertig gelesen → Speicher frei
@@ -4134,6 +4333,8 @@ async function runOCR(files){
     const neu = RV.rows.length-RV.base.length;
     if(!neu){ st.textContent = "Auf dem Foto wurden keine Vokabeln gefunden. "+OCR_TIP; if(!RV.rows.length) RV.raw = null; return; }
     const miss = RV.rows.slice(RV.base.length).filter(r=>!isComplete(r)).length, chk = RV.rows.slice(RV.base.length).filter(r=>r.check && isComplete(r)).length;
+    const adv = ocrAdvice(QS, neu>=5 ? (miss+chk)/neu : 0); $("ocrWarn").textContent = adv; show("ocrWarn", !!adv);
+    if(window.OCR_QDBG) window.OCR_QDBG.push({neu, miss, chk});
     $("rStatus").textContent = "";
     renderReview(); saveDraft();
     st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+"."+(chk ? " "+chk+" gelb markierte bitte kurz prüfen." : "")
@@ -4190,7 +4391,15 @@ function rowEl(r){
   if(f) f.oninput = a.oninput;
   b.oninput = ()=>{ r.de = b.value; upd(); };
   x.onclick = ()=>{ const i = RV.rows.indexOf(r); if(i>=0) RV.rows.splice(i,1); const j = RV.base.indexOf(r); if(j>=0) RV.base.splice(j,1); d.remove(); updateCount(); saveDraft(); };
-  d.appendChild(a); if(f) d.appendChild(f); d.appendChild(b); d.appendChild(x);
+  const pics = arr(r.si).map(id=>SNIPS.get(id)).filter(Boolean);
+  if(pics.length){
+    const bx = E("div","rbtns"), cam = E("button","rcam","📷"), sn = E("div","rsnip");
+    cam.setAttribute("aria-label","Diese Zeile im Foto zeigen"); cam.title = "Zeile im Foto zeigen";
+    pics.forEach(p=>{ const im = E("img"); im.src = p.u; im.style.width = Math.round(p.w/2)+"px"; im.alt = "Ausschnitt aus dem Foto"; sn.appendChild(im); });
+    cam.onclick = ()=>{ d.classList.toggle("snipon"); cam.classList.toggle("on", d.classList.contains("snipon")); };
+    if(r.check || (r.fw.trim() && !r.de.trim())){ d.classList.add("snipon"); cam.classList.add("on"); }    // unsicher / fehlt → Foto gleich zeigen
+    d.appendChild(a); if(f) d.appendChild(f); d.appendChild(b); bx.appendChild(x); bx.appendChild(cam); d.appendChild(bx); d.appendChild(sn);
+  } else { d.appendChild(a); if(f) d.appendChild(f); d.appendChild(b); d.appendChild(x); }
   d.classList.toggle("miss", !!r.fw.trim() && !r.de.trim());
   d.classList.toggle("chkf", /f/.test(r.check||"")); d.classList.toggle("chkd", /d/.test(r.check||""));
   if(r.check) d.title = "Hier war die Texterkennung unsicher – bitte kurz prüfen";
@@ -4205,7 +4414,7 @@ function renderReview(){
   show("rOpts", !text && !!RV.raw && RV.ncols>=2);
   if(!text && RV.raw && RV.ncols>=2) renderRoles();
   $("rHint").textContent = text ? "Eine Vokabel pro Zeile, z. B. "+L.ex+". Du kannst hier auch eine geteilte Lektion einfügen."
-    : "Rot heißt: Die Bedeutung fehlt noch. Gelb heißt: Hier war die Erkennung unsicher – kurz prüfen. Mit ✕ löschst du Zeilen, die nicht dazugehören. Steht links Deutsch, tippe auf „Seiten tauschen“.";
+    : "Rot heißt: Die Bedeutung fehlt noch. Gelb heißt: Hier war die Erkennung unsicher – kurz prüfen."+(RV.rows.some(r=>arr(r.si).some(id=>SNIPS.has(id))) ? " Darunter siehst du die Zeile aus deinem Foto; mit 📷 zeigst du sie auch bei anderen Vokabeln." : "")+" Mit ✕ löschst du Zeilen, die nicht dazugehören. Steht links Deutsch, tippe auf „Seiten tauschen“.";
   if(!text){
     const box = $("rrows"); box.innerHTML = "";
     const hd = E("div","rhead"+(fwCols() ? " three" : "")); hd.appendChild(E("span","",L.name)); if(fwCols()) hd.appendChild(E("span","","Formen")); hd.appendChild(E("span","","Deutsch")); hd.appendChild(E("span")); box.appendChild(hd);
@@ -4255,6 +4464,7 @@ function restoreDraft(){
   const ok = r=>r && typeof r.fw==="string" && typeof r.de==="string";
   RV = Object.assign(newRV(), d.rv); RV.rows = arr(RV.rows).filter(ok); RV.base = arr(RV.base).filter(ok);
   if(RV.raw && !Array.isArray(RV.raw)) RV.raw = null;
+  RV.rows.concat(RV.base, arr(RV.raw)).forEach(r=>{ if(r && typeof r==="object") delete r.si; });     // Foto-Ausschnitte gibt es nach dem Neuladen nicht mehr
   if(RV.raw && (!Array.isArray(RV.roles) || RV.roles.length!==RV.ncols)) RV.roles = rolesByLayout(curLay(), RV.raw, RV.ncols);
   if(d.name && !$("vname").value) $("vname").value = d.name;
   if(RV.mode==="text") $("rtext").value = d.text || "";
@@ -4263,7 +4473,7 @@ function restoreDraft(){
     $("ocrStatus").textContent = "Dein angefangener Import ist noch da. Prüfe ihn und tippe auf „In Lektion speichern“.";
   }
 }
-function closeReview(){ RV = newRV(); show("review", false); $("rtext").value = ""; $("rStatus").textContent = ""; save("vok_draft", null); }
+function closeReview(){ SNIPS.clear(); show("ocrWarn", false); RV = newRV(); show("review", false); $("rtext").value = ""; $("rStatus").textContent = ""; save("vok_draft", null); }
 $("photoBtn").onclick = ()=>{ if(!ocrBusy) $("photo").click(); };
 $("photo").onchange = e=>{ const files = [...e.target.files]; e.target.value = ""; if(files.length) runOCR(files); };
 $("typeBtn").onclick = ()=>{
