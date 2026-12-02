@@ -1308,7 +1308,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 8</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 9</p>
     </div>
   </div>
 </section>
@@ -3400,8 +3400,175 @@ function deNearest(lw, cap){
   }
   return best && second-bd >= margin ? best : null;
 }
+// ---------- Lateinisches Wörterbuch (aus dictionary-la / mlatin von Karl Zeiler, GPL 2+) ----------
+// Datei: „LA1“, dann Endungsregeln „Flag weg dazu Bedingung“, dann „~“ und die Stämme (vorn die Zahl gleicher Buchstaben wie oben, hinten „/Flags“).
+// Ein Wort ist bekannt, wenn es ein Stamm ist oder sich aus Stamm + passender Endung ergibt (lēgātus → lēgātī, statuō → statuī).
+let LA = null, laP = null;
+const laNorm = s=>String(s||"").replace(/[æÆ]/g,"ae").replace(/[œŒ]/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/j/g,"i").replace(/v/g,"u");
+function loadLa(){
+  if(!laP) laP = fetch("la-woerter.txt").then(r=>r.ok ? r.text() : "").then(t=>{
+    if(!t || t.slice(0,4)!=="LA1\n") return null;
+    const L = t.split("\n"), stems = new Map(), byAdd = new Map(), conds = new Map();
+    let i = 1;
+    for(; i<L.length && L[i]!=="~"; i++){
+      const p = L[i].split(" "); if(p.length<4) continue;
+      let re = conds.get(p[3]); if(re===undefined){ re = p[3]==="." ? null : new RegExp("(?:"+p[3]+")$"); conds.set(p[3], re); }
+      const add = p[2]==="0" ? "" : p[2]; let a = byAdd.get(add); if(!a) byAdd.set(add, a = []);
+      a.push([p[0], p[1]==="0" ? "" : p[1], re]);
+    }
+    let prev = "";
+    for(i++; i<L.length; i++){
+      const l = L[i]; if(!l) continue;
+      const s = l.indexOf("/"), w = prev.slice(0, l.charCodeAt(0)-48)+(s<0 ? l.slice(1) : l.slice(1, s));
+      stems.set(w, s<0 ? "" : l.slice(s+1)); prev = w;
+    }
+    LA = {stems, byAdd, memo:new Map()}; return LA;
+  }).catch(()=>null);
+  return laP;
+}
+function laKnown(w){
+  if(!LA) return null;
+  const n = laNorm(w); if(!/^[a-z]+$/.test(n)) return false;
+  let r = LA.memo.get(n); if(r!==undefined) return r;
+  r = LA.stems.has(n);
+  for(let k=1; !r && k<=n.length; k++){
+    const rules = LA.byAdd.get(n.slice(k)); if(!rules) continue;
+    const pre = n.slice(0, k);
+    for(const [f, strip, re] of rules){ const b = pre+strip, fl = LA.stems.get(b); if(fl && fl.includes(f) && (!re || re.test(b))){ r = true; break; } }
+  }
+  LA.memo.set(n, r); return r;
+}
+// Abkürzungen in der Lateinspalte („PI“ → „Pl.“, „Prāp.“ → „Präp.“, nach „m.“ nur Fälle: „m. adi.“ → „m. Abl.“)
+const LA_ABBR = ["Adj.","Adv.","Abl.","Akk.","Dat.","Gen.","Nom.","Vok.","Pl.","Sg.","Präp.","Subj.","Subst.","Konj.","Interj.","Inf.","Perf.","Part.","Pass.","Dep.","Fut.","Komp.","Superl.","indekl.","unpers."];
+const LA_CASES = ["Gen.","Dat.","Akk.","Abl.","Inf.","Konj."];
+function laAbbr(core, afterM){
+  const k = laNorm(core), list = afterM ? LA_CASES : LA_ABBR, max = afterM ? 1.5 : k.length<=3 ? .8 : 1.2;
+  let best = null, bd = 9, second = 9;
+  for(const a of list){
+    const d = wlev(k, laNorm(a.slice(0, -1)), max);
+    if(d < bd){ second = bd; bd = d; best = a; } else if(d < second) second = d;
+  }
+  return best && bd<=max && (bd===0 || second-bd >= .35) ? best : afterM ? laAbbr(core, false) : null;   // nach „m.“ zuerst die Fälle
+}
+// Formen aus dem Grundwort ableiten (lēgātus → lēgātī, statuere → statuō/statuī, exīre → exeō/exiī) – nur was es wirklich gibt
+const LA_FORMS = {                                                    // Endung des Grundworts → Endungen der Formen
+  "āre":["ō","āvī","ātum","uī","itum"], "ēre":["eō","uī","itum","ēvī","ētum","sī","xī","sum","tum","ī"], "ere":["ō","iō","ī","sī","xī","uī","tum","sum","itum","ēvī","īvī"],
+  "īre":["iō","eō","īvī","iī","ītum","itum"], "ārī":["or","ātus"], "ērī":["eor","itus"], "ī":["or","ior","sus","tus"],
+  "ō":["āre","āvī","ātum","ere","ī","sī","xī","uī","tum","sum","itum","ōnis","inis"], "iō":["ere","īre","ī","īvī","iī"], "eō":["ēre","uī","itum","īre","iī","ēvī"],
+  "us":["ī","a","um","ūs","eris","oris","ōris","ūtis"], "um":["ī","a"], "a":["ae","um","us"], "er":["rī","ra","rum","ris","re","erī","era","erum","eris"],
+  "is":["is","e","ēs","eris","idis","itis"], "ēs":["is","um","ium","itis","ētis","idis","eī"], "es":["is","itis","ētis","idis"], "ās":["ātis","adis"],
+  "ns":["ntis"], "x":["cis","gis"], "s":["tis","dis","ris","is","nis","bis","pis"], "or":["ōris","oris"], "men":["minis"], "e":["is","ia","ium","a","um","ud","īus","ī"], "":["is","ī","a","um","ae","us"]
+};
+function laMorph(heads){
+  const out = new Map();
+  heads.forEach(h=>{
+    const hl = h.toLowerCase(), hn = laNorm(hl); if(hn.length!==hl.length) return;
+    out.set(hn, hl);
+    for(const e in LA_FORMS){
+      if(!hn.endsWith(laNorm(e)) || hn.length-e.length<2) continue;
+      const stem = hl.slice(0, hl.length-e.length);
+      LA_FORMS[e].forEach(f=>{ const w = stem+f, k = laNorm(w); if(!out.has(k) && laKnown(w)) out.set(k, w); });
+    }
+  });
+  return out;
+}
+// typische Lesefehler im Lateinischen: l/i, l am Ende = ī (statul → statuī), c/e, n/u, rn/m, f/t …
+const LA_OCR = [["l","i",.3],["l","ī",.3],["i","l",.4],["1","i",.3],["1","l",.4],["|","i",.3],["|","l",.4],["!","ī",.3],["!","i",.35],["1","ī",.3],["|","ī",.3],["c","e",.4],["e","c",.4],["e","o",.6],["o","e",.6],["o","c",.6],["c","o",.6],["a","o",.6],["o","a",.6],["a","e",.7],["e","a",.7],
+  ["n","u",.4],["u","n",.4],["rn","m",.4],["m","rn",.4],["in","m",.5],["ni","m",.5],["m","in",.5],["m","ni",.5],["ri","n",.5],["n","ri",.6],["ii","u",.6],["u","ii",.6],["ii","ü",.6],
+  ["f","t",.4],["t","f",.4],["t","l",.6],["l","t",.6],["h","b",.5],["b","h",.5],["li","h",.5],["h","li",.5],["cl","d",.5],["d","cl",.5],["g","q",.5],["q","g",.5],["y","v",.5],["s","f",.7],["f","s",.7],["e","g",.8],["l","d",.8]];
+function laVariants(c){
+  const s = [...c.toLowerCase()], b = s.map(ch=>laNorm(ch).charAt(0) || ch), out = new Map();
+  const put = (w, cost)=>{ const k = laNorm(w); const o = out.get(k); if(!o || cost<o.cost) out.set(k, {w, cost}); };
+  for(let p=0; p<s.length; p++){
+    for(const [from, to, cost] of LA_OCR){
+      if(b.slice(p, p+from.length).join("")!==from) continue;
+      const end = p+from.length===s.length;
+      if(to==="ī" && !end) continue;                    // ī nur am Wortende (Genitiv, Perfekt …)
+      const w = s.slice(0, p).join("")+to+s.slice(p+from.length).join("");
+      if(laKnown(w)) put(w, cost+(to==="i" && end ? .05 : 0));
+    }
+    if(s.length>=5){ const w = s.slice(0, p).join("")+s.slice(p+1).join(""); if(laKnown(w)) put(w, .8); }   // ein Zeichen zu viel
+  }
+  return out;
+}
+// Längenstriche aus dem Gelesenen übernehmen, wenn das Ergebnis keine hat (leeāti + legatī → legātī)
+function laMacrons(w, orig){
+  const a = [...w], o = [...orig.toLowerCase()];
+  if(a.length!==o.length) return w;
+  return a.map((ch, i)=>/^[aeiouy]$/.test(ch) && laNorm(o[i])===ch && o[i]!==ch ? o[i] : ch).join("");
+}
+function laCorrect(c, morph, strict){
+  const n = laNorm(c), L = n.length, max = strict ? 1 : L<=4 ? 1 : L<=7 ? 1.4 : 2, C = new Map();
+  if(morph) morph.forEach((w, k)=>{ const d = wlev(n, k, max); if(d<=max) C.set(k, {w, cost:d-.05, morph:true}); });
+  if(!strict) laVariants(c).forEach((v, k)=>{ const o = C.get(k); if(!o) C.set(k, v); else if(v.cost < o.cost) o.cost = v.cost; });
+  const R = [...C.values()].sort((x, y)=>x.cost-y.cost);
+  if(!R.length || R[0].cost > max || !R[0].morph && L<4) return null;     // kurze Wörter nur über das Grundwort
+  if(R[1] && R[1].cost-R[0].cost < .3 && !(R[0].morph && !R[1].morph)) return null;   // zwei fast gleich gute → lieber nichts ändern
+  const w = laMacrons(R[0].w, c);
+  return {w:/^\p{Lu}/u.test(c) && laNorm(c.charAt(0))===laNorm(w.charAt(0)) ? w.charAt(0).toUpperCase()+w.slice(1) : w, morph:!!R[0].morph};   // „Hberare“ → „liberare“
+}
+// Lateinspalte einer Vokabel aufräumen: Streubuchstaben weg, Abkürzungen richten, falsch gelesene Formen über Grundwort + Wörterbuch berichtigen
+function laFixFw(s, fc){
+  if(lang!=="la" || !s) return {fw:s, unsure:false};
+  s = s.replace(/(\p{L})\.(?=\p{L})/gu, "$1. ").replace(/(\p{L}),(?=\p{L})/gu, "$1, ").replace(/(^|\s)([mfn])(?=\p{Lu}\p{Ll}{0,5}\.?(?:\s|$))/gu, "$1$2 ");   // „ūp.m.Akk.“, „liberō,liberāvī“, „fPl.“
+  const T = s.split(/\s+/).filter(Boolean).map(t=>{ const m = t.match(/^([^\p{L}1|]*)([1|]?\p{L}*(?:(?<=\p{L})[1|!](?![\p{L}\d]))?)(.*)$/u); return {lead:m[1], core:m[2], tail:m[3]}; });   // „1psum“, „nis!“, „statu1“: die Zeichen gehören zum Wort
+  const known = c=>laKnown(c) || (DE && deKnown(c));
+  if(LA) for(let i=0; i+1<T.length; i++){       // an der Spaltengrenze zerrissen: „exīre e, xeō“ → „exīre, exeō“
+    const a = T[i], b = T[i+1];
+    if(!a.core || !b.core || b.lead || !(a.core.length===1 || !known(a.core)) || known(b.core) || a.core.length+b.core.length<3 || !laKnown(a.core+b.core)) continue;
+    if(a.tail && i>0 && !T[i-1].tail) T[i-1].tail = a.tail;
+    T.splice(i, 2, {lead:a.lead, core:a.core+b.core, tail:b.tail});
+  }
+  const K = t=>laNorm(t.core);
+  for(let k=Math.floor(T.length/2); k>=2; k--) for(let i=0; i+2*k<=T.length; i++){     // doppelt gelesener Abschnitt („līberō, līberāvī, līberō, līberāvī“)
+    if(T.slice(i, i+k).every((t, j)=>t.core && K(t)===K(T[i+k+j]))){ T[i+k-1].tail = T[i+2*k-1].tail; T.splice(i+k, k); i--; }
+  }
+  for(let i=0; i+1<T.length; i++) if(T[i].core.length>=3 && !/[,;]/.test(T[i].tail) && K(T[i])===K(T[i+1])){ T[i+1].lead = T[i].lead || T[i+1].lead; T.splice(i, 1); i--; }   // „liberare* liberare“
+  let hEnd = T.findIndex(t=>/[,;]/.test(t.tail)); if(hEnd<0) hEnd = 0;
+  const out = []; let unsure = false;
+  const MC = new Map(), getMorph = i=>{ const e = Math.min(hEnd+1, i); if(!MC.has(e)) MC.set(e, laMorph(T.slice(0, e).map(x=>x.core).filter(x=>x.length>=3 && /^\p{Ll}/u.test(x) && laKnown(x)))); return MC.get(e); };
+  const drop = (t, prev)=>{ const p = (t.tail.match(/[,;]/)||[""])[0]; if(prev && p && !/[,;]/.test(prev.tail)) prev.tail += p; };
+  T.forEach((t, i)=>{
+    const c = t.core, prev = out[out.length-1];
+    if(!c || i===0 && c.length<3 || /^(?:AcI|NcI)$/.test(c)){ out.push(t); return; }
+    if(c.length===1 && i>0 && !/-$/.test(t.lead)){
+      if(/^[mfn]$/.test(c)){ out.push(t); return; }
+      if(/^[MFN]$/.test(c) && i===T.length-1){ t.core = c.toLowerCase(); out.push(t); return; }
+      const vow = /^[aeiouāēīōū]$/.test(c), afterComma = prev && /[,;]$/.test(prev.tail);      // „magnus, a, um“ / „servus, ī“: abgekürzte Endungen bleiben
+      if(/^\p{Lu}$/u.test(c) || (i===T.length-1 && i>=2 && !t.tail && !afterComma) || /^[,;]/.test(t.tail) && !vow){       // Streubuchstabe („statuere, M statuō“, „… Akk. a“)
+        drop(t, prev); return;
+      }
+      out.push(t); return;
+    }
+    const afterM = !!(prev && prev.core==="m" && /^\./.test(prev.tail));
+    if(i>0 && c.length<=7 && (afterM || /^\./.test(t.tail) && !laKnown(c) || /^\p{Lu}/u.test(c))){
+      const a = laAbbr(c, afterM);
+      if(a){ t.core = a.slice(0, -1); if(!/^\./.test(t.tail)) t.tail = "."+t.tail.replace(/^,/, ""); out.push(t); return; }   // „Gen,“ → „Gen.“
+    }
+    if(LA && /^\p{Ll}{2,}\p{Lu}$/u.test(c) && laKnown(c.slice(0, -1))){ t.core = c.slice(0, -1); out.push(t); return; }   // „exeōG“ → „exeō“
+    if(LA && i>0 && c.length>=4 && /^\p{Ll}+[mfn]$/u.test(c) && !known(c) && laKnown(c.slice(0, -1))){   // angeklebtes Geschlecht („opisf“ → „opis f“)
+      out.push({lead:t.lead, core:c.slice(0, -1), tail:""}, {lead:"", core:c.slice(-1), tail:t.tail}); return;
+    }
+    if(LA && i>0 && c.length>=4 && !known(c)){     // doppelt gelesener, leicht verlesener Rest des Nachbarworts („sacerdōtis sacerc jōtis“)
+      const n = laNorm(c), nb = [prev && !/[,;:]$/.test(prev.tail) && prev, !/[,;:]$/.test(t.tail) && T[i+1]].filter(x=>x && x.core);
+      if(nb.some(x=>{ const b = laNorm(x.core); return b.length>n.length+1 && Math.min(wlev(n, b.slice(0, n.length), 1), wlev(n, b.slice(-n.length), 1))<=1; })){ if(prev && t.tail && !prev.tail.endsWith(t.tail)) prev.tail += t.tail; return; }
+    }
+    if(LA && i>0 && c.length>=4 && /^\p{Ll}+$/u.test(c) && !laKnown(c) && DE && deKnown(c)){   // deutsch gelesen, aber eine Form des Grundworts („redīre reden“ → „redeō“)
+      const f = laCorrect(c, getMorph(i), true); if(f && f.morph) t.core = f.w;
+    } else if(LA && c.length>=3 && /^[1|]?\p{L}+[1|!]?$/u.test(c) && !known(c)){
+      const f = laCorrect(c, i>0 ? getMorph(i) : null);
+      const cf = fc && fc.get(laNorm(c)), low = cf!=null && cf < (c.length<=4 ? 60 : 50);
+      if(f && (f.morph || !low)) t.core = f.w;                 // unsicher gelesen: nur zu einer Form des Grundworts berichtigen
+      else if(i>0 && (low || /\p{Ll}\p{Lu}/u.test(c) || /[1|!]/.test(c))){ drop(t, prev); return; }   // unsicher gelesen / „eEOIm“ und kein Wort → Störfetzen
+      else if(!/^\p{Lu}/u.test(c)) unsure = true;
+    } else if(LA && i>hEnd && /^\p{Lu}\p{Ll}+$/u.test(c) && /^\p{Ll}/u.test(T[0].core) && laKnown(c.toLowerCase()) && !(DE && DE.noun.has(c.toLowerCase()))) t.core = c.toLowerCase();
+    out.push(t);
+  });
+  for(let i=0; i+1<out.length; i++) if(out[i].core.length>=3 && !/[,;]/.test(out[i].tail) && laNorm(out[i].core)===laNorm(out[i+1].core)){ out.splice(i, 1); i--; }   // „liberare* liberare“
+  return {fw:out.map(t=>t.lead+t.core+t.tail).join(" ").replace(/[\s-]+$/, ""), unsure};
+}
 // doppelt gelesene Wortreste entfernen: „der er Staat“ → „der Staat“, „Ad Adv.“ → „Adv.“, „supplicii pplicii“ → „supplicii“
-function dropFragments(toks, confs){
+function dropFragments(toks, confs, la){
   const L = t=>t.replace(/[^\p{L}]/gu, "").toLowerCase();
   const keep = toks.map(()=>true);
   toks.forEach((t,i)=>{
@@ -3412,13 +3579,28 @@ function dropFragments(toks, confs){
       if(b.length<=a.length || /[,;:)]$/.test(before)) continue;
       if(!b.startsWith(a) && !b.endsWith(a)) continue;
       // nur fast gleich lange Reste („er“/„der“) – oder ein Rest, der selbst kein Wort ist („Bevoll“/„Bevollmächtigte“)
-      if(b.length-a.length<=2 || DE && !deKnown(a) && (!confs || confs[i]<85)){ keep[i] = false; break; }
+      if(b.length-a.length<=2 || (la && LA ? !laKnown(a) : DE && !deKnown(a) && (!confs || confs[i]<85))){ keep[i] = false; break; }
     }
   });
   return {t:toks.filter((_,i)=>keep[i]), c:confs ? confs.filter((_,i)=>keep[i]) : null};
 }
 // Umlaut-Punkte werden oft als Akzent gelesen
 const fixUml = t=>t.replace(/[óò]/g,"ö").replace(/[ÓÒ]/g,"Ö").replace(/[áà]/g,"ä").replace(/[ÁÀ]/g,"Ä").replace(/[úù]/g,"ü").replace(/[ÚÙ]/g,"Ü");
+// doppelt gelesene Wörter in der Bedeutung („die die Macht, die Mittel, Mittel“ → „die Macht, die Mittel“), Störrest am Ende („wegen, für Ae“)
+function deClean(t){
+  if(!t) return t;
+  let s = t.replace(/(^|[\s(])(\p{L}{2,})(?:\s+\2)+(?=$|[\s,;.)])/giu, "$1$2");
+  const out = [];
+  s.split(/\s*,\s*/).forEach(x=>{
+    const k = x.toLowerCase().replace(/[^\p{L}\s]/gu, "").trim(), p = out.length ? out[out.length-1].toLowerCase().replace(/[^\p{L}\s]/gu, "").trim() : "";
+    const n = k.replace(/\s/g, "").length;
+    if(n>=5 && k===p || n>=3 && p.endsWith(" "+k)) return;      // („bald, bald“ bleibt)
+    out.push(x);
+  });
+  s = out.join(", ");
+  if(DE) s = s.replace(/\s+(\p{L}{1,2})$/u, (m, w)=>deKnown(w) ? m : "");
+  return s;
+}
 // Bedeutung über mehrere Zeilen zusammensetzen – Beispielsätze darunter (z. B. „Audī supplicia mea!“) weglassen;
 // mit Wörterbuch: verlesene Wörter korrigieren, unsinnige Fetzen weglassen. Ergebnis {t, unsure}
 function deLines(ls, cf){
@@ -3808,7 +3990,7 @@ function buildEntries(raw, roles, swap){
   if(!Array.isArray(roles)) roles = rolesFor(Math.max(1, ...arr(raw).map(r=>r.cols.length)), +roles || 1);   // alte Entwürfe: Spaltennummer
   const out = [];
   arr(raw).forEach(r=>{
-    let fw, de, fw0, unsureFw = false, unsureDe = false;
+    let fw, de, fw0, unsureFw = false, unsureDe = false; const fcm = new Map();
     if(r.cols.length>1){
       const L = Array.isArray(r.lines) ? r.lines : r.cols.map(c=>c ? [c] : []), fp = [], dp = [];
       const CF = Array.isArray(r.conf) ? r.conf : [];
@@ -3821,7 +4003,8 @@ function buildEntries(raw, roles, swap){
             const keep = ws.map((w,i)=>!(/^\p{Ll}{2,4}$/u.test(w) && !/[aeiouyāēīōūăĕĭŏŭ]/i.test(w) && (!cs || cs[i]<80)));
             ws = ws.filter((_,i)=>keep[i]); if(cs) cs = cs.filter((_,i)=>keep[i]);
           }
-          const fr = dropFragments(ws, cs); fp.push(fr.t.join(" "));
+          const fr = dropFragments(ws, cs, lang==="la"); fp.push(fr.t.join(" "));
+          if(fr.c) fr.t.forEach((w,i)=>{ const q = laNorm(w.replace(/[^\p{L}]/gu, "")); if(q) fcm.set(q, Math.min(fr.c[i], fcm.has(q) ? fcm.get(q) : 100)); });   // Lesesicherheit je Wort (für laFixFw)
           if(fr.c && fr.c.some((c,i)=>c<50 && (fr.t[i].match(/\p{L}/gu)||[]).length>=3)) unsureFw = true;
         } else if(role==="de"){ const d = deLines(arr(ls), CF[k]); dp.push(d.t); if(d.unsure) unsureDe = true; }
       });
@@ -3836,13 +4019,14 @@ function buildEntries(raw, roles, swap){
     const all = (fw+" "+de).trim(), prev = out[out.length-1];
     if(!/\p{L}{2}/u.test(all) || (HEAD_RE.test(all) && (!de || /^[\d\s.,:-]*$/.test(de)))) return;   // Überschrift (aber z. B. „lesson = die Stunde“ bleibt)
     if(all.split(/\s+/).length>(r.band ? 26 : 16)) return;                                       // Fließtext (z. B. ein Lesestück)
-    if(r.band){ out.push({fw, de, cont:false, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined}); return; }   // Trennlinien: jede Zeile ist genau eine Vokabel
+    if(r.band){ out.push({fw, de, cont:false, fc:fcm, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined}); return; }   // Trennlinien: jede Zeile ist genau eine Vokabel
     if(!fw && de){ if(prev) prev.de = prev.de ? prev.de+", "+de : de; return; }                 // Bedeutung geht in der nächsten Zeile weiter
     const sameStem = prev && nFw(fw).slice(0,3).length===3 && nFw(fw).slice(0,3)===nFw(parseFw(prev.fw).head).slice(0,3);
-    if(fw && !de && prev && (prev.cont || /^[-–,]/.test(fw0) || GENDER_RE.test(fw) || sameStem)){ prev.fw = joinParts([prev.fw, fw]); prev.cont = cont; return; } // Formen gehen weiter
-    if(fw) out.push({fw, de, cont, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined});
+    if(fw && !de && prev && (prev.cont || /^[-–,]/.test(fw0) || GENDER_RE.test(fw) || sameStem)){ prev.fw = joinParts([prev.fw, fw]); prev.cont = cont; if(prev.fc) fcm.forEach((v,k)=>prev.fc.set(k, Math.min(v, prev.fc.has(k) ? prev.fc.get(k) : 100))); return; } // Formen gehen weiter
+    if(fw) out.push({fw, de, cont, fc:fcm, check:(unsureFw ? "f" : "")+(unsureDe ? "d" : "") || undefined});
   });
-  out.forEach(e=>{ delete e.cont; if(!e.check) delete e.check; if(swap){ const t = e.fw; e.fw = e.de; e.de = t; if(e.check) e.check = e.check.replace(/[fd]/g, c=>c==="f" ? "d" : "f"); } e.fw = cleanFw(e.fw); e.de = fixUml(cleanPart(e.de)); });
+  out.forEach(e=>{ const fc = swap ? null : e.fc; delete e.fc; delete e.cont; if(!e.check) delete e.check; if(swap){ const t = e.fw; e.fw = e.de; e.de = t; if(e.check) e.check = e.check.replace(/[fd]/g, c=>c==="f" ? "d" : "f"); } e.fw = cleanFw(e.fw); e.de = deClean(fixUml(cleanPart(e.de)));
+    if(lang==="la" && e.fw){ const r = laFixFw(e.fw, fc); e.fw = r.fw; if(r.unsure && window.OCR_LAMARK!==false && !/f/.test(e.check||"")) e.check = (e.check||"")+"f"; } });
   return out.filter(e=>e.fw || e.de);
 }
 function readQuality(data){
@@ -3866,7 +4050,7 @@ async function runOCR(files){
         st.textContent = "Lese Foto "+(cur+1)+" von "+n+" … "+Math.round(m.progress*100)+" %";
       } else if(/load/.test(m.status||"") && !cur && !CROP) st.textContent = "Lade Sprachdaten für "+L.name+" …";
     }}));
-    loadDe();     // Wörterbuch lädt parallel (einmalig ~0,4 MB)
+    loadDe(); if(lang==="la") loadLa();     // Wörterbücher laden parallel (einmalig ~0,4 + 0,2 MB)
     workerP = workerP.then(async w=>{ if(window.OCR_PSM) await w.setParameters({tessedit_pageseg_mode:String(window.OCR_PSM)}); return w; });
     workerP.catch(()=>{});
     for(let i=0;i<files.length;i++){
@@ -3933,7 +4117,7 @@ async function runOCR(files){
       freeCanvas(img);
       if(!jobs.slice(cur+1).some(j=>j.src===jobs[cur].src)) freeCanvas(jobs[cur].src);     // Foto fertig gelesen → Speicher frei
     }
-    await Promise.race([loadDe(), new Promise(r=>setTimeout(r, 8000))]);
+    await Promise.race([Promise.all([loadDe(), lang==="la" ? loadLa() : null]), new Promise(r=>setTimeout(r, 8000))]);
     syncFromText();
     const canon = raw.length>0 && raw.every(r=>r.canon);
     if(canon){     // leere Spalten am Ende weglassen (z. B. keine Notizen gefunden)
