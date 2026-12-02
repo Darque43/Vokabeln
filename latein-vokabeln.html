@@ -3893,7 +3893,7 @@ async function fillHoles(rows, img, worker){
     if(window.OCR_HOLEDBG) window.OCR_HOLEDBG.push({k, b:r.b, old:r.lines[k], x0, x1, y0, y1, text:arr(res && res.data.words).map(w=>w.text+":"+Math.round(w.confidence)).join(" ")});
     if(!lines.length) continue;
     const L3 = w=>(String(w.text||"").match(/\p{L}/gu)||[]).length>=3, flat = lines.flat();
-    const sure = w=>{ const t = String(w.text||"").replace(/[^\p{L}]/gu, ""); return t.length>=(k ? 3 : 2) && w.confidence>=75 && (t.length>=5 || (LA && laKnown(t)) || (t.length>=3 && DE && deKnown(t))); };
+    const sure = w=>{ const t = String(w.text||"").replace(/[^\p{L}]/gu, ""); return t.length>=(k ? 3 : 2) && w.confidence>=(k ? 75 : 65) && (t.length>=5 || (LA && laKnown(t)) || (t.length>=3 && DE && deKnown(t))); };
     if(!flat.some(sure)) continue;                                                           // nur „n“, „Ten“ … in einer leeren Zelle → nichts („-ne“ in der ersten Spalte zählt)
     const oldN = (r.lines[k]||[]).join(" ").split(/\s+/).filter(t=>(t.match(/\p{L}/gu)||[]).length>=3).length;
     if(lines.flat().filter(L3).length < oldN) continue;                                      // schwache Zelle: nichts verlieren („līberō, līberāvī“)
@@ -4473,7 +4473,7 @@ function restoreDraft(){
     $("ocrStatus").textContent = "Dein angefangener Import ist noch da. Prüfe ihn und tippe auf „In Lektion speichern“.";
   }
 }
-function closeReview(){ SNIPS.clear(); RV = newRV(); show("review", false); $("rtext").value = ""; $("rStatus").textContent = ""; save("vok_draft", null); }
+function closeReview(){ SNIPS.clear(); show("ocrWarn", false); RV = newRV(); show("review", false); $("rtext").value = ""; $("rStatus").textContent = ""; save("vok_draft", null); }
 $("photoBtn").onclick = ()=>{ if(!ocrBusy) $("photo").click(); };
 $("photo").onchange = e=>{ const files = [...e.target.files]; e.target.value = ""; if(files.length) runOCR(files); };
 $("typeBtn").onclick = ()=>{
