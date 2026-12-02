@@ -1004,6 +1004,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .plan .gopts{display:flex;flex-wrap:wrap;gap:6px}
 .bnote{font-size:.84rem;line-height:1.35;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 11px;max-width:92%;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .notebox{margin-top:14px}
+@media (max-width:360px){.nav{padding-left:4px;padding-right:4px}.nav button{font-size:.64rem;letter-spacing:-.01em;padding-left:0;padding-right:0}}
 .notebox textarea{min-height:84px;font:inherit;font-size:1rem}
 .notebox .bar{margin:12px 0 0}
 .fsheet{position:fixed;inset:0;z-index:75;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,12,.55);animation:fadeIn .2s}
@@ -3071,6 +3072,7 @@ $("msave").onclick = ()=>{
     setSel(getSelRaw().map(n=>n===old ? nn : n));
     const fix = k=>save(k, arr(load(k, [])).map(e=>(e.lang||"la")===l.lang && e.l===old ? {...e, l:nn} : e));
     fix("vok_hs"); fix("vok_hist");
+    const pl = load("vok_plan_"+l.lang, null); if(pl && Array.isArray(pl.lessons)){ pl.lessons = pl.lessons.map(n=>n===old ? nn : n); save("vok_plan_"+l.lang, pl); }
   }
   l.text = $("mtext").value.trim(); editRef = null; show("medit",false); saveLessons();
 };
@@ -6814,26 +6816,29 @@ function renderPlan(){
   const bar = E("div", "prog"), fill = E("i"); fill.style.width = (tot ? (tot-unk)/tot*100 : 0)+"%"; bar.appendChild(fill); card.appendChild(bar);
   const info = E("p", "small");
   const btns = E("div", "bar");
-  const go = E("button", "primary"), more = E("button", "", "Bearbeiten");
+  const go = E("button", "primary"); let more = E("button", "", "Bearbeiten");
   more.onclick = ()=>{ planEdit = true; renderPlan(); };
-  if(dl<0){
+  if(!tot && dl>=0){
+    info.textContent = "Die Lektionen aus deinem Plan gibt es nicht mehr. Tippe auf „Bearbeiten“ und wähl die Lektionen neu aus.";
+    go.textContent = "Bearbeiten"; go.onclick = more.onclick; more = null;
+  } else if(dl<0){
     info.textContent = "Die Klassenarbeit ist vorbei – wie lief’s? Du kannst jetzt einen neuen Plan erstellen.";
     go.textContent = "Plan beenden"; go.onclick = ()=>{ savePlan(null); renderPlan(); };
   } else if(dl===0){
-    info.textContent = "Heute ist es so weit – viel Erfolg! 🍀 "+(unk ? "Noch "+unk+" Wörter sind unsicher: schnell nochmal anschauen?" : "Du kannst alle "+tot+" Wörter.");
+    info.textContent = "Heute ist es so weit – viel Erfolg! 🍀 "+(unk ? (unk===1 ? "Ein Wort ist noch unsicher" : "Noch "+unk+" Wörter sind unsicher")+": schnell nochmal anschauen?" : "Du kannst alle Wörter.");
     go.textContent = "Schnell wiederholen"; go.onclick = ()=>planLearn(p, !!unk);
   } else if(dl===1){
-    info.textContent = "Morgen ist die Klassenarbeit. Heute ist Generalprobe: Mach einen Test mit allen "+tot+" Wörtern – was du nicht weißt, landet in der Fehlerkiste.";
+    info.textContent = "Morgen ist die Klassenarbeit. Heute ist Generalprobe: Mach einen Test mit "+(tot===1 ? "deinem Wort" : "allen "+tot+" Wörtern")+" – was du nicht weißt, landet in der Fehlerkiste.";
     go.textContent = "Generalprobe starten"; go.onclick = ()=>planTest(p);
   } else {
     const days = dl-1, goal = Math.max(1, Math.ceil(p.ds.unk/days)), doneT = Math.max(0, p.ds.unk-unk);
-    if(!unk) info.textContent = "Du kannst schon alle "+tot+" Wörter! 🎉 Wiederhole sie ab und zu – am Tag vor der Arbeit gibt es eine Generalprobe.";
-    else if(doneT>=goal) info.textContent = "✓ Tagesportion geschafft! Noch "+unk+" von "+tot+" Wörtern offen. Morgen geht’s weiter.";
-    else info.textContent = "Heute: "+(goal-doneT)+" neue Wörter lernen (Tagesportion "+goal+"). Noch "+unk+" von "+tot+" offen, "+days+(days===1 ? " Lerntag" : " Lerntage")+" bis zur Generalprobe.";
+    if(!unk) info.textContent = "Du kannst schon alle "+(tot===1 ? "Wörter" : tot+" Wörter")+"! 🎉 Wiederhole sie ab und zu – am Tag vor der Arbeit gibt es eine Generalprobe.";
+    else if(doneT>=goal) info.textContent = "✓ Tagesportion geschafft! Noch "+unk+" von "+tot+(tot===1 ? " Wort" : " Wörtern")+" offen. Morgen geht’s weiter.";
+    else info.textContent = "Heute: "+(goal-doneT===1 ? "1 neues Wort" : (goal-doneT)+" neue Wörter")+" lernen (Tagesportion "+goal+"). Noch "+unk+" von "+tot+" offen, "+days+(days===1 ? " Lerntag" : " Lerntage")+" bis zur Generalprobe.";
     go.textContent = unk ? "Heute lernen" : "Wiederholen"; go.onclick = ()=>planLearn(p, !!unk);
   }
   card.appendChild(info);
-  btns.appendChild(go); btns.appendChild(more); card.appendChild(btns);
+  btns.appendChild(go); if(more) btns.appendChild(more); card.appendChild(btns);
   box.appendChild(card);
 }
 function planSelect(p){
