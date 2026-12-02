@@ -340,10 +340,15 @@ input[type=search]:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3
 #ocrProg{margin:8px 0 0;height:8px}
 .rhead,.rrow{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;align-items:center}
 .rhead{font-size:.74rem;color:var(--mute);font-weight:600;margin:0 2px 5px}
+.rhead.three,.rrow.three{grid-template-columns:.85fr 1fr 1.3fr 24px;gap:5px}
+.rrow textarea{min-height:0;resize:none;overflow:hidden;font:inherit;font-size:.95rem;line-height:1.3;padding:10px 11px;border-radius:11px;min-width:0;display:block}
+.rrow.three textarea{padding:9px 8px;font-size:.88rem}
+.rrow.three{align-items:start}
+.rrow.three .rdel{margin-top:5px}
 .rrow{margin-bottom:6px}
 .rrow input[type=text]{padding:10px 11px;font-size:.95rem;border-radius:11px;min-width:0}
 .rrow.miss .rde{border-color:var(--bad);background:var(--badbg)}
-.rrow.chkf .rfw,.rrow.chkd:not(.miss) .rde{border-color:#e0a800;background:rgba(255,210,63,.16)}
+.rrow.chkf :is(.rfw,.rfo),.rrow.chkd:not(.miss) .rde{border-color:#e0a800;background:rgba(255,210,63,.16)}
 .rrow .rdel{background:none;color:var(--mute);padding:6px 0;font-size:1rem}
 .rrow .rdel:hover{color:var(--bad)}
 .ropts{margin:0 0 12px;padding:12px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
@@ -1058,7 +1063,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <button class="mode" data-v="type"><b>Schreiben</b><small>als Tabelle · bis 30 P</small></button>
       <button class="mode" data-v="mix"><b>Gemischt</b><small>beides</small></button>
     </div>
-    <label class="tgl" style="margin-top:10px"><span id="tTabL">Beim Schreiben auch Formen &amp; Geschlecht abfragen</span><input type="checkbox" id="tTable"><i></i></label>
+    <label class="tgl" style="margin-top:10px"><span id="tTabL">Beim Schreiben auch Formen &amp; Geschlecht abfragen (freiwillig, Bonuspunkte)</span><input type="checkbox" id="tTable"><i></i></label>
     <p class="small" id="tWho"></p>
     <div class="pills"><span>🔥 Serie: ab 3 richtigen +2</span><span>💯 Fehlerfrei +20</span><span>Tippfehler erlaubt</span></div>
     <details>
@@ -1301,7 +1306,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 7</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 8</p>
     </div>
   </div>
 </section>
@@ -2153,7 +2158,7 @@ function render(){
   const P = parseFw(c.fw);
   if(dirFw){
     $("fw").textContent = P.head; $("fw").className = "w"+fit(P.head); fwSub($("fsub"), P);
-    $("bq").textContent = c.fw;
+    $("bq").textContent = fwShow(c.fw);
     $("bw").textContent = c.de; $("bw").className = "w de"+fit(c.de);
   } else {
     $("fw").textContent = c.de; $("fw").className = "w de"+fit(c.de);
@@ -2172,6 +2177,7 @@ function render(){
 const GN = {m:"maskulin", f:"feminin", n:"neutrum"};
 function fwSub(el, P){
   el.innerHTML = "";
+  if(fwCols()){ if(P.rest) el.appendChild(E("span","fo","("+P.rest+")")); return; }
   if(P.forms.length) el.appendChild(E("span","fo",P.forms.join(", ")));
   if(P.gender) P.gender.split("/").forEach(g=>{ const x = E("span","gp g-"+g, g); x.title = GN[g] || g; el.appendChild(x); });
 }
@@ -2204,7 +2210,7 @@ function flip(){
   if(!queue.length || busy) return;
   setFlip(!flipped, true); sfx("flip");
   if(flipped && !dirFw){ const c = cards[queue[0]]; autoSay("b|"+c.fw+"|"+queue.length, c.fw); }
-  if(flipped){ const c = cards[queue[0]]; $("srCard").textContent = dirFw ? c.de : c.fw; }
+  if(flipped){ const c = cards[queue[0]]; $("srCard").textContent = dirFw ? c.de : fwShow(c.fw); }
 }
 function fly(ok){
   if(busy || !queue.length) return;
@@ -2517,6 +2523,17 @@ function nFw(s){
   return t;
 }
 const nDe = s=>s.toLowerCase().replace(/\([^)]*\)/g,"").replace(/[^a-zäöüß\s]/g," ").replace(/\s+/g," ").trim().replace(/^(der|die|das|ein|eine)\s+/,"");
+// Latein wie im Buch in zwei Spalten: Grundform | Formen („lēgātus“ | „lēgātī m“). Gespeichert wird beides zusammen („lēgātus, lēgātī m“).
+function fwParts(fw){
+  const s = String(fw||"").trim(), i = s.indexOf(",");
+  if(i>=0) return {head:s.slice(0,i).trim(), rest:s.slice(i+1).trim()};
+  if(LANGS[lang].gender){ const m = s.match(/\s+([mfn]\.?(?:\s*\/\s*[mfn]\.?)?)\s*$/i); if(m) return {head:s.slice(0,m.index).trim(), rest:m[1]}; }
+  return {head:s, rest:""};
+}
+const fwJoin = (h, r)=>{ h = String(h||"").trim(); r = String(r||"").trim().replace(/^,\s*/, ""); return r ? (h ? h+", "+r : r) : h; };
+const fwCols = ()=>lang==="la";                       // drei Spalten (Latein | Formen | Deutsch)
+// Anzeige beim Lernen und in Lösungen: „lēgātus (lēgātī m)“ – die Formen stehen in Klammern
+const fwShow = fw=>{ if(!fwCols()) return String(fw||""); const p = fwParts(fw); return p.rest ? p.head+" ("+p.rest+")" : p.head; };
 function parseFw(s){
   let t = s.trim(), g = "";
   if(LANGS[lang].gender){
@@ -2524,7 +2541,7 @@ function parseFw(s){
     if(m){ g = m[1].toLowerCase()+(m[2] ? "/"+m[2].toLowerCase() : ""); t = t.slice(0,m.index).trim(); }
   }
   const parts = t.split(",").map(x=>x.trim()).filter(Boolean);
-  return {head:parts[0]||"", forms:parts.slice(1), gender:g};
+  return {head:parts[0]||"", forms:parts.slice(1), gender:g, rest:fwParts(s).rest};
 }
 function acceptedFw(c){
   const t = [c.fw, parseFw(c.fw).head];
@@ -2609,11 +2626,11 @@ function ask(){
   $("tfields").innerHTML = "";
   if(qt==="type"){
     const inp = $("tin"); inp.value = ""; inp.disabled = false; inp.style.borderColor = ""; $("tcheck").disabled = false;
-    inp.placeholder = T.fd ? "Deutsche Bedeutung eintippen" : L.name+" eintippen";
+    inp.placeholder = T.fd ? "Deutsche Bedeutung eintippen" : fwCols() && P.rest ? L.name+" eintippen (Formen nicht nötig)" : L.name+" eintippen";
     inp.focus(); return;
   }
   if(qt==="table"){ buildTable(c, P); return; }
-  const ans = x=>T.fd ? cards[x].de : cards[x].fw;
+  const ans = x=>T.fd ? cards[x].de : fwShow(cards[x].fw);
   const right = ans(i);
   const others = shuffle([...new Set(cards.map((_,k)=>k).filter(k=>k!==i).map(ans).filter(a=>a!==right))]).slice(0,3);
   shuffle([right, ...others]).forEach((t,n)=>{
@@ -2648,13 +2665,13 @@ function buildTable(c, P){
   };
   const inp = ph=>{ const x = E("input"); x.type = "text"; x.autocomplete = "off"; x.setAttribute("autocapitalize","off"); x.spellcheck = false; x.placeholder = ph||""; return x; };
   if(!T.fd) row("fw", L.name, "Grundform", inp(""));
-  formLabels(P).forEach((lab, i)=>row("fo", lab, "", inp(""), {i}));
+  formLabels(P).forEach((lab, i)=>row("fo", lab, "freiwillig", inp(""), {i}));
   if(P.gender){
     const g = E("div","gseg"); g.dataset.v = "";
     ["m","f","n"].forEach(x=>{ const b = E("button","g-"+x, x); b.type = "button"; b.title = GN[x];
       b.onclick = ()=>{ g.dataset.v = x; g.querySelectorAll("button").forEach(y=>y.classList.toggle("on", y===b)); sfx("tap"); const nx = F.find(f=>f.k==="tr"); if(nx) nx.el.focus(); };
       g.appendChild(b); });
-    row("ge", "Geschlecht", "", g);
+    row("ge", "Geschlecht", "freiwillig", g);
   }
   if(T.fd) row("tr", "Deutsch", "Bedeutung", inp(""));
   box.appendChild(tb);
@@ -2681,6 +2698,7 @@ function checkTable(){
   let ok = true, pts = 0, typo = false, note = "";
   T.F.forEach((f, n)=>{
     let g = false, sol = "";
+    const extra = f.k==="fo" || f.k==="ge";       // Formen und Geschlecht: freiwillig, geben Bonuspunkte
     if(f.k==="tr"){ const r = gradeDe(c, f.el.value); g = r.n>0; sol = c.de; if(g){ pts += ptsDe(r); typo = typo || r.typo; note = noteDe({...r, typo:false}, c); } }
     else if(f.k==="fw"){ const r = gradeFw(f.el.value, [P.head]); g = r.ok; sol = P.head; if(g){ pts += 10; typo = typo || r.typo; } }
     else if(f.k==="fo"){ const r = formOk(f.el.value, P.forms[f.i]); g = r.ok; sol = P.forms[f.i]; if(g){ pts += 5; typo = typo || !!r.typo; } }
@@ -2690,10 +2708,10 @@ function checkTable(){
     const so = E("div","tsol"); if(g) so.textContent = "✓"; else { so.appendChild(document.createTextNode("Richtig: ")); so.appendChild(E("b","",sol)); }
     f.row.appendChild(so);
     f.row.style.setProperty("--i", n); anim(f.row, "res");
-    if(!g) ok = false;
+    if(!g && !extra) ok = false;
   });
   if(typo) note = ("Kleiner Tippfehler, zählt trotzdem.\n"+note).trim();
-  judge(ok, c.fw+" = "+c.de, pts, note);
+  judge(ok, fwShow(c.fw)+" = "+c.de, pts, note);
 }
 function prog(){
   $("tprog").textContent = "Frage "+(T.pos+1)+" von "+T.q.length;
@@ -2720,12 +2738,12 @@ function timeUp(){
   if(!T || T.done) return;
   document.querySelectorAll("#tfields input, #tfields button, #topts .opt").forEach(x=>x.disabled = true);
   const c = cards[T.q[T.pos]];
-  judge(false, T.qt==="table" ? c.fw+" = "+c.de : null, 0, "⏰ Die Zeit ist abgelaufen.");
+  judge(false, T.qt==="table" ? fwShow(c.fw)+" = "+c.de : null, 0, "⏰ Die Zeit ist abgelaufen.");
 }
 function judge(ok, rightFull, pts, note){
   if(T.done) return; T.done = true; clearInterval(qTimer);
   const i = T.q[T.pos], c = cards[i];
-  const right = rightFull || (T.fd ? c.de : c.fw);
+  const right = rightFull || (T.fd ? c.de : fwShow(c.fw));
   pts = pts || 0; let bonus = 0;
   if(ok){ T.ok++; T.combo++; T.maxCombo = Math.max(T.maxCombo, T.combo); if(T.combo>=3) bonus = 2; }
   else { T.combo = 0; T.wrong.push(i); }
@@ -2759,8 +2777,11 @@ function check(){
     const g = gradeDe(c,v);
     judge(g.n>0, c.de, ptsDe(g), noteDe(g,c));
   } else {
-    const g = gradeFw(v, acceptedFw(c));
-    judge(g.ok, c.fw, g.ok ? 10 : 0, g.typo ? "Kleiner Tippfehler, zählt trotzdem." : "");
+    let g = gradeFw(v, acceptedFw(c));
+    // Formen muss man nicht schreiben: stimmt die Grundform (vor Komma/Klammer), zählt es
+    if(fwCols()){ const h0 = v.split(/[,(]/)[0].trim(); if(h0 && h0!==v.trim()){ const g2 = gradeFw(h0, [parseFw(c.fw).head]); if(g2.ok && (!g.ok || (g.typo && !g2.typo))) g = g2; } }
+    const fo = g.ok && fwCols() && parseFw(c.fw).rest ? "Vollständig: "+fwShow(c.fw) : "";      // Formen zum Mitlernen
+    judge(g.ok, fwShow(c.fw), g.ok ? 10 : 0, [g.typo ? "Kleiner Tippfehler, zählt trotzdem." : "", fo].filter(Boolean).join("\n"));
   }
 }
 $("tcheck").onclick = check;
@@ -2799,7 +2820,7 @@ function finish(){
   if(T.wrong.length){
     r.appendChild(E("div","lh","Das solltest du nochmal lernen"));
     const ul = E("ul","res panel"); ul.style.padding = "4px 14px";
-    T.wrong.forEach(i=>ul.appendChild(E("li","",cards[i].fw+" = "+cards[i].de)));
+    T.wrong.forEach(i=>ul.appendChild(E("li","",fwShow(cards[i].fw)+" = "+cards[i].de)));
     r.appendChild(ul);
   }
   const bar = E("div","bar");
@@ -3953,17 +3974,29 @@ function updateCount(){
   const rows = currentRows().filter(r=>r.fw.trim() || r.de.trim()), ok = rows.filter(isComplete).length, miss = rows.length-ok;
   $("rCount").textContent = ok+" fertig"+(miss ? " · "+miss+" unvollständig" : "");
 }
+// Felder der Prüfliste brechen um wie die Spalten im Buch (statt lange Bedeutungen abzuschneiden)
+const growTA = t=>{ if(!t.isConnected) return; t.style.height = "auto"; if(t.scrollHeight) t.style.height = (t.scrollHeight+2)+"px"; };
+addEventListener("resize", ()=>document.querySelectorAll(".rrow textarea").forEach(growTA));
 function rowEl(r){
-  const L = LANGS[lang], d = E("div","rrow");
-  const a = E("input","rfw"), b = E("input","rde"), x = E("button","rdel","✕");
-  [a,b].forEach(i=>{ i.type = "text"; i.autocomplete = "off"; i.spellcheck = false; i.setAttribute("autocapitalize","off"); });
-  a.value = r.fw; b.value = r.de; a.placeholder = L.name; b.placeholder = "Bedeutung fehlt";
+  const L = LANGS[lang], three = fwCols(), d = E("div","rrow"+(three ? " three" : ""));
+  const a = E("textarea","rfw"), f = three ? E("textarea","rfo") : null, b = E("textarea","rde"), x = E("button","rdel","✕");
+  [a,f,b].filter(Boolean).forEach(i=>{
+    i.rows = 1; i.autocomplete = "off"; i.spellcheck = false; i.setAttribute("autocapitalize","off");
+    i.addEventListener("keydown", e=>{ if(e.key==="Enter") e.preventDefault(); });
+    i.addEventListener("input", ()=>{ if(/\n/.test(i.value)) i.value = i.value.replace(/\s*\n\s*/g, " "); growTA(i); }, true);
+  });
+  requestAnimationFrame(()=>[a,f,b].filter(Boolean).forEach(growTA));
+  // wie im Buch: Latein | Formen | Deutsch (gespeichert wird „Grundform, Formen“)
+  if(three){ const p = fwParts(r.fw); a.value = p.head; f.value = p.rest; f.placeholder = "Formen"; f.setAttribute("aria-label","Formen"); }
+  else a.value = r.fw;
+  b.value = r.de; a.placeholder = L.name; b.placeholder = "Bedeutung fehlt";
   a.setAttribute("aria-label", L.name); b.setAttribute("aria-label","Deutsch"); x.setAttribute("aria-label","Zeile löschen");
   const upd = ()=>{ if(r.check){ delete r.check; d.classList.remove("chkf","chkd"); d.title = ""; } d.classList.toggle("miss", !!r.fw.trim() && !r.de.trim()); updateCount(); saveDraft(); };
-  a.oninput = ()=>{ r.fw = a.value; upd(); };
+  a.oninput = ()=>{ r.fw = three ? fwJoin(a.value, f.value) : a.value; upd(); };
+  if(f) f.oninput = a.oninput;
   b.oninput = ()=>{ r.de = b.value; upd(); };
   x.onclick = ()=>{ const i = RV.rows.indexOf(r); if(i>=0) RV.rows.splice(i,1); const j = RV.base.indexOf(r); if(j>=0) RV.base.splice(j,1); d.remove(); updateCount(); saveDraft(); };
-  d.appendChild(a); d.appendChild(b); d.appendChild(x);
+  d.appendChild(a); if(f) d.appendChild(f); d.appendChild(b); d.appendChild(x);
   d.classList.toggle("miss", !!r.fw.trim() && !r.de.trim());
   d.classList.toggle("chkf", /f/.test(r.check||"")); d.classList.toggle("chkd", /d/.test(r.check||""));
   if(r.check) d.title = "Hier war die Texterkennung unsicher – bitte kurz prüfen";
@@ -3981,7 +4014,7 @@ function renderReview(){
     : "Rot heißt: Die Bedeutung fehlt noch. Gelb heißt: Hier war die Erkennung unsicher – kurz prüfen. Mit ✕ löschst du Zeilen, die nicht dazugehören. Steht links Deutsch, tippe auf „Seiten tauschen“.";
   if(!text){
     const box = $("rrows"); box.innerHTML = "";
-    const hd = E("div","rhead"); hd.appendChild(E("span","",L.name)); hd.appendChild(E("span","","Deutsch")); hd.appendChild(E("span")); box.appendChild(hd);
+    const hd = E("div","rhead"+(fwCols() ? " three" : "")); hd.appendChild(E("span","",L.name)); if(fwCols()) hd.appendChild(E("span","","Formen")); hd.appendChild(E("span","","Deutsch")); hd.appendChild(E("span")); box.appendChild(hd);
     RV.rows.forEach(r=>box.appendChild(rowEl(r)));
   }
   updateCount();
@@ -4054,7 +4087,7 @@ $("rMode").onclick = ()=>{
   else { $("rtext").value = rowsToText(RV.rows); RV.mode = "text"; RV.raw = null; RV.base = []; }
   renderReview(); saveDraft();
 };
-$("rAdd").onclick = ()=>{ const r = {fw:"", de:""}; RV.rows.push(r); const el = rowEl(r); $("rrows").appendChild(el); el.querySelector("input").focus(); updateCount(); };
+$("rAdd").onclick = ()=>{ const r = {fw:"", de:""}; RV.rows.push(r); const el = rowEl(r); $("rrows").appendChild(el); el.querySelector("textarea").focus(); updateCount(); };
 $("rSwap").onclick = ()=>{
   const sw = r=>{ const t = r.fw; r.fw = r.de; r.de = t; };
   if(RV.mode==="text"){ syncFromText(); RV.rows.forEach(sw); $("rtext").value = rowsToText(RV.rows); }
@@ -4488,7 +4521,7 @@ $("vsearch").oninput = ()=>{
   const hits = langLessons().flatMap(l=>parse(l.text).map(c=>({...c, lec:l.name}))).filter(c=>norm(c.fw).includes(q) || norm(c.de).includes(q));
   if(!hits.length){ box.appendChild(E("p","small","Nichts gefunden.")); return; }
   const list = E("div","panel"); list.style.padding = "2px 14px";
-  hits.slice(0,30).forEach(c=>{ const r = E("div","srow"); r.appendChild(E("span","",c.fw+" = "+c.de)); r.appendChild(E("small","",c.lec)); list.appendChild(r); });
+  hits.slice(0,30).forEach(c=>{ const r = E("div","srow"); r.appendChild(E("span","",fwShow(c.fw)+" = "+c.de)); r.appendChild(E("small","",c.lec)); list.appendChild(r); });
   box.appendChild(list);
   if(hits.length>30) box.appendChild(E("p","small","… und "+(hits.length-30)+" weitere. Tippe genauer."));
 };
@@ -4614,7 +4647,7 @@ function renderHard(){
   const list = Object.entries(m).filter(([k])=>k.startsWith(lang+"|")).map(([k,n])=>({fw:k.slice(3), n})).filter(x=>all.some(c=>c.fw===x.fw)).sort((a,b)=>b.n-a.n).slice(0,6);
   show("hwPanel", list.length>0);
   const box = $("hwList"); box.innerHTML = "";
-  list.forEach(x=>{ const c = all.find(y=>y.fw===x.fw), r = E("div","hwrow"); r.appendChild(E("span","",c.fw+" = "+c.de)); r.appendChild(E("small","",x.n+"×")); box.appendChild(r); });
+  list.forEach(x=>{ const c = all.find(y=>y.fw===x.fw), r = E("div","hwrow"); r.appendChild(E("span","",fwShow(c.fw)+" = "+c.de)); r.appendChild(E("small","",x.n+"×")); box.appendChild(r); });
   show("hwBtn", troubleCards().length>0);
 }
 $("hwBtn").onclick = ()=>{ troubleMode = true; dueMode = false; LM = "cards"; save("vok_lmode", "cards"); tab("l"); renderLessonSel(); rebuildCards(); };
@@ -4913,7 +4946,7 @@ function evalSpeech(alts){
   show("spRes", true); const res = $("spRes"); res.className = "spres "+(ok ? "yes" : "no");
   $("spVerdict").textContent = ok ? "Richtig! ✓" : "Nicht ganz.";
   $("spMsg").textContent = "Verstanden: „"+best.t.trim()+"“"+(ok ? "" : " · Richtig ist:");
-  $("spTarget").textContent = c.fw;
+  $("spTarget").textContent = fwShow(c.fw);
   show("spSay", !!LANGS[lang].tts && ttsOK);
   let pts = 0;
   if(lang==="en"){
@@ -4989,7 +5022,7 @@ function checkListen(giveUp){
   const got = modeResult("listen", c, g.ok, pts);
   const fb = $("liFb"); fb.innerHTML = ""; fb.className = "fb "+(g.ok ? "yes" : "no");
   const hd = E("div","fbh"); hd.appendChild(E("b","", g.ok ? (g.typo ? "Fast richtig! ✓" : "Richtig! ✓") : "Nicht ganz.")); if(got) hd.appendChild(E("span","fbp","+"+got+" P")); fb.appendChild(hd);
-  fb.appendChild(E("div","", c.fw+" = "+c.de));
+  fb.appendChild(E("div","", fwShow(c.fw)+" = "+c.de));
   if(g.typo) fb.appendChild(E("div","fbs","Achte auf die Schreibweise."));
   $("liIn").style.borderColor = g.ok ? "var(--ok)" : "var(--bad)";
   sfx(g.ok ? "ok" : "bad"); avReact(g.ok ? "jump" : "shake"); if(!g.ok) anim($("liIn"), "shakeX");
@@ -5125,7 +5158,7 @@ function finishLetters(ok){
   if(ok) questEvent("letters");
   const fb = $("leFb"); fb.innerHTML = ""; fb.className = "fb "+(ok ? "yes" : "no");
   const hd = E("div","fbh"); hd.appendChild(E("b","", ok ? "Richtig! ✓" : "Das Wort war:")); if(got) hd.appendChild(E("span","fbp","+"+got+" P")); fb.appendChild(hd);
-  fb.appendChild(E("div","", c.fw+" = "+c.de));
+  fb.appendChild(E("div","", fwShow(c.fw)+" = "+c.de));
   if(ok){ sfx("ok"); avReact("jump"); setTimeout(()=>sparkle($("leSlots"), 8), 200); } else { sfx("bad"); }
   if(LANGS[lang].tts && ttsOK) setTimeout(()=>speak(c.fw), 300);
   show("leNext", true); show("leSkip", false); show("leHint", false); $("leNext").focus({preventScroll:true});
@@ -5278,8 +5311,9 @@ function init(){
   if(oldTheme) store("vok_theme", "classic");
   if(refund){ save("vok_own", [...OWN]); XP.coins += refund; XP.coinsTotal = (XP.coinsTotal||0)+refund; }
   applyDesign(); applyCosmetics(AV);
-  TS = Object.assign({dir:"fd", count:"10", type:"mc", table:true}, load("vok_tset", {}));
+  TS = Object.assign({dir:"fd", count:"10", type:"mc", table:false}, load("vok_tset", {}));
   if(TS.type==="form"){ TS.type = "type"; TS.table = true; }
+  if(!TS.fo7){ TS.table = false; TS.fo7 = 1; save("vok_tset", TS); }     // Formen muss man nicht mehr schreiben (stehen in der Lösung)
   if(!["fd","df"].includes(TS.dir)) TS.dir = "fd";
   if(!["10","20","all"].includes(TS.count)) TS.count = "10";
   if(!["mc","type","mix"].includes(TS.type)) TS.type = "mc";
