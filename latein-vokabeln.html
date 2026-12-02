@@ -1308,7 +1308,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 9</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 10</p>
     </div>
   </div>
 </section>
@@ -3043,7 +3043,7 @@ async function loadImg(file, probe){
     img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("Das Bild konnte nicht geöffnet werden. Versuche ein JPG- oder PNG-Foto.")); };
     img.src = url;
   });
-  const w0 = im.img.naturalWidth, h0 = im.img.naturalHeight, sc = Math.min(1, 2600/Math.max(w0, h0));
+  const w0 = im.img.naturalWidth, h0 = im.img.naturalHeight, sc = Math.min(1, (window.OCR_MAXPX||2600)/Math.max(w0, h0));
   let c = document.createElement("canvas"); c.width = Math.max(2, Math.round(w0*sc)); c.height = Math.max(2, Math.round(h0*sc));
   const g = ctx2d(c); g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(im.img, 0, 0, c.width, c.height);
@@ -3063,7 +3063,7 @@ const OCR_MIN = window.OCR_MIN || 2000;   // Mindestgröße (lange Seite) eines 
 const isFullQuad = (q, W, H)=>!q || q.every(([x,y],i)=>Math.abs(x-[0,W,W,0][i])<2 && Math.abs(y-[0,0,H,H][i])<2);
 // Vierecks-Ausschnitt eines schräg fotografierten Blatts gerade rücken (Perspektive entzerren) – in Graustufen
 function warpImage(img, q){
-  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, s0 = Math.min(1, 3200/Math.max(w0, h0));
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, s0 = Math.min(1, Math.max(3200, window.OCR_MAXPX||0)/Math.max(w0, h0));
   const sw = Math.max(2, Math.round(w0*s0)), sh = Math.max(2, Math.round(h0*s0));
   let sd;
   if(img.tagName==="CANVAS" && s0===1) sd = ctx2d(img, true).getImageData(0, 0, sw, sh).data;     // Fläche direkt lesen, keine Kopie
@@ -3077,7 +3077,7 @@ function warpImage(img, q){
   for(let i=0, j=0; i<sd.length; i+=4, j++) gray[j] = (sd[i]*299+sd[i+1]*587+sd[i+2]*114)/1000;
   const P = q.map(([x,y])=>[x*s0, y*s0]), dist = (a,b)=>Math.hypot(a[0]-b[0], a[1]-b[1]);
   let W = Math.max(dist(P[0],P[1]), dist(P[3],P[2])), H = Math.max(dist(P[0],P[3]), dist(P[1],P[2]));
-  const long = Math.max(W, H), k = long>2600 ? 2600/long : long<OCR_MIN ? Math.min(2.2, OCR_MIN/long) : 1;
+  const MX = window.OCR_MAXPX||2600, long = Math.max(W, H), k = long>MX ? MX/long : long<OCR_MIN ? Math.min(2.2, OCR_MIN/long) : 1;
   W = Math.max(8, Math.round(W*k)); H = Math.max(8, Math.round(H*k));
   // Abbildung Einheitsquadrat → Viereck (Heckbert)
   const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = P;
@@ -3112,7 +3112,7 @@ function prepImage(img, quad){
   let c;
   if(!isFullQuad(quad, w0, h0)) c = warpImage(img, quad);
   else {
-    const long = Math.max(w0, h0), sc = long>2600 ? 2600/long : long<1200 ? 1200/long : 1;
+    const MX = window.OCR_MAXPX||2600, long = Math.max(w0, h0), sc = long>MX ? MX/long : long<1200 ? 1200/long : 1;
     c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0*sc)); c.height = Math.max(1, Math.round(h0*sc));
     const g0 = ctx2d(c, true); g0.imageSmoothingQuality = "high";
     g0.fillStyle = "#fff"; g0.fillRect(0, 0, c.width, c.height);
@@ -3337,6 +3337,7 @@ function deKnown(core){
 }
 // Verwechslungen beim Lesen sind „billiger“ (f/t, ä/ö, l/i …) – so wird „begreiten“ zu „begreifen“, nicht zu „begleiten“
 const OCR_SWAP = new Set(["aä","äa","oö","öo","uü","üu","äö","öä","ft","tf","li","il","ce","ec","hb","bh","nu","un","qg","gq","ao","oa","ae","ea","rt","tr","ie","ei","sz","zs","hk","kh","mh","hm","vy","yv","ts","st","ür","rü"]);
+const OCR_SWAP2 = new Set(["nh","hn","ob","bo","se","es","da","ad","do","od","ce","ec","eo","oe","ri","ir","fl","lf","tl","lt","ja","aj"]);   // bei blasser Schrift („nerausqshen“, „selost“)
 const LEV_A = new Float32Array(64), LEV_B = new Float32Array(64);
 function wlev(a, b, max){
   const m = a.length, n = b.length;
@@ -3346,7 +3347,7 @@ function wlev(a, b, max){
   for(let i=1; i<=m; i++){
     cur[0] = i; let low = i; const ca = a[i-1];
     for(let j=1; j<=n; j++){
-      const cb = b[j-1], sub = ca===cb ? 0 : OCR_SWAP.has(ca+cb) ? .4 : 1;
+      const cb = b[j-1], sub = ca===cb ? 0 : OCR_SWAP.has(ca+cb) ? .4 : OCR_SWAP2.has(ca+cb) ? .6 : 1;
       let v = prev[j-1]+sub; if(prev[j]+1 < v) v = prev[j]+1; if(cur[j-1]+1 < v) v = cur[j-1]+1;
       cur[j] = v; if(v < low) low = v;
     }
@@ -3587,11 +3588,27 @@ function dropFragments(toks, confs, la){
 // Umlaut-Punkte werden oft als Akzent gelesen
 const fixUml = t=>t.replace(/[óò]/g,"ö").replace(/[ÓÒ]/g,"Ö").replace(/[áà]/g,"ä").replace(/[ÁÀ]/g,"Ä").replace(/[úù]/g,"ü").replace(/[ÚÙ]/g,"Ü");
 // doppelt gelesene Wörter in der Bedeutung („die die Macht, die Mittel, Mittel“ → „die Macht, die Mittel“), Störrest am Ende („wegen, für Ae“)
+const deArt = (noun, prev)=>{          // Artikel raten, wenn nur „de“ gelesen wurde: wie beim Wort davor mit gleicher Endung, sonst nach typischen Endungen
+  const pm = String(prev||"").match(/^(der|die|das)\s+\p{L}*?(\p{L}{2})$/iu);
+  if(pm && noun.slice(-2).toLowerCase()===pm[2].toLowerCase()) return pm[1].toLowerCase();
+  if(/(ung|heit|keit|schaft|ion|tät|ei|ie|ik|ur|enz|anz|in)$/.test(noun)) return "die";
+  if(/(chen|lein|um|ment|tum)$/.test(noun)) return "das";
+  if(/(ling|ismus|or)$/.test(noun)) return "der";
+  return null;
+};
 function deClean(t){
   if(!t) return t;
   let s = t.replace(/(^|[\s(])(\p{L}{2,})(?:\s+\2)+(?=$|[\s,;.)])/giu, "$1$2");
+  s = s.replace(/(^|[\s,;])[(\[{VWCIl1|]?\s?[ae][rt],\s*sie,\s*e[sxz]\)?(?=\s|,|$)/u, "$1(er, sie, es)");          // „Ver, sie, ex) selbst“
+  const cp = s.indexOf(")"), op = s.indexOf("(");
+  if(cp>0 && (op<0 || op>cp) && DE){                                                                 // „)“ ohne „(“: die Klammer wurde als V, C, I … gelesen
+    const m = s.slice(0, cp).match(/(^|[\s,;])[VWCIl1|\[{](\p{Ll}{2,})(?=[^()]*$)/u);
+    if(m && deKnown(m[2])) s = s.slice(0, m.index)+m[1]+"("+m[2]+s.slice(m.index+m[0].length);
+  }
   const out = [];
   s.split(/\s*,\s*/).forEach(x=>{
+    const am = x.match(/^(de|di|dle|dic|dee|cie|clie)\s+(\p{Lu}\p{Ll}{2,})/u);                   // „der Gesandte, de Bevollmächtigte“
+    if(am){ const a = deArt(am[2], out[out.length-1]); if(a) x = a+x.slice(am[1].length); }
     const k = x.toLowerCase().replace(/[^\p{L}\s]/gu, "").trim(), p = out.length ? out[out.length-1].toLowerCase().replace(/[^\p{L}\s]/gu, "").trim() : "";
     const n = k.replace(/\s/g, "").length;
     if(n>=5 && k===p || n>=3 && p.endsWith(" "+k)) return;      // („bald, bald“ bleibt)
@@ -3713,11 +3730,11 @@ function bandRows(all, nc, H, cv, rules){
     // die Vokabel ist die unterste Zeile der ersten Spalte, alles deutlich darüber wird weggelassen
     if(b===0 && lines[0].length>=2){ const ly = lines[0][lines[0].length-1].y; lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y>ly-H*.7); }); }
     else if(b===0 && lines[0].length===1 && HEAD_RE.test(lines[0][0].t) && lines.slice(1).some(ls=>ls.some(l=>l.y>lines[0][0].y+H*.7))){ const hy = lines[0][0].y; lines.forEach((ls,k)=>{ lines[k] = ls.filter(l=>l.y>hy+H*.7); }); }
-    return {lines:lines.map(ls=>ls.map(l=>l.t)), conf:lines.map(ls=>ls.map(l=>l.c)), ly:lines.map(ls=>ls.map(l=>l.y)), n0:lines[0].length};
+    return {lines:lines.map(ls=>ls.map(l=>l.t)), conf:lines.map(ls=>ls.map(l=>l.c)), ly:lines.map(ls=>ls.map(l=>l.y)), n0:lines[0].length, b};
   });
   // passt das Muster? (pro Bereich zwischen zwei Linien höchstens 2 Zeilen in der ersten Spalte)
   if(median(rows.map(r=>r.n0).filter(n=>n>0))>2) return null;
-  return rows.filter(r=>r.lines.some(ls=>ls.length)).map(r=>({cols:r.lines.map(ls=>ls.join(" ")), lines:r.lines, conf:r.conf, ly:r.ly, lh:H, text:r.lines.flat().join(" "), band:true}));
+  return rows.filter(r=>r.lines.some(ls=>ls.length)).map(r=>({cols:r.lines.map(ls=>ls.join(" ")), lines:r.lines, conf:r.conf, ly:r.ly, lh:H, text:r.lines.flat().join(" "), band:true, b:r.b}));
 }
 // Tesseract dreht schräge Bilder intern gerade (rotateAuto) und liefert die Wortpositionen dann für das gedrehte Bild.
 // Hier werden sie auf unser Bild zurückgerechnet; die Drehrichtung wird geprüft: Die Kästen müssen auf schwarzer Schrift liegen.
@@ -3737,6 +3754,47 @@ function unrotateWords(ws, ang, cv){
     const best = [0, ang, -ang].map(a=>[a, ink(a)]).sort((p,q)=>q[1]-p[1])[0][0];
     if(best) ws.forEach(w=>{ const [dx, dy] = move(w, best); w.x0 += dx; w.x1 += dx; w.y0 += dy; w.y1 += dy; });
   }catch(e){}
+}
+// Lücken in der Tabelle nachlesen: Zellen, die leer geblieben oder kaum lesbar sind (z. B. „modus“, „opum f Pl.“, blasse Bedeutung),
+// werden einzeln ausgeschnitten, vergrößert und nochmal gelesen – nur sicher gelesene Wörter werden übernommen
+async function fillHoles(rows, img, worker){
+  const M = rows.meta, B = M.bounds, R = M.rules, nc = B.length-1, H = M.H || 20;
+  if(!R || R.length<2 || !nc) return 0;
+  const cells = k=>rows.filter(r=>(r.lines[k]||[]).length).length;
+  const content = Array.from({length:nc}, (_,k)=>cells(k) >= rows.length*.6);       // Spalte, in der fast immer etwas steht
+  const weak = (r,k)=>{ const c = (r.conf[k]||[]).flat(); return c.length && Math.max(...c) < 50; };
+  const todo = [];
+  rows.forEach(r=>{
+    if(r.b==null || r.lines.filter(l=>l.length).length<2) return;
+    for(let k=0; k<nc; k++) if(content[k] && !(nc>=4 && k===nc-1) && (!(r.lines[k]||[]).length || weak(r,k))) todo.push([r, k]);   // 4. Spalte = Notizen, nicht nötig
+  });
+  if(!todo.length || todo.length>16) return 0;
+  let n = 0;
+  try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){ return 0; }
+  for(const [r, k] of todo){
+    const x0 = Math.max(0, Math.round(B[k]-H*.2)), x1 = Math.min(img.width, Math.round(B[k+1])), xc = (x0+x1)/2;
+    const top = (r.b>0 ? R[r.b-1].f(xc) : R[0].f(xc)-M.bandH)+H*.15, bot = (r.b<R.length ? R[r.b].f(xc) : R[R.length-1].f(xc)+M.bandH)-H*.15;
+    const y0 = Math.max(0, Math.round(top)), y1 = Math.min(img.height, Math.round(bot));
+    if(x1-x0<H*2 || y1-y0<H*.8) continue;
+    const sc = Math.max(1, Math.min(3, 34/H)), c = document.createElement("canvas");
+    c.width = Math.round((x1-x0)*sc)+20; c.height = Math.round((y1-y0)*sc)+20;
+    const g = ctx2d(c, true); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high";
+    g.drawImage(img, x0, y0, x1-x0, y1-y0, 10, 10, c.width-20, c.height-20);
+    let res = null; try{ res = await worker.recognize(c, {rotateAuto:false}); }catch(e){}
+    freeCanvas(c);
+    const lines = arr(res && res.data.lines).map(l=>arr(l.words).filter(w=>{
+      const t = String(w.text||"").trim(), L = (t.match(/\p{L}/gu)||[]).length;
+      return L>=1 && (w.confidence>=70 || (L>=3 && w.confidence>=45) || /^[mfn][.,]?$/.test(t) && w.confidence>=40) && !/^[\W_]+$/.test(t);
+    })).filter(ws=>ws.length);
+    if(window.OCR_HOLEDBG) window.OCR_HOLEDBG.push({k, b:r.b, old:r.lines[k], x0, x1, y0, y1, text:arr(res && res.data.words).map(w=>w.text+":"+Math.round(w.confidence)).join(" ")});
+    if(!lines.length) continue;
+    const conf = lines.map(ws=>ws.map(w=>Math.round(w.confidence))), mean = a=>a.length ? a.reduce((x,y)=>x+y, 0)/a.length : 0;
+    if((r.lines[k]||[]).length && (mean(conf.flat()) < 70 || mean(conf.flat()) < mean((r.conf[k]||[]).flat())+20)) continue;   // schwache Zelle: nur ersetzen, wenn jetzt wirklich sicher
+    const ref = (r.ly.find(a=>a && a.length)||[0])[0];
+    r.lines[k] = lines.map(ws=>ws.map(w=>String(w.text).trim()).join(" ")); r.conf[k] = conf; r.ly[k] = lines.map((_, i)=>ref+i*H*1.2);
+    r.cols[k] = r.lines[k].join(" "); r.text = r.lines.flat().join(" "); n++;
+  }
+  return n;
 }
 // Wörter mit Position → Zeilen → Spalten (z. B. Grundform | Formen | Deutsch | Notizen)
 function extractRows(data, want, cv, extra){
@@ -3849,7 +3907,7 @@ function extractRows(data, want, cv, extra){
   }
   // Gibt es Trennlinien zwischen den Vokabeln, bestimmen die, was zusammengehört (sicher auch bei gewölbten Seiten)
   const banded = rules ? bandRows(all, S.length, H, cv, rules) : null;
-  if(banded && banded.length){ banded.meta = {band:true, bounds}; return banded; }
+  if(banded && banded.length){ banded.meta = {band:true, bounds, rules, H, bandH:median(rules.slice(1).map((r,i)=>r.ym-rules[i].ym))}; return banded; }
   return rows.map(r=>{
     const out = S.map(()=>[]), cf = S.map(()=>[]);
     r.cells.forEach(c=>{ out[c.col].push(c.ws.map(w=>w.t).join(" ")); cf[c.col].push(...c.ws.map(w=>Math.round(w.c||0))); });
@@ -4112,6 +4170,11 @@ async function runOCR(files){
         }catch(e){ extra.length = 0; }
         try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){}     // zurück auf den Standard von Tesseract.js (ein Textblock)
         if(extra.length===B.length-1){ const rows2 = extractRows(r.data, LAY_COLS[lay], img, extra); if(rows2.length) rows = rows2; }
+      }
+      if(rows.meta && rows.meta.band && rows.meta.rules && window.OCR_HOLES!==false){
+        st.textContent = "Lese Foto "+(cur+1)+" von "+n+" genauer – Lücken …";
+        try{ await fillHoles(rows, img, worker); }catch(e){}
+        try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){}
       }
       raw.push(...(lay==="ffd" ? canonCols(rows, lay) : rows));
       freeCanvas(img);
