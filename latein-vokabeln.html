@@ -3534,7 +3534,8 @@ function laFixFw(s, fc){
     if(c.length===1 && i>0 && !/-$/.test(t.lead)){
       if(/^[mfn]$/.test(c)){ out.push(t); return; }
       if(/^[MFN]$/.test(c) && i===T.length-1){ t.core = c.toLowerCase(); out.push(t); return; }
-      if(/^\p{Lu}$/u.test(c) || (i===T.length-1 && i>=2 && !t.tail) || /^[,;]/.test(t.tail)){       // Streubuchstabe („statuere, M statuō“, „exīre e, …“, „… Akk. a“)
+      const vow = /^[aeiouāēīōū]$/.test(c), afterComma = prev && /[,;]$/.test(prev.tail);      // „magnus, a, um“ / „servus, ī“: abgekürzte Endungen bleiben
+      if(/^\p{Lu}$/u.test(c) || (i===T.length-1 && i>=2 && !t.tail && !afterComma) || /^[,;]/.test(t.tail) && !vow){       // Streubuchstabe („statuere, M statuō“, „… Akk. a“)
         drop(t, prev); return;
       }
       out.push(t); return;
