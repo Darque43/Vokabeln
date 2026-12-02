@@ -1315,7 +1315,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 11</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 12</p>
     </div>
   </div>
 </section>
@@ -3589,11 +3589,32 @@ function dropFragments(toks, confs, la){
       const b = L(toks[j]), before = j<i ? toks[j] : t;          // zwischen beiden darf kein Komma stehen („der, er“ bleibt)
       if(b.length<=a.length || /[,;:)]$/.test(before)) continue;
       if(!b.startsWith(a) && !b.endsWith(a)) continue;
+      if(!la && j===i+1 && b.startsWith(a) && a.length>=3){                                  // Anfang doppelt gelesen („Prieste Priesterin“)
+        keep[i] = false; if(/^\p{Lu}/u.test(t) && /^\p{Ll}/u.test(toks[j])) toks[j] = toks[j].charAt(0).toUpperCase()+toks[j].slice(1); break; }
       // nur fast gleich lange Reste („er“/„der“) – oder ein Rest, der selbst kein Wort ist („Bevoll“/„Bevollmächtigte“)
       if(b.length-a.length<=2 || (la && LA ? !laKnown(a) : DE && !deKnown(a) && (!confs || confs[i]<85))){ keep[i] = false; break; }
     }
   });
   return {t:toks.filter((_,i)=>keep[i]), c:confs ? confs.filter((_,i)=>keep[i]) : null};
+}
+function deMerge(toks, confs, prev){
+  if(!DE) return {t:toks, c:confs};
+  const L = t=>t.replace(/[^\p{L}]/gu, "").toLowerCase(), T = toks.slice(), C = confs ? confs.slice() : null;
+  for(let i=0; i<T.length-1; i++){
+    const a = T[i], b = T[i+1], A = L(a), B = L(b);
+    if(/[,;:)]$/.test(a) || !/^\p{L}+$/u.test(a) || B.length<4 || deKnown(B)) continue;
+    let merged = null;
+    if(A.length>=5) for(let m=Math.min(A.length-1, B.length); m>=4 && !merged; m--){
+      const pos = A.lastIndexOf(B.slice(0, m));
+      if(pos>=1 && pos+m >= A.length-1 && deKnown(L(a.slice(0, pos)+b))) merged = a.slice(0, pos)+b;
+    }
+    if(!merged && A.length<=4 && A.length>=1 && !DE_ART.test(A) && !deKnown(A)){
+      const g = deFixWord(a+b.replace(/^\p{Lu}/u, ch=>ch.toLowerCase()), C ? Math.min(C[i], C[i+1]) : 70, i ? T[i-1] : prev);
+      if(g.ok) merged = g.t;
+    }
+    if(merged){ T.splice(i, 2, merged); if(C) C.splice(i, 2, Math.min(C[i], C[i+1])); i--; }
+  }
+  return {t:T, c:C};
 }
 // Umlaut-Punkte werden oft als Akzent gelesen
 const fixUml = t=>t.replace(/[óò]/g,"ö").replace(/[ÓÒ]/g,"Ö").replace(/[áà]/g,"ä").replace(/[ÁÀ]/g,"Ä").replace(/[úù]/g,"ü").replace(/[ÚÙ]/g,"Ü");
@@ -3637,6 +3658,7 @@ function deLines(ls, cf){
     if(out && isSentence(l, ls[i-1])) break;
     let toks = l.split(/\s+/), confs = cf && cf[i] && cf[i].length===toks.length ? cf[i].slice() : null;
     const fr = dropFragments(toks, confs); toks = fr.t; confs = fr.c;
+    if(DE && window.OCR_DEMERGE!==false){ const mg = deMerge(toks, confs, last); toks = mg.t; confs = mg.c; }
     if(DE){
       const res = []; let unk = 0, wl = 0, cutRest = false;
       toks.forEach((t,j)=>{
@@ -3652,6 +3674,7 @@ function deLines(ls, cf){
           if((!p || /[,;]$/.test(p)) && DE_ART.test(nx) && !/[()]/.test(t)) return;               // „ismf der Priester“, „Mittel, MI der Reichtum“
           // Flaggen-Symbol am Rand („EK“, „E“) mitten in der Zeile: ab hier steht die Nachbarspalte („Bürgerrecht EK City“)
           if(j && nx && /^\p{Lu}{1,3}$/u.test(t) && !/[,;]$/.test(p||"") && !DE_ART.test(nx)){ cutRest = true; return; }
+          if(j && j===toks.length-1 && /^\p{Lu}{2,4}$/u.test(t)) return;                          // … am Zeilenende („das Bürgerrecht BKK“)
         }
         if(letters>=3 && !abbr){ wl++; if(!f.ok){ unk++; unsure = true; } }
         else if(letters===2 && !abbr && (!f.ok || /^(de|di)$/i.test(t))) unsure = true;            // „de“ statt „der“
@@ -3780,8 +3803,8 @@ function addSnips(rows, img){
     let top, bot;
     if(band && r.b!=null){
       const m = H0*.1;
-      top = x=>(r.b>0 ? fy(r.b-1, x) : fy(0, x)-M.bandH)+m;
-      bot = x=>(r.b<R.length ? fy(r.b, x) : fy(R.length-1, x)+M.bandH)-m;
+      top = x=>bandEdges(M, r, x)[0]+m;
+      bot = x=>bandEdges(M, r, x)[1]-m;
     } else if(r.y0!=null){ const t0 = r.y0-H0*.25, b0 = r.y1+H0*.25; top = ()=>t0; bot = ()=>b0; }
     else return;
     const cnt = new Uint16Array(W), T = new Int32Array(W), B = new Int32Array(W);
@@ -3861,6 +3884,28 @@ function addSnips(rows, img){
 }
 // Lücken in der Tabelle nachlesen: Zellen, die leer geblieben oder kaum lesbar sind (z. B. „modus“, „opum f Pl.“, blasse Bedeutung),
 // werden einzeln ausgeschnitten, vergrößert und nochmal gelesen – nur sicher gelesene Wörter werden übernommen
+// Ober- und Unterkante der Tabellenzeile r an der Stelle x: zwischen ihren Trennlinien;
+// über der ersten bzw. unter der letzten Linie so weit, wie dort Text steht (die letzte Vokabel hat oft eine zweite Zeile)
+function bandEdges(M, r, x){
+  const R = M.rules, n = R.length, f = i=>R[i].f(x), H = M.H || 20, ly = (r.ly||[]).flat().filter(v=>isFinite(v));
+  const top = r.b>0 ? f(r.b-1) : f(0)+Math.min(-M.bandH, ly.length ? Math.min(...ly)-H*.8 : -M.bandH);
+  const bot = r.b<n ? f(r.b) : f(n-1)+Math.max(M.bandH, ly.length ? Math.max(...ly)+H*.8 : M.bandH);
+  return [top, bot];
+}
+// eine Tabellenzelle vergrößert einzeln lesen → Wörter (mit Kästen im vergrößerten Bild) oder null
+async function readCell(rows, img, worker, r, k){
+  const M = rows.meta, B = M.bounds, H = M.H || 20;
+  const x0 = Math.max(0, Math.round(B[k]-H*.2)), x1 = Math.min(img.width, Math.round(B[k+1])), xc = (x0+x1)/2;
+  const [t, b] = bandEdges(M, r, xc), y0 = Math.max(0, Math.round(t+H*.15)), y1 = Math.min(img.height, Math.round(b-H*.15));
+  if(x1-x0<H*2 || y1-y0<H*.8) return null;
+  const sc = Math.max(1, Math.min(3, 34/H)), c = document.createElement("canvas");
+  c.width = Math.round((x1-x0)*sc)+20; c.height = Math.round((y1-y0)*sc)+20;
+  const g = ctx2d(c, true); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high";
+  g.drawImage(img, x0, y0, x1-x0, y1-y0, 10, 10, c.width-20, c.height-20);
+  let res = null; try{ res = await worker.recognize(c, {rotateAuto:false}); }catch(e){}
+  freeCanvas(c);
+  return res ? {data:res.data, sc, x0, x1, y0, y1} : null;
+}
 async function fillHoles(rows, img, worker){
   const M = rows.meta, B = M.bounds, R = M.rules, nc = B.length-1, H = M.H || 20;
   if(!R || R.length<2 || !nc) return 0;
@@ -3876,16 +3921,8 @@ async function fillHoles(rows, img, worker){
   let n = 0;
   try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){ return 0; }
   for(const [r, k] of todo){
-    const x0 = Math.max(0, Math.round(B[k]-H*.2)), x1 = Math.min(img.width, Math.round(B[k+1])), xc = (x0+x1)/2;
-    const top = (r.b>0 ? R[r.b-1].f(xc) : R[0].f(xc)-M.bandH)+H*.15, bot = (r.b<R.length ? R[r.b].f(xc) : R[R.length-1].f(xc)+M.bandH)-H*.15;
-    const y0 = Math.max(0, Math.round(top)), y1 = Math.min(img.height, Math.round(bot));
-    if(x1-x0<H*2 || y1-y0<H*.8) continue;
-    const sc = Math.max(1, Math.min(3, 34/H)), c = document.createElement("canvas");
-    c.width = Math.round((x1-x0)*sc)+20; c.height = Math.round((y1-y0)*sc)+20;
-    const g = ctx2d(c, true); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high";
-    g.drawImage(img, x0, y0, x1-x0, y1-y0, 10, 10, c.width-20, c.height-20);
-    let res = null; try{ res = await worker.recognize(c, {rotateAuto:false}); }catch(e){}
-    freeCanvas(c);
+    const cr = await readCell(rows, img, worker, r, k); if(!cr) continue;
+    const res = cr, {x0, x1, y0, y1} = cr;
     const lines = arr(res && res.data.lines).map(l=>arr(l.words).filter(w=>{
       const t = String(w.text||"").trim(), L = (t.match(/\p{L}/gu)||[]).length;
       return L>=1 && (w.confidence>=70 || (L>=3 && w.confidence>=45) || /^[mfn][.,]?$/.test(t) && w.confidence>=40) && !/^[\W_]+$/.test(t);
@@ -3898,11 +3935,68 @@ async function fillHoles(rows, img, worker){
     const oldN = (r.lines[k]||[]).join(" ").split(/\s+/).filter(t=>(t.match(/\p{L}/gu)||[]).length>=3).length;
     if(lines.flat().filter(L3).length < oldN) continue;                                      // schwache Zelle: nichts verlieren („līberō, līberāvī“)
     const kn = ts=>ts.map(t=>String(t).replace(/[^\p{L}]/gu, "")).filter(t=>t.length>=3 && ((LA && laKnown(t)) || (DE && deKnown(t)))).length;
-    if(kn(lines.flat().map(w=>w.text)) < kn((r.lines[k]||[]).join(" ").split(/\s+/))) continue;   // vorher echte Wörter („exiit“), jetzt Fetzen („xeó, ner“) → behalten
+    const knN = kn(lines.flat().map(w=>w.text)), knO = kn((r.lines[k]||[]).join(" ").split(/\s+/));
+    const unkN = lines.flat().filter(w=>{ const t = String(w.text||"").replace(/[^\p{L}]/gu, ""); return t.length>=3 && !((LA && laKnown(t)) || (DE && deKnown(t))); }).length;
+    if(knN < knO || ((r.lines[k]||[]).length && knN===knO && unkN>0)) continue;   // vorher echte Wörter („exiit“), jetzt Fetzen („xeó, ner“) → behalten
     const conf = lines.map(ws=>ws.map(w=>Math.round(w.confidence))), mean = a=>a.length ? a.reduce((x,y)=>x+y, 0)/a.length : 0;
     if((r.lines[k]||[]).length && (mean(conf.flat()) < 70 || mean(conf.flat()) < mean((r.conf[k]||[]).flat())+20)) continue;   // schwache Zelle: nur ersetzen, wenn jetzt wirklich sicher
     const ref = (r.ly.find(a=>a && a.length)||[0])[0];
     r.lines[k] = lines.map(ws=>ws.map(w=>String(w.text).trim()).join(" ")); r.conf[k] = conf; r.ly[k] = lines.map((_, i)=>ref+i*H*1.2);
+    r.cols[k] = r.lines[k].join(" "); r.text = r.lines.flat().join(" "); n++;
+  }
+  return n;
+}
+// Felder, die unvollständig aussehen, noch einmal vergrößert lesen und nur ERGÄNZEN, was dabei sicher dazukommt:
+// Substantiv ohne Geschlecht („opis“ → „opis f“), Bedeutung bricht ab („das flehentliche“ → „… Bitten“, „persönlich,“ → „…, gerade“)
+const DE_OPEN = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|und|oder|mit|von|zu|zum|zur|auf|aus|bei|nach|über|unter|vor|gegen|um|durch|ohne|sich)$/i;
+const LA_GEN = /(is|i|ae|us|ei|ius)$/;
+async function extendCells(rows, img, worker){
+  const M = rows.meta, B = M.bounds, R = M.rules, nc = B.length-1, H = M.H || 20;
+  if(!R || R.length<2 || nc<2 || !DE) return 0;
+  const toks = t=>String(t||"").split(/\s+/).filter(Boolean), core = t=>t.replace(/[^\p{L}]/gu, "");
+  // Spalte mit den deutschen Bedeutungen: dort stehen die meisten Artikel
+  const art = Array.from({length:nc}, (_, k)=>rows.reduce((a, r)=>a+toks((r.lines[k]||[]).join(" ")).filter(t=>DE_ART.test(core(t))).length, 0));
+  const deK = art.indexOf(Math.max(...art)); if(art[deK] < 3) return 0;
+  const todo = [];
+  rows.forEach(r=>{
+    if(r.b==null) return;
+    const de = (r.lines[deK]||[]).join(" ").trim(), w = toks(de), last = core(w[w.length-1]||""), prev = core(w[w.length-2]||"");
+    if(de && (/[,;:]$/.test(de) || DE_OPEN.test(last) || (DE_ART.test(prev) && /^\p{Ll}{3,}$/u.test(last)))) todo.push([r, deK, "de"]);
+    if(lang==="la" && nc>=3 && deK>=2){
+      const head = toks((r.lines[0]||[]).join(" ")), fo = (r.lines[1]||[]).join(" ").trim(), ft = toks(fo);
+      if(head.length===1 && ft.length===1 && !/[.,;]/.test(fo) && LA_GEN.test(laNorm(core(ft[0]))) && core(ft[0]).length>=3 && !/(re|ri)$/.test(laNorm(core(head[0])))) todo.push([r, 1, "g"]);
+    }
+  });
+  if(!todo.length || todo.length>8) return 0;
+  const nrm = t=>laNorm(core(t)), same = (a, b)=>{ const x = nrm(a), y = nrm(b); return x && y && (x===y || (Math.min(x.length, y.length)>=3 && wlev(x, y, 9) <= Math.max(1, Math.min(x.length, y.length)*.34))); };
+  let n = 0;
+  try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){ return 0; }
+  for(const [r, k, kind] of todo){
+    const cr = await readCell(rows, img, worker, r, k); if(!cr) continue;
+    const ws = arr(cr.data.words).filter(w=>String(w.text||"").trim() && w.bbox);
+    const old = toks((r.lines[k]||[]).join(" ")).filter(t=>core(t).length>=2);
+    // alte Wörter der Reihe nach im neu Gelesenen wiederfinden
+    let j = 0, lastW = null, firstW = null, miss = 0, lastOk = false;
+    old.forEach(t=>{
+      let i = j; while(i<ws.length && i<j+4 && !same(t, ws[i].text)) i++;
+      if(i<ws.length && i<j+4){ if(!firstW) firstW = ws[i]; lastW = ws[i]; j = i+1; lastOk = true; } else { miss++; lastOk = false; }
+    });
+    if(window.OCR_HOLEDBG) window.OCR_HOLEDBG.push({ext:kind, k, b:r.b, old:r.lines[k], miss, lastOk, text:ws.map(w=>w.text+":"+Math.round(w.confidence)).join(" ")});
+    if(!lastW || !lastOk || miss > (old.length>=4 ? 1 : 0)) continue;
+    const extra = [];
+    for(let i=ws.indexOf(lastW)+1; i<ws.length; i++){
+      const w = ws[i], t = String(w.text).trim(), c = core(t), b = w.bbox, pb = (extra.length ? extra[extra.length-1] : lastW).bbox;
+      const sameLine = Math.abs((b.y0+b.y1)/2-(pb.y0+pb.y1)/2) < (pb.y1-pb.y0)*.6;
+      const near = sameLine ? b.x0-pb.x1 < H*cr.sc*2.4 : Math.abs(b.x0-firstW.bbox.x0) < H*cr.sc*3 && b.y0-pb.y1 < H*cr.sc*1.2;
+      if(!near) break;
+      if(kind==="g"){ if(/^[mfn][.,]?$/.test(t) && w.confidence>=50) extra.push(w); break; }
+      if(c.length<2 || w.confidence<55 || !deKnown(c) || /[.!?]$/.test(t) && extra.length) break;
+      extra.push(w); if(extra.length>=3 || /[.!?]$/.test(t)) break;
+    }
+    if(!extra.length) continue;
+    const li = (r.lines[k]||[]).length-1, add = extra.map(w=>String(w.text).trim().replace(/[.!?]+$/, "")).join(" ");
+    if(li<0) continue;
+    r.lines[k][li] = (r.lines[k][li]+" "+add).trim(); (r.conf[k][li] = r.conf[k][li]||[]).push(...extra.map(w=>Math.round(w.confidence)));
     r.cols[k] = r.lines[k].join(" "); r.text = r.lines.flat().join(" "); n++;
   }
   return n;
@@ -4308,7 +4402,9 @@ async function runOCR(files){
       }
       if(rows.meta && rows.meta.band && rows.meta.rules && window.OCR_HOLES!==false){
         st.textContent = "Lese Foto "+(cur+1)+" von "+n+" genauer – Lücken …";
+        await Promise.race([Promise.all([loadDe(), lang==="la" ? loadLa() : null]), new Promise(r=>setTimeout(r, 8000))]);
         try{ await fillHoles(rows, img, worker); }catch(e){}
+        if(window.OCR_EXTEND!==false) try{ await extendCells(rows, img, worker); }catch(e){ if(window.OCR_HOLEDBG) window.OCR_HOLEDBG.push(String(e)); }
         try{ await worker.setParameters({tessedit_pageseg_mode:"6"}); }catch(e){}
       }
       if(window.OCR_SNIPS!==false) addSnips(rows, img);
