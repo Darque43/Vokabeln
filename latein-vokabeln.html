@@ -1060,10 +1060,12 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="lbl">Art des Tests</div>
     <div class="modes m3" id="ttype">
       <button class="mode" data-v="mc"><b>Auswählen</b><small>Multiple Choice · 5 P</small></button>
-      <button class="mode" data-v="type"><b>Schreiben</b><small>als Tabelle · bis 30 P</small></button>
+      <button class="mode" data-v="type"><b>Schreiben</b><small>eintippen · bis 30 P</small></button>
       <button class="mode" data-v="mix"><b>Gemischt</b><small>beides</small></button>
     </div>
-    <label class="tgl" style="margin-top:10px"><span id="tTabL">Beim Schreiben auch Formen &amp; Geschlecht abfragen (freiwillig, Bonuspunkte)</span><input type="checkbox" id="tTable"><i></i></label>
+    <div class="lbl" id="tTabL">Formen &amp; Geschlecht beim Schreiben</div>
+    <div class="seg" id="tforms"><button data-v="no">Nicht nötig</button><button data-v="opt">Freiwillig</button><button data-v="req">Müssen stimmen</button></div>
+    <p class="small" id="tFoH" style="margin-top:6px"></p>
     <p class="small" id="tWho"></p>
     <div class="pills"><span>🔥 Serie: ab 3 richtigen +2</span><span>💯 Fehlerfrei +20</span><span>Tippfehler erlaubt</span></div>
     <details>
@@ -1475,11 +1477,11 @@ const SAMPLE_EN = [
 const LANGS = {
   la:{name:"Latein", ocr:"lat+deu", ex:"amor, amoris m. = die Liebe", ph:"z. B. Lektion 15", gender:true, tts:"",
       formLabel:"Formen & Geschlecht", formSub:"bis 20 Punkte", formsHint:"z. B. Genitiv",
-      tabLabel:"Beim Schreiben auch Formen & Geschlecht abfragen (Tabelle)",
-      rules:"Beim Schreiben füllst du eine Tabelle aus: weitere Formen (z. B. Genitiv oder 1. Person, Perfekt, PPP), das Geschlecht und die deutsche Bedeutung. Jede richtige Form und das richtige Geschlecht geben je +5. Dafür müssen die Formen in deiner Liste stehen, z. B. amor, amoris m. = die Liebe."},
+      tabLabel:"Formen & Geschlecht beim Schreiben",
+      rules:"Beim Schreiben reicht normalerweise die Grundform; die Formen stehen in der Lösung. Stellst du „Formen & Geschlecht“ auf „Freiwillig“ oder „Müssen stimmen“, füllst du eine Tabelle aus: weitere Formen (z. B. Genitiv oder 1. Person, Perfekt, PPP), das Geschlecht und die deutsche Bedeutung. Jede richtige Form und das richtige Geschlecht geben je +5. Dafür müssen die Formen in deiner Liste stehen, z. B. amor, amoris m. = die Liebe."},
   en:{name:"Englisch", ocr:"deu+eng", ex:"to go, went, gone = gehen", ph:"z. B. Unit 3", gender:false, tts:"en-GB",
       formLabel:"Mit Formen", formSub:"unregelmäßige Verben, bis 15 P", formsHint:"z. B. went, gone",
-      tabLabel:"Beim Schreiben auch Formen abfragen (Tabelle)",
+      tabLabel:"Formen beim Schreiben (z. B. went, gone)",
       rules:"Beim Schreiben füllst du eine Tabelle aus: weitere Formen (z. B. Simple Past und Past Participle bei unregelmäßigen Verben, je +5) und die deutsche Bedeutung. Dafür müssen sie in deiner Liste stehen, z. B. to go, went, gone = gehen. „to“, „the“, „a“ und „sb./sth.“ musst du nicht mittippen."}
 };
 const MODES = {mc:"Multiple Choice", type:"Schreiben", mix:"Gemischt", form:"Tabelle"};
@@ -2361,13 +2363,21 @@ function applyLabels(){
 }
 
 /* ================= Test ================= */
-function seg(id, key){
+function seg(id, key, cb){
   $(id).querySelectorAll("button").forEach(b=>{
     const on = b.dataset.v===TS[key];
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
-    b.onclick = ()=>{ TS[key] = b.dataset.v; save("vok_tset", TS); seg(id, key); };
+    b.onclick = ()=>{ TS[key] = b.dataset.v; save("vok_tset", TS); seg(id, key, cb); };
   });
+  if(cb) cb();
 }
+// Müssen die Formen beim Schreiben eingetippt werden? nein | freiwillig (Bonus) | ja
+const FO_HINT = {
+  no:"Nur die Grundform eintippen. Die Formen stehen danach in der Lösung, damit du sie mitlernst.",
+  opt:"Du füllst eine Tabelle mit den Formen aus. Formen und Geschlecht sind freiwillig und geben Bonuspunkte.",
+  req:"Du füllst eine Tabelle mit den Formen aus. Formen und Geschlecht müssen stimmen, sonst zählt die Antwort als falsch."
+};
+const foHint = ()=>{ $("tFoH").textContent = FO_HINT[TS.forms] || ""; };
 const allHS = ()=>arr(load("vok_hs", []));
 const allHist = ()=>arr(load("vok_hist", []));
 const getHS = ()=>allHS().filter(e=>(e.lang||"la")===lang);
@@ -2596,7 +2606,7 @@ function startTest(idxs){
   const fd = TS.dir==="fd", mode = TS.type;
   let pool = idxs ? idxs.slice() : shuffle(cards.map((_,i)=>i));
   if(!idxs && TS.count!=="all") pool = pool.slice(0, +TS.count);
-  T = {q:pool, pos:0, fd, mode, wrong:[], ok:0, pts:0, combo:0, maxCombo:0, retry:!!idxs, lesson:(idxs && T) ? T.lesson : curName(), xp0:XP.total, c0:XP.coins, table:TS.table!==false};
+  T = {q:pool, pos:0, fd, mode, wrong:[], ok:0, pts:0, combo:0, maxCombo:0, retry:!!idxs, lesson:(idxs && T) ? T.lesson : curName(), xp0:XP.total, c0:XP.coins, table:TS.forms==="opt" || TS.forms==="req", formsReq:TS.forms==="req"};
   show("lbar",false); show("langbar",false); show("tsetup",false); show("tresult",false); show("tplay",true);
   $("tscore")._v = 0; $("tscore").textContent = "0 P"; anim($("tplay"), "enter");
   window.scrollTo(0,0);
@@ -2665,13 +2675,13 @@ function buildTable(c, P){
   };
   const inp = ph=>{ const x = E("input"); x.type = "text"; x.autocomplete = "off"; x.setAttribute("autocapitalize","off"); x.spellcheck = false; x.placeholder = ph||""; return x; };
   if(!T.fd) row("fw", L.name, "Grundform", inp(""));
-  formLabels(P).forEach((lab, i)=>row("fo", lab, "freiwillig", inp(""), {i}));
+  formLabels(P).forEach((lab, i)=>row("fo", lab, T.formsReq ? "" : "freiwillig", inp(""), {i}));
   if(P.gender){
     const g = E("div","gseg"); g.dataset.v = "";
     ["m","f","n"].forEach(x=>{ const b = E("button","g-"+x, x); b.type = "button"; b.title = GN[x];
       b.onclick = ()=>{ g.dataset.v = x; g.querySelectorAll("button").forEach(y=>y.classList.toggle("on", y===b)); sfx("tap"); const nx = F.find(f=>f.k==="tr"); if(nx) nx.el.focus(); };
       g.appendChild(b); });
-    row("ge", "Geschlecht", "freiwillig", g);
+    row("ge", "Geschlecht", T.formsReq ? "" : "freiwillig", g);
   }
   if(T.fd) row("tr", "Deutsch", "Bedeutung", inp(""));
   box.appendChild(tb);
@@ -2698,7 +2708,7 @@ function checkTable(){
   let ok = true, pts = 0, typo = false, note = "";
   T.F.forEach((f, n)=>{
     let g = false, sol = "";
-    const extra = f.k==="fo" || f.k==="ge";       // Formen und Geschlecht: freiwillig, geben Bonuspunkte
+    const extra = (f.k==="fo" || f.k==="ge") && !T.formsReq;       // Formen und Geschlecht: freiwillig (Bonus) – außer bei „Müssen stimmen“
     if(f.k==="tr"){ const r = gradeDe(c, f.el.value); g = r.n>0; sol = c.de; if(g){ pts += ptsDe(r); typo = typo || r.typo; note = noteDe({...r, typo:false}, c); } }
     else if(f.k==="fw"){ const r = gradeFw(f.el.value, [P.head]); g = r.ok; sol = P.head; if(g){ pts += 10; typo = typo || r.typo; } }
     else if(f.k==="fo"){ const r = formOk(f.el.value, P.forms[f.i]); g = r.ok; sol = P.forms[f.i]; if(g){ pts += 5; typo = typo || !!r.typo; } }
@@ -5314,12 +5324,12 @@ function init(){
   TS = Object.assign({dir:"fd", count:"10", type:"mc", table:false}, load("vok_tset", {}));
   if(TS.type==="form"){ TS.type = "type"; TS.table = true; }
   if(!TS.fo7){ TS.table = false; TS.fo7 = 1; save("vok_tset", TS); }     // Formen muss man nicht mehr schreiben (stehen in der Lösung)
+  if(!["no","opt","req"].includes(TS.forms)) TS.forms = TS.table ? "opt" : "no";
   if(!["fd","df"].includes(TS.dir)) TS.dir = "fd";
   if(!["10","20","all"].includes(TS.count)) TS.count = "10";
   if(!["mc","type","mix"].includes(TS.type)) TS.type = "mc";
   seg("tdir","dir"); seg("tcount","count"); seg("ttype","type");
-  $("tTable").checked = TS.table!==false;
-  $("tTable").onchange = ()=>{ TS.table = $("tTable").checked; save("vok_tset", TS); };
+  seg("tforms", "forms", foHint);
   setLang(store("vok_lang") || "la", true);
   checkBadges(false); saveXP();
   renderTop();

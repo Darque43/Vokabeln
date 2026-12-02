@@ -12,7 +12,7 @@ Vokabeltrainer für **Latein** und **Englisch** in einer einzigen HTML-Datei (`l
   - 🧩 **Paare**: Memory-Spiel – Wörter und Übersetzungen zusammenbringen, mit Zeit und Bestzeit.
   - 🔤 **Buchstaben**: Das Wort aus durcheinandergewürfelten Buchstaben bilden (mit Tipp-Knopf, am Computer auch per Tastatur).
   - ⚡ **Blitz**: 60 Sekunden „Stimmt die Übersetzung?“ mit Serienbonus und Rekord.
-- **Test**: Auswählen (Multiple Choice), Schreiben oder gemischt. Beim Schreiben (Deutsch → Latein) reicht die Grundform; die **Formen muss man nicht schreiben**, sie stehen aber in der Lösung („Vollständig: lēgātus (lēgātī m)“), damit man sie mitlernt. Wer möchte, schaltet „Formen & Geschlecht abfragen“ ein: Dann gibt es eine Tabelle, in der Formen und Geschlecht freiwillig sind und Bonuspunkte bringen. Kleine Tippfehler werden toleriert, Formen dürfen auch nur als Endung eingegeben werden.
+- **Test**: Auswählen (Multiple Choice), Schreiben oder gemischt. Beim Schreiben (Deutsch → Latein) reicht die Grundform; die **Formen muss man nicht schreiben**, sie stehen aber in der Lösung („Vollständig: lēgātus (lēgātī m)“), damit man sie mitlernt. Unter **„Formen & Geschlecht beim Schreiben“** stellst du ein, ob die Formen eingetippt werden müssen: **Nicht nötig** (nur Grundform, voreingestellt), **Freiwillig** (Tabelle, richtige Formen und Geschlecht geben Bonuspunkte) oder **Müssen stimmen** (Tabelle, sonst zählt die Antwort als falsch). Kleine Tippfehler werden toleriert, Formen dürfen auch nur als Endung eingegeben werden.
 - **Punkte-System** ⭐
   - Lernkarte gewusst +2, „Nochmal“ +1 (pro Karte einmal am Tag)
   - Test: Multiple Choice +5, Schreiben +10, jede richtige Form bzw. Geschlecht +5, jede weitere Bedeutung +5
