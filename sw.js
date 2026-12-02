@@ -1,7 +1,7 @@
 // Offline-Unterstützung: Die App lädt immer zuerst die neueste Version aus dem Netz
 // und greift nur ohne Internet auf die gespeicherte Kopie zurück.
-const CACHE = "vokabeln-v1";
-const CORE = ["./latein-vokabeln.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CACHE = "vokabeln-v2";
+const CORE = ["./latein-vokabeln.html", "./grammatik.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
@@ -19,7 +19,7 @@ self.addEventListener("fetch", e=>{
       fetch(req).then(res=>{
         if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c=>c.put(req, copy)); }
         return res;
-      }).catch(()=>caches.match(req, {ignoreSearch:true}).then(m=>m || caches.match("./latein-vokabeln.html")))
+      }).catch(()=>caches.match(req, {ignoreSearch:true}).then(m=>m || (req.mode==="navigate" ? caches.match("./latein-vokabeln.html") : Response.error())))
     );
   } else if(url.hostname==="fonts.googleapis.com" || url.hostname==="fonts.gstatic.com"){
     // Schriftarten: einmal laden, dann aus dem Speicher

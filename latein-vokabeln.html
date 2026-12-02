@@ -865,9 +865,9 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 @supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   .nav{background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
-.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
 .nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;color:var(--mute);font-size:.7rem;font-weight:600}
-.nav svg{width:22px;height:22px;padding:4px 12px;box-sizing:content-box;border-radius:99px;transition:background .2s}
+.nav svg{width:22px;height:22px;padding:4px 10px;box-sizing:content-box;border-radius:99px;transition:background .2s}
 .nav button:hover{color:var(--ink)}
 .nav button.on{color:var(--acc)}
 .nav button.on svg{background:var(--soft)}
@@ -899,6 +899,123 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
   .chip{padding:5px 8px}
   .w{font-size:2rem}
 }
+
+/* ---------- Grammatik ---------- */
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 2px 12px}
+.ghead h2{font-size:1.35rem}
+.ghead small{color:var(--mute);font-size:.82rem;text-align:right}
+.gtools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.gtool{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:0}
+.gtool .e{font-size:1.35rem;line-height:1.25}
+.gtool b{font:600 .95rem/1.25 var(--disp)}
+.gtool small{color:var(--mute);font-size:.76rem;line-height:1.3}
+.gtool:hover{border-color:var(--acc)}
+#gSearch{margin-bottom:4px}
+.ggrp{font:600 .78rem var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
+.gitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 13px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.gitem:hover{border-color:var(--acc)}
+.gitem .gn{flex:none;width:30px;height:30px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font:600 .78rem var(--disp);color:var(--mute)}
+.gitem.done .gn{background:var(--okbg);color:var(--ok)}
+.gitem>span{flex:1;min-width:0}
+.gitem b{display:block;font-weight:600;font-size:.95rem;line-height:1.3}
+.gitem small{display:block;color:var(--mute);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gitem i{flex:none;font-style:normal;font-size:.78rem;color:var(--mute)}
+.gitem.done i{color:var(--ok);font-weight:600}
+.gempty{text-align:center;color:var(--mute);padding:24px 8px}
+.gload{text-align:center;color:var(--mute);padding:40px 8px}
+.gback{margin:4px 0 6px;padding:8px 0}
+.gart h2{font-size:1.45rem;line-height:1.25;margin:2px 0 4px}
+.gart .gsub{color:var(--mute);font-size:.88rem;margin:0 0 10px}
+.gart h3{font-size:1.06rem;margin:22px 0 8px}
+.gart p{margin:9px 0;line-height:1.55}
+.gart ul.gl{margin:8px 0;padding-left:22px}
+.gart ul.gl li{margin:5px 0}
+.gart .en,.gtab .en{color:var(--acc);font-weight:700}
+.gtw{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch;border-radius:14px}
+.gt{border-collapse:separate;border-spacing:0;min-width:100%;font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.gt th,.gt td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.gt tr:last-child td{border-bottom:0}
+.gt th{background:var(--card2);font-weight:600;font-size:.78rem;color:var(--mute);white-space:nowrap}
+.gt th:first-child{border-top-left-radius:13px}
+.gt th:last-child{border-top-right-radius:13px}
+.gt td:first-child{color:var(--mute);font-size:.8rem;white-space:nowrap}
+.gt td.f{white-space:nowrap}
+.gcap{font-size:.78rem;color:var(--mute);margin:-4px 2px 10px}
+.gex{margin:10px 0;list-style:none;border-left:3px solid var(--acc);padding:2px 0 2px 12px}
+.gex li{margin:7px 0}
+.gex b{display:block;font-weight:600}
+.gex span{display:block;color:var(--mute);font-size:.88rem}
+.gbox{margin:12px 0;padding:11px 14px;border-radius:14px;font-size:.92rem;line-height:1.5}
+.gbox.m{background:var(--soft)}
+.gbox.w{background:var(--badbg)}
+.gbox.t{background:var(--okbg)}
+.gbox>b:first-child{margin-right:6px}
+.gbox.m>b:first-child{color:var(--acc)}
+.gbox.w>b:first-child{color:var(--bad)}
+.gbox.t>b:first-child{color:var(--ok)}
+.gquiz{margin-top:24px}
+.gquiz .ph{margin-bottom:6px}
+.gqq{font:600 1.02rem/1.4 var(--disp);margin:6px 0 2px}
+.gqin{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.gres{text-align:center;padding:6px 0}
+.gres .pctbig{margin-top:4px}
+.gnav{display:flex;gap:8px;margin:18px 0 4px}
+.gnav button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Trainer */
+.gtr .gtq{font:600 1.5rem/1.25 var(--serif,var(--disp));text-align:center;margin:10px 0 2px;word-break:break-word}
+.gtr .gtm{text-align:center;color:var(--mute);font-size:.86rem;margin-bottom:6px}
+.gtr .gtl{text-align:center;font:600 1rem var(--disp);color:var(--acc);background:var(--soft);border-radius:12px;padding:8px 10px;margin:10px 0 4px}
+.gtr input[type=text]{text-align:center;font-size:1.1rem}
+.gtr .gin2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gtr .gin2 label{font-size:.76rem;color:var(--mute);display:block;margin:0 0 3px 4px}
+.gtr .gin1{margin-top:10px}
+.gtr .gbtn{width:100%;margin-top:10px;padding:14px;border-radius:14px}
+.gopts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.gopts .lchip{padding:7px 12px;font-size:.82rem}
+.gfind{display:grid;grid-template-columns:1fr auto;gap:8px}
+.gfr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.gfr b{font-weight:600}
+.gfr ul{margin:6px 0 4px;padding-left:20px}
+.gfr li{margin:3px 0}
+.gfr .gsm{color:var(--mute);font-size:.85rem}
+.gfr button{margin-top:6px;padding:8px 12px;font-size:.85rem;background:var(--card2)}
+.gtab h3{font-size:1rem;margin:18px 0 6px}
+.gtab .gsub{color:var(--mute);font-size:.86rem;margin:2px 0 8px}
+.gvl{display:grid;gap:6px;margin-top:10px}
+.gvr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:baseline;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem;text-align:left;width:100%}
+.gvr small{grid-column:1/-1;color:var(--mute);font-size:.78rem;margin-top:-3px}
+.gvr span{overflow-wrap:anywhere}
+.gvr span:first-child{font-weight:600}
+.gsig{font-size:.82rem;color:var(--mute);text-align:center;margin-top:4px}
+@media (max-width:360px){ .gtools{grid-template-columns:1fr} .gvr{font-size:.84rem} }
+
+/* Lernplan + Eselsbrücken */
+#planBox:empty{display:none}
+.planadd{display:block;width:100%;background:none;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;color:var(--mute);font-size:.86rem;margin:0 0 14px;text-align:center}
+.planadd:hover{color:var(--ink);border-color:var(--mute)}
+.plan.panel{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.plan .ph b{font-family:var(--disp);font-size:1.02rem}
+.plan .ph span{color:var(--acc);font-size:.84rem;font-weight:600;white-space:nowrap}
+.plan .prog{margin:0 0 10px;height:8px}
+.plan p.small{margin:0;line-height:1.45}
+.plan .bar{margin:12px 0 0}
+.plan h2{margin:0 0 6px;font-size:1.1rem}
+.plan input[type=date]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font-size:1rem;min-height:48px;-webkit-appearance:none;appearance:none}
+.plan .gopts{display:flex;flex-wrap:wrap;gap:6px}
+.bnote{font-size:.84rem;line-height:1.35;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 11px;max-width:92%;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.notebox{margin-top:14px}
+.notebox textarea{min-height:84px;font:inherit;font-size:1rem}
+.notebox .bar{margin:12px 0 0}
+.fsheet{position:fixed;inset:0;z-index:75;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,12,.55);animation:fadeIn .2s}
+.fsbox{background:var(--bg);width:100%;max-width:640px;max-height:86vh;max-height:86dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.fshd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:14px 0 8px;z-index:1}
+.fshd b{font-family:var(--disp);font-size:1.05rem}
+.fshd button{background:var(--soft);border:0;border-radius:99px;width:38px;height:38px;font-size:1rem;color:var(--ink)}
+.fsbox .gtab h3:first-child{margin-top:4px}
+
+.ocrrec{margin:12px 0;padding:12px 14px;border-radius:14px;border:1px solid var(--acc);background:var(--soft);font-size:.88rem;line-height:1.45}
+.ocrrec p{margin:0}
+.ocrrec .bar{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -934,6 +1051,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 
 <!-- ======== Lernen ======== -->
 <section id="learn">
+<div id="planBox"></div>
 <div id="mCards">
   <div class="stats">
     <div class="tile"><b id="sV">0</b><span>Vokabeln</span></div>
@@ -951,7 +1069,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       </div>
       <div class="face back" id="fback" aria-hidden="true">
         <div class="ctop"><span id="blec"></span><span id="bnum"></span></div>
-        <div class="cmid"><div class="q" id="bq"></div><div class="w" id="bw"></div><div class="fsub" id="bsub"></div><div class="hint" id="bhint"></div></div>
+        <div class="cmid"><div class="q" id="bq"></div><div class="w" id="bw"></div><div class="fsub" id="bsub"></div><div class="bnote" id="bnote" hidden></div><div class="hint" id="bhint"></div></div>
         <div class="cside" id="bside"></div>
       </div>
     </div>
@@ -971,6 +1089,13 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <button id="only">Nur unbekannte</button>
     <button id="shuf">Mischen</button>
     <button id="reset">Zurücksetzen</button>
+    <button id="noteBtn" hidden>💡 Eselsbrücke</button>
+    <button id="formBtn" hidden>📖 Formen</button>
+  </div>
+  <div class="panel notebox" id="noteBox" hidden>
+    <div class="lbl" style="margin-top:0">💡 Eselsbrücke für <b id="noteFor"></b></div>
+    <textarea id="noteTa" rows="3" maxlength="300" placeholder="z. B. „amīcus – klingt wie Amigo“ oder ein lustiger Satz, der dir beim Merken hilft"></textarea>
+    <div class="bar"><button class="primary" id="noteSave">Speichern</button><button id="noteDel">Löschen</button><button id="noteCancel">Abbrechen</button></div>
   </div>
 </div>
 
@@ -1316,7 +1441,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Foto-Import Version 13</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Version 14 (Grammatik, Lernplan, Eselsbrücken)</p>
     </div>
   </div>
 </section>
@@ -1340,6 +1465,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     </div>
     <input type="file" id="photo" accept="image/*" multiple hidden>
     <input type="file" id="photoMore" accept="image/*" multiple hidden>
+    <div class="ocrrec" id="ocrRec" hidden><p id="ocrRecT"></p><div class="bar"><button class="primary" id="ocrRecGo">Vokabeln zurückholen</button><button id="ocrRecNo">Verwerfen</button></div></div>
     <p class="small" id="ocrStatus" aria-live="polite"></p>
     <p class="ocrwarn" id="ocrWarn" role="status" hidden></p>
     <div class="prog" id="ocrProg" hidden><i id="ocrBar"></i></div>
@@ -1391,11 +1517,15 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <button class="primary" id="instBtn" hidden>App installieren</button>
   </div>
 </section>
+
+<!-- ======== Grammatik ======== -->
+<section id="gram" hidden></section>
 </main>
 
 <nav class="nav" aria-label="Bereiche"><div>
   <button id="tabL" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h9a4 4 0 0 1 4 4v9"/></svg>Lernen</button>
   <button id="tabT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Test</button>
+  <button id="tabG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>Grammatik</button>
   <button id="tabH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8 21h8l-1-4H9z"/></svg>Erfolge</button>
   <button id="tabS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil</button>
   <button id="tabV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6M9 11h4"/></svg>Vokabeln</button>
@@ -1447,6 +1577,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 </div>
 <button class="mpfab" id="mpFab" hidden aria-label="Musik-Player öffnen"><span class="eq" id="mpEq"><i></i><i></i><i></i></span><span id="mpFabT">🎵</span></button>
 
+<div class="fsheet" id="fsheet" hidden role="dialog" aria-modal="true" aria-label="Formen"><div class="fsbox" id="fsBox"><div class="fshd"><b>📖 Formen</b><button id="fsClose" aria-label="Schließen">✕</button></div><div id="fsBody"></div></div></div>
 <div class="lvup" id="lvup" hidden role="dialog" aria-modal="true" aria-labelledby="lvupN">
   <div class="lvbox">
     <div class="rays"></div>
@@ -2157,6 +2288,9 @@ function render(){
   updateStats(done);
   const empty = !queue.length;
   $("card").classList.toggle("empty", empty);
+  show("noteBtn", !empty); show("formBtn", !empty && lang==="la"); show("bnote", false);
+  if(noteFor!=null && (empty || cards[queue[0]].fw!==noteFor)) closeNote();
+  if(curTab==="l" && !planEdit) renderPlan();
   show("say", !empty && !!L.tts && ttsOK);
   ["flec","fnum","fside","blec","bnum","bside","bq","bw","bhint","fsub","bsub"].forEach(id=>$(id).textContent = "");
   if(empty){
@@ -2180,6 +2314,8 @@ function render(){
   }
   $("fhint").textContent = "Antippen zum Umdrehen";
   $("bhint").textContent = "→ Gewusst · ← Nochmal";
+  const nt = getNote(c.fw); if(nt){ $("bnote").textContent = "💡 "+nt; show("bnote", true); }
+  if(lang==="la" && window.LAT && !lParse(c.fw)) show("formBtn", false);
   $("flec").textContent = $("blec").textContent = c.lec || "";
   $("fnum").textContent = $("bnum").textContent = queue.length+" offen";
   srsDots($("fstg"), c.fw);
@@ -2319,17 +2455,19 @@ $("reset").onclick = ()=>{ if(known.size && !confirm("Alle „gewusst“-Markier
 function tab(v){
   curTab = v;
   if(v!=="s") clearPreview();
-  show("learn",v==="l"); show("test",v==="t"); show("hs",v==="h"); show("shop",v==="s"); show("vok",v==="v");
-  show("lbar", v==="l"||v==="t"); show("langbar", true); show("lmodesw", v==="l"); show("qstrip", v==="l" && !!SET.quest);
+  show("learn",v==="l"); show("test",v==="t"); show("hs",v==="h"); show("shop",v==="s"); show("vok",v==="v"); show("gram",v==="g");
+  show("lbar", v==="l"||v==="t"||(v==="g" && gView==="tool" && !!GTOOLS[gTool] && !!GTOOLS[gTool].vocab)); show("langbar", true); show("lmodesw", v==="l"); show("qstrip", v==="l" && !!SET.quest);
   if(v!=="t") clearInterval(qTimer);
   if(v!=="l") stopAllModes(); else showLModes(true);
-  ["L","T","H","S","V"].forEach(x=>{ const on = x.toLowerCase()===v; $("tab"+x).classList.toggle("on",on); $("tab"+x).setAttribute("aria-current", on ? "page" : "false"); });
+  ["L","T","G","H","S","V"].forEach(x=>{ const on = x.toLowerCase()===v; $("tab"+x).classList.toggle("on",on); $("tab"+x).setAttribute("aria-current", on ? "page" : "false"); });
   if(v==="t"){ show("tsetup",true); show("tplay",false); show("tresult",false); }
   if(v==="h") hsView(hsCur);
   if(v==="s"){ renderShop(); pView(pvCur); renderMusic(); }
   if(v==="v") renderLessons();
+  if(v==="l") renderPlan();
+  if(v==="g") renderGram();
   renderDaily(); renderBuybar();
-  anim($({l:"learn", t:"test", h:"hs", s:"shop", v:"vok"}[v]), "enter");
+  anim($({l:"learn", t:"test", h:"hs", s:"shop", v:"vok", g:"gram"}[v]), "enter");
   if(v==="s") stagger($(shopView==="cats" ? "catGrid" : "items"), true);
   if(v==="v") stagger($("llist"), true);
   if(pendingLv && v!=="t") setTimeout(()=>{ if(pendingLv && $("tplay").hidden) showLevelUp(pendingLv.lv0, pendingLv.lv1); }, 500);
@@ -2340,6 +2478,7 @@ $("tabL").onclick = ()=>tab("l");
 $("tabT").onclick = ()=>tab("t");
 $("tabH").onclick = ()=>tab("h");
 $("tabV").onclick = ()=>tab("v");
+$("tabG").onclick = ()=>tab("g");
 $("tabS").onclick = ()=>tab("s");
 $("coinChip").onclick = $("lvlRing").onclick = ()=>tab("s");
 $("xpChip").onclick = $("stkChip").onclick = ()=>{ hsCur = "p"; tab("h"); };
@@ -2354,7 +2493,7 @@ function setLang(l, initial){
   troubleMode = dueMode = false; $("vsearch").value = ""; $("sres").innerHTML = "";
   RV = newRV(); show("review",false); $("rtext").value = ""; $("rStatus").textContent = "";
   try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
-  applyLabels(); renderLayout(); renderLessonSel(); rebuildCards(); restoreDraft();
+  applyLabels(); renderLayout(); renderLessonSel(); rebuildCards(); restoreDraft(); ocrRecover();
   if(!initial) tab(curTab);
 }
 document.querySelectorAll("#langbar button").forEach(b=>b.onclick = ()=>{ if(b.dataset.lang!==lang) setLang(b.dataset.lang); });
@@ -2778,6 +2917,7 @@ function judge(ok, rightFull, pts, note){
   const fb = $("tfb"); fb.innerHTML = ""; fb.className = "fb "+(ok ? "yes" : "no");
   const hd = E("div","fbh"); hd.appendChild(E("b","", ok ? "Richtig! ✓" : "Nicht ganz.")); if(tot) hd.appendChild(E("span","fbp","+"+tot+" P")); fb.appendChild(hd);
   if(!ok) fb.appendChild(E("div","","Richtig ist: "+right));
+  if(!ok){ const nt = getNote(c.fw); if(nt) fb.appendChild(E("div","fbs","💡 Deine Eselsbrücke: "+nt)); }
   if(bonus) fb.appendChild(E("div","fbs","🔥 "+T.combo+" richtig in Folge: +"+bonus+" Serienbonus"));
   if(note) note.split("\n").forEach(n=>fb.appendChild(E("div","fbs",n)));
   document.querySelectorAll("#topts .opt").forEach(b=>{ b.disabled = true; if(b.dataset.v===right) b.classList.add("good"); });
@@ -4423,7 +4563,52 @@ function readQuality(data){
   arr(data && data.words).forEach(w=>{ const k = (String(w.text||"").match(/\p{L}/gu)||[]).length; if(k<3) return; tot += k; if(w.confidence>=70) good += k; });
   return tot ? good/tot : 0;
 }
+// Texterkennung starten – bei wackeligem Internet wird ein zweites Mal versucht
+async function ocrWorker(L, logger){
+  let err = null;
+  for(let k=0; k<2; k++){
+    try{
+      if(k) await new Promise(r=>setTimeout(r, 1500));
+      await loadScript(OCR_SRC);
+      const w = await Tesseract.createWorker(L.ocr, 1, {logger});
+      if(window.OCR_PSM) await w.setParameters({tessedit_pageseg_mode:String(window.OCR_PSM)});
+      return w;
+    }catch(e){ err = e; }
+  }
+  if(navigator.onLine===false) throw new Error("Du bist gerade offline. Zum Lesen von Fotos braucht die App Internet (die Texterkennung wird beim ersten Mal geladen). Eintippen geht auch ohne.");
+  throw err && err.message ? err : new Error("Die Texterkennung konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es nochmal.");
+}
+// Zwischenstand sichern: Wird die Seite mitten im Lesen neu geladen (iPhone bei vollem Speicher), ist nichts verloren
+function ocrPart(raw, lay, fi, nf){ try{ save("vok_ocrpart", {lang, lay, t:Date.now(), fi, nf, raw}); }catch(e){} }
+let ocrRecToast = false;
+function ocrRecover(){
+  const P = load("vok_ocrpart", null);
+  show("ocrRec", false);
+  if(!P || ocrBusy || !Array.isArray(P.raw) || !P.raw.length) return;
+  if(Date.now()-(+P.t||0) > 7*864e5){ save("vok_ocrpart", null); return; }
+  if(P.lang!==lang) return;
+  const more = P.nf>1 && P.fi+1<P.nf;
+  $("ocrRecT").textContent = "Dein letzter Foto-Import wurde unterbrochen – wahrscheinlich war der Speicher des Handys voll. "
+    +(P.nf>1 ? "Bis Foto "+(P.fi+1)+" von "+P.nf+" ist schon alles gelesen." : "Das Foto war schon gelesen.")
+    +" Hol die Vokabeln zurück"+(more ? " und lies danach die übrigen Fotos ein – am besten einzeln oder zu zweit." : ".");
+  show("ocrRec", true);
+  if(!ocrRecToast){ ocrRecToast = true; setTimeout(()=>toast("📷", "Foto-Import unterbrochen", "Unter „Vokabeln“ kannst du die schon gelesenen Vokabeln zurückholen."), 1500); }
+}
+async function ocrRestore(){
+  const P = load("vok_ocrpart", null); save("vok_ocrpart", null); show("ocrRec", false);
+  if(!P || !Array.isArray(P.raw) || !P.raw.length) return;
+  P.raw.forEach(r=>{ if(r && typeof r==="object") delete r.si; });
+  $("ocrStatus").textContent = "Hole die gelesenen Vokabeln zurück …";
+  await Promise.race([Promise.all([loadDe(), lang==="la" ? loadLa() : null]), new Promise(r=>setTimeout(r, 8000))]);
+  try{ ocrFinish(P.raw, P.lay || curLay(), [], new Set(P.raw.map(r=>r && r.pic)).size, []); }
+  catch(e){ $("ocrStatus").textContent = "Das hat leider nicht geklappt. Bitte lies die Fotos nochmal ein."; }
+}
+$("ocrRecGo").onclick = ()=>{ ocrRestore(); };
+$("ocrRecNo").onclick = ()=>{ save("vok_ocrpart", null); show("ocrRec", false); };
+const fotoNames = a=>{ const x = [...new Set(a)].map(i=>i+1).sort((p,q)=>p-q); return x.length>1 ? "Foto "+x.slice(0,-1).join(", ")+" und "+x[x.length-1] : "Foto "+x[0]; };
 async function runOCR(files){
+  if(ocrBusy) return;
+  if(!$("ocrRec").hidden) await ocrRestore();     // unterbrochenen Import erst zurückholen, damit nichts verloren geht
   if(ocrBusy) return;
   const st = $("ocrStatus"), L = LANGS[lang];
   ocrBusy = true; $("photoBtn").disabled = true;
@@ -4434,15 +4619,15 @@ async function runOCR(files){
   show("ocrWarn", false);
   try{
     // Texterkennung lädt im Hintergrund, während die Fotos zugeschnitten werden
-    workerP = loadScript(OCR_SRC).then(()=>Tesseract.createWorker(L.ocr, 1, {logger:m=>{
+    const logger = m=>{
       if(!live || probing) return;
       if(m.status==="recognizing text"){
         $("ocrBar").style.width = Math.max(2, (cur+m.progress)/n*100)+"%";
         st.textContent = "Lese Foto "+(cur+1)+" von "+n+" … "+Math.round(m.progress*100)+" %";
       } else if(/load/.test(m.status||"") && !cur && !CROP) st.textContent = "Lade Sprachdaten für "+L.name+" …";
-    }}));
+    };
+    workerP = ocrWorker(L, logger);
     loadDe(); if(lang==="la") loadLa();     // Wörterbücher laden parallel (einmalig ~0,4 + 0,2 MB)
-    workerP = workerP.then(async w=>{ if(window.OCR_PSM) await w.setParameters({tessedit_pageseg_mode:String(window.OCR_PSM)}); return w; });
     workerP.catch(()=>{});
     // Liegt das Foto quer? Mittleren Ausschnitt einmal so und einmal gedreht lesen – mehr sauber gelesene Wörter gewinnt
     const probe = async (c, deg)=>{
@@ -4490,14 +4675,18 @@ async function runOCR(files){
     show("ocrProg", true); $("ocrBar").style.width = "2%";
     st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
     worker = await workerP;
-    const raw = [];
+    const raw = [], failed = []; let lastErr = null;
     for(cur=0; cur<n; cur++){
+      let img = null, usedW = false;
+      try{
       st.textContent = "Bereite Foto "+(cur+1)+" von "+n+" vor …";
       await new Promise(r=>setTimeout(r, 30));
       if(!jobs[cur].src) await loadJob(cur);
-      let img = prepImage(jobs[cur].src, jobs[cur].quad);
+      if(window.OCR_FAILAT && window.OCR_FAILAT.includes(cur)) throw new Error("Testfehler");
+      img = prepImage(jobs[cur].src, jobs[cur].quad);
       const tq = jobs[cur].auto ? autoTable(img) : null; if(tq){ const i0 = img; img = prepImage(i0, tq); img.up = (img.up||1)*(i0.up||1); freeCanvas(i0); }     // kein Rahmen gezogen, aber Tabelle mit Trennlinien gefunden → genau die ausschneiden
       try{ $("scanImg").src = img.toDataURL("image/jpeg", .55); show("scan", true); }catch(e){}
+      usedW = true;
       let r = await worker.recognize(img, {rotateAuto:window.OCR_ROT!==false});
       // kaum lesbar? Vielleicht steht der Ausschnitt auf dem Kopf – gedreht nochmal lesen und das Bessere nehmen
       if(readQuality(r.data)<.4){
@@ -4534,10 +4723,40 @@ async function runOCR(files){
       const rr = lay==="ffd" ? canonCols(rows, lay) : rows;
       rr.forEach(r=>{ r.pic = jobs[cur].fi; });     // von welchem Foto (gleiche Vokabel auf zwei Fotos → zusammenführen)
       raw.push(...rr);
+      ocrPart(raw, lay, jobs[cur].fi, files.length);
+      }catch(e){     // dieses Foto (oder diese Seite) überspringen, die anderen trotzdem lesen
+        lastErr = e; failed.push(jobs[cur].fi);
+        if(window.OCR_FAILDBG) window.OCR_FAILDBG.push(String((e && e.message) || e));
+        if(usedW){     // Texterkennung hängt vielleicht → neu starten
+          try{ await worker.terminate(); }catch(e2){}
+          worker = null;
+          try{ worker = await ocrWorker(L, logger); }
+          catch(e3){ lastErr = e3; jobs.slice(cur+1).forEach(j=>failed.push(j.fi)); freeCanvas(img); break; }
+        }
+      }
       freeCanvas(img);
-      if(!jobs.slice(cur+1).some(j=>j.src===jobs[cur].src)) freeCanvas(jobs[cur].src);     // Foto fertig gelesen → Speicher frei
+      if(jobs[cur] && jobs[cur].src && !jobs.slice(cur+1).some(j=>j.src===jobs[cur].src)) freeCanvas(jobs[cur].src);     // Foto fertig gelesen → Speicher frei
     }
+    if(!raw.length && lastErr) throw lastErr;
     await Promise.race([Promise.all([loadDe(), lang==="la" ? loadLa() : null]), new Promise(r=>setTimeout(r, 8000))]);
+    ocrFinish(raw, lay, QS, new Set(jobs.map(j=>j.fi)).size, failed);
+  }catch(err){
+    st.textContent = "Das Foto konnte nicht gelesen werden: "+((err && err.message) || err)+" "+OCR_TIP;
+  }finally{
+    live = false; OCR_FILES = null;
+    save("vok_ocrpart", null);
+    if(CROP) cropClose(null);
+    if(worker) worker.terminate().catch(()=>{});
+    else if(workerP) workerP.then(w=>w && w.terminate()).catch(()=>{});
+    ocrBusy = false; $("photoBtn").disabled = false; show("ocrProg", false); show("scan", false);
+    try{ $("scanImg").removeAttribute("src"); }catch(e){}
+  }
+}
+
+// Gelesene Zeilen in die Prüfliste übernehmen (auch beim Zurückholen eines unterbrochenen Imports)
+function ocrFinish(raw, lay, QS, nf, failed){
+    const st = $("ocrStatus");
+    const fails = failed && failed.length ? "⚠️ "+fotoNames(failed)+" konnte"+(new Set(failed).size>1 ? "n" : "")+" nicht ganz gelesen werden – wähl "+(new Set(failed).size>1 ? "sie" : "es")+" am besten nochmal einzeln aus. " : "";
     syncFromText();
     const canon = raw.length>0 && raw.every(r=>r.canon);
     if(canon){     // leere Spalten am Ende weglassen (z. B. keine Notizen gefunden)
@@ -4552,27 +4771,16 @@ async function runOCR(files){
     RV.roles = roles; RV.deCol = roles.indexOf("de");
     RV.rows = RV.base.concat(buildEntries(raw, roles, false));
     const neu = RV.rows.length-RV.base.length;
-    if(!neu){ st.textContent = "Auf dem Foto wurden keine Vokabeln gefunden. "+OCR_TIP; if(!RV.rows.length) RV.raw = null; return; }
+    if(!neu){ st.textContent = fails+"Auf dem Foto wurden keine Vokabeln gefunden. "+OCR_TIP; if(!RV.rows.length) RV.raw = null; return; }
     const miss = RV.rows.slice(RV.base.length).filter(r=>!isComplete(r)).length, chk = RV.rows.slice(RV.base.length).filter(r=>r.check && isComplete(r)).length;
-    const adv = ocrAdvice(QS, neu>=5 ? (miss+chk)/neu : 0); $("ocrWarn").textContent = adv; show("ocrWarn", !!adv);
+    const adv = fails+ocrAdvice(QS, neu>=5 ? (miss+chk)/neu : 0); $("ocrWarn").textContent = adv; show("ocrWarn", !!adv);
     if(window.OCR_QDBG) window.OCR_QDBG.push({neu, miss, chk});
     $("rStatus").textContent = "";
     renderReview(); saveDraft();
-    const nf = new Set(jobs.map(j=>j.fi)).size;
     st.textContent = "✓ "+neu+(neu===1 ? " Vokabel" : " Vokabeln")+" erkannt"+(nf>1 ? " (aus "+nf+" Fotos"+(MERGED ? "; "+MERGED+" doppelt fotografierte zusammengeführt" : "")+")" : "")+(miss ? ", bei "+miss+" fehlt noch die Bedeutung (rot)" : "")+"."+(chk ? " "+chk+" gelb markierte bitte kurz prüfen." : "")
       +(ncols>=2 ? (fromMem ? " Spalten wie beim letzten Mal zugeordnet." : lay==="auto" ? " Prüfe oben, ob die Spalten stimmen." : "") : "")+" Prüfe kurz alles und tippe dann auf „In Lektion speichern“.";
     $("review").scrollIntoView({block:"start", behavior: RM ? "auto" : "smooth"});
     stagger($("rrows"), true); sfx("ok");
-  }catch(err){
-    st.textContent = "Das Foto konnte nicht gelesen werden: "+((err && err.message) || err)+" "+OCR_TIP;
-  }finally{
-    live = false; OCR_FILES = null;
-    if(CROP) cropClose(null);
-    if(worker) worker.terminate().catch(()=>{});
-    else if(workerP) workerP.then(w=>w && w.terminate()).catch(()=>{});
-    ocrBusy = false; $("photoBtn").disabled = false; show("ocrProg", false); show("scan", false);
-    try{ $("scanImg").removeAttribute("src"); }catch(e){}
-  }
 }
 
 /* ---------- Prüfliste ---------- */
@@ -5196,7 +5404,8 @@ const QUESTS = [
   {t:"blitz",   e:"⚡", n:[8,12,15],  d:n=>n+" Punkte in einer Blitzrunde"},
   {t:"points",  e:"⭐", n:[40,60,80], d:n=>n+" Punkte sammeln"},
   {t:"review",  e:"🔁", n:[5,10],     d:n=>n+" fällige Wörter wiederholen", need:()=>dueCards().length>=5},
-  {t:"goal",    e:"🔥", n:[1],        d:()=>"Dein Tagesziel erreichen"}
+  {t:"goal",    e:"🔥", n:[1],        d:()=>"Dein Tagesziel erreichen"},
+  {t:"gram",    e:"📘", n:[1,2],      d:n=>n===1 ? "Ein Grammatik-Quiz oder eine Trainer-Runde" : n+" Grammatik-Quizze oder Trainer-Runden"}
 ];
 function seedRand(seed){ let x = (seed>>>0) || 1; return ()=>{ x ^= x<<13; x >>>= 0; x ^= x>>>17; x ^= x<<5; x >>>= 0; return x/4294967296; }; }
 function ensureQuests(){
@@ -5956,6 +6165,766 @@ function init(){
   if(refund) setTimeout(()=>toast("🎨","Farben sind jetzt gratis!","Du bekommst "+fmt(refund)+" Münzen für deine App-Designs zurück."), 900);
   if(!pName() && !store("vok_welcomed")) setTimeout(()=>showWelcome(false), coinWelcome ? 1600 : 500);
 }
+/* ================= Grammatik ================= */
+// Inhalte (Kapitel, Formen-Bildung, Verblisten) stehen in grammatik.js und werden erst beim Öffnen geladen.
+const GRAM_SRC = "grammatik.js?v=1";
+let gramP = null, gView = "home", gCur = null, gQz = null, gTool = null, gTr = null, gSearchT = "";
+let GPROG = load("vok_gram", {});
+const saveG = ()=>save("vok_gram", GPROG);
+function gramLoad(){
+  if(window.GRAM) return Promise.resolve();
+  if(gramP) return gramP;
+  gramP = new Promise((res, rej)=>{
+    const s = document.createElement("script"); s.src = GRAM_SRC;
+    s.onload = ()=>window.GRAM ? res() : (gramP = null, rej(new Error("bad")));
+    s.onerror = ()=>{ s.remove(); gramP = null; rej(new Error("net")); };
+    document.head.appendChild(s);
+  });
+  return gramP;
+}
+const gEsc = s=>String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// **fett**, *kursiv*, Endung hervorheben mit Stamm|Endung
+function gIn(s, ends){
+  let h = gEsc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
+  if(ends!==false) h = h.replace(/\|([^\s\/,;)·]+)/g, '<span class="en">$1</span>').replace(/\|/g, "");
+  return h;
+}
+function gChapters(){ return (window.GRAM && GRAM[lang]) || []; }
+function gFind(id){ return gChapters().find(c=>c.id===id); }
+function gDone(c){ return !!(GPROG[c.id] && GPROG[c.id].d); }
+
+function renderGram(){
+  const box = $("gram");
+  if(!window.GRAM){
+    box.innerHTML = ""; box.appendChild(E("p", "gload", "Grammatik wird geladen …"));
+    gramLoad().then(()=>{ if(curTab==="g") renderGram(); }).catch(()=>{
+      box.innerHTML = "";
+      const p = E("div", "gempty");
+      p.appendChild(E("p", "", "Die Grammatik konnte nicht geladen werden. Bist du mit dem Internet verbunden?"));
+      const b = E("button", "primary", "Nochmal versuchen"); b.onclick = renderGram; p.appendChild(b);
+      box.appendChild(p);
+    });
+    return;
+  }
+  if(gView==="chap" && gCur && gFind(gCur)) return gramChapter(gCur);
+  if(gView==="tool" && gTool && GTOOLS[gTool] && GTOOLS[gTool].lang===lang) return gramTool(gTool);
+  gView = "home"; gramHome();
+}
+function gSetView(v){ gView = v; show("lbar", curTab==="g" && v==="tool" && GTOOLS[gTool] && GTOOLS[gTool].vocab); }
+
+function gramHome(){
+  gSetView("home");
+  const box = $("gram"), L = LANGS[lang], ch = gChapters();
+  box.innerHTML = "";
+  const hd = E("div", "ghead"), done = ch.filter(gDone).length;
+  hd.appendChild(E("h2", "", "Grammatik "+L.name));
+  hd.appendChild(E("small", "", done+" von "+ch.length+" Kapiteln geschafft"));
+  box.appendChild(hd);
+  const tl = E("div", "gtools");
+  Object.entries(GTOOLS).filter(([, t])=>t.lang===lang).forEach(([id, t])=>{
+    const b = E("button", "gtool");
+    b.appendChild(E("span", "e", t.e)); b.appendChild(E("b", "", t.n)); b.appendChild(E("small", "", t.d));
+    b.onclick = ()=>{ gTool = id; gTr = null; gramTool(id); window.scrollTo(0, 0); };
+    tl.appendChild(b);
+  });
+  box.appendChild(tl);
+  const inp = E("input"); inp.type = "search"; inp.id = "gSearch"; inp.placeholder = "🔍 Kapitel suchen, z. B. "+(lang==="la" ? "AcI oder Ablativ" : "if-Sätze oder Passiv");
+  inp.autocomplete = "off"; inp.value = gSearchT; inp.setAttribute("aria-label", "Kapitel suchen");
+  box.appendChild(inp);
+  const list = E("div"); list.id = "gList"; box.appendChild(list);
+  const draw = ()=>{
+    const q = gSearchT.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    list.innerHTML = "";
+    let grp = null, n = 0;
+    ch.forEach((c, i)=>{
+      if(q){ const hay = (c.t+" "+(c.s||"")+" "+(c.k||"")+" "+c.g).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); if(!q.split(/\s+/).every(w=>hay.includes(w))) return; }
+      if(c.g!==grp){ grp = c.g; list.appendChild(E("div", "ggrp", grp)); }
+      const b = E("button", "gitem"+(gDone(c) ? " done" : ""));
+      b.appendChild(E("span", "gn", gDone(c) ? "✓" : String(i+1)));
+      const t = E("span"); t.appendChild(E("b", "", c.t)); if(c.s) t.appendChild(E("small", "", c.s)); b.appendChild(t);
+      const pr = GPROG[c.id]; b.appendChild(E("i", "", pr && pr.b!=null ? pr.b+" %" : ""));
+      b.onclick = ()=>{ gramChapter(c.id); window.scrollTo(0, 0); };
+      list.appendChild(b); n++;
+    });
+    if(!n) list.appendChild(E("p", "gempty", "Kein Kapitel gefunden. Versuch ein anderes Stichwort."));
+  };
+  inp.oninput = ()=>{ gSearchT = inp.value; draw(); };
+  draw();
+}
+
+function gBlock(b){
+  if(typeof b==="string"){ const p = E("p"); p.innerHTML = gIn(b, false); return p; }
+  if(b.h){ const h = E("h3"); h.innerHTML = gIn(b.h, false); return h; }
+  if(b.t){
+    const w = E("div", "gtw"), t = E("table", "gt");
+    b.t.forEach((r, i)=>{
+      const tr = E("tr");
+      r.forEach((x, j)=>{ const c = E(i===0 && b.hd!==false ? "th" : "td", j>0 && !(i===0 && b.hd!==false) ? "f" : ""); c.innerHTML = gIn(x); tr.appendChild(c); });
+      t.appendChild(tr);
+    });
+    w.appendChild(t);
+    if(!b.c) return w;
+    const f = document.createDocumentFragment(); f.appendChild(w); const cp = E("p", "gcap"); cp.innerHTML = gIn(b.c, false); f.appendChild(cp); return f;
+  }
+  if(b.ex){
+    const u = E("ul", "gex");
+    b.ex.forEach(([a, d])=>{ const li = E("li"), x = E("b"), y = E("span"); x.innerHTML = gIn(a, false); y.innerHTML = gIn(d||"", false); li.appendChild(x); if(d) li.appendChild(y); u.appendChild(li); });
+    return u;
+  }
+  if(b.l){ const u = E("ul", "gl"); b.l.forEach(x=>{ const li = E("li"); li.innerHTML = gIn(x, false); u.appendChild(li); }); return u; }
+  const k = b.m!=null ? "m" : b.w!=null ? "w" : "tip", d = E("div", "gbox "+(k==="tip" ? "t" : k));
+  d.innerHTML = "<b>"+({m:"Merke:", w:"Achtung:", tip:"Tipp:"})[k]+"</b>"+gIn(b[k]||"", false);
+  return d;
+}
+
+function gramChapter(id){
+  const c = gFind(id); if(!c) return gramHome();
+  gCur = id; gSetView("chap");
+  const box = $("gram"), ch = gChapters(), i = ch.indexOf(c);
+  box.innerHTML = "";
+  const bk = E("button", "ghost gback", "‹ Alle Kapitel"); bk.onclick = ()=>{ gramHome(); window.scrollTo(0, 0); }; box.appendChild(bk);
+  const a = E("article", "gart");
+  a.appendChild(E("div", "ggrp", c.g));
+  a.appendChild(E("h2", "", c.t));
+  if(c.s){ const s = E("p", "gsub"); s.innerHTML = gIn(c.s, false); a.appendChild(s); }
+  (c.b||[]).forEach(b=>a.appendChild(gBlock(b)));
+  box.appendChild(a);
+  if(c.q && c.q.length){ const qz = E("div", "panel gquiz"); qz.id = "gQuiz"; box.appendChild(qz); gQuizStart(c); }
+  const nav = E("div", "gnav");
+  if(i>0){ const p = E("button", "", "‹ "+ch[i-1].t); p.onclick = ()=>{ gramChapter(ch[i-1].id); window.scrollTo(0, 0); }; nav.appendChild(p); }
+  if(i<ch.length-1){ const n = E("button", "primary", ch[i+1].t+" ›"); n.onclick = ()=>{ gramChapter(ch[i+1].id); window.scrollTo(0, 0); }; nav.appendChild(n); }
+  box.appendChild(nav);
+  anim(a, "enter");
+}
+
+// Quiz am Kapitelende: Auswahl oder Eintippen („=Antwort|andere Antwort“)
+function gQuizStart(c){
+  const pool = shuffle(c.q.map((q, i)=>i)).slice(0, Math.min(c.q.length, 8));
+  gQz = {c, list:pool, pos:0, ok:0};
+  gQuizShow();
+}
+const gNorm = s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[.!?;:,„“"()]/g, " ").replace(/\s+/g, " ").trim();
+function gQuizShow(){
+  const box = $("gQuiz"); if(!box || !gQz) return;
+  const Q = gQz, c = Q.c;
+  box.innerHTML = "";
+  const ph = E("div", "ph"); ph.appendChild(E("b", "", "✏️ Teste dich")); box.appendChild(ph);
+  if(Q.pos>=Q.list.length) return gQuizEnd();
+  ph.appendChild(E("span", "", "Frage "+(Q.pos+1)+" von "+Q.list.length));
+  const [qq, ans, why] = c.q[Q.list[Q.pos]];
+  const qe = E("p", "gqq"); qe.innerHTML = gIn(qq, false); box.appendChild(qe);
+  const fb = E("div", "fb");
+  const next = E("button", "primary wide", Q.pos+1<Q.list.length ? "Weiter" : "Ergebnis"); next.hidden = true; next.style.marginTop = "12px";
+  next.onclick = ()=>{ Q.pos++; gQuizShow(); };
+  const judge = (ok, right)=>{
+    if(ok){ Q.ok++; sfx("ok"); } else sfx("bad");
+    fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
+    const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
+    if(!ok && right){ const r = E("div", "fbs"); r.innerHTML = "Richtig ist: <b>"+gIn(right, false)+"</b>"; fb.appendChild(r); }
+    if(why){ const w = E("div", "fbs"); w.innerHTML = gIn(why, false); fb.appendChild(w); }
+    next.hidden = false; gSee(next); setTimeout(()=>next.focus({preventScroll:true}), 50);
+  };
+  if(typeof ans==="string"){
+    const acc = ans.replace(/^=/, "").split("|"), row = E("div", "gqin"), inp = E("input"), go = E("button", "primary", "Prüfen");
+    inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.placeholder = "Antwort eintippen";
+    const check = ()=>{ if(!inp.value.trim() || inp.disabled) return; inp.disabled = go.disabled = true; judge(acc.some(a=>gNorm(a)===gNorm(inp.value)), acc[0]); };
+    go.onclick = check; inp.onkeydown = e=>{ if(e.key==="Enter") check(); };
+    row.appendChild(inp); row.appendChild(go); box.appendChild(row);
+  } else {
+    const opts = E("div", "opts"), right = ans[0];
+    shuffle(ans.slice()).forEach((o, k)=>{
+      const b = E("button", "opt"); b.appendChild(E("kbd", "", String.fromCharCode(65+k)));
+      const s = E("span"); s.innerHTML = gIn(o, false); b.appendChild(s);
+      b.onclick = ()=>{
+        opts.querySelectorAll("button").forEach(x=>x.disabled = true);
+        const ok = o===right; b.classList.add(ok ? "good" : "bad");
+        if(!ok) [...opts.children].forEach(x=>{ if(x.dataset.r) x.classList.add("good"); });
+        judge(ok, null);
+      };
+      if(o===right) b.dataset.r = "1";
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+  }
+  box.appendChild(fb); box.appendChild(next);
+}
+function gQuizEnd(){
+  const box = $("gQuiz"), Q = gQz, c = Q.c, p = Math.round(Q.ok/Q.list.length*100);
+  const pr = GPROG[c.id] || {}, first = !pr.d && p>=80;
+  pr.b = Math.max(pr.b||0, p); if(p>=80) pr.d = 1; pr.t = today(); GPROG[c.id] = pr; saveG();
+  const r = E("div", "gres");
+  r.appendChild(E("div", "pctbig", p+" %"));
+  r.appendChild(E("p", "", Q.ok+" von "+Q.list.length+" richtig. "+(p>=80 ? "Kapitel geschafft! ✓" : "Ab 80 % ist das Kapitel geschafft – lies dir die Regeln noch einmal durch und versuch es nochmal.")));
+  const xp = first ? 15 : Q.ok>0 ? 3 : 0;
+  if(xp){ r.appendChild(E("div", "xpgain", "+"+xp+" Punkte"+(first ? " · +10 Münzen" : ""))); }
+  box.appendChild(r);
+  const again = E("button", "wide", "↺ Quiz wiederholen"); again.style.marginTop = "8px"; again.onclick = ()=>gQuizStart(c); box.appendChild(again);
+  if(first){ gainCoins(10); sfx("badge"); confetti(); }
+  if(xp) addXP(xp);
+  questEvent("gram");
+  renderTop();
+}
+
+/* ---------- Trainer ---------- */
+const GTOOLS = {
+  bilden:{lang:"la", e:"🛠️", n:"Formen bilden", d:"aus deinen Vokabeln", vocab:true},
+  bestimmen:{lang:"la", e:"🔎", n:"Formen bestimmen", d:"Welche Form ist das?", vocab:true},
+  finder:{lang:"la", e:"🧭", n:"Formen-Finder", d:"Form eingeben → Grundwort & alle Formen"},
+  irr:{lang:"en", e:"📋", n:"Unregelmäßige Verben", d:"Liste und Abfrage"},
+  tenses:{lang:"en", e:"⏱️", n:"Zeitformen-Trainer", d:"alle Zeiten bilden"}
+};
+function gToolHead(box, t){
+  const bk = E("button", "ghost gback", "‹ Grammatik"); bk.onclick = ()=>{ gTool = null; gramHome(); window.scrollTo(0, 0); }; box.appendChild(bk);
+  const h = E("div", "ghead"); h.appendChild(E("h2", "", t.e+" "+t.n)); box.appendChild(h);
+}
+function gramTool(id){
+  const t = GTOOLS[id]; if(!t || t.lang!==lang) return gramHome();
+  gTool = id; gSetView("tool");
+  const box = $("gram"); box.innerHTML = "";
+  gToolHead(box, t);
+  const body = E("div"); body.id = "gToolBody"; box.appendChild(body);
+  ({bilden:trBilden, bestimmen:trBestimmen, finder:trFinder, irr:trIrr, tenses:trTenses})[id](body);
+}
+function gChips(box, opts, cur, cb){
+  const w = E("div", "gopts");
+  opts.forEach(([v, n])=>{ const b = E("button", "lchip"+(v===cur ? " on" : ""), n); b.onclick = ()=>{ w.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b)); cb(v); }; w.appendChild(b); });
+  box.appendChild(w); return w;
+}
+const GSET = Object.assign({lvl:"1", kind:"all", irr:"top", ten:"all"}, load("vok_gset", {}));
+const saveGS = ()=>save("vok_gset", GSET);
+
+// Latein: Vokabeln mit bildbaren Formen aus den ausgewählten Lektionen
+function latPool(kind){
+  const seen = new Set(), out = [];
+  cards.forEach(c=>{
+    if(seen.has(c.fw)) return; seen.add(c.fw);
+    let x = null; try{ x = LAT.parse(c.fw); }catch(e){}
+    if(!x) return;
+    if(kind!=="all" && x.pos!==kind && !(kind==="noun" && x.pos==="pron")) return;
+    let F = null; try{ F = LAT.forms(x); }catch(e){}
+    if(!F || Object.keys(F).length<3) return;
+    out.push({c, x, F});
+  });
+  return out;
+}
+// Welche Formen werden je Stufe gefragt
+function latKeys(F, lvl, pos){
+  return Object.keys(F).filter(k=>{
+    if(/^vok/.test(k) || F[k][0]==="–") return false;
+    if(pos==="verb"){
+      if(lvl==="1") return /^ind\.(praes|impf|perf)\.act\./.test(k) || k==="inf.praes.act";
+      if(lvl==="2") return /^ind\./.test(k) || /^imp\./.test(k) || /^inf\./.test(k);
+      return true;
+    }
+    if(pos==="adj"){
+      if(lvl==="1") return /^(nom|gen|akk)\./.test(k);
+      if(lvl==="2") return /^(nom|gen|dat|akk|abl)\./.test(k);
+      return true;
+    }
+    return lvl==="1" ? /^(nom|gen|akk)\./.test(k) : true;
+  });
+}
+const gPlainEq = (a, b)=>gNorm(a)===gNorm(b);
+function latLevelChips(body, restart){
+  gChips(body, [["1","Leicht"],["2","Mittel"],["3","Alles"]], GSET.lvl, v=>{ GSET.lvl = v; saveGS(); restart(); });
+  gChips(body, [["all","Alle Wortarten"],["verb","Verben"],["noun","Nomen"],["adj","Adjektive"]], GSET.kind, v=>{ GSET.kind = v; saveGS(); restart(); });
+}
+function gNoPool(box){
+  const p = E("div", "gempty");
+  p.appendChild(E("p", "", "In den ausgewählten Lektionen gibt es dafür keine passenden Vokabeln."));
+  p.appendChild(E("p", "small", "Damit Formen gebildet werden können, brauchen Vokabeln ihre Angaben – z. B. „vocāre, vocō, vocāvī, vocātum“, „amīcus, amīcī m.“ oder „bonus, bona, bonum“. Wähle oben andere Lektionen aus."));
+  box.appendChild(p);
+}
+const gSee = el=>setTimeout(()=>{ try{ el.scrollIntoView({block:"nearest", behavior:RM ? "auto" : "smooth"}); }catch(e){} }, 60);
+function gRound(){ return {n:0, ok:0, max:10, last:null}; }
+function gRoundEnd(box, R, again){
+  const p = Math.round(R.ok/R.max*100), r = E("div", "panel gres");
+  r.appendChild(E("div", "pctbig", R.ok+" / "+R.max));
+  r.appendChild(E("p", "", p>=90 ? "Super! 🎉" : p>=60 ? "Gut gemacht!" : "Übung macht den Meister – gleich nochmal?"));
+  const xp = R.ok*2; if(xp) r.appendChild(E("div", "xpgain", "+"+xp+" Punkte"));
+  const b = E("button", "primary wide", "Neue Runde"); b.onclick = again; r.appendChild(b);
+  box.appendChild(r);
+  if(xp) addXP(xp);
+  if(p>=90) sfx("badge");
+  questEvent("gram");
+}
+function gTrCard(box, R, title){
+  const p = E("div", "panel gtr"), ph = E("div", "ph");
+  ph.appendChild(E("b", "", title)); ph.appendChild(E("span", "", (R.n+1)+" / "+R.max+" · ✓ "+R.ok));
+  p.appendChild(ph); box.appendChild(p); return p;
+}
+
+function trBilden(body){
+  body.innerHTML = "";
+  body.appendChild(E("p", "small", "Bilde die gefragte Form. Längenzeichen (ā, ē …) musst du nicht eintippen."));
+  const area = E("div");
+  const restart = ()=>{ gTr = gRound(); step(); };
+  latLevelChips(body, restart);
+  body.appendChild(area);
+  const step = ()=>{
+    area.innerHTML = "";
+    const pool = latPool(GSET.kind);
+    if(!pool.length) return gNoPool(area);
+    const R = gTr || (gTr = gRound());
+    if(R.n>=R.max) return gRoundEnd(area, R, restart);
+    let it, keys, k, guard = 0;
+    do { it = pool[Math.floor(Math.random()*pool.length)]; keys = latKeys(it.F, GSET.lvl, it.x.pos); k = keys[Math.floor(Math.random()*keys.length)]; }
+    while((!keys.length || it.c.fw+k===R.last) && ++guard<30);
+    if(!keys.length) return gNoPool(area);
+    R.last = it.c.fw+k;
+    const card = gTrCard(area, R, "Formen bilden");
+    card.appendChild(E("div", "gtq", parseFw(it.c.fw).head));
+    card.appendChild(E("div", "gtm", it.c.fw+" · "+it.c.de));
+    card.appendChild(E("div", "gtl", LAT.label(k)));
+    const inp = E("input", "gin1"); inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.placeholder = "Form eintippen";
+    card.appendChild(inp);
+    const go = E("button", "primary gbtn", "Prüfen"), fb = E("div", "fb");
+    card.appendChild(go); card.appendChild(fb);
+    let done = false;
+    const check = ()=>{
+      if(done){ R.n++; return step(); }
+      const v = inp.value.trim(); if(!v) return;
+      done = true; inp.disabled = true;
+      const ok = it.F[k].some(f=>gPlainEq(f, v));
+      if(ok){ R.ok++; sfx("ok"); } else sfx("bad");
+      fb.className = "fb "+(ok ? "yes" : "no");
+      fb.innerHTML = "";
+      const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
+      fb.appendChild(E("div", "fbs", (ok ? "" : "Richtig: ")+it.F[k].slice(0, 3).join(" / ")));
+      go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
+      setTimeout(()=>go.focus({preventScroll:true}), 50);
+    };
+    go.onclick = check; inp.onkeydown = e=>{ if(e.key==="Enter") check(); };
+    setTimeout(()=>inp.focus({preventScroll:true}), 60);
+  };
+  if(!gTr) gTr = gRound();
+  step();
+}
+
+function trBestimmen(body){
+  body.innerHTML = "";
+  body.appendChild(E("p", "small", "Welche Form ist das? Manche Formen sind mehrdeutig – dann zählt jede passende Antwort, und die anderen Möglichkeiten werden dir gezeigt."));
+  const area = E("div");
+  const restart = ()=>{ gTr = gRound(); step(); };
+  latLevelChips(body, restart);
+  body.appendChild(area);
+  const step = ()=>{
+    area.innerHTML = "";
+    const pool = latPool(GSET.kind);
+    if(!pool.length) return gNoPool(area);
+    const R = gTr || (gTr = gRound());
+    if(R.n>=R.max) return gRoundEnd(area, R, restart);
+    let it, keys, k, guard = 0;
+    do { it = pool[Math.floor(Math.random()*pool.length)]; keys = latKeys(it.F, GSET.lvl, it.x.pos); k = keys[Math.floor(Math.random()*keys.length)]; }
+    while((!keys.length || keys.length<4 || it.c.fw+k===R.last) && ++guard<40);
+    if(!keys.length) return gNoPool(area);
+    R.last = it.c.fw+k;
+    const form = it.F[k][0], all = Object.keys(it.F).filter(x=>!/^vok/.test(x) && it.F[x].some(f=>gPlainEq(f, form)));
+    const lab = x=>LAT.label(x).replace(/ (maskulin|feminin|neutrum)$/, (m, g)=>" "+g);
+    const rightL = lab(k), wrong = shuffle(keys.filter(x=>!all.includes(x)).map(lab).filter((l, i, a)=>l!==rightL && a.indexOf(l)===i)).slice(0, 3);
+    const card = gTrCard(area, R, "Formen bestimmen");
+    card.appendChild(E("div", "gtq", form));
+    card.appendChild(E("div", "gtm", "von "+parseFw(it.c.fw).head+" · "+it.c.de));
+    const opts = E("div", "opts"), fb = E("div", "fb"), nx = E("button", "primary gbtn", R.n+1<R.max ? "Weiter" : "Ergebnis");
+    nx.hidden = true; nx.onclick = ()=>{ R.n++; step(); };
+    shuffle([rightL, ...wrong]).forEach((o, i)=>{
+      const b = E("button", "opt"); b.appendChild(E("kbd", "", String.fromCharCode(65+i))); b.appendChild(E("span", "", o));
+      if(o===rightL) b.dataset.r = "1";
+      b.onclick = ()=>{
+        opts.querySelectorAll("button").forEach(x=>x.disabled = true);
+        const ok = o===rightL;
+        if(ok){ R.ok++; sfx("ok"); b.classList.add("good"); } else { sfx("bad"); b.classList.add("bad"); opts.querySelector("[data-r]").classList.add("good"); }
+        fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
+        const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
+        const more = all.filter(x=>x!==k).map(lab).filter((l, i, a)=>l!==rightL && a.indexOf(l)===i);
+        if(more.length) fb.appendChild(E("div", "fbs", "Die Form kann auch sein: "+more.join(" · ")));
+        nx.hidden = false; gSee(nx); setTimeout(()=>nx.focus({preventScroll:true}), 50);
+      };
+      opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(fb); card.appendChild(nx);
+  };
+  if(!gTr) gTr = gRound();
+  step();
+}
+
+// Formen-Finder: alle Formen aller Latein-Vokabeln (alle Lektionen) + Pronomen
+let gIdx = null, gIdxKey = "";
+function latIndex(){
+  const ls = langLessons(), key = ls.map(l=>l.name+":"+l.text.length).join("|");
+  if(gIdx && gIdxKey===key) return gIdx;
+  const idx = new Map(), lex = [];
+  const add = (f, e)=>{ const n = gNorm(f); if(!n || n==="–") return; let a = idx.get(n); if(!a) idx.set(n, a = []); a.push(e); };
+  const seen = new Set();
+  ls.forEach(l=>parse(l.text).forEach(c=>{
+    if(seen.has(c.fw)) return; seen.add(c.fw);
+    let x = null; try{ x = LAT.parse(c.fw); }catch(e){}
+    const head = parseFw(c.fw).head, L = {c, x, head};
+    lex.push(L);
+    add(head, {L, k:"lemma"});
+    if(!x) return;
+    let F = {}; try{ F = LAT.forms(x); }catch(e){}
+    L.F = F;
+    Object.entries(F).forEach(([k, fs])=>fs.forEach(f=>add(f, {L, k})));
+  }));
+  Object.keys(LAT.PRONOUNS).forEach(id=>{
+    if(id==="nos" || id==="uos") return;
+    const F = LAT.pronForms(id), L = {c:{fw:LAT.PRONOUNS[id].d, de:""}, x:{pos:"pron", id}, head:id, F, pron:true};
+    Object.entries(F).forEach(([k, fs])=>fs.forEach(f=>add(f, {L, k})));
+  });
+  gIdx = idx; gIdxKey = key; return idx;
+}
+function trFinder(body){
+  body.innerHTML = "";
+  body.appendChild(E("p", "small", "Tippe eine lateinische Form ein, z. B. „vocāverant“, „rēgibus“ oder „eius“. Du erfährst, von welchem Wort sie kommt und was sie ist – Längenzeichen sind egal. Gesucht wird in all deinen Latein-Lektionen."));
+  const row = E("div", "gfind"), inp = E("input"), go = E("button", "primary", "Suchen");
+  inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.placeholder = "Form eingeben";
+  row.appendChild(inp); row.appendChild(go); body.appendChild(row);
+  const out = E("div"); body.appendChild(out);
+  const run = ()=>{
+    const q = gNorm(inp.value).replace(/\s+/g, " "); out.innerHTML = "";
+    if(!q) return;
+    const idx = latIndex(), hits = idx.get(q) || [];
+    if(!hits.length){
+      const r = E("div", "gfr");
+      r.appendChild(E("b", "", "Nichts gefunden"));
+      r.appendChild(E("p", "gsm", "Diese Form passt zu keiner Vokabel in deinen Lektionen. Prüf die Schreibweise – oder die Vokabel steht noch ohne Angaben in der Liste (für Verben braucht es z. B. „vocāre, vocō, vocāvī, vocātum“)."));
+      out.appendChild(r); return;
+    }
+    const by = new Map();
+    hits.forEach(h=>{ let a = by.get(h.L); if(!a) by.set(h.L, a = []); if(!a.includes(h.k)) a.push(h.k); });
+    by.forEach((ks, L)=>{
+      const r = E("div", "gfr"), t = E("div");
+      t.appendChild(E("b", "", L.pron ? L.c.fw : L.c.fw)); if(L.c.de) t.appendChild(E("span", "gsm", " = "+L.c.de));
+      r.appendChild(t);
+      const u = E("ul");
+      ks.forEach(k=>u.appendChild(E("li", "", k==="lemma" ? "Grundform (so steht das Wort in der Vokabelliste)" : LAT.label(k))));
+      r.appendChild(u);
+      if(L.F && Object.keys(L.F).length){ const b = E("button", "", "Alle Formen ansehen"); b.onclick = ()=>gParadigm(out, L); r.appendChild(b); }
+      out.appendChild(r);
+    });
+  };
+  go.onclick = run; inp.onkeydown = e=>{ if(e.key==="Enter") run(); };
+  setTimeout(()=>inp.focus({preventScroll:true}), 60);
+}
+// Formentabelle für ein Wort
+function gParadigm(out, L){
+  out.innerHTML = "";
+  const F = L.F, x = L.x, box = E("div", "gtab");
+  box.appendChild(E("h3", "", L.c.fw));
+  const sub = [L.c.de, x.dekl || (x.cls ? LAT.CONJ[x.cls] : x.irr ? "unregelmäßiges Verb" : "")].filter(Boolean).join(" · ");
+  if(sub) box.appendChild(E("p", "gsub", sub));
+  const tbl = (head, rows)=>{
+    const w = E("div", "gtw"), t = E("table", "gt"), tr = E("tr");
+    head.forEach(h=>tr.appendChild(E("th", "", h))); t.appendChild(tr);
+    rows.forEach(r=>{ if(r.slice(1).every(v=>!v)) return; const tr = E("tr"); r.forEach((v, j)=>tr.appendChild(E("td", j ? "f" : "", v||"–"))); t.appendChild(tr); });
+    w.appendChild(t); box.appendChild(w);
+  };
+  const g = k=>F[k] ? F[k].join(" / ") : "";
+  const g1 = k=>F[k] ? F[k][0] : "";
+  const CS = [["nom","Nom."],["gen","Gen."],["dat","Dat."],["akk","Akk."],["abl","Abl."],["vok","Vok."]];
+  const hasG = Object.keys(F).some(k=>/\.[mfn]$/.test(k));
+  if(x.pos==="noun" || (x.pos==="pron" && !hasG)){
+    tbl(["", "Singular", "Plural"], CS.map(([c, n])=>[n, g(c+".s"), g(c+".p")]));
+  } else if(x.pos==="adj" || x.pos==="pron"){
+    ["s", "p"].forEach(n=>{ box.appendChild(E("h3", "", n==="s" ? "Singular" : "Plural")); tbl(["", "m", "f", "n"], CS.map(([c, nm])=>[nm, g1(c+"."+n+".m"), g1(c+"."+n+".f"), g1(c+"."+n+".n")])); });
+    if(F.komp){ box.appendChild(E("h3", "", "Steigerung")); tbl(["", ""], [["Komparativ", g("komp")], ["Superlativ", g("sup")], ["Adverb", g("adv")]]); }
+  } else if(x.pos==="verb"){
+    const PS = [["1s","1. Sg."],["2s","2. Sg."],["3s","3. Sg."],["1p","1. Pl."],["2p","2. Pl."],["3p","3. Pl."]];
+    const grid = (title, mood, voice, tenses)=>{
+      if(!tenses.some(([t])=>PS.some(([p])=>F[mood+"."+t+"."+voice+"."+p]))) return;
+      box.appendChild(E("h3", "", title));
+      tbl([""].concat(tenses.map(t=>t[1])), PS.map(([p, n])=>[n].concat(tenses.map(([t])=>g1(mood+"."+t+"."+voice+"."+p)))));
+    };
+    const hasPass = Object.keys(F).some(k=>/\.pass\./.test(k)), pass = x.dep ? "" : " Passiv", act = x.dep || !hasPass ? "" : " Aktiv";
+    grid("Indikativ"+act, "ind", "act", [["praes","Präsens"],["impf","Imperfekt"],["fut","Futur I"]]);
+    grid("Indikativ"+act+" – Perfekt-Zeiten", "ind", "act", [["perf","Perfekt"],["plqpf","Plusqpf."],["fut2","Futur II"]]);
+    grid("Konjunktiv"+act, "konj", "act", [["praes","Präsens"],["impf","Imperfekt"],["perf","Perfekt"],["plqpf","Plusqpf."]]);
+    grid("Indikativ"+pass, "ind", "pass", [["praes","Präsens"],["impf","Imperfekt"],["fut","Futur I"]]);
+    grid("Indikativ"+pass+" – Perfekt-Zeiten", "ind", "pass", [["perf","Perfekt"],["plqpf","Plusqpf."],["fut2","Futur II"]]);
+    grid("Konjunktiv"+pass, "konj", "pass", [["praes","Präsens"],["impf","Imperfekt"],["perf","Perfekt"],["plqpf","Plusqpf."]]);
+    box.appendChild(E("h3", "", "Imperativ, Infinitive, Partizipien"));
+    tbl(["", ""], [["Imperativ Sg.", g("imp.2s")], ["Imperativ Pl.", g("imp.2p")], ["Inf. Präsens", g1("inf.praes.act")], ["Inf. Präs. Passiv", g1("inf.praes.pass")], ["Inf. Perfekt", g1("inf.perf.act")], ["Inf. Perf. Passiv", g1("inf.perf.pass")], ["Inf. Futur", g1("inf.fut.act")],
+                   ["PPA", g("ppa")], [x.dep ? "Partizip Perfekt" : "PPP", g("ppp")], ["PFA", g("pfa")], ["Gerundium", g("ger")], ["Gerundivum", g("gerv")]]);
+    if(x.dep) box.appendChild(E("p", "gcap", "Deponens: passive Formen, aber aktive Bedeutung."));
+  }
+  box.appendChild(E("p", "gcap", "Automatisch gebildet aus den Angaben deiner Vokabel. Seltene Sonderformen können fehlen."));
+  const bk = E("button", "wide", "Schließen"); bk.onclick = ()=>{ out.innerHTML = ""; }; box.appendChild(bk);
+  out.appendChild(box);
+  box.scrollIntoView({behavior:RM ? "auto" : "smooth", block:"start"});
+}
+// Formentabelle direkt von der Lernkarte aus
+function gParadigmFor(c){
+  tab("g"); gTool = "finder";
+  gramLoad().then(()=>{
+    gramTool("finder");
+    let x = null; try{ x = LAT.parse(c.fw); }catch(e){}
+    if(!x) return;
+    gParadigm($("gToolBody").lastChild, {c, x, head:parseFw(c.fw).head, F:LAT.forms(x)});
+  }).catch(()=>{});
+}
+
+// Englisch: unregelmäßige Verben
+function trIrr(body){
+  body.innerHTML = "";
+  const area = E("div");
+  gChips(body, [["quiz","Abfragen"],["list","Liste"]], GSET.irrV||"quiz", v=>{ GSET.irrV = v; saveGS(); draw(); });
+  body.appendChild(area);
+  const mine = ()=>{
+    const ws = new Set(); cards.forEach(c=>{ const h = parseFw(c.fw).head.toLowerCase().replace(/^to\s+/, "").trim(); ws.add(h); });
+    return EN_IRR.filter(v=>ws.has(v[0]));
+  };
+  const draw = ()=>{
+    area.innerHTML = "";
+    if((GSET.irrV||"quiz")==="list") return irrList(area);
+    gChips(area, [["all","Alle "+EN_IRR.length+" Verben"],["mine","Aus meinen Lektionen"],["top","Die 50 wichtigsten"]], GSET.irr, v=>{ GSET.irr = v; saveGS(); gTr = gRound(); q(); });
+    const qa = E("div"); area.appendChild(qa);
+    const q = ()=>{
+      qa.innerHTML = "";
+      const pool = GSET.irr==="mine" ? mine() : GSET.irr==="top" ? EN_IRR.slice(0, 50) : EN_IRR;
+      if(!pool.length){ const p = E("div", "gempty"); p.appendChild(E("p", "", "In den ausgewählten Lektionen sind keine unregelmäßigen Verben.")); qa.appendChild(p); return; }
+      const R = gTr || (gTr = gRound());
+      if(R.n>=R.max) return gRoundEnd(qa, R, ()=>{ gTr = gRound(); q(); });
+      let v, guard = 0; do v = pool[Math.floor(Math.random()*pool.length)]; while(v[0]===R.last && pool.length>1 && ++guard<20);
+      R.last = v[0];
+      const card = gTrCard(qa, R, "Unregelmäßige Verben");
+      card.appendChild(E("div", "gtq", "to "+v[0]));
+      card.appendChild(E("div", "gtm", v[3]));
+      const g2 = E("div", "gin2"), mk = (l)=>{ const w = E("div"), lb = E("label", "", l), i = E("input"); i.type = "text"; i.autocomplete = "off"; i.setAttribute("autocapitalize", "off"); i.spellcheck = false; w.appendChild(lb); w.appendChild(i); g2.appendChild(w); return i; };
+      const i1 = mk("Simple Past"), i2 = mk("Past Participle");
+      card.appendChild(g2);
+      const go = E("button", "primary gbtn", "Prüfen"), fb = E("div", "fb");
+      card.appendChild(go); card.appendChild(fb);
+      let done = false;
+      const okF = (inp, s)=>s.split("/").some(a=>gNorm(a)===gNorm(inp.value));
+      const check = ()=>{
+        if(done){ R.n++; return q(); }
+        if(!i1.value.trim() || !i2.value.trim()){ (i1.value.trim() ? i2 : i1).focus(); return; }
+        done = true; i1.disabled = i2.disabled = true;
+        const a = okF(i1, v[1]), b = okF(i2, v[2]), ok = a && b;
+        i1.style.borderColor = a ? "var(--ok)" : "var(--bad)"; i2.style.borderColor = b ? "var(--ok)" : "var(--bad)";
+        if(ok){ R.ok++; sfx("ok"); } else sfx("bad");
+        fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
+        const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Nicht ganz")); fb.appendChild(h);
+        fb.appendChild(E("div", "fbs", v[0]+" – "+v[1]+" – "+v[2]));
+        speak(v[0]+", "+v[1].replace("/", ", ")+", "+v[2].replace("/", ", "));
+        go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
+        setTimeout(()=>go.focus({preventScroll:true}), 50);
+      };
+      go.onclick = check;
+      i1.onkeydown = e=>{ if(e.key==="Enter"){ if(!i2.value.trim()) i2.focus(); else check(); } };
+      i2.onkeydown = e=>{ if(e.key==="Enter") check(); };
+      setTimeout(()=>i1.focus({preventScroll:true}), 60);
+    };
+    if(!gTr) gTr = gRound();
+    q();
+  };
+  draw();
+}
+function irrList(area){
+  const s = E("input"); s.type = "search"; s.placeholder = "🔍 Verb suchen (englisch oder deutsch)"; s.autocomplete = "off"; area.appendChild(s);
+  const l = E("div", "gvl"); area.appendChild(l);
+  const hd = E("div", "gvr"); ["Infinitive","Simple Past","Past Participle"].forEach(x=>hd.appendChild(E("span", "", x))); hd.style.background = "var(--card2)"; hd.style.fontSize = ".76rem";
+  const draw = ()=>{
+    const q = gNorm(s.value); l.innerHTML = ""; l.appendChild(hd);
+    EN_IRR.filter(v=>!q || gNorm(v.join(" ")).includes(q)).forEach(v=>{
+      const r = E("button", "gvr"); [v[0], v[1], v[2]].forEach(x=>r.appendChild(E("span", "", x))); r.appendChild(E("small", "", v[3]));
+      r.onclick = ()=>speak(v[0]+", "+v[1].replace("/", ", ")+", "+v[2].replace("/", ", "));
+      l.appendChild(r);
+    });
+  };
+  s.oninput = draw; draw();
+  area.appendChild(E("p", "gcap", "Antippen zum Anhören."));
+}
+
+// Englisch: Zeitformen bilden
+function trTenses(body){
+  body.innerHTML = "";
+  body.appendChild(E("p", "small", "Bilde den Satzanfang in der gefragten Zeitform – mit Subjekt, z. B. „she has played“. Kurzformen wie „hasn’t“ zählen auch."));
+  const area = E("div");
+  gChips(body, [["all","Alle Zeiten"],["easy","Grundzeiten"],["perf","Perfekt-Zeiten"],["fut","Zukunft & would"]], GSET.ten, v=>{ GSET.ten = v; saveGS(); gTr = gRound(); step(); });
+  body.appendChild(area);
+  const step = ()=>{
+    area.innerHTML = "";
+    const R = gTr || (gTr = gRound());
+    if(R.n>=R.max) return gRoundEnd(area, R, ()=>{ gTr = gRound(); step(); });
+    const T = EN_T.tasks(GSET.ten), t = T[Math.floor(Math.random()*T.length)];
+    const card = gTrCard(area, R, "Zeitformen");
+    card.appendChild(E("div", "gtq", t.subj+" · "+t.verb));
+    card.appendChild(E("div", "gtl", t.tense+" · "+({pos:"bejaht", neg:"verneint", q:"Frage"})[t.kind]));
+    card.appendChild(E("div", "gsig", "Signalwörter: "+t.sig));
+    const inp = E("input", "gin1"); inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.placeholder = t.kind==="q" ? "Frage eintippen" : "Satzanfang eintippen";
+    card.appendChild(inp);
+    const go = E("button", "primary gbtn", "Prüfen"), fb = E("div", "fb");
+    card.appendChild(go); card.appendChild(fb);
+    let done = false;
+    const check = ()=>{
+      if(done){ R.n++; return step(); }
+      const v = inp.value.trim(); if(!v) return;
+      done = true; inp.disabled = true;
+      const U = gNorm(v), ok = t.ok.some(a=>{ const A = gNorm(a); return U===A || U.startsWith(A+" "); });
+      if(ok){ R.ok++; sfx("ok"); } else sfx("bad");
+      fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
+      const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
+      fb.appendChild(E("div", "fbs", (ok ? "" : "Richtig: ")+t.show));
+      if(t.rule) fb.appendChild(E("div", "fbs", t.rule));
+      speak(t.show);
+      go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
+      setTimeout(()=>go.focus({preventScroll:true}), 50);
+    };
+    go.onclick = check; inp.onkeydown = e=>{ if(e.key==="Enter") check(); };
+    setTimeout(()=>inp.focus({preventScroll:true}), 60);
+  };
+  if(!gTr) gTr = gRound();
+  step();
+}
+
+/* ================= Lernplan für die Klassenarbeit ================= */
+let planEdit = false;
+const planKey = ()=>"vok_plan_"+lang;
+const getPlan = ()=>load(planKey(), null);
+const savePlan = p=>{ if(p) save(planKey(), p); else { try{ localStorage.removeItem(planKey()); }catch(e){} } };
+const pDate = s=>{ const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m||1)-1, d||1); };
+const daysTo = s=>Math.round((pDate(s)-pDate(today()))/86400000);
+const WDL = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const fmtDay = s=>{ const d = pDate(s); return WDL[d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+"."; };
+function planWords(p){
+  const seen = new Set(), out = [];
+  langLessons().filter(l=>p.lessons.includes(l.name)).forEach(l=>parse(l.text).forEach(c=>{ if(!seen.has(c.fw)){ seen.add(c.fw); out.push(c); } }));
+  return out;
+}
+function renderPlan(){
+  const box = $("planBox"); if(!box) return;
+  box.innerHTML = "";
+  if(planEdit) return planEditor(box);
+  const p = getPlan();
+  if(!p || !p.date){
+    if(!langLessons().length) return;
+    const b = E("button", "planadd", "📅 Klassenarbeit oder Test bald? Lernplan erstellen");
+    b.onclick = ()=>{ planEdit = true; renderPlan(); };
+    box.appendChild(b); return;
+  }
+  const ws = planWords(p), tot = ws.length, unk = ws.filter(c=>!known.has(c.fw)).length, dl = daysTo(p.date);
+  if(!p.ds || p.ds.d!==today()){ p.ds = {d:today(), unk}; savePlan(p); }
+  const card = E("div", "plan panel");
+  const hd = E("div", "ph");
+  hd.appendChild(E("b", "", "📅 "+(p.name || "Klassenarbeit")));
+  hd.appendChild(E("span", "", dl<0 ? "vorbei" : dl===0 ? "heute!" : dl===1 ? "morgen" : "in "+dl+" Tagen · "+fmtDay(p.date)));
+  card.appendChild(hd);
+  const bar = E("div", "prog"), fill = E("i"); fill.style.width = (tot ? (tot-unk)/tot*100 : 0)+"%"; bar.appendChild(fill); card.appendChild(bar);
+  const info = E("p", "small");
+  const btns = E("div", "bar");
+  const go = E("button", "primary"), more = E("button", "", "Bearbeiten");
+  more.onclick = ()=>{ planEdit = true; renderPlan(); };
+  if(dl<0){
+    info.textContent = "Die Klassenarbeit ist vorbei – wie lief’s? Du kannst jetzt einen neuen Plan erstellen.";
+    go.textContent = "Plan beenden"; go.onclick = ()=>{ savePlan(null); renderPlan(); };
+  } else if(dl===0){
+    info.textContent = "Heute ist es so weit – viel Erfolg! 🍀 "+(unk ? "Noch "+unk+" Wörter sind unsicher: schnell nochmal anschauen?" : "Du kannst alle "+tot+" Wörter.");
+    go.textContent = "Schnell wiederholen"; go.onclick = ()=>planLearn(p, !!unk);
+  } else if(dl===1){
+    info.textContent = "Morgen ist die Klassenarbeit. Heute ist Generalprobe: Mach einen Test mit allen "+tot+" Wörtern – was du nicht weißt, landet in der Fehlerkiste.";
+    go.textContent = "Generalprobe starten"; go.onclick = ()=>planTest(p);
+  } else {
+    const days = dl-1, goal = Math.max(1, Math.ceil(p.ds.unk/days)), doneT = Math.max(0, p.ds.unk-unk);
+    if(!unk) info.textContent = "Du kannst schon alle "+tot+" Wörter! 🎉 Wiederhole sie ab und zu – am Tag vor der Arbeit gibt es eine Generalprobe.";
+    else if(doneT>=goal) info.textContent = "✓ Tagesportion geschafft! Noch "+unk+" von "+tot+" Wörtern offen. Morgen geht’s weiter.";
+    else info.textContent = "Heute: "+(goal-doneT)+" neue Wörter lernen (Tagesportion "+goal+"). Noch "+unk+" von "+tot+" offen, "+days+(days===1 ? " Lerntag" : " Lerntage")+" bis zur Generalprobe.";
+    go.textContent = unk ? "Heute lernen" : "Wiederholen"; go.onclick = ()=>planLearn(p, !!unk);
+  }
+  card.appendChild(info);
+  btns.appendChild(go); btns.appendChild(more); card.appendChild(btns);
+  box.appendChild(card);
+}
+function planSelect(p){
+  troubleMode = dueMode = false;
+  setSel(p.lessons.filter(n=>langLessons().some(l=>l.name===n)));
+  renderLessonSel(); rebuildCards();
+}
+function planLearn(p, onlyNew){
+  if(LM!=="cards") setLMode("cards");
+  onlyUnknown = onlyNew; $("only").classList.toggle("on", onlyUnknown);
+  planSelect(p);
+  tab("l");
+  setTimeout(()=>{ try{ $("card").scrollIntoView({block:"center", behavior:RM ? "auto" : "smooth"}); }catch(e){} }, 80);
+}
+function planTest(p){
+  planSelect(p);
+  TS.count = "all"; save("vok_tset", TS); seg("tcount", "count");
+  tab("t");
+  toast("📝", "Generalprobe", "Alle Wörter aus deinem Lernplan sind ausgewählt – tippe auf Start.");
+}
+function planEditor(box){
+  const old = getPlan(), p = old ? {...old} : {name:"Klassenarbeit", date:"", lessons:getSel().slice()};
+  const pn = E("div", "panel plan");
+  pn.appendChild(E("h2", "", "📅 Lernplan"));
+  pn.appendChild(E("p", "small", "Wann ist die Klassenarbeit und welche Lektionen kommen dran? Die App verteilt die Wörter auf die Tage bis dahin – am Tag davor gibt es eine Generalprobe."));
+  const l1 = E("label", "fld", "Was steht an?"), nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = p.name||""; nm.placeholder = "z. B. Klassenarbeit, Vokabeltest"; l1.appendChild(nm); pn.appendChild(l1);
+  const l2 = E("label", "fld", "Datum"), dt = E("input"); dt.type = "date"; dt.min = today(); dt.value = p.date||""; l2.appendChild(dt); pn.appendChild(l2);
+  pn.appendChild(E("div", "lbl", "Lektionen"));
+  const ch = E("div", "gopts");
+  langLessons().forEach(l=>{
+    const b = E("button", "lchip"+(p.lessons.includes(l.name) ? " on" : ""), l.name);
+    b.onclick = ()=>{ const i = p.lessons.indexOf(l.name); if(i>=0) p.lessons.splice(i, 1); else p.lessons.push(l.name); b.classList.toggle("on", i<0); };
+    ch.appendChild(b);
+  });
+  pn.appendChild(ch);
+  const msg = E("p", "small"); msg.style.color = "var(--bad)"; pn.appendChild(msg);
+  const bar = E("div", "bar"), ok = E("button", "primary", "Plan speichern"), no = E("button", "", "Abbrechen");
+  ok.onclick = ()=>{
+    if(!dt.value){ msg.textContent = "Bitte wähle ein Datum."; return; }
+    if(daysTo(dt.value)<0){ msg.textContent = "Das Datum liegt in der Vergangenheit."; return; }
+    if(!p.lessons.length){ msg.textContent = "Bitte wähle mindestens eine Lektion."; return; }
+    savePlan({name:nm.value.trim() || "Klassenarbeit", date:dt.value, lessons:p.lessons, created:today()});
+    planEdit = false; renderPlan(); sfx("ok");
+    toast("📅", "Lernplan gespeichert", "Jeden Tag siehst du hier deine Tagesportion.");
+  };
+  no.onclick = ()=>{ planEdit = false; renderPlan(); };
+  bar.appendChild(ok); bar.appendChild(no);
+  if(old){ const del = E("button", "", "Löschen"); del.onclick = ()=>{ if(confirm("Lernplan löschen?")){ savePlan(null); planEdit = false; renderPlan(); } }; bar.appendChild(del); }
+  pn.appendChild(bar);
+  box.appendChild(pn);
+}
+
+/* ================= Eselsbrücken ================= */
+const notesKey = ()=>"vok_notes_"+lang;
+function getNote(fw){ const n = load(notesKey(), {}); return (n && n[fw]) || ""; }
+function setNote(fw, t){ const n = load(notesKey(), {}) || {}; if(t) n[fw] = t; else delete n[fw]; save(notesKey(), n); }
+let noteFor = null;
+function openNote(){
+  if(!queue.length) return;
+  const c = cards[queue[0]]; noteFor = c.fw;
+  $("noteFor").textContent = parseFw(c.fw).head+" = "+c.de;
+  $("noteTa").value = getNote(c.fw);
+  show("noteDel", !!getNote(c.fw));
+  show("noteBox", true); $("noteBtn").classList.add("on");
+  setTimeout(()=>{ $("noteTa").focus({preventScroll:true}); try{ $("noteBox").scrollIntoView({block:"nearest", behavior:RM ? "auto" : "smooth"}); }catch(e){} }, 50);
+}
+function closeNote(){ show("noteBox", false); noteFor = null; $("noteBtn").classList.remove("on"); }
+$("noteBtn").onclick = ()=>{ if(!$("noteBox").hidden) return closeNote(); openNote(); };
+$("noteSave").onclick = ()=>{ if(noteFor===null) return; const t = $("noteTa").value.trim().slice(0, 300); setNote(noteFor, t); closeNote(); render(); if(t) toast("💡", "Eselsbrücke gespeichert", "Du siehst sie auf der Rückseite der Karte."); };
+$("noteDel").onclick = ()=>{ if(noteFor===null) return; setNote(noteFor, ""); closeNote(); render(); };
+$("noteCancel").onclick = closeNote;
+/* Formentabelle als Fenster über der Lernkarte */
+function lParse(fw){ try{ return window.LAT ? LAT.parse(fw) : null; }catch(e){ return null; } }
+function closeForms(){ show("fsheet", false); $("fsBody").innerHTML = ""; }
+function showForms(c){
+  $("formBtn").disabled = true;
+  gramLoad().then(()=>{
+    const x = lParse(c.fw), head = parseFw(c.fw).head;
+    if(!x){ show("formBtn", false); toast("📖", "Keine Formen", "Zu „"+head+"“ kann die App keine Formen bilden. Bei Nomen, Verben und Adjektiven hilft es, die Vokabel mit allen Angaben einzutragen (z. B. amīcus, amīcī m.)."); return; }
+    gParadigm($("fsBody"), {c, x, head, F:LAT.forms(x)});
+    const bk = $("fsBody").querySelector(".gtab > button.wide"); if(bk) bk.onclick = closeForms;
+    show("fsheet", true); $("fsBox").scrollTop = 0; sfx("tap");
+    try{ $("fsClose").focus({preventScroll:true}); }catch(e){}
+  }).catch(()=>toast("📶", "Formen nicht geladen", "Prüfe deine Internetverbindung und versuche es nochmal."))
+    .finally(()=>{ $("formBtn").disabled = false; });
+}
+$("formBtn").onclick = ()=>{ if(queue.length) showForms(cards[queue[0]]); };
+$("fsClose").onclick = closeForms;
+$("fsheet").onclick = e=>{ if(e.target===$("fsheet")) closeForms(); };
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("fsheet").hidden) closeForms(); });
+
 let installEv = null;
 function setupApp(){
   const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
