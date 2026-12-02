@@ -1533,7 +1533,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Version 14 (Grammatik, Lernplan, Eselsbrücken)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Version 15 (Sätze & Texte, KI-Aufgaben, Foto bei Schatten)</p>
     </div>
   </div>
 </section>
@@ -3276,8 +3276,17 @@ function findGutter(src){
     for(let x=Math.round(w*.3); x<=Math.round(w*.7); x++) if(S[x]<bv){ bv = S[x]; bx = x; }
     const side = (a, b)=>median([...S.slice(Math.max(0, a), Math.max(0, b))]);
     const left = side(bx-Math.round(w*.15), bx-Math.round(w*.03)), right = side(bx+Math.round(w*.03), bx+Math.round(w*.15));
-    if(bx<0 || !(left>100) || !(right>100) || bv > Math.min(left, right)*.88) return null;
-    return bx/w;
+    if(!(bx<0 || !(left>100) || !(right>100) || bv > Math.min(left, right)*.88)) return bx/w;
+    if(!lightUneven(src)) return null;
+    // nichts gefunden, aber ungleichmäßiges Licht (Lampe, Schatten): dann die Stelle suchen,
+    // die im Vergleich zu ihrer Umgebung am dunkelsten ist (ein Helligkeitsgefälle wird so herausgerechnet)
+    const sides = x=>[side(x-Math.round(w*.15), x-Math.round(w*.03)), side(x+Math.round(w*.03), x+Math.round(w*.15))];
+    let cx = -1, cd = Infinity;
+    for(let x=Math.round(w*.35); x<=Math.round(w*.65); x++){ const [l, r] = sides(x), d = S[x]/Math.max(1, (l+r)/2); if(d<cd){ cd = d; cx = x; } }
+    if(cx<0) return null;
+    const [l2, r2] = sides(cx);
+    if(!(l2>70) || !(r2>70) || cd>.82) return null;
+    return cx/w;
   }catch(e){ return null; }
 }
 // Foto laden und – falls das Handy beim Fotografieren flach lag und die Schrift deshalb quer steht – richtig herum drehen
@@ -3358,7 +3367,82 @@ function warpImage(img, q){
   return cv;
 }
 // Foto auf eine gute Größe bringen (riesige Handyfotos verkleinern, winzige vergrößern), ggf. zuschneiden, dann Kontrast verbessern
+// Licht ausgleichen: Schatten, Lampen-Lichtfleck, Lichtabfall zum Rand hin.
+// Die Papierhelligkeit wird je Feld geschätzt (die hellsten Stellen – Schrift ist dunkler) und geglättet;
+// dunklere Stellen werden auf Papierhelligkeit angehoben. Ob das nötig ist, wird einmal fürs ganze Foto entschieden.
+function lightMap(dd, W, H){
+  const B = Math.max(8, Math.round(Math.max(W, H)/56)), gw = Math.ceil(W/B), gh = Math.ceil(H/B), N = gw*gh;
+  if(gw<3 || gh<3) return null;
+  const bg = new Float32Array(N), ink = new Uint8Array(N), hist = new Uint32Array(256), st = B>24 ? 2 : 1;
+  for(let gy=0; gy<gh; gy++) for(let gx=0; gx<gw; gx++){
+    hist.fill(0); let n = 0;
+    const x0 = gx*B, y0 = gy*B, x1 = Math.min(W, x0+B), y1 = Math.min(H, y0+B);
+    for(let y=y0; y<y1; y+=st){ const r = y*W; for(let x=x0; x<x1; x+=st){ hist[dd[(r+x)*4]]++; n++; } }
+    let k = 255, acc = 0; const lim = n*.12;
+    while(k>0 && (acc += hist[k])<lim) k--;
+    let d = 0; acc = 0; const lim2 = n*.04;
+    while(d<255 && (acc += hist[d])<lim2) d++;
+    bg[gy*gw+gx] = k; ink[gy*gw+gx] = k-d > Math.max(40, k*.3) ? 1 : 0;     // Feld mit Schrift (deutlich dunklere Stellen)
+  }
+  // Ausreißer (Bilder, fette Schrift) über den Median der Nachbarn entfernen, dann weich machen
+  const med = new Float32Array(N), bl = new Float32Array(N), t = [];
+  for(let gy=0; gy<gh; gy++) for(let gx=0; gx<gw; gx++){
+    t.length = 0;
+    for(let dy=-1; dy<=1; dy++) for(let dx=-1; dx<=1; dx++){ const yy = gy+dy, xx = gx+dx; if(yy>=0 && yy<gh && xx>=0 && xx<gw) t.push(bg[yy*gw+xx]); }
+    t.sort((a, b)=>a-b); med[gy*gw+gx] = t[t.length>>1];
+  }
+  for(let gy=0; gy<gh; gy++) for(let gx=0; gx<gw; gx++){
+    let s = 0, n = 0;
+    for(let dy=-1; dy<=1; dy++) for(let dx=-1; dx<=1; dx++){ const yy = gy+dy, xx = gx+dx; if(yy>=0 && yy<gh && xx>=0 && xx<gw){ s += med[yy*gw+xx]; n++; } }
+    bl[gy*gw+gx] = s/n;
+  }
+  const srt = Array.from(bl).sort((a, b)=>a-b), P = srt[Math.floor(N*.95)];
+  let mid = 0; for(const v of bl) if(v>=P*.3 && v<P*.72) mid++;
+  // Helligkeit des Papiers nur dort, wo Schrift ist (ein grauer Tisch daneben zählt nicht)
+  const tb = []; for(let i=0; i<N; i++) if(ink[i]) tb.push(bl[i]);
+  tb.sort((a, b)=>a-b);
+  const t10 = tb.length ? tb[Math.floor(tb.length*.1)] : 0, t90 = tb.length ? tb[Math.floor(tb.length*.9)] : 0;
+  return {B, gw, gh, bl, P, mid:mid/N, txt:tb.length/N, even:t90 ? t10/t90 : 1};
+}
+// Ist das Licht auf dem Foto ungleichmäßig? (viele halbdunkle Flächen) – einmal je Foto prüfen
+function lightUneven(src){
+  const mode = window.OCR_FLAT==null ? 1 : window.OCR_FLAT;
+  if(!mode) return false;
+  if(mode===2) return true;
+  if(src.flat!=null) return src.flat;
+  let r = false;
+  try{
+    const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, sc = Math.min(1, 640/Math.max(w0, h0));
+    const c = document.createElement("canvas"); c.width = Math.max(8, Math.round(w0*sc)); c.height = Math.max(8, Math.round(h0*sc));
+    const g = ctx2d(c, true); g.drawImage(src, 0, 0, c.width, c.height);
+    const dd = g.getImageData(0, 0, c.width, c.height).data;
+    for(let i=0;i<dd.length;i+=4) dd[i] = (dd[i]*299+dd[i+1]*587+dd[i+2]*114)/1000|0;
+    const M = lightMap(dd, c.width, c.height); freeCanvas(c);
+    r = !!M && M.P>=40 && M.txt>=.05 && M.mid>=.25 && M.even<(window.OCR_FLATE||.7);     // viele halbdunkle Flächen und Papier unter der Schrift ungleich hell
+    if(Array.isArray(window.OCR_FLATDBG)) window.OCR_FLATDBG.push(M ? {mid:+M.mid.toFixed(3), txt:+M.txt.toFixed(3), even:+M.even.toFixed(3), P:Math.round(M.P), flat:r} : null);
+  }catch(e){}
+  try{ src.flat = r; }catch(e){}
+  return r;
+}
+function flattenLight(dd, W, H){
+  const M = lightMap(dd, W, H); if(!M) return false;
+  const {B, gw, gh, bl, P} = M, T = P*.88, fx0 = new Int32Array(W), fx1 = new Int32Array(W), ftx = new Float32Array(W);
+  for(let x=0; x<W; x++){ const f = Math.min(gw-1, Math.max(0, (x+.5)/B-.5)), a = f|0; fx0[x] = a; fx1[x] = Math.min(gw-1, a+1); ftx[x] = f-a; }
+  for(let y=0; y<H; y++){
+    const f = Math.min(gh-1, Math.max(0, (y+.5)/B-.5)), y0 = f|0, y1 = Math.min(gh-1, y0+1), ty = f-y0, r0 = y0*gw, r1 = y1*gw, row = y*W;
+    for(let x=0; x<W; x++){
+      const tx = ftx[x], a = fx0[x], b = fx1[x];
+      const v = (bl[r0+a]*(1-tx)+bl[r0+b]*tx)*(1-ty)+(bl[r1+a]*(1-tx)+bl[r1+b]*tx)*ty;
+      // nur dunklere Stellen anheben (gut beleuchtetes Papier bleibt, wie es ist); sehr Dunkles (Tisch, Bilder) nicht
+      if(v>=T) continue;
+      const i = (row+x)*4, lift = Math.min(4, T/Math.max(10, v)), k = v<P*.2 ? 0 : v<P*.3 ? (v-P*.2)/(P*.1) : 1;
+      dd[i] = Math.min(255, dd[i]*(1+(lift-1)*k));
+    }
+  }
+  return true;
+}
 function prepImage(img, quad){
+  const flat = lightUneven(img);
   const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
   let c;
   if(!isFullQuad(quad, w0, h0)) c = warpImage(img, quad);
@@ -3373,13 +3457,16 @@ function prepImage(img, quad){
   const g = ctx2d(c, true);
   // Graustufen + Kontrast strecken (hellstes Papier → weiß, dunkelste Schrift → schwarz)
   const id = g.getImageData(0, 0, c.width, c.height), dd = id.data, hist = new Uint32Array(256), n = c.width*c.height;
-  for(let i=0;i<dd.length;i+=4){ const y = (dd[i]*299+dd[i+1]*587+dd[i+2]*114)/1000|0; dd[i] = y; hist[y]++; }
+  for(let i=0;i<dd.length;i+=4) dd[i] = (dd[i]*299+dd[i+1]*587+dd[i+2]*114)/1000|0;
+  if(flat) flattenLight(dd, c.width, c.height);
+  for(let i=0;i<dd.length;i+=4) hist[dd[i]]++;
   let lo = 0, hi = 255, acc = 0;
   while(lo<254 && (acc += hist[lo]) < n*.01) lo++;
   acc = 0; while(hi>lo+1 && (acc += hist[hi]) < n*.05) hi--;
   const span = Math.max(60, hi-lo);
   for(let i=0;i<dd.length;i+=4){ const v = Math.max(0, Math.min(255, (dd[i]-lo)*255/span)); dd[i] = dd[i+1] = dd[i+2] = v; }
   g.putImageData(id, 0, 0);
+  c.flat = false;     // ist schon ausgeglichen
   return c;
 }
 
