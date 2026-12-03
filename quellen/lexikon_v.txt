@@ -1,0 +1,473 @@
+# Verben – a-Konjugation
+accusare, -o, -avi, -atum|anklagen
+aedificare, -o, -avi, -atum|bauen
+ambulare, -o, -avi, -atum|spazieren gehen
+amare, -o, -avi, -atum|lieben
+appellare, -o, -avi, -atum|anrufen, nennen
+cantare, -o, -avi, -atum|singen
+celebrare, -o, -avi, -atum|feiern
+cenare, -o, -avi, -atum|essen, speisen
+cessare, -o, -avi, -atum|zögern, rasten
+clamare, -o, -avi, -atum|rufen, schreien
+cogitare, -o, -avi, -atum|denken, überlegen
+commemorare, -o, -avi, -atum|erwähnen, erinnern an
+comparare, -o, -avi, -atum|vergleichen; beschaffen
+confirmare, -o, -avi, -atum|bekräftigen, stärken
+conservare, -o, -avi, -atum|bewahren, retten
+creare, -o, -avi, -atum|erschaffen; wählen
+curare, -o, -avi, -atum|sorgen für, pflegen
+damnare, -o, -avi, -atum|verurteilen
+declarare, -o, -avi, -atum|erklären, verkünden
+delectare, -o, -avi, -atum|erfreuen, unterhalten
+demonstrare, -o, -avi, -atum|zeigen, beweisen
+desiderare, -o, -avi, -atum|sich sehnen nach, vermissen
+donare, -o, -avi, -atum|schenken, beschenken
+dubitare, -o, -avi, -atum|zweifeln; zögern
+educare, -o, -avi, -atum|erziehen
+errare, -o, -avi, -atum|(sich) irren, umherirren
+excitare, -o, -avi, -atum|wecken, erregen
+existimare, -o, -avi, -atum|meinen, einschätzen
+explicare, -o, -avi, -atum|erklären
+expugnare, -o, -avi, -atum|erobern
+exspectare, -o, -avi, -atum|warten, erwarten
+festinare, -o, -avi, -atum|eilen, sich beeilen
+habitare, -o, -avi, -atum|wohnen, bewohnen
+imperare, -o, -avi, -atum|befehlen, herrschen
+intrare, -o, -avi, -atum|eintreten, betreten
+iudicare, -o, -avi, -atum|urteilen, beurteilen
+laborare, -o, -avi, -atum|arbeiten, sich anstrengen; leiden
+lacrimare, -o, -avi, -atum|weinen
+laudare, -o, -avi, -atum|loben
+liberare, -o, -avi, -atum|befreien
+monstrare, -o, -avi, -atum|zeigen
+mutare, -o, -avi, -atum|ändern, verwandeln
+narrare, -o, -avi, -atum|erzählen
+navigare, -o, -avi, -atum|segeln, zur See fahren
+necare, -o, -avi, -atum|töten
+negare, -o, -avi, -atum|leugnen, verneinen; verweigern
+nominare, -o, -avi, -atum|nennen, benennen
+nuntiare, -o, -avi, -atum|melden
+occultare, -o, -avi, -atum|verbergen
+occupare, -o, -avi, -atum|besetzen, einnehmen
+oppugnare, -o, -avi, -atum|angreifen, bestürmen
+optare, -o, -avi, -atum|wünschen
+orare, -o, -avi, -atum|bitten, beten
+parare, -o, -avi, -atum|vorbereiten; erwerben
+portare, -o, -avi, -atum|tragen, bringen
+postulare, -o, -avi, -atum|fordern
+probare, -o, -avi, -atum|prüfen; billigen
+properare, -o, -avi, -atum|eilen
+pugnare, -o, -avi, -atum|kämpfen
+pulsare, -o, -avi, -atum|schlagen, klopfen
+putare, -o, -avi, -atum|glauben, meinen; halten für
+recusare, -o, -avi, -atum|ablehnen, sich weigern
+rogare, -o, -avi, -atum|fragen, bitten
+salutare, -o, -avi, -atum|grüßen, begrüßen
+servare, -o, -avi, -atum|retten, bewahren
+spectare, -o, -avi, -atum|anschauen, betrachten
+sperare, -o, -avi, -atum|hoffen
+spirare, -o, -avi, -atum|atmen
+superare, -o, -avi, -atum|übertreffen, besiegen, überwinden
+temptare, -o, -avi, -atum|versuchen; angreifen
+vastare, -o, -avi, -atum|verwüsten
+vitare, -o, -avi, -atum|meiden, vermeiden
+vocare, -o, -avi, -atum|rufen, nennen
+volare, -o, -avi, -atum|fliegen
+vulnerare, -o, -avi, -atum|verwunden
+dare, do, dedi, datum|geben
+stare, sto, steti, statum|stehen
+adiuvare, adiuvo, adiuvi, adiutum|unterstützen, helfen
+iuvare, iuvo, iuvi, iutum|unterstützen; erfreuen
+lavare, lavo, lavi, lautum|waschen
+vetare, veto, vetui, vetitum|verbieten
+domare, domo, domui, domitum|zähmen, bezwingen
+sonare, sono, sonui, sonitum|tönen, klingen
+# Deponentien (a-Konjugation)
+arbitrari, arbitror, arbitratus sum|glauben, meinen
+comitari, comitor, comitatus sum|begleiten
+conari, conor, conatus sum|versuchen
+cunctari, cunctor, cunctatus sum|zögern
+hortari, hortor, hortatus sum|ermahnen, auffordern
+imitari, imitor, imitatus sum|nachahmen
+laetari, laetor, laetatus sum|sich freuen
+minari, minor, minatus sum|drohen
+mirari, miror, miratus sum|sich wundern, bewundern
+morari, moror, moratus sum|sich aufhalten, zögern
+precari, precor, precatus sum|bitten, beten
+venerari, veneror, veneratus sum|verehren
+versari, versor, versatus sum|sich aufhalten, sich beschäftigen
+# e-Konjugation
+apparere, appareo, apparui, apparitum|erscheinen, sich zeigen
+ardere, ardeo, arsi, arsum|brennen
+augere, augeo, auxi, auctum|vergrößern, vermehren
+carere, careo, carui|frei sein von, nicht haben
+cavere, caveo, cavi, cautum|sich hüten (vor)
+censere, censeo, censui, censum|meinen, schätzen
+complere, compleo, complevi, completum|füllen, erfüllen
+continere, contineo, continui, contentum|festhalten, enthalten
+debere, debeo, debui, debitum|müssen; schulden
+delere, deleo, delevi, deletum|zerstören
+docere, doceo, docui, doctum|lehren, unterrichten
+dolere, doleo, dolui|Schmerz empfinden, bedauern
+exercere, exerceo, exercui, exercitum|üben, trainieren; ausüben
+favere, faveo, favi, fautum|begünstigen, gewogen sein
+flere, fleo, flevi, fletum|weinen, beweinen
+florere, floreo, florui|blühen
+habere, habeo, habui, habitum|haben, halten; halten für
+haerere, haereo, haesi, haesum|hängen, stecken bleiben
+iacere, iaceo, iacui|liegen
+iubere, iubeo, iussi, iussum|befehlen, lassen
+lucere, luceo, luxi|leuchten
+manere, maneo, mansi, mansum|bleiben; erwarten
+merere, mereo, merui, meritum|verdienen
+miscere, misceo, miscui, mixtum|mischen
+monere, moneo, monui, monitum|mahnen, ermahnen; erinnern
+movere, moveo, movi, motum|bewegen; beeinflussen
+nocere, noceo, nocui, nocitum|schaden
+obtinere, obtineo, obtinui, obtentum|besitzen, (fest)halten, behaupten
+parere, pareo, parui|gehorchen
+patere, pateo, patui|offenstehen
+persuadere, persuadeo, persuasi, persuasum|überreden, überzeugen
+pertinere, pertineo, pertinui|sich erstrecken; betreffen
+placere, placeo, placui, placitum|gefallen
+praebere, praebeo, praebui, praebitum|gewähren, zeigen
+prohibere, prohibeo, prohibui, prohibitum|abhalten, hindern
+providere, provideo, providi, provisum|vorhersehen, sorgen für
+respondere, respondeo, respondi, responsum|antworten
+retinere, retineo, retinui, retentum|zurückhalten, festhalten
+ridere, rideo, risi, risum|lachen, auslachen
+sedere, sedeo, sedi, sessum|sitzen
+studere, studeo, studui|sich bemühen um, streben nach
+sustinere, sustineo, sustinui, sustentum|aushalten, ertragen
+tacere, taceo, tacui, tacitum|schweigen, verschweigen
+tenere, teneo, tenui, tentum|halten, festhalten, besitzen
+terrere, terreo, terrui, territum|erschrecken
+timere, timeo, timui|fürchten, Angst haben
+valere, valeo, valui|gesund sein, stark sein; Einfluss haben
+videre, video, vidi, visum|sehen; Passiv: scheinen
+invidere, invideo, invidi, invisum|beneiden
+gaudere, gaudeo, gavisus sum|sich freuen|+gavisus gavisa gavisum gavisi gavisae
+audere, audeo, ausus sum|wagen|+ausus ausa ausum ausi ausae
+solere, soleo, solitus sum|gewohnt sein, pflegen|+solitus solita solitum soliti
+fateri, fateor, fassus sum|bekennen, gestehen
+confiteri, confiteor, confessus sum|gestehen, bekennen
+polliceri, polliceor, pollicitus sum|versprechen
+tueri, tueor, tuitus sum|schützen; betrachten
+vereri, vereor, veritus sum|fürchten; verehren
+# konsonantische Konjugation
+addere, addo, addidi, additum|hinzufügen
+agere, ago, egi, actum|tun, handeln, treiben; verbringen
+alere, alo, alui, altum|ernähren
+amittere, amitto, amisi, amissum|verlieren
+animadvertere, animadverto, animadverti, animadversum|bemerken; bestrafen
+arcessere, arcesso, arcessivi, arcessitum|herbeirufen, holen
+ascendere, ascendo, ascendi, ascensum|hinaufsteigen, besteigen
+bibere, bibo, bibi|trinken
+cadere, cado, cecidi, casum|fallen
+caedere, caedo, cecidi, caesum|fällen; töten
+canere, cano, cecini|singen; spielen (Instrument)
+cedere, cedo, cessi, cessum|gehen, weichen, nachgeben
+accedere, accedo, accessi, accessum|herangehen, hinzukommen
+concedere, concedo, concessi, concessum|erlauben, zugestehen
+discedere, discedo, discessi, discessum|weggehen, auseinandergehen
+excedere, excedo, excessi, excessum|hinausgehen, verlassen
+procedere, procedo, processi, processum|vorrücken, voranschreiten
+cernere, cerno, crevi, cretum|sehen, wahrnehmen; entscheiden
+claudere, claudo, clausi, clausum|schließen, einschließen
+includere, includo, inclusi, inclusum|einschließen
+colere, colo, colui, cultum|pflegen, bebauen; verehren
+colligere, colligo, collegi, collectum|sammeln
+committere, committo, commisi, commissum|begehen; anvertrauen; proelium committere: eine Schlacht beginnen
+condere, condo, condidi, conditum|gründen; verbergen
+consulere, consulo, consului, consultum|um Rat fragen; sorgen für; beraten
+consumere, consumo, consumpsi, consumptum|verbrauchen, verwenden
+contemnere, contemno, contempsi, contemptum|verachten
+contendere, contendo, contendi, contentum|eilen; sich anstrengen; kämpfen; behaupten
+constituere, constituo, constitui, constitutum|festsetzen, beschließen
+construere, construo, construxi, constructum|erbauen
+convertere, converto, converti, conversum|umwenden, verändern
+credere, credo, credidi, creditum|glauben; anvertrauen
+crescere, cresco, crevi, cretum|wachsen
+currere, curro, cucurri, cursum|laufen, eilen
+defendere, defendo, defendi, defensum|verteidigen, abwehren
+deligere, deligo, delegi, delectum|auswählen
+descendere, descendo, descendi, descensum|herabsteigen
+desinere, desino, desii, desitum|aufhören
+dicere, dico, dixi, dictum|sagen, sprechen; nennen
+dimittere, dimitto, dimisi, dimissum|entlassen, wegschicken
+diligere, diligo, dilexi, dilectum|hochschätzen, lieben
+discere, disco, didici|lernen
+dividere, divido, divisi, divisum|teilen, trennen
+ducere, duco, duxi, ductum|führen, ziehen; halten für
+adducere, adduco, adduxi, adductum|heranführen; veranlassen
+deducere, deduco, deduxi, deductum|wegführen, hinführen
+educere, educo, eduxi, eductum|herausführen
+inducere, induco, induxi, inductum|hineinführen; verleiten
+producere, produco, produxi, productum|vorführen, hervorbringen
+reducere, reduco, reduxi, reductum|zurückführen
+traducere, traduco, traduxi, traductum|hinüberführen
+edere, edo, edidi, editum|herausgeben; von sich geben
+eligere, eligo, elegi, electum|auswählen
+emere, emo, emi, emptum|kaufen
+expellere, expello, expuli, expulsum|vertreiben
+fingere, fingo, finxi, fictum|bilden, formen; sich ausdenken
+frangere, frango, fregi, fractum|brechen, zerbrechen
+gerere, gero, gessi, gestum|tragen; ausführen; bellum gerere: Krieg führen
+gignere, gigno, genui, genitum|erzeugen, hervorbringen
+imponere, impono, imposui, impositum|auferlegen; hineinsetzen
+incendere, incendo, incendi, incensum|anzünden, entflammen
+instruere, instruo, instruxi, instructum|aufstellen, ausrüsten; unterrichten
+intellegere, intellego, intellexi, intellectum|verstehen, erkennen, einsehen
+iungere, iungo, iunxi, iunctum|verbinden
+coniungere, coniungo, coniunxi, coniunctum|vereinigen, verbinden
+lacessere, lacesso, lacessivi, lacessitum|reizen, herausfordern
+legere, lego, legi, lectum|lesen; sammeln, auswählen
+ludere, ludo, lusi, lusum|spielen
+metuere, metuo, metui|fürchten
+mittere, mitto, misi, missum|schicken; (los)lassen, werfen
+neglegere, neglego, neglexi, neglectum|vernachlässigen, nicht beachten
+noscere, nosco, novi, notum|kennenlernen; Perf. kennen
+cognoscere, cognosco, cognovi, cognitum|erkennen, kennenlernen; Perf. kennen
+nubere, nubo, nupsi, nuptum|heiraten (von der Frau)
+occidere, occido, occidi, occisum|töten; untergehen
+offendere, offendo, offendi, offensum|beleidigen, anstoßen
+omittere, omitto, omisi, omissum|aufgeben, unterlassen
+opprimere, opprimo, oppressi, oppressum|unterdrücken, überfallen
+ostendere, ostendo, ostendi, ostentum|zeigen
+pellere, pello, pepuli, pulsum|stoßen, schlagen, vertreiben
+perdere, perdo, perdidi, perditum|zugrunde richten; verlieren
+permittere, permitto, permisi, permissum|erlauben; überlassen
+petere, peto, petivi, petitum|bitten, verlangen; aufsuchen; angreifen
+pingere, pingo, pinxi, pictum|malen
+ponere, pono, posui, positum|setzen, stellen, legen
+componere, compono, composui, compositum|zusammenstellen, ordnen, verfassen
+deponere, depono, deposui, depositum|niederlegen, ablegen
+exponere, expono, exposui, expositum|aussetzen; darlegen
+proponere, propono, proposui, propositum|vorschlagen; in Aussicht stellen
+premere, premo, pressi, pressum|drücken, bedrängen
+prodere, prodo, prodidi, proditum|verraten; überliefern
+promittere, promitto, promisi, promissum|versprechen
+quaerere, quaero, quaesivi, quaesitum|suchen; fragen
+quiescere, quiesco, quievi, quietum|ruhen, schlafen
+reddere, reddo, reddidi, redditum|zurückgeben; machen zu
+regere, rego, rexi, rectum|lenken, leiten, beherrschen
+relinquere, relinquo, reliqui, relictum|verlassen, zurücklassen
+repetere, repeto, repetivi, repetitum|zurückverlangen; wiederholen
+restituere, restituo, restitui, restitutum|wiederherstellen
+scribere, scribo, scripsi, scriptum|schreiben
+sinere, sino, sivi, situm|lassen, erlauben
+solvere, solvo, solvi, solutum|lösen; bezahlen
+spernere, sperno, sprevi, spretum|verschmähen, verachten
+statuere, statuo, statui, statutum|aufstellen; beschließen
+sumere, sumo, sumpsi, sumptum|nehmen
+surgere, surgo, surrexi, surrectum|aufstehen, sich erheben
+tangere, tango, tetigi, tactum|berühren
+tegere, tego, texi, tectum|bedecken, schützen
+tendere, tendo, tetendi, tentum|spannen, ausstrecken; sich richten
+tradere, trado, tradidi, traditum|übergeben, überliefern
+trahere, traho, traxi, tractum|ziehen, schleppen
+tribuere, tribuo, tribui, tributum|zuteilen, schenken
+vehere, veho, vexi, vectum|fahren, tragen; Passiv: fahren
+vendere, vendo, vendidi, venditum|verkaufen
+vertere, verto, verti, versum|wenden, drehen
+vincere, vinco, vici, victum|siegen, besiegen
+vivere, vivo, vixi, victum|leben
+accidere, accido, accidi|geschehen, sich ereignen
+# Deponentien (konsonantisch)
+loqui, loquor, locutus sum|sprechen, reden
+sequi, sequor, secutus sum|folgen
+consequi, consequor, consecutus sum|erreichen, einholen
+persequi, persequor, persecutus sum|verfolgen
+proficisci, proficiscor, profectus sum|aufbrechen, abreisen
+nasci, nascor, natus sum|geboren werden, entstehen
+uti, utor, usus sum|benutzen, gebrauchen
+frui, fruor, fructus sum|genießen
+queri, queror, questus sum|klagen, sich beklagen
+oblivisci, obliviscor, oblitus sum|vergessen
+adipisci, adipiscor, adeptus sum|erreichen, erlangen
+ulcisci, ulciscor, ultus sum|rächen, sich rächen
+# kurzvokalische i-Konjugation
+capere, capio, cepi, captum|fangen, nehmen, ergreifen
+accipere, accipio, accepi, acceptum|annehmen, empfangen; erfahren
+decipere, decipio, decepi, deceptum|täuschen
+excipere, excipio, excepi, exceptum|aufnehmen, empfangen
+incipere, incipio, incepi, inceptum|anfangen, beginnen
+percipere, percipio, percepi, perceptum|wahrnehmen
+praecipere, praecipio, praecepi, praeceptum|vorschreiben, anordnen
+recipere, recipio, recepi, receptum|aufnehmen, zurücknehmen; se recipere: sich zurückziehen
+suscipere, suscipio, suscepi, susceptum|übernehmen, auf sich nehmen
+facere, facio, feci, factum|machen, tun
+afficere, afficio, affeci, affectum|versehen mit, erfüllen mit
+conficere, conficio, confeci, confectum|vollenden, erledigen
+deficere, deficio, defeci, defectum|abnehmen, ausgehen; abfallen
+efficere, efficio, effeci, effectum|bewirken, herstellen
+interficere, interficio, interfeci, interfectum|töten
+perficere, perficio, perfeci, perfectum|vollenden, durchsetzen
+iacere, iacio, ieci, iactum|werfen
+conicere, conicio, conieci, coniectum|werfen; vermuten
+fugere, fugio, fugi, fugitum|fliehen; meiden
+effugere, effugio, effugi|entfliehen
+cupere, cupio, cupivi, cupitum|wünschen, begehren
+rapere, rapio, rapui, raptum|rauben, wegreißen
+eripere, eripio, eripui, ereptum|entreißen
+aspicere, aspicio, aspexi, aspectum|anblicken
+conspicere, conspicio, conspexi, conspectum|erblicken
+despicere, despicio, despexi, despectum|verachten; herabblicken
+respicere, respicio, respexi, respectum|zurückblicken; berücksichtigen
+perspicere, perspicio, perspexi, perspectum|durchschauen, erkennen
+parere, pario, peperi, partum|hervorbringen, gebären; erwerben
+mori, morior, mortuus sum|sterben
+pati, patior, passus sum|erleiden, ertragen; zulassen
+aggredi, aggredior, aggressus sum|angreifen; herangehen
+egredi, egredior, egressus sum|herausgehen
+ingredi, ingredior, ingressus sum|betreten, hineingehen
+progredi, progredior, progressus sum|vorrücken, weitergehen
+regredi, regredior, regressus sum|zurückgehen
+# i-Konjugation
+aperire, aperio, aperui, apertum|öffnen; aufdecken
+audire, audio, audivi, auditum|hören
+custodire, custodio, custodivi, custoditum|bewachen
+dormire, dormio, dormivi, dormitum|schlafen
+finire, finio, finivi, finitum|beenden; begrenzen
+impedire, impedio, impedivi, impeditum|hindern, behindern
+munire, munio, munivi, munitum|befestigen, schützen
+nescire, nescio, nescivi, nescitum|nicht wissen
+punire, punio, punivi, punitum|bestrafen
+reperire, reperio, repperi, repertum|finden, wiederfinden
+scire, scio, scivi, scitum|wissen, kennen
+sentire, sentio, sensi, sensum|fühlen, merken; meinen
+servire, servio, servivi, servitum|dienen, Sklave sein
+venire, venio, veni, ventum|kommen
+advenire, advenio, adveni, adventum|ankommen
+circumvenire, circumvenio, circumveni, circumventum|umzingeln
+convenire, convenio, conveni, conventum|zusammenkommen; treffen
+evenire, evenio, eveni, eventum|sich ereignen
+invenire, invenio, inveni, inventum|finden, erfinden
+pervenire, pervenio, perveni, perventum|ankommen, gelangen
+experiri, experior, expertus sum|erfahren, versuchen
+mentiri, mentior, mentitus sum|lügen
+oriri, orior, ortus sum|entstehen, sich erheben
+potiri, potior, potitus sum|sich bemächtigen
+# unregelmäßige Verben
+esse, sum, fui|sein; existieren, da sein
+abesse, absum, afui|abwesend sein, fehlen
+adesse, adsum, adfui|da sein; helfen
+deesse, desum, defui|fehlen
+interesse, intersum, interfui|teilnehmen; dazwischen sein
+praeesse, praesum, praefui|an der Spitze stehen, leiten
+prodesse, prosum, profui|nützen
+posse, possum, potui|können
+ire, eo, ii, itum|gehen
+abire, abeo, abii, abitum|weggehen
+adire, adeo, adii, aditum|herangehen; aufsuchen
+exire, exeo, exii, exitum|hinausgehen
+inire, ineo, inii, initum|hineingehen; beginnen
+perire, pereo, perii, peritum|zugrunde gehen, umkommen
+redire, redeo, redii, reditum|zurückkehren
+transire, transeo, transii, transitum|hinübergehen, überschreiten
+ferre, fero, tuli, latum|tragen, bringen; ertragen
+afferre, affero, attuli, allatum|herbeibringen; melden
+auferre, aufero, abstuli, ablatum|wegtragen, rauben
+conferre, confero, contuli, collatum|zusammentragen; vergleichen
+deferre, defero, detuli, delatum|hinbringen; melden
+efferre, effero, extuli, elatum|hinaustragen; erheben
+inferre, infero, intuli, illatum|hineintragen; bellum inferre: angreifen
+offerre, offero, obtuli, oblatum|anbieten, entgegenbringen
+perferre, perfero, pertuli, perlatum|ertragen; überbringen
+referre, refero, rettuli, relatum|zurückbringen; berichten
+velle, volo, volui|wollen
+nolle, nolo, nolui|nicht wollen
+malle, malo, malui|lieber wollen
+fieri, fio, factus sum|werden, geschehen; gemacht werden
+coepi|ich habe angefangen|+coepisti coepit coepimus coepistis coeperunt coeperam coeperat coeperant coepisse coeptus coepta coeptum
+meminisse|sich erinnern|+memini meministi meminit meminimus meministis meminerunt memineram meminerat memento
+odisse|hassen|+odi odisti odit odimus oderunt oderam oderat oderant
+inquit|sagt(e) er/sie|+inquam inquis inquiunt
+ait|sagt(e) er/sie|+aio ais aiunt aiebat aiebant
+licet|es ist erlaubt; (+Konj.) auch wenn|+licuit licebat licere
+oportet|es gehört sich, man muss|+oportuit oportebat oportere
+# Ergänzungen (häufig in Originaltexten)
+circumdare, circumdo, circumdedi, circumdatum|umgeben
+considerare, -o, -avi, -atum|betrachten, überlegen
+constare, consto, constiti|bestehen, feststehen; kosten
+ignorare, -o, -avi, -atum|nicht kennen, nicht wissen
+importare, -o, -avi, -atum|einführen
+incitare, -o, -avi, -atum|antreiben, aufhetzen
+iactare, -o, -avi, -atum|werfen, schleudern; prahlen
+instare, insto, institi|bevorstehen; bedrängen
+mandare, -o, -avi, -atum|übergeben, anvertrauen; auftragen
+natare, -o, -avi, -atum|schwimmen
+novare, -o, -avi, -atum|erneuern, verändern
+praestare, praesto, praestiti, praestatum|leisten, zeigen; übertreffen
+privare, -o, -avi, -atum|berauben
+restare, resto, restiti|übrig bleiben
+saltare, -o, -avi, -atum|tanzen
+possidere, possideo, possedi, possessum|besitzen
+pendere, pendeo, pependi|hängen, schweben
+accendere, accendo, accendi, accensum|anzünden
+accurrere, accurro, accurri, accursum|herbeilaufen
+cingere, cingo, cinxi, cinctum|umgeben, umgürten
+cogere, cogo, coegi, coactum|zwingen; versammeln
+compellere, compello, compuli, compulsum|zusammentreiben, zwingen
+comprehendere, comprehendo, comprehendi, comprehensum|ergreifen, begreifen
+concurrere, concurro, concurri, concursum|zusammenlaufen
+decurrere, decurro, decucurri, decursum|herablaufen
+describere, describo, descripsi, descriptum|beschreiben
+differre, differo, distuli, dilatum|sich unterscheiden; aufschieben
+eludere, eludo, elusi, elusum|verspotten, täuschen
+erigere, erigo, erexi, erectum|aufrichten
+exigere, exigo, exegi, exactum|vertreiben; fordern; vollenden
+fallere, fallo, fefelli, falsum|täuschen
+fluere, fluo, fluxi, fluxum|fließen
+incolere, incolo, incolui|bewohnen, wohnen
+obstruere, obstruo, obstruxi, obstructum|versperren
+occurrere, occurro, occurri, occursum|begegnen, entgegenlaufen
+pergere, pergo, perrexi, perrectum|weitermachen, sich aufmachen
+prehendere, prehendo, prehendi, prehensum|ergreifen, fassen
+reprehendere, reprehendo, reprehendi, reprehensum|tadeln
+ruere, ruo, rui, rutum|stürzen, eilen
+tollere, tollo, sustuli, sublatum|aufheben, beseitigen
+volvere, volvo, volvi, volutum|wälzen, rollen; überlegen
+erudire, erudio, erudivi, eruditum|unterrichten, bilden
+expedire, expedio, expedivi, expeditum|befreien; erledigen
+haurire, haurio, hausi, haustum|schöpfen, trinken
+nutrire, nutrio, nutrivi, nutritum|ernähren
+sepelire, sepelio, sepelivi, sepultum|begraben
+abuti, abutor, abusus sum|missbrauchen, ausnutzen
+dominari, dominor, dominatus sum|herrschen
+gloriari, glorior, gloriatus sum|sich rühmen, prahlen
+opinari, opinor, opinatus sum|meinen, vermuten
+suspicari, suspicor, suspicatus sum|vermuten, verdächtigen
+vagari, vagor, vagatus sum|umherstreifen
+mereri, mereor, meritus sum|verdienen, sich verdient machen
+misereri, misereor, miseritus sum|sich erbarmen
+reri, reor, ratus sum|meinen, glauben
+irasci, irascor, iratus sum|zornig werden
+nancisci, nanciscor, nactus sum|bekommen, (zufällig) finden
+fungi, fungor, functus sum|verwalten, erfüllen
+niti, nitor, nisus sum|sich stützen; sich anstrengen
+adoriri, adorior, adortus sum|angreifen
+largiri, largior, largitus sum|schenken, spenden
+moliri, molior, molitus sum|unternehmen, planen
+quaeso|bitte (eingeschoben)|+quaesumus
+commeare, -o, -avi, -atum|hin- und hergehen, verkehren
+effeminare, -o, -avi, -atum|verweichlichen
+appropinquare, -o, -avi, -atum|sich nähern
+consistere, consisto, constiti|sich aufstellen, haltmachen; bestehen
+deserere, desero, deserui, desertum|verlassen, im Stich lassen
+resistere, resisto, restiti|Widerstand leisten, sich widersetzen
+confidere, confido, confisus sum|vertrauen
+fidere, fido, fisus sum|vertrauen
+revertī, revertor, reversus sum|zurückkehren
+vesci, vescor|sich ernähren, essen
+reminisci, reminiscor|sich erinnern
+blandiri, blandior, blanditus sum|schmeicheln
+partiri, partior, partitus sum|teilen, verteilen
+sortiri, sortior, sortitus sum|(er)losen
+metiri, metior, mensus sum|messen
+ordiri, ordior, orsus sum|beginnen
+decet|es gehört sich, es passt|+decuit decere
+pudet|es beschämt (mich pudet = ich schäme mich)|+puduit pudere
+piget|es verdrießt, es ärgert|+piguit
+paenitet|es reut (me paenitet = ich bereue)|+paenituit paenitere
+taedet|es ekelt, es langweilt|+taeduit

@@ -1047,7 +1047,8 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .scone{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mute);font-weight:400;cursor:pointer}
 .scone input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
 .scr{padding:10px 0;border-top:1px solid var(--line)}
-.scr:first-child{border-top:0}
+.scr:first-child,.uhelp .scr{border-top:0}
+.uhelp .scr{padding-top:0}
 .scrh b{font:600 1.05rem var(--serif)}
 .scm{color:var(--bad);font-size:.85rem}
 .scd{margin-top:4px}
@@ -1068,6 +1069,17 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .scil1.o .de{color:var(--ok)}
 .scil1.u .de{color:var(--bad)}
 .scbr{flex-basis:100%;height:6px}
+.scp{align-self:center;font:600 1.02rem var(--serif);color:var(--mute);padding:0 2px}
+.scacts button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.scoff{margin:0 0 12px}
+.scpick{margin:10px 0 4px}
+.scpick summary{cursor:pointer;font-weight:600;color:var(--acc);padding:4px 0}
+.scpc{display:flex;gap:12px;margin:6px 0}
+.scpl{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.scpi{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);line-height:1.35;cursor:pointer}
+.scpi:first-child{border-top:0}
+.scpi input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--acc)}
+.scpi span{overflow-wrap:anywhere}
 .uown{border:0;padding:6px 2px 8px;font-weight:600}
 .uw.ux{text-decoration:underline dashed var(--mute);text-underline-offset:4px;text-decoration-thickness:1px}
 .uxn{font-size:.78rem;color:var(--mute);margin:-2px 0 6px}
@@ -1587,7 +1599,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 18 (Text-Scanner, Zeiten wählen, nur eigene Vokabeln)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 19 (Text-Scanner erkennt mehr Formen und Wörter)</p>
     </div>
   </div>
 </section>
@@ -6715,20 +6727,24 @@ function init(){
 /* ================= Grammatik ================= */
 // Inhalte (Kapitel, Formen-Bildung, Verblisten) stehen in grammatik.js und werden erst beim Öffnen geladen.
 const GRAM_SRC = "grammatik.js?v=2";
-let gramP = null, gView = "home", gCur = null, gQz = null, gTool = null, gTr = null, gSearchT = "";
+let gView = "home", gCur = null, gQz = null, gTool = null, gTr = null, gSearchT = "";
 let GPROG = load("vok_gram", {});
 const saveG = ()=>save("vok_gram", GPROG);
-function gramLoad(){
-  if(window.GRAM) return Promise.resolve();
-  if(gramP) return gramP;
-  gramP = new Promise((res, rej)=>{
-    const s = document.createElement("script"); s.src = GRAM_SRC;
-    s.onload = ()=>window.GRAM ? res() : (gramP = null, rej(new Error("bad")));
-    s.onerror = ()=>{ s.remove(); gramP = null; rej(new Error("net")); };
+// Zusatzdatei einmal nachladen; schlägt es fehl (z. B. offline), wird es beim nächsten Mal neu versucht
+function lazyScript(src, ok){
+  const L = lazyScript.p || (lazyScript.p = {});
+  if(ok()) return Promise.resolve();
+  if(L[src]) return L[src];
+  const p = L[src] = new Promise((res, rej)=>{
+    const s = document.createElement("script"); s.src = src;
+    s.onload = ()=>ok() ? res() : rej(new Error("bad"));
+    s.onerror = ()=>{ s.remove(); rej(new Error("net")); };
     document.head.appendChild(s);
   });
-  return gramP;
+  p.catch(()=>{ if(L[src]===p) delete L[src]; });
+  return p;
 }
+function gramLoad(){ return lazyScript(GRAM_SRC, ()=>!!window.GRAM); }
 const gEsc = s=>String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // **fett**, *kursiv*, Endung hervorheben mit Stamm|Endung
 function gIn(s, ends){
@@ -6916,7 +6932,7 @@ function gQuizEnd(){
 /* ---------- Trainer ---------- */
 const GTOOLS = {
   saetze:{lang:"la", e:"✍️", n:"Sätze & Texte", d:"Übersetzen, Lücken, Bestimmen, Übersetzungstexte und KI-Aufgaben – zur Grammatik, die du ankreuzt", vocab:true, big:true},
-  scan:{lang:"la", e:"📷", n:"Text-Scanner", d:"Latein-Text fotografieren oder einfügen → Bedeutung jedes Wortes oder ganze Übersetzung", big:true},
+  scan:{lang:"la", e:"📷", n:"Text-Scanner", d:"Latein-Text fotografieren oder einfügen → Wortbedeutungen oder Übersetzung", big:true},
   kiEn:{lang:"en", e:"🤖", n:"KI-Aufgaben", d:"Übungen zur angekreuzten Grammatik mit deinen Vokabeln – von ChatGPT oder Claude", vocab:true, big:true},
   bilden:{lang:"la", e:"🛠️", n:"Formen bilden", d:"aus deinen Vokabeln", vocab:true},
   bestimmen:{lang:"la", e:"🔎", n:"Formen bestimmen", d:"Welche Form ist das?", vocab:true},
@@ -7552,304 +7568,11 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("fsheet").hi
 /* ---------- Sätze & Texte: Übungen zur angekreuzten Grammatik (Latein) + KI-Aufgaben ---------- */
 // Der Satz-Generator (saetze.js) wird erst hier geladen; er braucht LAT aus grammatik.js.
 const SATZ_SRC = "saetze.js?v=2";
-let satzP = null;
-/* ================= Text-Scanner (Latein): Foto oder Text → Bedeutung jedes Wortes oder ganze Übersetzung ================= */
-// Bedeutungen kommen aus den eigenen Vokabeln (alle Latein-Lektionen) und aus dem eingebauten Wörterbuch (lexikon.js, wird erst hier geladen)
-const LEX_SRC = "lexikon.js?v=1";
-let lexP = null;
-function lexLoad(){
-  if(window.LEXIKON) return Promise.resolve();
-  if(lexP) return lexP;
-  lexP = gramLoad().then(()=>new Promise((res, rej)=>{
-    const s = document.createElement("script"); s.src = LEX_SRC;
-    s.onload = ()=>window.LEXIKON ? res() : (lexP = null, rej(new Error("bad")));
-    s.onerror = ()=>{ s.remove(); lexP = null; rej(new Error("net")); };
-    document.head.appendChild(s);
-  }));
-  return lexP;
-}
-const SC_PRON = {is:"er, sie, es; dieser", hic:"dieser (hier)", ille:"jener; er, sie, es", iste:"dieser (da)", ipse:"selbst", idem:"derselbe", qui:"der, welcher (Relativpronomen)", quis:"wer?, was?", ego:"ich", tu:"du", sui:"sich, seiner"};
-const SC_ENC = {que:"-que (angehängt) = und", ne:"-ne (angehängt) = Fragesilbe", ve:"-ve (angehängt) = oder"};
-const scK = s=>laNorm(s).replace(/[^a-z]/g, "");
-const scHeads = fw=>String(fw).split(",")[0].replace(/\(.*?\)/g, "").split("/").map(s=>s.trim()).filter(Boolean);
-let SC = null, SCAN = {text:String(load("vok_scan", "")||""), view:null, once:true};
-function scIndex(){
-  const own = allLangCards(), key = own.length+":"+own.reduce((n, c)=>n+c.fw.length+c.de.length, 0)+":"+String(window.LEXIKON||"").length;
-  if(SC && SC.key===key) return SC.idx;
-  const idx = new Map();
-  const add = (f, E, k)=>{ const n = scK(f); if(!n) return; let a = idx.get(n); if(!a) idx.set(n, a = []); if(!a.some(h=>h.E===E && h.k===k)) a.push({E, k}); };
-  const entry = (fw, de, own, card, extra)=>{
-    const E = {fw, de, own, card, h:scK(scHeads(fw)[0]||fw)};
-    scHeads(fw).forEach(h=>{ if(!/\s/.test(h)) add(h, E, "lemma"); });
-    if(/,/.test(fw) || /^\S+$/.test(fw.trim())){
-      let x = null; try{ x = LAT.parse(fw); }catch(e){}
-      if(x && x.pos){
-        E.pos = x.pos; let F = null; try{ F = LAT.forms(x); }catch(e){}
-        if(F) for(const k in F) F[k].forEach(f=>{ if(f && f!=="–" && !/\s/.test(f)) add(f, E, k); });
-      }
-    }
-    (extra||[]).forEach(f=>add(f, E, "form"));
-  };
-  own.forEach(c=>entry(c.fw, c.de, true, c));
-  for(const id in LAT.PRONOUNS){
-    if(id==="nos" || id==="uos") continue;
-    const E = {fw:LAT.PRONOUNS[id].d, de:SC_PRON[id]||"", own:false, pos:"pron", h:id};
-    let F = {}; try{ F = LAT.pronForms(id); }catch(e){}
-    for(const k in F) F[k].forEach(f=>{ if(f && !/\s/.test(f)) add(f, E, k); });
-  }
-  String(window.LEXIKON||"").split("\n").forEach(l=>{ const p = l.split("|"); if(p.length>=2) entry(p[0], p[1], false, null, p[2] ? p[2].replace(/^\+/, "").split(" ").filter(Boolean) : null); });
-  SC = {key, idx}; return idx;
-}
-// ein Wort nachschlagen → {by:[{E, ks}], enc}
-function scLook(w){
-  const n = scK(w); if(!n) return {by:[], enc:null};
-  const idx = scIndex();
-  let hits = idx.get(n), enc = null;
-  if(!hits || !hits.length){
-    for(const e of ["que", "ne", "ve"]) if(n.length>e.length+1 && n.endsWith(e)){ const h = idx.get(n.slice(0, -e.length)); if(h && h.length){ hits = h; enc = e; break; } }
-  }
-  const by = [];
-  (hits||[]).forEach(h=>{ let g = by.find(x=>x.E===h.E); if(!g) by.push(g = {E:h.E, ks:[]}); if(!g.ks.includes(h.k)) g.ks.push(h.k); });
-  // gleiches Wort aus dem Wörterbuch weglassen, wenn es in den eigenen Vokabeln steht
-  const ownH = new Set(by.filter(g=>g.E.own).map(g=>g.E.h+"|"+(g.E.pos||"")));
-  const out = by.filter(g=>g.E.own || !ownH.has(g.E.h+"|"+(g.E.pos||"")));
-  out.sort((a, b)=>(b.E.own - a.E.own) || (b.ks.includes("lemma") - a.ks.includes("lemma")));
-  return {by:out.slice(0, 4), enc};
-}
-const scLabels = ks=>{ const L = [...new Set(ks.filter(k=>k!=="lemma" && k!=="form").map(k=>LAT.label(k)))]; return (ks.includes("lemma") ? ["Grundform"] : []).concat(L.slice(0, 3)).concat(L.length>3 ? ["…"] : []); };
-const scGloss = de=>String(de||"").replace(/\(.*?\)/g, "").split(/[;,]| bzw\. /)[0].replace(/^\s*\d+\.\s*/, "").replace(/^(der|die|das)\s+/i, "").trim();
-const scDict = w=>"https://www.frag-caesar.de/lateinwoerterbuch/"+encodeURIComponent(scK(w))+"-uebersetzung.html";
-// Text aus dem Foto aufräumen: Trennstriche am Zeilenende, Zeilenumbrüche innerhalb eines Absatzes
-function scClean(t){
-  return String(t||"").replace(/\r/g, "").replace(/(\p{L})[-‐¬]\s*\n\s*(\p{Ll})/gu, "$1$2")
-    .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "¶").replace(/\n/g, " ").replace(/¶/g, "\n\n").replace(/ +\n/g, "\n").trim();
-}
-function scWords(t){ return (String(t).match(/\p{L}+/gu)||[]); }
-function trScan(body){
-  body.innerHTML = "";
-  body.appendChild(E("p", "small", "Fotografiere einen lateinischen Text oder füge ihn ein. Dann bekommst du zu jedem Wort Grundform, Bedeutung und Form – oder lässt den ganzen Text übersetzen."));
-  const src = E("div", "scsrc");
-  const ph = E("button", "primary", "📷 Foto"), pa = E("button", "", "📋 Einfügen"), bX = E("button", "scx", "🗑");
-  bX.setAttribute("aria-label", "Text löschen"); bX.title = "Text löschen";
-  const fi = E("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
-  src.appendChild(ph); src.appendChild(pa); src.appendChild(bX); src.appendChild(fi); body.appendChild(src);
-  const st = E("p", "scst"); body.appendChild(st);
-  const prev = E("div", "scan"); prev.hidden = true; const pim = E("img"); pim.alt = ""; prev.appendChild(pim); prev.appendChild(E("i")); body.appendChild(prev);
-  const ta = E("textarea", "scta"); ta.rows = 6; ta.placeholder = "Lateinischen Text hier eintippen oder einfügen …"; ta.setAttribute("aria-label", "Lateinischer Text");
-  ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.value = SCAN.text;
-  ta.oninput = ()=>{ SCAN.text = ta.value; save("vok_scan", SCAN.text); };
-  body.appendChild(ta);
-  const acts = E("div", "scacts");
-  const bW = E("button", "primary", "📖 Bedeutung aller Wörter"), bT = E("button", "primary", "🌍 Komplett übersetzen");
-  acts.appendChild(bW); acts.appendChild(bT); body.appendChild(acts);
-  const out = E("div", "scout"); body.appendChild(out);
-  const need = ()=>{
-    if(scWords(ta.value).length) return true;
-    toast("☝️", "Erst einen Text", "Mach ein Foto oder füge einen lateinischen Text ein."); ta.focus(); return false;
-  };
-  const run = view=>{
-    if(!need()) return;
-    SCAN.view = view; ta.blur();
-    out.innerHTML = ""; out.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
-    lexLoad().catch(()=>null).then(()=>{
-      if(!out.isConnected) return;
-      setTimeout(()=>{ try{ (view==="tr" ? scTrans : scMeanings)(out, ta.value); }catch(e){ out.innerHTML = ""; out.appendChild(E("p", "gempty", "Das hat leider nicht geklappt: "+(e.message||e))); } gSee(out.firstChild || out); }, 20);
-    });
-  };
-  bW.onclick = ()=>run("words"); bT.onclick = ()=>run("tr");
-  bX.onclick = ()=>{ if(!ta.value.trim()){ ta.focus(); return; } if(!confirm("Den Text löschen?")) return; ta.value = ""; SCAN.text = ""; SCAN.view = null; save("vok_scan", ""); out.innerHTML = ""; st.textContent = ""; ta.focus(); };
-  pa.onclick = async ()=>{
-    try{
-      const t = await navigator.clipboard.readText();
-      if(t && t.trim()){ ta.value = (ta.value.trim() ? ta.value.trim()+"\n\n" : "")+t.trim(); ta.oninput(); sfx("tap"); return; }
-    }catch(e){}
-    ta.focus(); toast("📋", "Einfügen", "Halte den Finger im Textfeld gedrückt und tippe auf „Einsetzen“.");
-  };
-  ph.onclick = ()=>{ if(ocrBusy){ toast("⏳", "Einen Moment", "Gerade wird schon ein Foto gelesen."); return; } fi.value = ""; fi.click(); };
-  fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(f) scPhoto(f, {ta, st, prev, pim, ph}); };
-  if(SCAN.view && ta.value.trim()) run(SCAN.view);
-}
-// Foto lesen: Rahmen ziehen (wie beim Vokabel-Import), dann Texterkennung für Latein
-async function scPhoto(file, U){
-  if(ocrBusy) return;
-  ocrBusy = true; U.ph.disabled = true;
-  const cT = $("cropT"), cH = document.querySelector("#crop .crophint"), t0 = cT.textContent, h0 = cH ? cH.innerHTML : "", more = $("cropMore"), m0 = more.hidden;
-  cT.textContent = "Rahmen um den Text ziehen";
-  if(cH) cH.textContent = "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen. Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“.";
-  more.hidden = true; OCR_FILES = null;
-  let im = null, w = null;
-  try{
-    U.st.textContent = "Öffne das Foto …";
-    const workerP = ocrWorker({ocr:"lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = "Lese den Text … "+Math.round(m.progress*100)+" %"; });
-    workerP.catch(()=>{});
-    im = await loadImg(file, null);
-    U.st.textContent = "Wähle den Bereich mit dem Text aus …";
-    const quads = await cropDialog(im, 0, 1);
-    if(!quads){ U.st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto machen."; return; }
-    U.st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
-    w = await workerP;
-    const parts = [];
-    for(let i=0; i<quads.length; i++){
-      const img = prepImage(im.src, quads[i]);
-      try{ U.pim.src = img.toDataURL("image/jpeg", .55); U.prev.hidden = false; }catch(e){}
-      const r = await w.recognize(img, {rotateAuto:true});
-      parts.push(String((r.data && r.data.text) || ""));
-      freeCanvas(img);
-    }
-    const t = scClean(parts.join("\n\n"));
-    if(!scWords(t).length){ U.st.textContent = "⚠️ Auf dem Foto wurde kein Text gefunden. Versuche es mit mehr Licht und gerade von oben."; return; }
-    U.ta.value = (U.ta.value.trim() ? U.ta.value.trim()+"\n\n" : "")+t; U.ta.oninput();
-    U.st.textContent = "✓ Text gelesen. Prüfe ihn kurz – Fotos werden nicht immer ganz genau gelesen – und tippe dann auf einen der Knöpfe.";
-    sfx("ok"); gSee(U.ta);
-  }catch(e){
-    U.st.textContent = "⚠️ "+((e && e.message) || "Das Foto konnte nicht gelesen werden.");
-  }finally{
-    if(im && im.src) freeCanvas(im.src);
-    if(w) try{ await w.terminate(); }catch(e){}
-    cT.textContent = t0; if(cH) cH.innerHTML = h0; more.hidden = m0;
-    U.prev.hidden = true; U.ph.disabled = false; ocrBusy = false;
-  }
-}
-// Wortinfo (Kasten unter dem Text)
-function scInfo(box, w, R){
-  box.innerHTML = ""; box.hidden = false;
-  const x = E("button", "uhx", "×"); x.setAttribute("aria-label", "Schließen"); x.onclick = ()=>{ box.hidden = true; document.querySelectorAll(".scw.on").forEach(b=>b.classList.remove("on")); }; box.appendChild(x);
-  box.appendChild(scRow(w, R, true));
-}
-function scRow(w, R, big){
-  const r = E("div", "scr"+(R.by.length ? "" : " unk"));
-  const h = E("div", "scrh"); h.appendChild(E("b", "", w));
-  if(!R.by.length){
-    h.appendChild(E("span", "scm", /^\p{Lu}/u.test(w) ? " – nicht gefunden (vielleicht ein Name)" : " – nicht gefunden"));
-    r.appendChild(h);
-    const a = E("a", "ulink", "Im Online-Wörterbuch nachschlagen ↗"); a.href = scDict(w); a.target = "_blank"; a.rel = "noopener"; r.appendChild(a);
-    return r;
-  }
-  r.appendChild(h);
-  R.by.forEach((g, i)=>{
-    const d = E("div", "scd");
-    const l = E("div", "scl"); l.appendChild(E("span", "scfw", g.E.fw)); if(g.E.de) l.appendChild(E("span", "scde", " = "+g.E.de));
-    if(g.E.own) l.appendChild(E("span", "scown", "deine Vokabel"));
-    d.appendChild(l);
-    const lab = scLabels(g.ks); if(lab.length) d.appendChild(E("div", "scf", lab.join(" · ")));
-    if(i && !big) d.classList.add("alt");
-    r.appendChild(d);
-  });
-  if(R.enc) r.appendChild(E("div", "scf", "＋ "+SC_ENC[R.enc]));
-  if(R.by.length>1) r.appendChild(E("div", "scf", "Mehrere Möglichkeiten – welche passt, zeigt der Satz."));
-  return r;
-}
-// Ansicht 1: Bedeutung aller Wörter
-function scMeanings(out, text){
-  out.innerHTML = "";
-  const t0 = performance.now(), toks = String(text).split(/(\p{L}+)/u), cache = new Map();
-  const look = w=>{ const k = scK(w); if(!cache.has(k)) cache.set(k, scLook(w)); return cache.get(k); };
-  const words = scWords(text), uniq = [...new Set(words.map(scK))];
-  let nOwn = 0, nDict = 0, nUnk = 0;
-  uniq.forEach(k=>{ const R = look(k); if(!R.by.length) nUnk++; else if(R.by[0].E.own) nOwn++; else nDict++; });
-  const sum = E("div", "uvinfo scsum");
-  sum.textContent = "📖 "+words.length+" Wörter, davon "+uniq.length+" verschiedene: "+nOwn+" aus deinen Vokabeln, "+nDict+" aus dem Wörterbuch"+(nUnk ? ", "+nUnk+" nicht gefunden" : "")+".";
-  out.appendChild(sum);
-  // Text mit antippbaren Wörtern
-  const tp = E("div", "panel sctext"), tb = E("div", "sctx"), info = E("div", "uhelp ufix"); info.hidden = true;
-  tp.appendChild(E("p", "usm", "Tippe auf ein Wort. Grün unterstrichen = deine Vokabel, rot = nicht gefunden."));
-  toks.forEach((s, i)=>{
-    if(!s) return;
-    if(i%2===0){ tb.appendChild(document.createTextNode(s)); return; }
-    const R = look(s), b = E("button", "scw"+(!R.by.length ? " u" : R.by[0].E.own ? " o" : ""), s); b.type = "button";
-    b.onclick = ()=>{ const was = b.classList.contains("on"); document.querySelectorAll(".scw.on").forEach(x=>x.classList.remove("on")); if(was){ info.hidden = true; return; } b.classList.add("on"); scInfo(info, s, R); };
-    tb.appendChild(b);
-  });
-  tp.appendChild(tb); out.appendChild(tp); out.appendChild(info);
-  // Liste
-  const lp = E("div", "panel sclist"), lh = E("div", "ph"); lh.appendChild(E("b", "", "Alle Wörter"));
-  const once = E("label", "scone"), oc = E("input"); oc.type = "checkbox"; oc.checked = SCAN.once !== false;
-  once.appendChild(oc); once.appendChild(document.createTextNode(" jedes nur einmal")); lh.appendChild(once); lp.appendChild(lh);
-  const list = E("div"); lp.appendChild(list);
-  const draw = ()=>{
-    list.innerHTML = ""; const seen = new Set();
-    words.forEach(w=>{ const k = scK(w); if(oc.checked){ if(seen.has(k)) return; seen.add(k); } list.appendChild(scRow(w, look(w), false)); });
-  };
-  oc.onchange = ()=>{ SCAN.once = oc.checked; draw(); };
-  draw(); out.appendChild(lp);
-  // neue Wörter als Lektion speichern
-  const fresh = [], fs = new Set();
-  uniq.forEach(k=>{ const R = look(k); if(R.by.length && !R.by.some(g=>g.E.own)){ const g = R.by[0]; if(g.E.de && g.E.pos!=="pron" && !/^\p{Lu}/u.test(g.E.fw) && !fs.has(g.E.fw)){ fs.add(g.E.fw); fresh.push(g.E); } } });
-  if(fresh.length){
-    const sp = E("div", "panel scsave");
-    sp.appendChild(E("p", "", "💾 "+fresh.length+(fresh.length===1 ? " Wort kommt" : " Wörter kommen")+" noch nicht in deinen Vokabeln vor. Du kannst sie als neue Lektion speichern und dann lernen."));
-    const nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = "Text-Scanner "+new Date().toLocaleDateString("de-DE", {day:"numeric", month:"numeric"}); nm.setAttribute("aria-label", "Name der Lektion");
-    const sb = E("button", "primary wide", "Als Lektion speichern");
-    sb.onclick = ()=>{
-      const name = nm.value.trim().slice(0, 30); if(!name){ nm.focus(); return; }
-      const text = fresh.map(e=>e.fw+" = "+e.de).join("\n");
-      const ex = lessons.find(l=>l.name===name && l.lang==="la");
-      if(ex) ex.text = (ex.text.trim()+"\n"+text).trim(); else lessons.push({name, text, lang:"la"});
-      saveLessons(); SC = null;
-      toast("✅", fresh.length+(fresh.length===1 ? " Vokabel" : " Vokabeln")+" gespeichert", "in der Lektion „"+name+"“");
-      sfx("badge"); sp.innerHTML = ""; sp.appendChild(E("p", "", "✓ In „"+name+"“ gespeichert. Du findest die Lektion oben in der Lektionsauswahl."));
-    };
-    sp.appendChild(nm); sp.appendChild(sb); out.appendChild(sp);
-  }
-  if(window.SC_DBG) window.SC_DBG.push(performance.now()-t0);
-}
-// Ansicht 2: ganzer Text – Wort-für-Wort-Hilfe + Übersetzung von Google, ChatGPT oder Claude
-function scTrans(out, text){
-  out.innerHTML = "";
-  const t = String(text).trim(), enc = encodeURIComponent(t);
-  const p = E("div", "panel sctr"); p.appendChild(E("div", "ph")).appendChild(E("b", "", "🌍 Ganzen Text übersetzen lassen"));
-  p.appendChild(E("p", "usm", "Eine richtige Übersetzung des ganzen Textes kann die App nicht selbst machen. Tipp auf einen Dienst – dein Text wird dort gleich eingefügt."));
-  const prompt = "Übersetze diesen lateinischen Text ins Deutsche. Gib zuerst eine möglichst wörtliche und dann eine gut lesbare Übersetzung. Erkläre kurz schwierige Stellen (z. B. AcI, Ablativus absolutus, Partizipien). Ich lerne Latein in der Schule.\n\n"+t, pe = encodeURIComponent(prompt.slice(0, 6000));
-  const row = E("div", "ukil sclinks");
-  const link = (txt, href)=>{ const a = E("a", "ubtn", txt); a.href = href; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); return a; };
-  link("Google Übersetzer ↗", "https://translate.google.com/?sl=la&tl=de&text="+enc+"&op=translate");
-  link("ChatGPT ↗", "https://chatgpt.com/?q="+pe);
-  link("Claude ↗", "https://claude.ai/new?q="+pe);
-  const cp = E("button", "ubtn", "📋 Text kopieren");
-  cp.onclick = async ()=>{ try{ await navigator.clipboard.writeText(prompt); toast("📋", "Kopiert", "Du kannst den Auftrag jetzt in eine KI einfügen."); }catch(e){ toast("⚠️", "Kopieren ging nicht", "Markiere den Text im Feld oben und kopiere ihn selbst."); } };
-  row.appendChild(cp); p.appendChild(row);
-  if(t.length>4000) p.appendChild(E("p", "usm", "⚠️ Der Text ist sehr lang. Falls er nicht ganz ankommt: „Text kopieren“ und selbst einfügen."));
-  p.appendChild(E("p", "usm", "Die KI-Übersetzung kann Fehler haben – vergleiche sie mit der Wort-für-Wort-Hilfe."));
-  out.appendChild(p);
-  // Wort für Wort: unter jedem lateinischen Wort die erste Bedeutung
-  const w = E("div", "panel scil"); w.appendChild(E("div", "ph")).appendChild(E("b", "", "📖 Wort-für-Wort-Hilfe"));
-  w.appendChild(E("p", "usm", "Unter jedem Wort steht seine häufigste Bedeutung – das ist noch keine Übersetzung, hilft dir aber beim Selbst-Übersetzen. Tippe auf ein Wort für mehr."));
-  const box = E("div", "scilb"), info = E("div", "uhelp ufix"); info.hidden = true;
-  const cache = new Map(), look = s=>{ const k = scK(s); if(!cache.has(k)) cache.set(k, scLook(s)); return cache.get(k); };
-  let pre = "";
-  String(t).split(/(\p{L}+)/u).forEach((s, i)=>{
-    if(i%2===0){
-      const m = s.match(/^(\S*)([\s\S]*?)(\S*)$/), c = box.lastChild, cl = c && c.classList && c.classList.contains("scil1") ? c.firstChild : null;
-      if(m[2] || !cl){ if(m[1] && cl) cl.appendChild(document.createTextNode(m[1])); else pre += m[1]; pre += m[3]; }
-      else cl.appendChild(document.createTextNode(m[1]+m[3]));
-      if(/\n\s*\n/.test(s)) box.appendChild(E("div", "scbr"));
-      return;
-    }
-    const R = look(s), g = R.by[0];
-    const b = E("button", "scil1"+(!g ? " u" : g.E.own ? " o" : ""));
-    b.type = "button";
-    b.appendChild(E("span", "la", pre+s)); pre = "";
-    b.appendChild(E("span", "de", g ? scGloss(g.E.de)+(R.enc==="que" ? " und" : R.enc==="ve" ? " oder" : "") : "?"));
-    b.onclick = ()=>{ const was = b.classList.contains("on"); document.querySelectorAll(".scil1.on").forEach(x=>x.classList.remove("on")); if(was){ info.hidden = true; return; } b.classList.add("on"); scInfo(info, s, R); };
-    box.appendChild(b);
-  });
-  w.appendChild(box); out.appendChild(w); out.appendChild(info);
-}
 function satzLoad(){
-  if(window.SATZ) return Promise.resolve();
-  if(satzP) return satzP;
-  satzP = gramLoad().then(()=>new Promise((res, rej)=>{
-    const s = document.createElement("script"); s.src = SATZ_SRC;
-    s.onload = ()=>{
-      if(!window.SATZ) return rej(new Error("bad"));
-      try{ DEU.setDict(w=>!!(DE && DE.set.has(String(w).toLowerCase()))); }catch(e){}
-      res();
-    };
-    s.onerror = ()=>{ s.remove(); rej(new Error("net")); };
-    document.head.appendChild(s);
-  }));
-  satzP.catch(()=>{ satzP = null; });
-  return satzP;
+  return gramLoad().then(()=>lazyScript(SATZ_SRC, ()=>!!window.SATZ)).then(()=>{
+    // deutsche Wörterliste (falls schon geladen) hilft beim Beugen unbekannter deutscher Wörter
+    if(!satzLoad.dict){ satzLoad.dict = true; try{ DEU.setDict(w=>!!(DE && DE.set.has(String(w).toLowerCase()))); }catch(e){} }
+  });
 }
 const UEB = Object.assign({la:[], en:[], len:8, kiT:{la:"tr", en:"tr"}, kiN:10, kiA:{}, own:false}, load("vok_ueb", {}));
 const saveU = ()=>save("vok_ueb", UEB);
@@ -7880,8 +7603,9 @@ function uLoadFail(body, again){
 function uVinfoText(){
   const V = uVocab();
   if(UEB.own){
-    if(!V.used) return "📚 Nur meine Vokabeln: In den oben gewählten Lektionen gibt es noch keine Wörter, aus denen Sätze gebaut werden können (Nomen, Verben oder Adjektive mit ihren Angaben). Bis dahin nimmt die App einen Grundwortschatz.";
-    return "📚 Nur meine Vokabeln: Die Sätze bestehen aus deinen "+V.used+" Wörtern ("+V.n+" Nomen, "+V.v+" Verben, "+V.a+" Adjektive). Reicht deine Liste für einen Satz nicht, wird ein Wort ergänzt – es ist dann gestrichelt unterstrichen. Kleine Wörter wie est, et, in bleiben immer erlaubt.";
+    if(!V.used) return "📚 Nur meine Vokabeln: In den gewählten Lektionen sind noch keine Nomen, Verben oder Adjektive mit ihren Angaben. Bis dahin nimmt die App einen Grundwortschatz.";
+    const part = [[V.n, "Nomen", "Nomen"], [V.v, "Verb", "Verben"], [V.a, "Adjektiv", "Adjektive"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]===1 ? x[1] : x[2])).join(", ");
+    return "📚 Nur meine Vokabeln: "+V.used+(V.used===1 ? " Wort" : " Wörter")+" ("+part+"). Fehlt für einen Satz ein passendes Wort, wird eins ergänzt und gestrichelt unterstrichen. Kleine Wörter wie est, et, in gehen immer.";
   }
   if(!V.total) return "📚 Wähle oben Lektionen aus, dann kommen deine eigenen Vokabeln in den Sätzen vor. Bis dahin nimmt die App einen Grundwortschatz.";
   return "📚 "+V.used+" von "+V.total+" Vokabeln aus deinen Lektionen sind dabei"+(V.used<V.total ? " (der Rest passt nicht in Sätze, z. B. Redewendungen oder Wörter ohne Angaben)" : "")+". Was noch fehlt, ergänzt ein Grundwortschatz.";
@@ -8520,6 +8244,428 @@ function uChapBtn(box, c){
   w.appendChild(b);
   w.appendChild(E("small", "", la ? "Sätze aus deinen Vokabeln: übersetzen, Formen einsetzen, bestimmen, Sätze bauen." : "Neue Übungsaufgaben mit deinen Vokabeln – erstellt von ChatGPT oder Claude."));
   box.appendChild(w);
+}
+
+/* ================= Text-Scanner (Latein): Foto oder Text → Bedeutung jedes Wortes oder ganze Übersetzung ================= */
+// Bedeutungen kommen aus den eigenen Vokabeln (alle Latein-Lektionen) und aus dem eingebauten Wörterbuch (lexikon.js).
+// Das Wörterbuch braucht LAT aus grammatik.js, um alle Formen jedes Wortes zu bilden – beides wird erst hier geladen.
+const LEX_SRC = "lexikon.js?v=2";
+function lexLoad(){ return gramLoad().then(()=>lazyScript(LEX_SRC, ()=>!!window.LEXIKON)); }
+const SC_PRON = {is:"er, sie, es; dieser", hic:"dieser (hier)", ille:"jener; er, sie, es", iste:"dieser (da)", ipse:"selbst", idem:"derselbe", qui:"der, welcher (Relativpronomen)", quis:"wer?, was?", ego:"ich; Pl. wir", tu:"du; Pl. ihr", sui:"sich, seiner"};
+const SC_ENC = {que:"-que (angehängt) = und", ne:"-ne (angehängt) = Fragesilbe", ve:"-ve (angehängt) = oder", cum:"-cum (angehängt) = mit"};
+const SC_POS = {noun:"Nomen", verb:"Verb", adj:"Adjektiv", pron:"Pronomen"};
+// abgeleitete Formen: Steigerung und Partizipien (Schlüssel-Vorsilbe → Name)
+const SC_DER = {K:"Komparativ", S:"Superlativ", ppp:"PPP", ppa:"PPA", pfa:"PFA", gerv:"Gerundivum"};
+const SC_ONE = {Kadv:"Komparativ (Adverb)", Sadv:"Superlativ (Adverb)", adv:"Adverb"};
+// andere Schreibweisen und Kurzformen → regelmäßige Form (Text ist schon klein, j→i, v→u)
+const SC_VAR = [
+  [/([aei])runt$/, "$1uerunt"], [/([aei])ss(e|em|es|et|emus|etis|ent)$/, "$1uiss$2"], [/([aei])sti(s?)$/, "$1uisti$2"],
+  [/ere$/, "erunt"], [/re$/, "ris"], [/ie(?=r)/, "iue"], [/ii(?=[ts]|$)/, "iui"], [/([^i])i$/, "$1ii"],
+  [/uo(?=l)/, "uu"], [/uo(?=[rs])/, "ue"], [/^exs/, "ex"], [/^ex(?=[pt])/, "exs"],
+  [/^ad([cfglprst])/, "a$1$1"], [/^con([lr])/, "co$1$1"], [/^con([mp])/, "com$1"], [/^in([lmr])/, "i$1$1"], [/^inp/, "imp"], [/^ob([cfp])/, "o$1$1"], [/^sub([cfgp])/, "su$1$1"]
+];
+const scK = s=>laNorm(s).replace(/[^a-z]/g, "");
+const scHeads = fw=>String(fw).split(",")[0].replace(/\(.*?\)/g, "").split("/").map(s=>s.trim()).filter(Boolean);
+let SC = null;
+const SCAN = {text:String(load("vok_scan", "")||""), view:null, once:true};
+// Komparativ selbst deklinieren (LAT kennt nur die Grundform fortior/fortius)
+function scKomp(add, E, m, n){
+  if(!m || !n) return;
+  [[m, "nom.s.m"], [m, "nom.s.f"], [n, "nom.s.n"], [n, "akk.s.n"], [m+"is", "gen.s"], [m+"i", "dat.s"], [m+"em", "akk.s.m"], [m+"em", "akk.s.f"], [m+"e", "abl.s"],
+   [m+"es", "nom.p.m"], [m+"es", "nom.p.f"], [m+"es", "akk.p.m"], [m+"es", "akk.p.f"], [m+"a", "nom.p.n"], [m+"a", "akk.p.n"], [m+"um", "gen.p"], [m+"ibus", "dat.p"], [m+"ibus", "abl.p"]]
+    .forEach(([f, k])=>add(f, E, "K|"+k));
+  add(n, E, "Kadv");
+}
+// Superlativ und Partizipien wie ein Adjektiv deklinieren
+function scDecl(add, E, nom, pre){
+  nom = LAT.plain(String(nom||"")); let fw = null;
+  if(/us$/.test(nom)) fw = nom+", "+nom.slice(0, -2)+"a, "+nom.slice(0, -2)+"um";
+  else if(/ns$/.test(nom)) fw = nom+", "+nom.slice(0, -1)+"tis";
+  if(!fw) return;
+  let F = null; try{ const x = LAT.parse(fw); if(x && x.pos==="adj") F = LAT.forms(x); }catch(e){}
+  if(!F) return;
+  for(const k in F) if(/^(nom|gen|dat|akk|abl|vok)\./.test(k)) F[k].forEach(f=>add(f, E, pre+"|"+k));
+  if(pre==="ppa") add(nom.slice(0, -1)+"te", E, "ppa|abl.s");   // Partizip: Ablativ meist auf -e
+}
+function scIndex(){
+  const L = window.LAT, own = allLangCards();
+  const key = own.length+":"+own.reduce((n, c)=>n+c.fw.length+c.de.length, 0)+":"+String(window.LEXIKON||"").length+":"+!!L;
+  if(SC && SC.key===key) return SC.idx;
+  const idx = new Map(), types = new Map();
+  const add = (f, E, k)=>{ const n = scK(f); if(!n || /\s/.test(f) || f==="–") return; let a = idx.get(n); if(!a) idx.set(n, a = []); if(!a.some(h=>h.E===E && h.k===k)) a.push({E, k}); };
+  const entry = (fw, de, own, card, extra, type)=>{
+    const E = {fw, de, own, card, type, h:scK(scHeads(fw)[0]||fw)};
+    scHeads(fw).forEach(h=>add(h, E, "lemma"));
+    (extra||[]).forEach(f=>add(f, E, "form"));
+    if(!L || type || !(/,/.test(fw) || /^\S+$/.test(fw.trim()))) return E;
+    let x = null, F = null; try{ x = L.parse(fw); if(x && x.pos) F = L.forms(x); }catch(e){}
+    if(!F) return E;
+    E.pos = x.pos;
+    for(const k in F){
+      if(k==="komp") scKomp(add, E, L.plain(F.komp[0]||""), L.plain(F.komp[1]||""));
+      else if(k==="sup"){ scDecl(add, E, F.sup[0], "S"); if(F.sup[0]) add(L.plain(F.sup[0]).replace(/us$/, "e"), E, "Sadv"); }
+      else if(k==="ppp" || k==="ppa" || k==="pfa" || k==="gerv") scDecl(add, E, F[k][0], k);
+      else F[k].forEach(f=>add(f, E, k));
+    }
+    return E;
+  };
+  const lex = String(window.LEXIKON||"").split("\n").map(l=>{
+    const p = l.split("|"); if(p.length<2) return null;
+    const extra = (p.find((s, i)=>i>1 && s[0]==="+")||"").slice(1).split(" ").filter(Boolean), type = (p.find((s, i)=>i>1 && s[0]==="#")||"").slice(1) || null;
+    if(type) scHeads(p[0]).forEach(h=>types.set(scK(h), type));
+    return [p[0], p[1], extra, type];
+  }).filter(Boolean);
+  // eigene Vokabeln zuerst; unveränderliche Wörter bekommen ihre Wortart aus dem Wörterbuch
+  own.forEach(c=>{ const E = entry(c.fw, c.de, true, c, null, null); if(!E.pos && types.has(E.h)) E.type = types.get(E.h); });
+  if(L) for(const id in L.PRONOUNS){
+    if(id==="nos" || id==="uos") continue;   // stehen schon in der Tabelle von ego/tu
+    const E = {fw:L.PRONOUNS[id].d, de:SC_PRON[id]||"", own:false, pos:"pron", h:id};
+    let F = {}; try{ F = L.pronForms(id); }catch(e){}
+    for(const k in F) F[k].forEach(f=>add(f, E, k));
+  }
+  lex.forEach(([fw, de, extra, type])=>entry(fw, de, false, null, extra, type));
+  SC = {key, idx}; return idx;
+}
+// ein Wort nachschlagen → {by:[{E, ks}], enc, alt}
+function scLook(w){
+  const n = scK(w); if(!n) return {by:[], enc:null, alt:false};
+  const idx = scIndex();
+  const vars = [n]; SC_VAR.forEach(([re, to])=>{ const v = n.replace(re, to); if(v!==n && !vars.includes(v)) vars.push(v); });
+  let hits = null, enc = null, alt = false;
+  for(const v of vars){ const h = idx.get(v); if(h && h.length){ hits = h; alt = v!==n; break; } }
+  // Deponens auf -re: Imperativ oder (kurze) 2. Person Singular – „abutere“ = abuteris
+  if(hits && !alt && /re$/.test(n)){
+    const imp = new Set(hits.filter(h=>h.k==="imp.2s").map(h=>h.E)), h2 = idx.get(n.slice(0, -2)+"ris") || [];
+    hits = hits.concat(h2.filter(h=>imp.has(h.E) && hits.every(x=>x.E!==h.E || x.k==="imp.2s")));
+  }
+  // angehängtes -que/-ne/-ve; -cum nur bei Pronomen (mecum, quibuscum)
+  if(!hits) outer: for(const e of ["que", "ne", "ve", "cum"]){
+    if(n.length<=e.length+1 || !n.endsWith(e)) continue;
+    const b = n.slice(0, -e.length);
+    for(const v of [b].concat(SC_VAR.map(([re, to])=>b.replace(re, to)).filter(v=>v!==b))){
+      let h = idx.get(v); if(h && e==="cum") h = h.filter(x=>x.E.pos==="pron");
+      if(h && h.length){ hits = h; enc = e; alt = v!==b; break outer; }
+    }
+  }
+  const by = [];
+  (hits||[]).forEach(h=>{ let g = by.find(x=>x.E===h.E); if(!g) by.push(g = {E:h.E, ks:[]}); if(!g.ks.includes(h.k)) g.ks.push(h.k); });
+  // gleiches Wort aus dem Wörterbuch weglassen, wenn es in den eigenen Vokabeln steht
+  const ownH = new Set(by.filter(g=>g.E.own).map(g=>g.E.h+"|"+(g.E.pos||"")));
+  const out = by.filter(g=>g.E.own || !ownH.has(g.E.h+"|"+(g.E.pos||"")));
+  // Reihenfolge: eigene Vokabel, Grundform, echte Form, abgeleitete Form (Steigerung, Partizip)
+  const der = g=>g.ks.every(k=>/\|/.test(k) || SC_ONE[k]) ? 1 : 0;
+  out.sort((a, b)=>(b.E.own - a.E.own) || (b.ks.includes("lemma") - a.ks.includes("lemma")) || (der(a) - der(b)));
+  return {by:out.slice(0, 4), enc, alt};
+}
+// Formangaben kurz: gleiche Formen zusammenfassen („Genitiv/Dativ Singular f.“), Vokativ nur, wenn sonst nichts passt
+const SC_CAS = {nom:"Nominativ", gen:"Genitiv", dat:"Dativ", akk:"Akkusativ", abl:"Ablativ", vok:"Vokativ"}, SC_NUM = {s:"Singular", p:"Plural"};
+function scLabels(ks, E){
+  const one = [], cg = new Map();   // Präfix|Fall.Zahl → Geschlechter
+  ks.forEach(k=>{
+    if(k==="lemma" || k==="form") return;
+    if(SC_ONE[k]){ one.push(SC_ONE[k]); return; }
+    const i = k.indexOf("|"), pre = i>0 ? k.slice(0, i) : "", key = i>0 ? k.slice(i+1) : k;
+    const m = key.match(/^(nom|gen|dat|akk|abl|vok)\.([sp])(?:\.([mfn]))?$/);
+    if(!m){ one.push((pre ? SC_DER[pre]+": " : "")+LAT.label(key)); return; }
+    const g = pre+"|"+m[1]+"."+m[2]; if(!cg.has(g)) cg.set(g, new Set()); cg.get(g).add(m[3]||"");
+  });
+  if(one.length || [...cg.keys()].some(g=>!/\|vok\./.test(g))) [...cg.keys()].forEach(g=>{ if(/\|vok\./.test(g)) cg.delete(g); });
+  // gleiche Zahl + gleiche Geschlechter → Fälle zusammen
+  const grp = new Map();
+  [...cg].sort((a, b)=>a[0].localeCompare(b[0])).forEach(([g, gs])=>{
+    const [pre, cn] = g.split("|"), [c, nu] = cn.split(".");
+    const gl = ["m", "f", "n"].filter(x=>gs.has(x)), gen = gl.length && gl.length<3 ? " "+gl.map(x=>x+".").join("/") : "";
+    const id = pre+"|"+nu+gen; if(!grp.has(id)) grp.set(id, {pre, nu, gen, cs:[]}); grp.get(id).cs.push(c);
+  });
+  const ord = Object.keys(SC_CAS), byPre = new Map();
+  [...grp.values()].sort((a, b)=>(a.nu==="p") - (b.nu==="p") || ord.indexOf(a.cs[0]) - ord.indexOf(b.cs[0])).forEach(G=>{
+    const t = G.cs.sort((a, b)=>ord.indexOf(a)-ord.indexOf(b)).map(c=>SC_CAS[c]).join("/")+" "+SC_NUM[G.nu]+G.gen;
+    if(!byPre.has(G.pre)) byPre.set(G.pre, []); byPre.get(G.pre).push(t);
+  });
+  const L = [];
+  byPre.forEach((ts, pre)=>{ const t = ts.slice(0, 3).join(" · ")+(ts.length>3 ? " · …" : ""); L.push(pre ? SC_DER[pre]+": "+t : t); });
+  [...new Set(one)].forEach(x=>L.push(x));
+  if(!L.length) return E.type || SC_POS[E.pos] || "";
+  return L.slice(0, 3).join(" · ")+(L.length>3 ? " · …" : "");
+}
+const scGloss = de=>String(de||"").replace(/\(.*?\)/g, "").split(/[;,]| bzw\. /)[0].replace(/^\s*\d+\.\s*/, "").replace(/^(der|die|das)\s+/i, "").trim();
+const scDict = w=>"https://www.frag-caesar.de/lateinwoerterbuch/"+encodeURIComponent(scK(w))+"-uebersetzung.html";
+// Zeile ohne echte Wörter (Schmutz vom Fotorand wie „ERE EE LS 0“, Seitenzahlen) – Überschriften wie „DE BELLO GALLICO“ bleiben
+function scJunk(l){
+  const t = l.trim(); if(!t || /\p{Ll}{3}/u.test(t)) return false;
+  const ws = t.split(/\s+/), odd = /[^A-Za-zāēīōūȳĀĒĪŌŪăĕĭŏŭäëïöüÄËÏÖÜæœÆŒ0-9\s.,;:!?'"„“”‚‘’«»()\[\]\-–—…\/]/;
+  return odd.test(t) || ws.filter(w=>(w.match(/\p{L}/gu)||[]).length<=2).length*2 > ws.length;
+}
+// Text aus dem Foto aufräumen: Schmutzzeilen, Trennstriche am Zeilenende, Zeilenumbrüche innerhalb eines Absatzes
+function scClean(t){
+  return String(t||"").replace(/\r/g, "").split("\n").filter(l=>!scJunk(l)).join("\n").replace(/(\p{L})[-‐¬]\s*\n\s*(\p{Ll})/gu, "$1$2")
+    .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "¶").replace(/\n/g, " ").replace(/¶/g, "\n\n").replace(/ +\n/g, "\n").trim();
+}
+const scWords = t=>String(t).match(/\p{L}+/gu)||[];
+function scLooker(){ const cache = new Map(); return w=>{ const k = scK(w); if(!cache.has(k)) cache.set(k, scLook(w)); return cache.get(k); }; }
+function trScan(body){
+  body.innerHTML = "";
+  body.appendChild(E("p", "small", "Fotografiere einen lateinischen Text oder füge ihn ein. Dann bekommst du zu jedem Wort Grundform, Bedeutung und Form – oder lässt den ganzen Text übersetzen."));
+  const src = E("div", "scsrc");
+  const ph = E("button", "primary", "📷 Foto"), pa = E("button", "", "📋 Einfügen"), bX = E("button", "scx", "🗑");
+  bX.setAttribute("aria-label", "Text löschen"); bX.title = "Text löschen";
+  const fi = E("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
+  [ph, pa, bX, fi].forEach(x=>src.appendChild(x)); body.appendChild(src);
+  const st = E("p", "scst"); body.appendChild(st);
+  const prev = E("div", "scan"); prev.hidden = true; const pim = E("img"); pim.alt = ""; prev.appendChild(pim); prev.appendChild(E("i")); body.appendChild(prev);
+  const ta = E("textarea", "scta"); ta.rows = 6; ta.placeholder = "Lateinischen Text hier eintippen oder einfügen …"; ta.setAttribute("aria-label", "Lateinischer Text");
+  ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.value = SCAN.text;
+  body.appendChild(ta);
+  const acts = E("div", "scacts");
+  const bW = E("button", "primary", "📖 Bedeutung aller Wörter"), bT = E("button", "primary", "🌍 Komplett übersetzen");
+  acts.appendChild(bW); acts.appendChild(bT); body.appendChild(acts);
+  const out = E("div", "scout"); body.appendChild(out);
+  const mark = ()=>{ bW.setAttribute("aria-pressed", SCAN.view==="words"); bT.setAttribute("aria-pressed", SCAN.view==="tr"); };
+  const draw = quiet=>{
+    const y = window.scrollY;
+    try{ (SCAN.view==="tr" ? scTrans : scMeanings)(out, ta.value); }
+    catch(e){ out.innerHTML = ""; out.appendChild(E("p", "gempty", "Das hat leider nicht geklappt: "+(e.message||e))); }
+    if(quiet) window.scrollTo(0, y); else gSee(out.firstChild || out);
+  };
+  const run = view=>{
+    if(!scWords(ta.value).length){ toast("☝️", "Erst einen Text", "Mach ein Foto oder füge einen lateinischen Text ein."); ta.focus(); return; }
+    SCAN.view = view; mark(); ta.blur(); st.textContent = "";
+    out.innerHTML = ""; out.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
+    lexLoad().catch(()=>null).then(()=>{ if(out.isConnected) setTimeout(()=>draw(false), 20); });
+  };
+  // Text geändert → Ergebnis kurz danach neu zeichnen (ohne zu springen)
+  let tm = 0;
+  ta.oninput = ()=>{
+    SCAN.text = ta.value; save("vok_scan", SCAN.text);
+    if(!SCAN.view) return;
+    clearTimeout(tm);
+    tm = setTimeout(()=>{ if(!out.isConnected) return; if(!scWords(ta.value).length){ out.innerHTML = ""; return; } if(window.LAT) draw(true); }, 700);
+  };
+  bW.onclick = ()=>run("words"); bT.onclick = ()=>run("tr");
+  bX.onclick = ()=>{
+    if(!ta.value.trim()){ ta.focus(); return; }
+    if(!confirm("Den Text löschen?")) return;
+    ta.value = ""; SCAN.text = ""; SCAN.view = null; save("vok_scan", ""); out.innerHTML = ""; st.textContent = ""; mark(); ta.focus();
+  };
+  pa.onclick = async ()=>{
+    try{
+      const t = await navigator.clipboard.readText();
+      if(t && t.trim()){ ta.value = (ta.value.trim() ? ta.value.trim()+"\n\n" : "")+t.trim(); ta.oninput(); sfx("tap"); return; }
+    }catch(e){}
+    ta.focus(); toast("📋", "Einfügen", "Halte den Finger im Textfeld gedrückt und tippe auf „Einsetzen“.");
+  };
+  ph.onclick = ()=>{ if(ocrBusy){ toast("⏳", "Einen Moment", "Gerade wird schon ein Foto gelesen."); return; } fi.value = ""; fi.click(); };
+  fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(f) scPhoto(f, {ta, st, prev, pim, ph}); };
+  mark();
+  if(SCAN.view && ta.value.trim()) run(SCAN.view);
+}
+// Foto lesen: Rahmen ziehen (wie beim Vokabel-Import), dann Texterkennung für Latein
+async function scPhoto(file, U){
+  if(ocrBusy) return;
+  ocrBusy = true; U.ph.disabled = true;
+  const cT = $("cropT"), cH = document.querySelector("#crop .crophint"), t0 = cT.textContent, h0 = cH ? cH.innerHTML : "", more = $("cropMore"), m0 = more.hidden;
+  cT.textContent = "Rahmen um den Text ziehen";
+  if(cH) cH.textContent = "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen. Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“.";
+  more.hidden = true; OCR_FILES = null;
+  let im = null, w = null;
+  try{
+    U.st.textContent = "Öffne das Foto …";
+    const workerP = ocrWorker({ocr:"lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = "Lese den Text … "+Math.round(m.progress*100)+" %"; });
+    workerP.catch(()=>{});
+    im = await loadImg(file, null);
+    U.st.textContent = "Wähle den Bereich mit dem Text aus …";
+    const quads = await cropDialog(im, 0, 1);
+    if(!quads){ U.st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto machen."; return; }
+    U.st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
+    w = await workerP;
+    const parts = [];
+    for(let i=0; i<quads.length; i++){
+      const img = prepImage(im.src, quads[i]);
+      try{ U.pim.src = img.toDataURL("image/jpeg", .55); U.prev.hidden = false; }catch(e){}
+      const r = await w.recognize(img, {rotateAuto:true});
+      parts.push(String((r.data && r.data.text) || ""));
+      freeCanvas(img);
+    }
+    const t = scClean(parts.join("\n\n"));
+    if(!scWords(t).length){ U.st.textContent = "⚠️ Auf dem Foto wurde kein Text gefunden. Versuche es mit mehr Licht und gerade von oben."; return; }
+    U.ta.value = (U.ta.value.trim() ? U.ta.value.trim()+"\n\n" : "")+t; U.ta.oninput();
+    U.st.textContent = "✓ Text gelesen. Prüfe ihn kurz – Fotos werden nicht immer ganz genau gelesen – und tippe dann auf einen der Knöpfe.";
+    sfx("ok"); gSee(U.ta);
+  }catch(e){
+    U.st.textContent = "⚠️ "+((e && e.message) || "Das Foto konnte nicht gelesen werden.");
+  }finally{
+    if(im && im.src) freeCanvas(im.src);
+    if(w) try{ await w.terminate(); }catch(e){}
+    cT.textContent = t0; if(cH) cH.innerHTML = h0; more.hidden = m0;
+    U.prev.hidden = true; U.ph.disabled = false; ocrBusy = false;
+  }
+}
+// Hinweis, wenn das Wörterbuch nicht geladen werden konnte (offline beim ersten Öffnen)
+function scOffline(out){
+  if(window.LEXIKON && window.LAT) return;
+  const p = E("p", "uvinfo scoff", "📴 Das eingebaute Wörterbuch konnte nicht geladen werden – bist du offline? Gerade werden nur deine eigenen Vokabeln"+(window.LAT ? "" : " in der Grundform")+" erkannt. ");
+  const b = E("button", "ulink", "Nochmal versuchen"); b.type = "button";
+  b.onclick = ()=>{ b.disabled = true; b.textContent = "Lädt …"; lexLoad().then(()=>{ SC = null; const v = document.querySelector(".scacts [aria-pressed=true]"); if(v) v.click(); }, ()=>{ b.disabled = false; b.textContent = "Nochmal versuchen"; toast("📴", "Noch offline", "Versuch es gleich nochmal."); }); };
+  p.appendChild(b); out.appendChild(p);
+}
+// Antippbares Wort → Infokasten (nur einer offen; schließt sich, wenn das Wort aus dem Bild gescrollt wird)
+function scTap(b, info, w, R){
+  const close = ()=>{ info.hidden = true; b.classList.remove("on"); if(info._io){ info._io.disconnect(); info._io = null; } };
+  b.onclick = ()=>{
+    const was = b.classList.contains("on");
+    document.querySelectorAll(".scw.on, .scil1.on").forEach(x=>x.classList.remove("on"));
+    if(info._io){ info._io.disconnect(); info._io = null; }
+    if(was){ info.hidden = true; return; }
+    b.classList.add("on");
+    info.innerHTML = ""; info.hidden = false;
+    const x = E("button", "uhx", "×"); x.setAttribute("aria-label", "Schließen"); x.onclick = close;
+    info.appendChild(x); info.appendChild(scRow(w, R, true));
+    if(window.IntersectionObserver){ info._io = new IntersectionObserver(es=>{ if(es.some(e=>!e.isIntersecting)) close(); }); info._io.observe(b); }
+  };
+}
+function scRow(w, R, big){
+  const r = E("div", "scr"+(R.by.length ? "" : " unk")), h = E("div", "scrh");
+  h.appendChild(E("b", "", w)); r.appendChild(h);
+  if(!R.by.length){
+    h.appendChild(E("span", "scm", /^\p{Lu}/u.test(w) ? " – nicht gefunden (vielleicht ein Name)" : " – nicht gefunden"));
+    const a = E("a", "ulink", "Im Online-Wörterbuch nachschlagen ↗"); a.href = scDict(w); a.target = "_blank"; a.rel = "noopener"; r.appendChild(a);
+    return r;
+  }
+  R.by.forEach((g, i)=>{
+    const d = E("div", "scd"+(i && !big ? " alt" : ""));
+    const l = E("div", "scl"); l.appendChild(E("span", "scfw", g.E.fw)); if(g.E.de) l.appendChild(E("span", "scde", " = "+g.E.de));
+    if(g.E.own) l.appendChild(E("span", "scown", "deine Vokabel"));
+    d.appendChild(l);
+    const lab = scLabels(g.ks, g.E); if(lab) d.appendChild(E("div", "scf", lab));
+    r.appendChild(d);
+  });
+  if(R.enc) r.appendChild(E("div", "scf", "＋ "+SC_ENC[R.enc]));
+  if(R.alt) r.appendChild(E("div", "scf", "＋ Kurzform oder andere Schreibweise"));
+  if(big && R.by.length>1) r.appendChild(E("div", "scf", "Mehrere Möglichkeiten – welche passt, zeigt der Satz."));
+  return r;
+}
+// Ansicht 1: Bedeutung aller Wörter
+function scMeanings(out, text){
+  out.innerHTML = "";
+  const t0 = performance.now(), look = scLooker();
+  const words = scWords(text), uniq = [...new Set(words.map(scK))];
+  let nOwn = 0, nDict = 0, nUnk = 0;
+  uniq.forEach(k=>{ const R = look(k); if(!R.by.length) nUnk++; else if(R.by[0].E.own) nOwn++; else nDict++; });
+  out.appendChild(E("div", "uvinfo scsum", "📖 "+words.length+" Wörter, davon "+uniq.length+" verschiedene: "+nOwn+" aus deinen Vokabeln, "+nDict+" aus dem Wörterbuch"+(nUnk ? ", "+nUnk+" nicht gefunden" : "")+"."));
+  scOffline(out);
+  // Text mit antippbaren Wörtern
+  const tp = E("div", "panel sctext"), tb = E("div", "sctx"), info = E("div", "uhelp ufix"); info.hidden = true;
+  tp.appendChild(E("p", "usm", "Tippe auf ein Wort. Grün unterstrichen = deine Vokabel, rot = nicht gefunden."));
+  String(text).split(/(\p{L}+)/u).forEach((s, i)=>{
+    if(!s) return;
+    if(i%2===0){ tb.appendChild(document.createTextNode(s)); return; }
+    const R = look(s), b = E("button", "scw"+(!R.by.length ? " u" : R.by[0].E.own ? " o" : ""), s); b.type = "button";
+    scTap(b, info, s, R); tb.appendChild(b);
+  });
+  tp.appendChild(tb); out.appendChild(tp); out.appendChild(info);
+  // Liste
+  const lp = E("div", "panel sclist"), lh = E("div", "ph"); lh.appendChild(E("b", "", "Alle Wörter"));
+  const once = E("label", "scone"), oc = E("input"); oc.type = "checkbox"; oc.checked = SCAN.once !== false;
+  once.appendChild(oc); once.appendChild(document.createTextNode(" jedes nur einmal")); lh.appendChild(once); lp.appendChild(lh);
+  const list = E("div"); lp.appendChild(list);
+  const drawList = ()=>{
+    list.innerHTML = ""; const seen = new Set();
+    words.forEach(w=>{ const k = scK(w); if(oc.checked){ if(seen.has(k)) return; seen.add(k); } list.appendChild(scRow(w, look(w), false)); });
+  };
+  oc.onchange = ()=>{ SCAN.once = oc.checked; drawList(); };
+  drawList(); out.appendChild(lp);
+  // neue Wörter (nicht in den eigenen Vokabeln, keine Pronomen und Namen) als Lektion speichern
+  const fresh = [], fs = new Set();
+  uniq.forEach(k=>{
+    const R = look(k); if(!R.by.length || R.by.some(g=>g.E.own)) return;
+    const e = R.by[0].E;
+    if(e.de && e.pos!=="pron" && e.type!=="Pronomen" && !/^\p{Lu}/u.test(e.fw) && !fs.has(e.fw)){ fs.add(e.fw); fresh.push(e); }
+  });
+  if(fresh.length) scSave(out, fresh);
+  if(window.SC_DBG) window.SC_DBG.push(performance.now()-t0);
+}
+function scSave(out, fresh){
+  const sp = E("div", "panel scsave");
+  sp.appendChild(E("p", "", "💾 "+fresh.length+(fresh.length===1 ? " Wort kommt" : " Wörter kommen")+" noch nicht in deinen Vokabeln vor. Du kannst sie als neue Lektion speichern und dann lernen."));
+  const det = E("details", "scpick"), sum = E("summary"), box = E("div", "scpl");
+  const cbs = fresh.map(e=>{
+    const l = E("label", "scpi"), c = E("input"); c.type = "checkbox"; c.checked = true;
+    l.appendChild(c); const t = E("span"); t.appendChild(E("b", "", e.fw)); t.appendChild(document.createTextNode(" = "+e.de)); l.appendChild(t); box.appendChild(l);
+    return c;
+  });
+  const all = E("button", "ulink", "alle auswählen"), none = E("button", "ulink", "keine"), ctl = E("div", "scpc");
+  all.type = none.type = "button"; ctl.appendChild(all); ctl.appendChild(none);
+  det.appendChild(sum); det.appendChild(ctl); det.appendChild(box); sp.appendChild(det);
+  const nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = "Text-Scanner "+new Date().toLocaleDateString("de-DE", {day:"numeric", month:"numeric"}); nm.setAttribute("aria-label", "Name der Lektion");
+  const sb = E("button", "primary wide");
+  const upd = ()=>{
+    const n = cbs.filter(c=>c.checked).length;
+    sum.textContent = "Wörter auswählen ("+n+" von "+fresh.length+")";
+    sb.textContent = n ? (n===1 ? "1 Wort" : n+" Wörter")+" als Lektion speichern" : "Erst Wörter auswählen";
+    sb.disabled = !n;
+  };
+  cbs.forEach(c=>c.onchange = upd);
+  all.onclick = ()=>{ cbs.forEach(c=>c.checked = true); upd(); };
+  none.onclick = ()=>{ cbs.forEach(c=>c.checked = false); upd(); };
+  sb.onclick = ()=>{
+    const name = nm.value.trim().slice(0, 30); if(!name){ nm.focus(); return; }
+    const pick = fresh.filter((e, i)=>cbs[i].checked); if(!pick.length) return;
+    const text = pick.map(e=>e.fw+" = "+e.de).join("\n");
+    const ex = lessons.find(l=>l.name===name && l.lang==="la");
+    if(ex) ex.text = (ex.text.trim()+"\n"+text).trim(); else lessons.push({name, text, lang:"la"});
+    saveLessons(); SC = null;
+    toast("✅", pick.length+(pick.length===1 ? " Vokabel" : " Vokabeln")+" gespeichert", "in der Lektion „"+name+"“");
+    sfx("badge"); sp.innerHTML = ""; sp.appendChild(E("p", "", "✓ In „"+name+"“ gespeichert. Du findest die Lektion oben in der Lektionsauswahl."));
+  };
+  upd(); sp.appendChild(nm); sp.appendChild(sb); out.appendChild(sp);
+}
+// Ansicht 2: ganzer Text – Übersetzung von Google, ChatGPT oder Claude + Wort-für-Wort-Hilfe
+function scTrans(out, text){
+  out.innerHTML = "";
+  const t = String(text).trim(), enc = encodeURIComponent(t);
+  const p = E("div", "panel sctr"); p.appendChild(E("div", "ph")).appendChild(E("b", "", "🌍 Ganzen Text übersetzen lassen"));
+  p.appendChild(E("p", "usm", "Eine richtige Übersetzung des ganzen Textes kann die App nicht selbst machen. Tipp auf einen Dienst – dein Text wird dort gleich eingefügt."));
+  const prompt = "Übersetze diesen lateinischen Text ins Deutsche. Gib zuerst eine möglichst wörtliche und dann eine gut lesbare Übersetzung. Erkläre kurz schwierige Stellen (z. B. AcI, Ablativus absolutus, Partizipien). Ich lerne Latein in der Schule.\n\n"+t, pe = encodeURIComponent(prompt.slice(0, 6000));
+  const row = E("div", "ukil sclinks");
+  const link = (txt, href)=>{ const a = E("a", "ubtn", txt); a.href = href; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); };
+  link("Google Übersetzer ↗", "https://translate.google.com/?sl=la&tl=de&text="+enc+"&op=translate");
+  link("ChatGPT ↗", "https://chatgpt.com/?q="+pe);
+  link("Claude ↗", "https://claude.ai/new?q="+pe);
+  const cp = E("button", "ubtn", "📋 Auftrag kopieren"); cp.type = "button";
+  cp.onclick = async ()=>{ try{ await navigator.clipboard.writeText(prompt); toast("📋", "Kopiert", "Du kannst den Auftrag jetzt in eine KI einfügen."); }catch(e){ toast("⚠️", "Kopieren ging nicht", "Markiere den Text im Feld oben und kopiere ihn selbst."); } };
+  row.appendChild(cp); p.appendChild(row);
+  if(t.length>4000) p.appendChild(E("p", "usm", "⚠️ Der Text ist sehr lang. Falls er nicht ganz ankommt: „Auftrag kopieren“ und selbst einfügen."));
+  p.appendChild(E("p", "usm", "Die KI-Übersetzung kann Fehler haben – vergleiche sie mit der Wort-für-Wort-Hilfe."));
+  out.appendChild(p);
+  scOffline(out);
+  // Wort für Wort: unter jedem lateinischen Wort die erste Bedeutung
+  const w = E("div", "panel scil"); w.appendChild(E("div", "ph")).appendChild(E("b", "", "📖 Wort-für-Wort-Hilfe"));
+  w.appendChild(E("p", "usm", "Unter jedem Wort steht seine häufigste Bedeutung – das ist noch keine Übersetzung, hilft dir aber beim Selbst-Übersetzen. Tippe auf ein Wort für mehr."));
+  const box = E("div", "scilb"), info = E("div", "uhelp ufix"); info.hidden = true;
+  const look = scLooker();
+  // Satzzeichen: direkt angehängte zum Wort davor bzw. danach, frei stehende (z. B. „–“) als eigenes Zeichen
+  let pre = "", last = null;
+  const toks = String(t).split(/(\p{L}+)/u);
+  toks.forEach((s, i)=>{
+    if(i%2===0){
+      const parts = s.split(/(\s+)/), n = parts.length;
+      parts.forEach((q, j)=>{
+        if(!q || /^\s+$/.test(q)) return;
+        if(j===0 && last) last.appendChild(document.createTextNode(q));
+        else if(j===n-1 && i+1<toks.length) pre += q;
+        else box.appendChild(E("span", "scp", q));
+      });
+      if(/\n\s*\n/.test(s)) box.appendChild(E("div", "scbr"));
+      return;
+    }
+    const R = look(s), g = R.by[0];
+    const b = E("button", "scil1"+(!g ? " u" : g.E.own ? " o" : "")); b.type = "button";
+    const la = E("span", "la", pre+s); pre = "";
+    b.appendChild(la);
+    b.appendChild(E("span", "de", g ? scGloss(g.E.de)+(R.enc==="que" ? " und" : R.enc==="ve" ? " oder" : R.enc==="cum" ? " (mit)" : "") : "?"));
+    scTap(b, info, s, R); box.appendChild(b); last = la;
+  });
+  w.appendChild(box); out.appendChild(w); out.appendChild(info);
 }
 
 let installEv = null;

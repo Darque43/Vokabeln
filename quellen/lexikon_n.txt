@@ -1,0 +1,573 @@
+# Nomen – a-Deklination
+amica, -ae f.|Freundin
+amicitia, -ae f.|Freundschaft
+ancilla, -ae f.|Magd, Sklavin
+anima, -ae f.|Seele, Atem, Leben
+aqua, -ae f.|Wasser
+ara, -ae f.|Altar
+audacia, -ae f.|Kühnheit, Frechheit
+avaritia, -ae f.|Habgier
+causa, -ae f.|Grund, Ursache; Prozess
+cena, -ae f.|Essen, Mahlzeit
+clementia, -ae f.|Milde, Nachsicht
+constantia, -ae f.|Standhaftigkeit
+copia, -ae f.|Menge, Vorrat; Pl. Truppen
+culpa, -ae f.|Schuld
+cura, -ae f.|Sorge, Pflege
+custodia, -ae f.|Wache, Bewachung, Haft
+dea, -ae f.|Göttin
+diligentia, -ae f.|Sorgfalt
+discipula, -ae f.|Schülerin
+domina, -ae f.|Herrin
+epistula, -ae f.|Brief
+fabula, -ae f.|Geschichte, Erzählung; Theaterstück
+fama, -ae f.|Ruf, Gerücht
+familia, -ae f.|Familie, Hausgemeinschaft
+femina, -ae f.|Frau
+fenestra, -ae f.|Fenster
+filia, -ae f.|Tochter
+forma, -ae f.|Gestalt, Form, Schönheit
+fortuna, -ae f.|Schicksal, Glück
+fuga, -ae f.|Flucht
+gloria, -ae f.|Ruhm, Ehre
+gratia, -ae f.|Dank, Gunst, Ansehen
+hasta, -ae f.|Lanze, Speer
+hora, -ae f.|Stunde
+ianua, -ae f.|Tür
+inopia, -ae f.|Mangel, Not
+iniuria, -ae f.|Unrecht, Beleidigung
+insula, -ae f.|Insel; Wohnblock
+invidia, -ae f.|Neid, Missgunst
+ira, -ae f.|Zorn
+iustitia, -ae f.|Gerechtigkeit
+laetitia, -ae f.|Freude
+lingua, -ae f.|Sprache, Zunge
+littera, -ae f.|Buchstabe; Pl. Brief, Wissenschaft
+luna, -ae f.|Mond
+memoria, -ae f.|Erinnerung, Gedächtnis
+mensa, -ae f.|Tisch
+mora, -ae f.|Aufenthalt, Verzögerung
+natura, -ae f.|Natur, Wesen
+patria, -ae f.|Heimat, Vaterland
+pecunia, -ae f.|Geld
+pila, -ae f.|Ball
+poena, -ae f.|Strafe
+porta, -ae f.|Tor
+potentia, -ae f.|Macht
+praeda, -ae f.|Beute
+provincia, -ae f.|Provinz
+prudentia, -ae f.|Klugheit
+puella, -ae f.|Mädchen
+pugna, -ae f.|Kampf
+regina, -ae f.|Königin
+ripa, -ae f.|Ufer
+rosa, -ae f.|Rose
+sagitta, -ae f.|Pfeil
+sapientia, -ae f.|Weisheit
+schola, -ae f.|Schule
+scientia, -ae f.|Wissen, Kenntnis
+sententia, -ae f.|Meinung, Satz, Sinnspruch
+serva, -ae f.|Sklavin
+silva, -ae f.|Wald
+statua, -ae f.|Standbild, Statue
+stella, -ae f.|Stern
+superbia, -ae f.|Hochmut, Stolz
+taberna, -ae f.|Laden, Gasthaus
+terra, -ae f.|Erde, Land
+toga, -ae f.|Toga
+tristitia, -ae f.|Traurigkeit
+tunica, -ae f.|Tunika
+turba, -ae f.|Menschenmenge; Lärm
+umbra, -ae f.|Schatten
+unda, -ae f.|Welle
+via, -ae f.|Weg, Straße
+victoria, -ae f.|Sieg
+villa, -ae f.|Landhaus
+vita, -ae f.|Leben
+agricola, -ae m.|Bauer
+incola, -ae m.|Einwohner
+nauta, -ae m.|Seemann
+poeta, -ae m.|Dichter
+scriba, -ae m.|Schreiber
+Roma, -ae f.|Rom
+Italia, -ae f.|Italien
+Graecia, -ae f.|Griechenland
+Gallia, -ae f.|Gallien
+Hispania, -ae f.|Spanien
+Britannia, -ae f.|Britannien
+Germania, -ae f.|Germanien
+Sicilia, -ae f.|Sizilien
+Africa, -ae f.|Afrika
+Asia, -ae f.|Asien (Kleinasien)
+Troia, -ae f.|Troja
+Minerva, -ae f.|Minerva (Göttin der Weisheit)
+Diana, -ae f.|Diana (Göttin der Jagd)
+insidiae|Hinterhalt, Falle|+insidias insidiarum insidiis
+divitiae|Reichtum|+divitias divitiarum divitiis
+tenebrae|Finsternis, Dunkelheit|+tenebras tenebrarum tenebris
+nuptiae|Hochzeit|+nuptias nuptiarum nuptiis
+Athenae|Athen|+Athenas Athenarum Athenis
+# o-Deklination
+amicus, -i m.|Freund
+animus, -i m.|Geist, Mut, Gesinnung, Herz
+annus, -i m.|Jahr
+asinus, -i m.|Esel
+autumnus, -i m.|Herbst
+avus, -i m.|Großvater
+campus, -i m.|Feld, Ebene
+captivus, -i m.|Gefangener
+cibus, -i m.|Speise, Nahrung
+deus, -i m.|Gott
+discipulus, -i m.|Schüler
+dolus, -i m.|List
+dominus, -i m.|Herr
+equus, -i m.|Pferd
+filius, -i m.|Sohn
+fluvius, -i m.|Fluss
+gladius, -i m.|Schwert
+hortus, -i m.|Garten
+lectus, -i m.|Bett
+legatus, -i m.|Gesandter; Legat
+libertus, -i m.|Freigelassener
+locus, -i m.|Ort, Platz, Stelle
+ludus, -i m.|Spiel; Schule
+lupus, -i m.|Wolf
+medicus, -i m.|Arzt
+modus, -i m.|Art, Weise; Maß
+morbus, -i m.|Krankheit
+mundus, -i m.|Welt
+murus, -i m.|Mauer
+numerus, -i m.|Zahl, Anzahl
+nummus, -i m.|Münze
+nuntius, -i m.|Bote; Nachricht
+oculus, -i m.|Auge
+populus, -i m.|Volk
+servus, -i m.|Sklave
+socius, -i m.|Gefährte, Verbündeter
+somnus, -i m.|Schlaf
+taurus, -i m.|Stier
+ventus, -i m.|Wind
+vicinus, -i m.|Nachbar
+vicus, -i m.|Dorf, Gasse
+Gallus, -i m.|Gallier
+Germanus, -i m.|Germane
+Romulus, -i m.|Romulus
+Remus, -i m.|Remus
+Marcus, -i m.|Markus
+Neptunus, -i m.|Neptun (Gott des Meeres)
+Mercurius, -i m.|Merkur (Götterbote)
+ager, agri m.|Acker, Feld; Gebiet
+faber, fabri m.|Handwerker
+liber, libri m.|Buch
+magister, magistri m.|Lehrer
+puer, pueri m.|Junge, Kind
+vir, viri m.|Mann
+liberi|Kinder|+liberos liberorum liberis
+aedificium, -i n.|Gebäude
+argentum, -i n.|Silber
+astrum, -i n.|Stern, Gestirn
+atrium, -i n.|Atrium, Halle
+aurum, -i n.|Gold
+auxilium, -i n.|Hilfe; Pl. Hilfstruppen
+bellum, -i n.|Krieg
+beneficium, -i n.|Wohltat
+bonum, -i n.|das Gute; Pl. Güter, Besitz
+bracchium, -i n.|Arm
+caelum, -i n.|Himmel
+consilium, -i n.|Rat, Plan, Beschluss
+convivium, -i n.|Gastmahl
+cubiculum, -i n.|Schlafzimmer
+donum, -i n.|Geschenk
+exemplum, -i n.|Beispiel, Vorbild
+factum, -i n.|Tat
+fatum, -i n.|Schicksal
+ferrum, -i n.|Eisen; Schwert
+forum, -i n.|Marktplatz, Forum
+frumentum, -i n.|Getreide
+gaudium, -i n.|Freude
+imperium, -i n.|Befehl, Herrschaft, Reich
+ingenium, -i n.|Begabung, Talent, Charakter
+initium, -i n.|Anfang
+iudicium, -i n.|Urteil, Gericht
+lignum, -i n.|Holz
+malum, -i n.|Übel, Unglück
+monstrum, -i n.|Ungeheuer
+negotium, -i n.|Geschäft, Aufgabe
+odium, -i n.|Hass
+officium, -i n.|Pflicht, Dienst
+oppidum, -i n.|Stadt
+oraculum, -i n.|Orakel
+otium, -i n.|Muße, Freizeit, Ruhe
+periculum, -i n.|Gefahr
+praemium, -i n.|Belohnung
+pretium, -i n.|Preis, Wert
+proelium, -i n.|Kampf, Schlacht
+regnum, -i n.|Königreich, Königsherrschaft
+remedium, -i n.|Heilmittel
+saxum, -i n.|Fels, Stein
+signum, -i n.|Zeichen; Feldzeichen
+silentium, -i n.|Schweigen, Stille
+spectaculum, -i n.|Schauspiel
+studium, -i n.|Eifer, Interesse; Pl. Studien
+supplicium, -i n.|Todesstrafe, Hinrichtung
+telum, -i n.|Geschoss, Waffe
+templum, -i n.|Tempel
+tergum, -i n.|Rücken
+theatrum, -i n.|Theater
+velum, -i n.|Segel, Tuch
+verbum, -i n.|Wort
+vestigium, -i n.|Spur, Fußspur
+vinculum, -i n.|Fessel; Pl. Gefängnis
+vinum, -i n.|Wein
+vitium, -i n.|Fehler, Laster
+castra|Lager|+castrorum castris
+arma|Waffen|+armorum armis
+# 3. Deklination
+adulescens, adulescentis m.|junger Mann
+aedes, aedis f.|Tempel; Pl. Haus
+aes, aeris n.|Erz, Geld
+aestas, aestatis f.|Sommer
+aetas, aetatis f.|Lebensalter, Zeitalter
+agmen, agminis n.|Heereszug
+amor, amoris m.|Liebe
+animal, animalis n.|Lebewesen, Tier
+arbor, arboris f.|Baum
+ars, artis f.|Kunst, Fertigkeit; Eigenschaft
+auctoritas, auctoritatis f.|Ansehen, Einfluss
+avis, avis f.|Vogel
+bos, bovis m.|Rind
+caedes, caedis f.|Mord, Blutbad
+calamitas, calamitatis f.|Unglück, Schaden
+canis, canis m.|Hund
+caput, capitis n.|Kopf; Hauptstadt
+carmen, carminis n.|Lied, Gedicht
+certamen, certaminis n.|Wettkampf, Streit
+civis, civis m.|Bürger
+civitas, civitatis f.|Gemeinde, Staat; Bürgerrecht
+clades, cladis f.|Niederlage
+clamor, clamoris m.|Geschrei, Lärm
+classis, classis f.|Flotte; Klasse
+cliens, clientis m.|Klient, Schützling
+collis, collis m.|Hügel
+comes, comitis m.|Begleiter
+condicio, condicionis f.|Bedingung, Lage
+coniunx, coniugis f.|Ehefrau; Ehemann
+consuetudo, consuetudinis f.|Gewohnheit
+consul, consulis m.|Konsul
+corpus, corporis n.|Körper
+crimen, criminis n.|Vorwurf, Verbrechen
+crudelitas, crudelitatis f.|Grausamkeit
+cupiditas, cupiditatis f.|Begierde, Leidenschaft
+custos, custodis m.|Wächter
+dens, dentis m.|Zahn
+difficultas, difficultatis f.|Schwierigkeit
+dignitas, dignitatis f.|Würde, Ansehen
+discrimen, discriminis n.|Unterschied; Gefahr
+dolor, doloris m.|Schmerz
+dux, ducis m.|Anführer, Führer
+eques, equitis m.|Reiter; Ritter
+error, erroris m.|Irrtum, Irrfahrt
+facinus, facinoris n.|Tat, Untat
+facultas, facultatis f.|Möglichkeit, Fähigkeit
+fames, famis f.|Hunger
+felicitas, felicitatis f.|Glück
+finis, finis m.|Grenze, Ende; Pl. Gebiet
+flos, floris m.|Blume, Blüte
+flumen, fluminis n.|Fluss
+foedus, foederis n.|Bündnis, Vertrag
+fons, fontis m.|Quelle
+frater, fratris m.|Bruder
+fraus, fraudis f.|Betrug
+frons, frontis f.|Stirn, Vorderseite, Front
+fulmen, fulminis n.|Blitz
+fur, furis m.|Dieb
+gens, gentis f.|Volk, Stamm, Familie
+genus, generis n.|Art, Geschlecht, Abstammung
+grex, gregis m.|Herde, Schar
+heres, heredis m.|Erbe
+hiems, hiemis f.|Winter
+homo, hominis m.|Mensch
+honor, honoris m.|Ehre; Ehrenamt
+hospes, hospitis m.|Gast, Gastfreund
+hostis, hostis m.|Feind (Staatsfeind)
+ignis, ignis m.|Feuer
+imago, imaginis f.|Bild, Abbild
+imperator, imperatoris m.|Feldherr; Kaiser
+infans, infantis m.|kleines Kind
+iter, itineris n.|Weg, Reise, Marsch
+ius, iuris n.|Recht
+iuvenis, iuvenis m.|junger Mann
+iuventus, iuventutis f.|Jugend
+labor, laboris m.|Arbeit, Mühe
+lapis, lapidis m.|Stein
+latro, latronis m.|Räuber
+laus, laudis f.|Lob
+legio, legionis f.|Legion
+leo, leonis m.|Löwe
+lex, legis f.|Gesetz
+libertas, libertatis f.|Freiheit
+litus, litoris n.|Strand, Küste
+lumen, luminis n.|Licht
+lux, lucis f.|Licht
+magnitudo, magnitudinis f.|Größe
+mare, maris n.|Meer
+mater, matris f.|Mutter
+mens, mentis f.|Geist, Verstand, Sinn
+mensis, mensis m.|Monat
+mercator, mercatoris m.|Kaufmann, Händler
+merces, mercedis f.|Lohn
+miles, militis m.|Soldat
+mons, montis m.|Berg
+mors, mortis f.|Tod
+mos, moris m.|Sitte, Brauch; Pl. Charakter
+mulier, mulieris f.|Frau
+multitudo, multitudinis f.|Menge
+munus, muneris n.|Aufgabe, Amt; Geschenk
+natio, nationis f.|Volk, Volksstamm
+navis, navis f.|Schiff
+nepos, nepotis m.|Enkel
+nomen, nominis n.|Name
+nox, noctis f.|Nacht
+nubes, nubis f.|Wolke
+occasio, occasionis f.|Gelegenheit
+onus, oneris n.|Last
+opinio, opinionis f.|Meinung, Ruf
+opus, operis n.|Werk, Arbeit
+oratio, orationis f.|Rede
+orator, oratoris m.|Redner
+orbis, orbis m.|Kreis; orbis terrarum: Erdkreis
+ordo, ordinis m.|Ordnung, Reihe, Stand
+os, oris n.|Mund, Gesicht
+parens, parentis m.|Vater, Mutter; Pl. Eltern
+pars, partis f.|Teil, Seite; Partei
+pater, patris m.|Vater; Pl. Senatoren
+pax, pacis f.|Frieden
+pectus, pectoris n.|Brust, Herz
+pecus, pecoris n.|Vieh
+pedes, peditis m.|Fußsoldat
+pes, pedis m.|Fuß
+piscis, piscis m.|Fisch
+pons, pontis m.|Brücke
+potestas, potestatis f.|Macht, Amtsgewalt
+praedo, praedonis m.|Räuber, Pirat
+princeps, principis m.|der Erste, Anführer; Kaiser
+ratio, rationis f.|Vernunft, Überlegung; Art und Weise
+regio, regionis f.|Gegend, Gebiet
+religio, religionis f.|Glaube, religiöse Scheu
+rex, regis m.|König
+sacerdos, sacerdotis m.|Priester, Priesterin
+salus, salutis f.|Wohl, Rettung; Gruß
+sanguis, sanguinis m.|Blut
+scelus, sceleris n.|Verbrechen
+sedes, sedis f.|Sitz, Wohnsitz
+senator, senatoris m.|Senator
+senectus, senectutis f.|Alter
+senex, senis m.|alter Mann, Greis
+sermo, sermonis m.|Gespräch, Sprache
+servitus, servitutis f.|Sklaverei
+sidus, sideris n.|Stern, Gestirn
+sol, solis m.|Sonne
+soror, sororis f.|Schwester
+tempestas, tempestatis f.|Sturm, Unwetter; Zeit
+tempus, temporis n.|Zeit
+terror, terroris m.|Schrecken
+timor, timoris m.|Furcht, Angst
+turris, turris f.|Turm
+urbs, urbis f.|Stadt (oft: Rom)
+uxor, uxoris f.|Ehefrau
+ver, veris n.|Frühling
+veritas, veritatis f.|Wahrheit
+victor, victoris m.|Sieger
+virgo, virginis f.|junge Frau, Jungfrau
+virtus, virtutis f.|Tapferkeit, Tugend, Leistung
+voluntas, voluntatis f.|Wille, Absicht
+vox, vocis f.|Stimme, Laut; Wort
+vulnus, vulneris n.|Wunde
+ops, opis f.|Hilfe; Pl. Macht, Reichtum
+prex, precis f.|Bitte; Pl. Gebet
+Caesar, Caesaris m.|Cäsar
+Cicero, Ciceronis m.|Cicero
+Hannibal, Hannibalis m.|Hannibal
+Carthago, Carthaginis f.|Karthago
+Iuppiter, Iovis m.|Jupiter (oberster Gott)
+Iuno, Iunonis f.|Juno (Gattin Jupiters)
+Venus, Veneris f.|Venus (Göttin der Liebe)
+Mars, Martis m.|Mars (Gott des Krieges)
+Apollo, Apollinis m.|Apollo (Gott der Künste)
+Hercules, Herculis m.|Herkules
+Ulixes, Ulixis m.|Odysseus
+vis|Kraft, Gewalt; Pl. Kräfte|+vim vi vires virium viribus
+moenia|Stadtmauer|+moenium moenibus
+maiores|Vorfahren|+maiorum maioribus
+# u-Deklination
+adventus, -us m.|Ankunft
+casus, -us m.|Fall, Zufall
+conspectus, -us m.|Anblick
+cornu, -us n.|Horn; Flügel (des Heeres)
+cursus, -us m.|Lauf, Kurs
+domus, -us f.|Haus
+equitatus, -us m.|Reiterei
+exercitus, -us m.|Heer
+exitus, -us m.|Ausgang, Ende
+fluctus, -us m.|Flut, Welle
+fructus, -us m.|Frucht, Ertrag
+gemitus, -us m.|Seufzen, Stöhnen
+impetus, -us m.|Angriff, Ansturm
+magistratus, -us m.|Amt; Beamter
+manus, -us f.|Hand; Schar
+metus, -us m.|Furcht
+motus, -us m.|Bewegung; Aufstand
+portus, -us m.|Hafen
+reditus, -us m.|Rückkehr
+risus, -us m.|Lachen
+senatus, -us m.|Senat
+sensus, -us m.|Sinn, Gefühl
+spiritus, -us m.|Atem, Geist
+usus, -us m.|Gebrauch, Nutzen
+vultus, -us m.|Gesicht, Miene
+# e-Deklination
+acies, aciei f.|Schlachtreihe; Schärfe
+dies, diei m.|Tag
+facies, faciei f.|Gesicht, Gestalt
+fides, fidei f.|Treue, Vertrauen, Glaube
+res, rei f.|Sache, Ding, Angelegenheit
+spes, spei f.|Hoffnung
+# häufige Namen
+Iulia, -ae f.|Julia
+Cornelia, -ae f.|Cornelia
+Claudia, -ae f.|Claudia
+Flavia, -ae f.|Flavia
+Aemilia, -ae f.|Aemilia
+Lucretia, -ae f.|Lucretia
+Gaius, -i m.|Gaius
+Quintus, -i m.|Quintus
+Lucius, -i m.|Lucius
+Publius, -i m.|Publius
+Titus, -i m.|Titus
+Aulus, -i m.|Aulus
+Sextus, -i m.|Sextus
+Gnaeus, -i m.|Gnaeus
+Brutus, -i m.|Brutus
+Augustus, -i m.|Augustus
+Pompeius, -i m.|Pompeius
+Syrus, -i m.|Syrus
+Nero, Neronis m.|Nero
+Cato, Catonis m.|Cato
+Scipio, Scipionis m.|Scipio
+Aeneas|Äneas|+Aeneae Aeneam Aenea
+Tiberis, Tiberis m.|Tiber (Fluss in Rom)
+Capitolium, -i n.|Kapitol
+Ostia, -ae f.|Ostia (Hafen Roms)
+# Ergänzungen (häufig in Originaltexten)
+aura, -ae f.|Luft, Lufthauch
+aurora, -ae f.|Morgenröte
+culina, -ae f.|Küche
+doctrina, -ae f.|Lehre, Wissenschaft
+eloquentia, -ae f.|Redekunst, Beredsamkeit
+flamma, -ae f.|Flamme
+herba, -ae f.|Gras, Kraut
+historia, -ae f.|Geschichte, Geschichtsschreibung
+lacrima, -ae f.|Träne
+misericordia, -ae f.|Mitleid, Barmherzigkeit
+nympha, -ae f.|Nymphe
+patientia, -ae f.|Geduld, Ausdauer
+philosophia, -ae f.|Philosophie
+rana, -ae f.|Frosch
+vigilia, -ae f.|Nachtwache, Wache
+corvus, -i m.|Rabe
+digitus, -i m.|Finger
+maritus, -i m.|Ehemann
+patronus, -i m.|Schutzherr, Anwalt
+philosophus, -i m.|Philosoph
+reus, -i m.|Angeklagter
+rivus, -i m.|Bach
+agnus, -i m.|Lamm
+tribunus, -i m.|Tribun
+tyrannus, -i m.|Tyrann, Gewaltherrscher
+umerus, -i m.|Schulter
+vesper, vesperi m.|Abend
+pelagus, -i n.|Meer
+exilium, -i n.|Verbannung, Exil
+folium, -i n.|Blatt
+institutum, -i n.|Einrichtung, Sitte
+iurgium, -i n.|Streit
+membrum, -i n.|Glied, Teil
+praesidium, -i n.|Schutz, Besatzung, Posten
+principium, -i n.|Anfang
+prodigium, -i n.|Wunderzeichen
+sacrificium, -i n.|Opfer
+saeculum, -i n.|Jahrhundert, Zeitalter
+scutum, -i n.|Schild
+tectum, -i n.|Dach; Haus
+arx, arcis f.|Burg
+auris, auris f.|Ohr
+celeritas, celeritatis f.|Schnelligkeit
+color, coloris m.|Farbe
+coniuratio, coniurationis f.|Verschwörung
+cor, cordis n.|Herz
+dictator, dictatoris m.|Diktator
+faux, faucis f.|Kehle, Schlund; Pl. Engpass
+fortitudo, fortitudinis f.|Tapferkeit
+furor, furoris m.|Wut, Raserei
+humanitas, humanitatis f.|Menschlichkeit, Bildung
+iudex, iudicis m.|Richter
+imber, imbris m.|Regen
+liquor, liquoris m.|Flüssigkeit, Wasser
+mus, muris m.|Maus
+necessitas, necessitatis f.|Notwendigkeit, Not
+nemus, nemoris n.|Hain, Wald
+nix, nivis f.|Schnee
+origo, originis f.|Ursprung, Herkunft
+panis, panis m.|Brot
+pastor, pastoris m.|Hirte
+paupertas, paupertatis f.|Armut
+pietas, pietatis f.|Pflichtgefühl, Frömmigkeit
+plebs, plebis f.|das (einfache) Volk
+praetor, praetoris m.|Prätor
+serpens, serpentis m.|Schlange
+sitis, sitis f.|Durst
+solitudo, solitudinis f.|Einsamkeit
+testis, testis m.|Zeuge
+utilitas, utilitatis f.|Nutzen
+voluptas, voluptatis f.|Vergnügen, Lust
+vulpes, vulpis f.|Fuchs
+concursus, -us m.|Zusammenlauf, Auflauf
+cultus, -us m.|Pflege, Lebensweise, Verehrung
+haustus, -us m.|Schluck, Trunk
+occasus, -us m.|Untergang; Westen
+ortus, -us m.|Aufgang; Osten
+versus, -us m.|Vers, Zeile
+genu, -us n.|Knie
+meridies, meridiei m.|Mittag; Süden
+species, speciei f.|Aussehen, Anblick
+# Namen aus bekannten Schultexten
+Catilina, -ae f.|Catilina (Verschwörer gegen Rom)
+Creta, -ae f.|Kreta|+Crete Creten Cretae
+Daedalus, -i m.|Dädalus (Erfinder, Vater des Ikarus)
+Icarus, -i m.|Ikarus
+Rhenus, -i m.|Rhein
+Rhodanus, -i m.|Rhone
+Palatium, -i n.|Palatin (Hügel in Rom)
+Minos|Minos (König von Kreta)|+Minois Minoi Minoem Minoe
+Laocoon|Laokoon (trojanischer Priester)|+Laocoontis Laocoonti Laocoontem Laocoonte
+Helvetii|die Helvetier (Volk in der Schweiz)|+Helvetiorum Helvetiis Helvetios
+Belgae|die Belger (Volk im Norden Galliens)|+Belgarum Belgis Belgas
+Aquitani|die Aquitanier (Volk im Südwesten Galliens)|+Aquitanorum Aquitanis Aquitanos
+Celtae|die Kelten|+Celtarum Celtis Celtas
+Sequana, -ae m.|Seine (Fluss)
+Garumna, -ae m.|Garonne (Fluss)
+Matrona, -ae m.|Marne (Fluss)
+Orpheus|Orpheus (Sänger)|+Orphei Orpheo Orpheum Orphea Orpheu
+Eurydice|Eurydike (Frau des Orpheus)|+Eurydices Eurydicen
+Achilles, Achillis m.|Achill (griechischer Held)
+Hector, Hectoris m.|Hektor (trojanischer Held)
+Priamus, -i m.|Priamos (König von Troja)
+Paris, Paridis m.|Paris (trojanischer Prinz)
+Helena, -ae f.|Helena
+Ariadna, -ae f.|Ariadne
+Theseus|Theseus (athenischer Held)|+Thesei Theseo Theseum Thesea Theseu
+impedimenta|Gepäck, Tross|+impedimentorum impedimentis
+munitio, munitionis f.|Befestigung, Schanzwerk
+cohors, cohortis f.|Kohorte (Truppeneinheit)
+societas, societatis f.|Gemeinschaft, Bündnis
+vallum, -i n.|Wall, Schanze

@@ -1,0 +1,258 @@
+# Präpositionen
+ā/ab (+Abl.)|von, von … her
+ad (+Akk.)|zu, an, bei, nach
+adversus (+Akk.)|gegen
+ante (+Akk.)|vor; Adv. vorher
+apud (+Akk.)|bei
+circum (+Akk.)|um … herum
+contra (+Akk.)|gegen
+cum (+Abl.)|mit
+dē (+Abl.)|von, von … herab; über
+ē/ex (+Abl.)|aus, von
+extra (+Akk.)|außerhalb
+in (+Akk.)|in, nach, gegen (wohin?)
+in (+Abl.)|in, an, auf (wo?)
+inter (+Akk.)|zwischen, unter; während
+intra (+Akk.)|innerhalb
+iuxta (+Akk.)|neben
+ob (+Akk.)|wegen
+per (+Akk.)|durch, hindurch
+post (+Akk.)|nach, hinter; Adv. später
+prae (+Abl.)|vor
+praeter (+Akk.)|außer; an … vorbei
+prō (+Abl.)|für; anstelle von; vor
+prope (+Akk.)|nahe bei; Adv. fast
+propter (+Akk.)|wegen
+sine (+Abl.)|ohne
+sub (+Akk./+Abl.)|unter
+super (+Akk.)|über
+trāns (+Akk.)|über, jenseits
+ultrā (+Akk.)|jenseits, über … hinaus
+circā (+Akk.)|um … herum; ungefähr
+cōram (+Abl.)|in Gegenwart von, vor
+ergā (+Akk.)|gegenüber
+īnfrā (+Akk.)|unterhalb
+secundum (+Akk.)|entlang; gemäß
+suprā (+Akk.)|oberhalb, über
+# Konjunktionen
+et|und; auch
+atque/ac|und
+sed|aber, sondern
+autem|aber, jedoch (nachgestellt)
+tamen|dennoch, trotzdem
+nam|denn, nämlich
+enim|denn, nämlich (nachgestellt)
+igitur|also, folglich
+itaque|deshalb, daher
+ergō|also, folglich
+aut|oder
+vel|oder; sogar
+neque/nec|und nicht, auch nicht; neque … neque: weder … noch
+sīve/seu|oder wenn; sīve … sīve: sei es … oder
+at|aber, dagegen
+namque|denn, nämlich
+etenim|denn, nämlich
+sīn|wenn aber
+# Subjunktionen
+quod|weil; dass; (Relativpronomen) was, welches
+quia|weil
+cum (Subjunktion)|als, wenn; weil; obwohl; während
+ut (+Konj.)|dass, damit, sodass
+ut (+Ind.)|wie; sobald
+nē|dass nicht, damit nicht; (nach „fürchten“) dass
+sī|wenn, falls
+nisi|wenn nicht; außer
+etsī|auch wenn, obwohl
+quamquam|obwohl
+quamvīs|wie sehr auch, obwohl
+dum|während, solange; bis
+dōnec|solange, bis
+postquam|nachdem
+priusquam|bevor, ehe
+antequam|bevor, ehe
+ubi|wo; sobald
+quandō|wann; da ja
+quoniam|da ja, weil
+quasi|als ob, gleichsam
+tamquam|wie, als ob
+sīcut|so wie
+velut|wie zum Beispiel
+num|etwa? (Antwort: nein); ob
+nōnne|nicht? (Antwort: ja)
+an|oder (in Fragen)
+utrum|ob; utrum … an: ob … oder
+quīn|dass; warum nicht
+quōminus|dass (nach Verben des Hinderns)
+simulac|sobald
+dummodo|wenn nur
+velutī|wie, gleichsam
+quotiēns|sooft; wie oft
+# Adverbien
+nōn|nicht
+haud|nicht
+nunc|jetzt, nun
+iam|schon, bereits; nun
+tum|da, dann, damals
+tunc|damals, dann
+deinde|dann, darauf
+dēnique|schließlich
+posteā|später, nachher
+anteā|vorher, früher
+prīmō|zuerst
+mox|bald
+statim|sofort
+subitō|plötzlich
+semper|immer
+saepe|oft
+numquam|niemals
+nōndum|noch nicht
+umquam|jemals
+iterum|wieder, zum zweiten Mal
+rūrsus|wieder
+diū|lange
+hodiē|heute
+herī|gestern
+crās|morgen
+ōlim|einst, einmal
+nūper|neulich
+intereā|inzwischen
+interim|inzwischen
+tandem|endlich
+vix|kaum
+paene|fast
+ferē|fast, ungefähr
+etiam|auch, sogar
+quoque|auch (nachgestellt)
+tam|so
+ita|so
+sīc|so
+adeō|so sehr
+ibi|dort
+hīc (Adv.)|hier
+illīc|dort
+inde|von dort; daher
+unde|woher
+hūc|hierher
+illūc|dorthin
+quō (Adv.)|wohin
+undique|von allen Seiten
+ubīque|überall
+procul|fern, weit weg
+domī|zu Hause
+domum (Adv.)|nach Hause
+male|schlecht
+magis|mehr
+maximē|am meisten, besonders
+minimē|am wenigsten; keineswegs
+parum|zu wenig
+satis|genug
+nimis|zu sehr
+nimium|zu sehr, zu viel
+valdē|sehr
+multum|viel, sehr
+paulum|ein wenig
+paulō|(um) ein wenig
+quam|wie; als (beim Vergleich)
+cūr|warum
+quārē|warum; deshalb
+quōmodo|wie, auf welche Weise
+utinam|hoffentlich, wenn doch
+certē|sicherlich, gewiss
+profectō|tatsächlich, sicherlich
+fortasse|vielleicht
+forte|zufällig
+frūstrā|vergeblich
+libenter|gern
+sponte|freiwillig, von selbst
+ūnā|zusammen
+simul|zugleich, zusammen
+omnīnō|überhaupt, völlig
+praesertim|besonders
+potius|eher, lieber
+quidem|zwar, wenigstens; nē … quidem: nicht einmal
+immō|ja sogar; im Gegenteil
+item|ebenso
+usque|bis; ununterbrochen
+tantum|nur; so viel
+sōlum|nur
+modo|nur; eben, gerade
+aliquandō|irgendwann, einmal
+bis|zweimal
+clam|heimlich
+cottīdiē|täglich|+cotidie
+dēmum|erst, endlich
+equidem|(ich) jedenfalls
+īdcircō|deshalb
+ideō|deshalb
+illāc|dort entlang
+interdum|manchmal
+mane|morgens, früh
+minus|weniger
+nusquam|nirgends
+palam|öffentlich, offen
+plērumque|meistens
+postrēmō|schließlich
+postrīdiē|am folgenden Tag
+praetereā|außerdem
+propterea|deshalb; propterea quod: weil
+prius|früher, eher
+prōtinus|sofort
+quamobrem|weshalb; deshalb
+quippe|freilich, nämlich
+quondam|einst
+repente|plötzlich
+sānē|allerdings, gewiss
+scīlicet|natürlich, freilich
+semel|einmal
+ter|dreimal
+totiēns|so oft
+ultrō|freiwillig; sogar
+vērō|aber; wirklich
+paulātim|allmählich
+aliter|anders
+eiusmodī|derartig, so beschaffen
+quamdiū|wie lange; solange
+quotannīs|jährlich
+tamdiū|so lange
+potissimum|hauptsächlich, vor allem
+deinceps|nacheinander, der Reihe nach
+proinde|daher, also
+quemadmodum|wie, auf welche Weise
+utrimque|auf beiden Seiten
+necesse|notwendig (necesse est: es ist nötig)
+# Ausrufe
+ecce|sieh da!, schau!
+ō|o!
+heu|ach!, weh!
+eheu|ach!, weh!
+vae|wehe!
+salvē|sei gegrüßt!, hallo!|+salvete
+valē|leb wohl!, tschüss!|+valete
+# Zahlwörter
+duo|zwei|+duae duorum duarum duobus duabus duos duas
+trēs|drei|+tria trium tribus
+quattuor|vier
+quīnque|fünf
+sex|sechs
+septem|sieben
+octō|acht
+novem|neun
+decem|zehn
+vīgintī|zwanzig
+centum|hundert
+mīlle|tausend; Pl. Tausende|+milia milium milibus
+quot|wie viele
+tot|so viele
+aliquot|einige
+# Pronomen
+nēmō|niemand|+neminis nemini neminem nemine
+nihil|nichts|+nil nihili nihilo
+aliquis|(irgend)jemand, irgendein|+aliquid alicuius alicui aliquem aliquo aliqua aliqui aliquae aliquorum aliquibus aliquos
+quīdam|ein gewisser, jemand|+quaedam quoddam quiddam cuiusdam cuidam quendam quandam quodam quadam quorundam quarundam quibusdam quosdam quasdam
+quisque|jeder|+quaeque quodque quidque cuiusque cuique quemque quamque quoque quaque
+quisquam|irgendjemand|+quicquam quidquam cuiusquam cuiquam quemquam quoquam
+uterque|jeder von beiden, beide|+utraque utrumque utriusque utrique utroque utrosque utrasque utrorumque
+sēsē|sich (betont)
+quīcumque|wer auch immer, jeder, der|+quaecumque quodcumque cuiuscumque cuicumque quemcumque quamcumque quocumque quacumque quorumcumque quarumcumque quibuscumque quoscumque quascumque
+quisquis|wer auch immer|+quidquid quicquid
+quīvīs|jeder beliebige|+quaevis quodvis quidvis cuiusvis cuivis quemvis quamvis quovis
