@@ -1,0 +1,197 @@
+# Adjektive – a/o-Deklination
+aequus, aequa, aequum|gleich, eben; gerecht
+aeger, aegra, aegrum|krank
+altus, alta, altum|hoch; tief
+antiquus, antiqua, antiquum|alt, altehrwürdig
+barbarus, barbara, barbarum|fremd, unzivilisiert; Subst. Barbar
+beatus, beata, beatum|glücklich, selig
+bonus, bona, bonum|gut
+callidus, callida, callidum|schlau, klug
+carus, cara, carum|lieb, teuer
+certus, certa, certum|sicher, gewiss, bestimmt
+ceterus, cetera, ceterum|der übrige; Pl. die übrigen
+clarus, clara, clarum|hell, klar; berühmt
+cunctus, cuncta, cunctum|gesamt; Pl. alle
+cupidus, cupida, cupidum|gierig, begierig
+dignus, digna, dignum|würdig, wert
+doctus, docta, doctum|gelehrt
+dubius, dubia, dubium|zweifelhaft
+durus, dura, durum|hart
+egregius, egregia, egregium|hervorragend
+falsus, falsa, falsum|falsch
+fessus, fessa, fessum|müde, erschöpft
+firmus, firma, firmum|fest, stark
+Graecus, Graeca, Graecum|griechisch; Subst. Grieche
+gratus, grata, gratum|dankbar; willkommen
+idoneus, idonea, idoneum|geeignet
+ignarus, ignara, ignarum|unwissend
+ignotus, ignota, ignotum|unbekannt
+improbus, improba, improbum|schlecht, unverschämt
+incertus, incerta, incertum|unsicher, ungewiss
+infestus, infesta, infestum|feindlich
+iniquus, iniqua, iniquum|ungerecht; ungünstig
+inimicus, inimica, inimicum|feindlich; Subst. (persönlicher) Feind
+integer, integra, integrum|unversehrt, unbescholten
+invitus, invita, invitum|unwillig, gegen den Willen
+iratus, irata, iratum|zornig
+iustus, iusta, iustum|gerecht
+laetus, laeta, laetum|froh, fröhlich
+Latinus, Latina, Latinum|lateinisch, latinisch
+latus, lata, latum|breit, weit
+liber, libera, liberum|frei
+longus, longa, longum|lang
+maestus, maesta, maestum|traurig
+magnus, magna, magnum|groß
+malus, mala, malum|schlecht, schlimm, böse
+medius, media, medium|der mittlere; mitten
+meus, mea, meum|mein
+mirus, mira, mirum|wunderbar, erstaunlich
+miser, misera, miserum|arm, elend, unglücklich
+molestus, molesta, molestum|lästig, beschwerlich
+mortuus, mortua, mortuum|tot
+multus, multa, multum|viel; Pl. viele
+necessarius, necessaria, necessarium|notwendig
+noster, nostra, nostrum|unser
+notus, nota, notum|bekannt
+novus, nova, novum|neu
+obscurus, obscura, obscurum|dunkel; unbekannt
+parvus, parva, parvum|klein
+paucus, pauca, paucum|wenig; Pl. wenige
+perpetuus, perpetua, perpetuum|ununterbrochen, ewig
+pius, pia, pium|fromm, pflichtbewusst
+plenus, plena, plenum|voll
+primus, prima, primum|der erste
+privatus, privata, privatum|privat; Subst. Privatmann
+propinquus, propinqua, propinquum|nahe; Subst. Verwandter
+proximus, proxima, proximum|der nächste
+publicus, publica, publicum|öffentlich, staatlich
+pulcher, pulchra, pulchrum|schön
+quantus, quanta, quantum|wie groß
+rarus, rara, rarum|selten
+rectus, recta, rectum|richtig, gerade
+reliquus, reliqua, reliquum|übrig
+Romanus, Romana, Romanum|römisch; Subst. Römer
+sacer, sacra, sacrum|heilig
+saevus, saeva, saevum|wild, grausam
+salvus, salva, salvum|wohlbehalten, gesund
+sanus, sana, sanum|gesund, vernünftig
+secundus, secunda, secundum|der zweite; günstig
+severus, severa, severum|streng, ernst
+summus, summa, summum|der höchste, oberste
+superbus, superba, superbum|hochmütig, stolz
+suus, sua, suum|sein, ihr (eigener)
+tacitus, tacita, tacitum|schweigend, still
+tantus, tanta, tantum|so groß
+tertius, tertia, tertium|der dritte
+timidus, timida, timidum|ängstlich, furchtsam
+Troianus, Troiana, Troianum|trojanisch; Subst. Trojaner
+tutus, tuta, tutum|sicher
+tuus, tua, tuum|dein
+ultimus, ultima, ultimum|der letzte, äußerste
+universus, universa, universum|gesamt
+vacuus, vacua, vacuum|leer, frei
+validus, valida, validum|stark, kräftig
+varius, varia, varium|verschieden, bunt
+verus, vera, verum|wahr, echt
+vester, vestra, vestrum|euer
+vivus, viva, vivum|lebendig
+alius, alia, aliud|ein anderer|+alius alii
+alter, altera, alterum|der andere (von zweien)|+alterius alteri
+nullus, nulla, nullum|kein|+nullius nulli
+solus, sola, solum|allein, einzig|+solius soli
+totus, tota, totum|ganz|+totius toti
+ullus, ulla, ullum|irgendein
+unus, una, unum|ein, einzig|+unius uni
+# 3. Deklination
+acer, acris, acre|scharf, heftig, energisch
+audax, audacis|kühn, frech
+brevis, breve|kurz
+celer, celeris, celere|schnell
+communis, commune|gemeinsam, allgemein
+crudelis, crudele|grausam
+difficilis, difficile|schwierig
+diligens, diligentis|sorgfältig, gewissenhaft
+dives, divitis|reich
+dulcis, dulce|süß, angenehm
+facilis, facile|leicht (zu tun)
+felix, felicis|glücklich, erfolgreich
+ferox, ferocis|wild, trotzig
+fidelis, fidele|treu
+fortis, forte|tapfer, stark
+gravis, grave|schwer; ernst, wichtig
+humilis, humile|niedrig; demütig
+immortalis, immortale|unsterblich
+incolumis, incolume|unversehrt, unverletzt
+ingens, ingentis|riesig, gewaltig
+innocens, innocentis|unschuldig
+levis, leve|leicht; leichtsinnig
+memor, memoris|sich erinnernd, eingedenk
+mortalis, mortale|sterblich; Subst. Mensch
+nobilis, nobile|adlig, vornehm, berühmt
+omnis, omne|jeder, ganz; Pl. alle
+par, paris|gleich
+pauper, pauperis|arm
+potens, potentis|mächtig
+praesens, praesentis|anwesend, gegenwärtig
+prudens, prudentis|klug
+qualis, quale|wie beschaffen, welch
+recens, recentis|frisch, neu
+sapiens, sapientis|weise
+similis, simile|ähnlich
+talis, tale|so beschaffen, solch
+tristis, triste|traurig
+turpis, turpe|schändlich, hässlich
+utilis, utile|nützlich
+vehemens, vehementis|heftig
+velox, velocis|schnell
+vetus, veteris|alt
+plures|mehr, mehrere|+plura plurium pluribus
+# Ergänzungen (häufig in Originaltexten)
+albus, alba, album|weiß
+angustus, angusta, angustum|eng
+apertus, aperta, apertum|offen
+attonitus, attonita, attonitum|erstaunt, fassungslos
+avarus, avara, avarum|habgierig
+caecus, caeca, caecum|blind
+caeruleus, caerulea, caeruleum|blau
+calidus, calida, calidum|warm, heiß
+dexter, dextra, dextrum|rechts; Subst. dextra: die rechte Hand
+divinus, divina, divinum|göttlich
+extremus, extrema, extremum|der äußerste, letzte
+ferreus, ferrea, ferreum|eisern
+ferus, fera, ferum|wild; Subst. fera: wildes Tier
+frigidus, frigida, frigidum|kalt
+honestus, honesta, honestum|ehrenhaft, angesehen
+humanus, humana, humanum|menschlich, gebildet
+lentus, lenta, lentum|langsam, zäh
+ligneus, lignea, ligneum|hölzern
+niger, nigra, nigrum|schwarz
+nocturnus, nocturna, nocturnum|nächtlich
+nonnullus, nonnulla, nonnullum|mancher; Pl. einige
+perterritus, perterrita, perterritum|völlig verängstigt
+posterus, postera, posterum|folgend; Pl. Nachkommen
+ruber, rubra, rubrum|rot
+rusticus, rustica, rusticum|ländlich, bäurisch
+sinister, sinistra, sinistrum|links; ungünstig
+stultus, stulta, stultum|dumm
+subitus, subita, subitum|plötzlich
+superus, supera, superum|oben; Pl. die Götter (oben)
+turbulentus, turbulenta, turbulentum|trüb, stürmisch, unruhig
+urbanus, urbana, urbanum|städtisch; gebildet, fein
+aureus, aurea, aureum|golden
+continens, continentis|zusammenhängend; Subst. Festland
+liberalis, liberale|freigebig, edel
+natalis, natale|Geburts-; Subst. Geburtstag
+tenuis, tenue|dünn, fein; gering
+viridis, viride|grün
+superior|höher, oberer; früher; überlegen|+superioris superiori superiorem superiore superiores superiorum superioribus superiora supremus suprema supremum
+inferior|tiefer, unterer; unterlegen|+inferioris inferiori inferiorem inferiore inferiores inferiorum inferioribus inferiora infimus imus
+prior|der frühere, erste (von zweien)|+prioris priori priorem priore priores priorum prioribus priora
+plerique|die meisten|+pleraeque pleraque plerorumque plerarumque plerisque plerosque plerasque
+ambo|beide|+ambae amborum ambarum ambobus ambabus ambos ambas
+neuter, neutra, neutrum|keiner von beiden|+neutrius neutri
+uter, utra, utrum|wer von beiden?|+utrius utri
+effrenatus, effrenata, effrenatum|zügellos
+laniger, lanigera, lanigerum|wolletragend; Subst. Lamm, Schaf
+perosus, perosa, perosum|voller Hass auf, überdrüssig
+munitus, munita, munitum|befestigt, geschützt
