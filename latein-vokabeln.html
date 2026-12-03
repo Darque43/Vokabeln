@@ -219,6 +219,13 @@ details[open] summary::before{transform:rotate(90deg)}
 .fb.no .fbh b{color:var(--bad)}
 .fbp{font:700 .9rem var(--disp);color:var(--acc);background:var(--soft);padding:2px 9px;border-radius:99px}
 .fbs{color:var(--mute);font-size:.85rem;margin-top:3px}
+.okbtn{display:block;width:100%;margin:10px 0 2px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:.88rem;text-align:center}
+.okbtn:active{transform:translateY(1px)}
+.okmsg .ulink,.okmsg .oku{background:none;border:0;padding:0 2px;color:var(--acc);font-weight:600;font-size:inherit;text-decoration:underline;cursor:pointer}
+.spres .okbtn{margin-top:12px}
+.okmem{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:.84rem;color:var(--mute);line-height:1.35}
+.okmem button{flex:none;padding:8px 12px;font-size:.82rem;background:var(--card2)}
+.okmem button:disabled{opacity:.5}
 #tnext{width:100%;margin-top:12px;padding:15px;border-radius:16px}
 .hero{text-align:center;padding:6px 0 4px}
 .bigring{--p:0;--c:var(--acc);width:136px;height:136px;border-radius:50%;margin:6px auto 14px;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
@@ -1295,7 +1302,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="pills"><span>🔥 Serie: ab 3 richtigen +2</span><span>💯 Fehlerfrei +20</span><span>Tippfehler erlaubt</span></div>
     <details>
       <summary>Punkte und Regeln</summary>
-      <p class="small">Multiple Choice gibt 5 Punkte, Schreiben 10. Hat eine Vokabel mehrere Bedeutungen, reicht eine. Jede weitere richtige Bedeutung gibt +5 Punkte (mit Komma trennen). Klammern und kleine Tippfehler sind egal.</p>
+      <p class="small">Multiple Choice gibt 5 Punkte, Schreiben 10. Hat eine Vokabel mehrere Bedeutungen, reicht eine. Jede weitere richtige Bedeutung gibt +5 Punkte (mit Komma trennen). Klammern und kleine Tippfehler sind egal. Wird eine richtige Antwort trotzdem als falsch gewertet, tippe auf „👍 Ich hatte recht“ – dann zählt sie, und die App merkt sich die Antwort für dieses Wort.</p>
       <p class="small">Ab der 3. richtigen Antwort in Folge gibt es für jede weitere richtige Antwort +2 Serienbonus. Ein Test ohne Fehler (ab 5 Fragen) bringt +20 Bonus.</p>
       <p class="small" id="rulesForm"></p>
       <p class="small">Alle Punkte aus Tests landen auch auf deinem Punktekonto ⭐.</p>
@@ -1520,6 +1527,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="seg" data-set="typo"><button data-v="s">Streng</button><button data-v="n">Normal</button><button data-v="l">Locker</button></div>
       <div class="lbl">Zeitlimit pro Frage</div>
       <div class="seg" data-set="tlimit"><button data-v="0">Aus</button><button data-v="30">30 s</button><button data-v="15">15 s</button><button data-v="8">8 s</button></div>
+      <div class="okmem"><span id="okMemN"></span><button id="okMemClr" type="button">Vergessen</button></div>
     </div>
     <div class="panel">
       <div class="ph"><b>✨ Anzeige</b></div>
@@ -1533,7 +1541,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 16 (jede richtige Bedeutung zählt, gleiche Wörter, Wort-Hilfe)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 17 („Ich hatte recht“-Knopf, gemerkte Antworten)</p>
     </div>
   </div>
 </section>
@@ -2336,6 +2344,10 @@ $("resAll").onclick = ()=>{
   location.reload();
 };
 applySettings();
+$("okMemClr").onclick = ()=>{
+  if(!confirm("Alle Antworten vergessen, die du selbst als richtig gezählt hast? Sie werden dann wieder normal geprüft.")) return;
+  OKALT = {}; save("vok_okalt", {}); okMemRender(); toast("👍", "Gemerkte Antworten vergessen", "");
+};
 function renderTop(){
   const L = lvl(XP.total);
   $("lvlNum").textContent = L.lv; $("lvlRing").style.setProperty("--p", Math.round(L.cur/L.need*100));
@@ -2978,6 +2990,7 @@ function synonyms(c){ const S = deStrict(c.de), h = headK(c); return allEntries(
 function gradeDeAll(c, v, formsShown){
   const g = gradeDe(c, v);
   if(g.n || !String(v).trim()) return {g, note:noteDe(g, c)};
+  if(okAltHas("d", c, v)) return {g:{n:1, total:g.total, typo:false}, note:"👍 Zählt – diese Antwort hattest du selbst als richtig gezählt."};
   for(const {x, same} of homonyms(c, formsShown)){
     const g2 = gradeDe(x, v); if(!g2.n) continue;
     if(same) return {g:{n:1, total:1, typo:g2.typo}, note:"Auch richtig: „"+parseFw(c.fw).head+"“ heißt auch „"+x.de+"“. Hier war gemeint: "+c.de, alt:x};
@@ -2998,6 +3011,7 @@ function gradeFwAll(c, v){
   let g = gradeFw(v, acceptedFw(c));
   if(fwCols()){ const h0 = v.split(/[,(]/)[0].trim(); if(h0 && h0!==v.trim()){ const g2 = gradeFw(h0, [parseFw(c.fw).head]); if(g2.ok && (!g.ok || (g.typo && !g2.typo))) g = g2; } }
   if(!g.ok){ const g4 = fwLoose(v, c); if(g4) g = g4; }
+  if(!g.ok && okAltHas("f", c, v)) return {g:{ok:true, typo:false}, note:"👍 Zählt – diese Antwort hattest du selbst als richtig gezählt."};
   if(g.ok || !String(v).trim()) return {g, note:""};
   for(const x of synonyms(c)){
     let g3 = gradeFw(v, acceptedFw(x));
@@ -3006,6 +3020,90 @@ function gradeFwAll(c, v){
     if(g3.ok) return {g:g3, note:"Auch richtig! „"+parseFw(x.fw).head+"“ heißt auch „"+x.de+"“. Gesucht war: "+fwShow(c.fw), alt:x};
   }
   return {g, note:""};
+}
+
+/* ---------- „Ich hatte recht“ ---------- */
+// Wird eine richtige Antwort trotzdem als falsch gewertet, zählt man sie mit einem Tipp als richtig.
+// Die App merkt sich die Antwort für dieses Wort, damit sie beim nächsten Mal sofort zählt (pro Sprache und Richtung).
+let OKALT = null;
+const okStore = ()=>OKALT || (OKALT = objOr(load("vok_okalt", {})));
+const okKey = (kind, v)=>kind==="d" ? normDe(v) : kind==="s" ? (lang==="en" ? nFw(v) : phon(v)) : kFw(v);
+function okAltHas(kind, c, v){
+  const L = okStore()[lang], a = L && L[kind] && L[kind][c.fw];
+  if(!Array.isArray(a) || !a.length || !String(v||"").trim()) return false;
+  const ks = kind==="d" ? [v, ...deSegs(v)].map(x=>okKey(kind, x)) : [okKey(kind, v)];
+  return ks.some(k=>k && a.includes(k));
+}
+function okAltSet(kind, c, v, on){
+  const k = okKey(kind, v); if(!k) return;
+  const S = okStore(), L = S[lang] = objOr(S[lang]), M = L[kind] = objOr(L[kind]);
+  const a = (Array.isArray(M[c.fw]) ? M[c.fw] : []).filter(x=>x!==k); if(on) a.push(k);
+  if(a.length) M[c.fw] = a.slice(-12); else delete M[c.fw];
+  save("vok_okalt", S); okMemRender();
+}
+function okMemRender(){
+  const el = $("okMemN"); if(!el) return;
+  let n = 0; const S = okStore();
+  for(const l in S) for(const k in objOr(S[l])) for(const fw in objOr(S[l][k])) n += (S[l][k][fw]||[]).length;
+  el.textContent = n ? "👍 Selbst als richtig gezählte Antworten: "+n : "👍 Selbst als richtig gezählte Antworten: keine";
+  const b = $("okMemClr"); if(b) b.disabled = !n;
+}
+// Zustand eines Wortes vor dem Werten (Wiederholplan, Fehlerkiste, „gewusst“) – wird bei „Ich hatte recht“ wiederhergestellt
+function wordSnap(c){ const mk = lang+"|"+c.fw, e = srs[lang][c.fw]; return {s:e ? {...e} : null, t:trouble[lang][c.fw], m:objOr(XP.miss)[mk], k:known.has(c.fw)}; }
+function wordRestore(c, w){
+  if(!w) return;
+  const mk = lang+"|"+c.fw;
+  if(w.s) srs[lang][c.fw] = w.s; else delete srs[lang][c.fw];
+  if(w.t) trouble[lang][c.fw] = w.t; else delete trouble[lang][c.fw];
+  XP.miss = objOr(XP.miss); if(w.m) XP.miss[mk] = w.m; else delete XP.miss[mk];
+  if(w.k) known.add(c.fw); else known.delete(c.fw);
+  saveSrs(); saveTrouble(); saveKnown();
+}
+// Knopf unter einer „falsch“-Rückmeldung: o.ok() zählt die Antwort als richtig, o.undo() macht das rückgängig
+function okButton(fb, o){
+  const b = E("button", "okbtn", o.label || "👍 Ich hatte recht"); b.type = "button";
+  b.onclick = ()=>{
+    if(b.disabled) return; b.disabled = true;
+    o.ok();
+    const h = o.head || fb.querySelector(".fbh b"), was = h ? h.textContent : "";
+    fb.classList.remove("no"); fb.classList.add("yes");
+    if(h) h.textContent = "Zählt als richtig ✓";
+    const m = E("div", "fbs okmsg", (o.msg || "👍 Als richtig gezählt.")+" ");
+    if(o.undo){
+      const u = E("button", "oku", "Rückgängig"); u.type = "button";
+      u.onclick = ()=>{ o.undo(); fb.classList.remove("yes"); fb.classList.add("no"); if(h) h.textContent = was; m.remove(); okButton(fb, o); sfx("tap"); };
+      m.appendChild(u);
+    }
+    b.replaceWith(m); sfx("ok"); buzz(10);
+  };
+  fb.appendChild(b);
+  return b;
+}
+// Test: falsch gewertete Antwort als richtig zählen (kind: "d" = deutsche Bedeutung, "f" = Fremdwort, null = nicht merken)
+function testOk(kind, c, v, pts){
+  if(!T || !T.done) return;
+  const i = T.q[T.pos], snap = T.snap, combo0 = T.prevCombo||0, v0 = String(v||"").trim(), inp = T.qt==="type" ? $("tin") : null;
+  const what = T.fd ? parseFw(c.fw).head : c.de, keep = !!(kind && v0);
+  okButton($("tfb"), {
+    msg:keep ? "👍 Gemerkt: „"+v0+"“ zählt ab jetzt immer bei „"+what+"“." : "👍 Als richtig gezählt.",
+    ok:()=>{
+      const k = T.wrong.lastIndexOf(i); if(k>=0) T.wrong.splice(k, 1);
+      T.ok++; T.combo = combo0+1; T.maxCombo = Math.max(T.maxCombo, T.combo); XP.combo = Math.max(XP.combo||0, T.combo); T.pts += pts;
+      wordRestore(c, snap); known.add(c.fw); saveKnown(); markTrouble(c, true);
+      if(keep) okAltSet(kind, c, v0, true);
+      if(inp) inp.style.borderColor = "var(--ok)";
+      prog(); render(); avReact("jump");
+      if(pts) addXP(pts); else saveXP();
+    },
+    undo:()=>{
+      T.ok--; T.wrong.push(i); T.combo = 0; T.pts -= pts;
+      markTrouble(c, false); known.delete(c.fw); saveKnown();
+      if(keep) okAltSet(kind, c, v0, false);
+      if(inp) inp.style.borderColor = "var(--bad)";
+      prog(); render(); saveXP();
+    }
+  });
+  try{ $("tnext").scrollIntoView({block:"nearest", behavior: RM ? "auto" : "smooth"}); }catch(e){}
 }
 
 /* ---------- Ablauf ---------- */
@@ -3142,6 +3240,10 @@ function checkTable(){
   });
   if(typo) note = ("Kleiner Tippfehler, zählt trotzdem.\n"+note).trim();
   judge(ok, fwShow(c.fw)+" = "+c.de, pts, note);
+  if(!ok){
+    const pf = T.F.find(f=>f.k==="tr" || f.k==="fw"), pv = pf ? pf.el.value.trim() : "", pbad = !!pf && pf.row.classList.contains("bad");
+    if(!(pbad && !pv)) testOk(pbad ? (pf.k==="tr" ? "d" : "f") : null, c, pv, Math.max(pts, 10));
+  }
 }
 function prog(){
   $("tprog").textContent = "Frage "+(T.pos+1)+" von "+T.q.length;
@@ -3173,6 +3275,7 @@ function timeUp(){
 function judge(ok, rightFull, pts, note){
   if(T.done) return; T.done = true; clearInterval(qTimer);
   const i = T.q[T.pos], c = cards[i];
+  T.snap = wordSnap(c); T.prevCombo = T.combo;
   const right = rightFull || (T.fd ? c.de : fwShow(c.fw));
   pts = pts || 0; let bonus = 0;
   if(ok){ T.ok++; T.combo++; T.maxCombo = Math.max(T.maxCombo, T.combo); if(T.combo>=3) bonus = 2; }
@@ -3207,11 +3310,13 @@ function check(){
   if(T.fd){
     const r = gradeDeAll(c, v, true), g = r.g;
     judge(g.n>0, c.de, ptsDe(g), r.note);
+    if(!g.n && v.trim()) testOk("d", c, v, 10);
   } else {
     // Formen muss man nicht schreiben: stimmt die Grundform (vor Komma/Klammer), zählt es
     const r = gradeFwAll(c, v), g = r.g;
     const fo = g.ok && !r.alt && fwCols() && parseFw(c.fw).rest ? "Vollständig: "+fwShow(c.fw) : "";      // Formen zum Mitlernen
     judge(g.ok, fwShow(c.fw), g.ok ? 10 : 0, [g.typo ? "Kleiner Tippfehler, zählt trotzdem." : "", r.note, fo].filter(Boolean).join("\n"));
+    if(!g.ok && v.trim()) testOk("f", c, v, 10);
   }
 }
 $("tcheck").onclick = check;
@@ -6127,6 +6232,8 @@ $("spMic").onclick = ()=>{ if(listening){ try{ rec.stop(); }catch(e){} return; }
 function evalSpeech(alts){
   if(!SP || SP.done) return;
   const c = SP.c, P = SP.P; SP.tries++;
+  if(SP.tries===1) SP.snap = wordSnap(c);
+  document.querySelectorAll("#spRes .okbtn, #spRes .okmsg").forEach(x=>x.remove());
   const rate = (c, P)=>{
     let best = {sim:0, rank:9, conf:0, t:(alts[0] && alts[0].t) || ""};
     if(lang==="en"){
@@ -6139,7 +6246,8 @@ function evalSpeech(alts){
     return best;
   };
   const pass = b=>lang==="en" ? b.sim>=.8 : b.sim>=.66;
-  let best = rate(c, P), syn = null;
+  const mine = alts.find(a=>okAltHas("s", c, a.t));       // so hat die Spracherkennung dich schon einmal verstanden, und du hast es als richtig gezählt
+  let best = mine ? {sim:1, rank:0, conf:+mine.c||0, t:mine.t} : rate(c, P), syn = null;
   if(!pass(best)) for(const x of synonyms(c)){ const b = rate(x, parseFw(x.fw)); if(pass(b)){ best = b; syn = x; break; } }
   const ok = pass(best);
   show("spRes", true); const res = $("spRes"); res.className = "spres "+(ok ? "yes" : "no");
@@ -6177,6 +6285,23 @@ function evalSpeech(alts){
     $("spPts").textContent = "";
     $("spSt").textContent = "Tippe nochmal aufs Mikrofon und versuch es erneut.";
     sfx("bad"); avReact("shake"); anim(res, "shakeX");
+    const heard = best.t.trim();
+    okButton(res, {label:"👍 Ich habe es richtig gesagt", head:$("spVerdict"),
+      msg:heard ? "👍 Gemerkt: Versteht die Spracherkennung wieder „"+heard+"“, zählt es bei diesem Wort." : "👍 Als richtig gezählt.",
+      ok:()=>{
+        SP.done = true; XP.spoken = (XP.spoken||0)+1; questEvent("speak");
+        wordRestore(c, SP.snap);
+        const got = modeResult("speak", c, true, Math.max(1, 3-SP.hint));
+        $("spPts").textContent = got ? "+"+got+" P" : "";
+        if(heard) okAltSet("s", c, heard, true);
+        $("spSt").textContent = "Super! Weiter geht's mit dem nächsten Wort.";
+        show("spSkip", false); show("spHintBtn", false); avReact("jump");
+      },
+      undo:()=>{
+        SP.done = false; if(heard) okAltSet("s", c, heard, false);
+        markTrouble(c, false); known.delete(c.fw); saveKnown(); render(); $("spPts").textContent = "";
+        $("spSt").textContent = "Tippe nochmal aufs Mikrofon und versuch es erneut.";
+      }});
   }
   show("spNext", true);
   setTimeout(()=>{ try{ $("spRes").scrollIntoView({block:"nearest", behavior: RM ? "auto" : "smooth"}); }catch(e){} }, 80);
@@ -6216,7 +6341,9 @@ function checkListen(giveUp){
   const c = LI.c, v = $("liIn").value;
   if(!giveUp && !v.trim()){ $("liIn").focus(); return; }
   LI.done = true;
-  const g = giveUp ? {ok:false} : gradeFw(v, acceptedFw(c));
+  let g = giveUp ? {ok:false} : gradeFw(v, acceptedFw(c));
+  if(!giveUp && !g.ok && okAltHas("f", c, v)) g = {ok:true, typo:false};
+  const snap = wordSnap(c);
   const pts = g.ok ? (g.typo ? 1 : 3) : 0;
   const got = modeResult("listen", c, g.ok, pts);
   const fb = $("liFb"); fb.innerHTML = ""; fb.className = "fb "+(g.ok ? "yes" : "no");
@@ -6226,6 +6353,12 @@ function checkListen(giveUp){
   $("liIn").style.borderColor = g.ok ? "var(--ok)" : "var(--bad)";
   sfx(g.ok ? "ok" : "bad"); avReact(g.ok ? "jump" : "shake"); if(!g.ok) anim($("liIn"), "shakeX");
   if(!g.ok) setTimeout(()=>playListen(.8), 450);
+  if(!g.ok && !giveUp && v.trim()){
+    const v0 = v.trim();
+    okButton(fb, {msg:"👍 Gemerkt: „"+v0+"“ zählt ab jetzt immer bei diesem Wort.",
+      ok:()=>{ wordRestore(c, snap); const got2 = modeResult("listen", c, true, 3); if(got2) hd.appendChild(E("span", "fbp", "+"+got2+" P")); okAltSet("f", c, v0, true); $("liIn").style.borderColor = "var(--ok)"; avReact("jump"); },
+      undo:()=>{ okAltSet("f", c, v0, false); markTrouble(c, false); known.delete(c.fw); saveKnown(); render(); $("liIn").style.borderColor = "var(--bad)"; }});
+  }
   show("liNext", true); show("liSkip", false); $("liNext").focus({preventScroll:true});
 }
 $("liCheck").onclick = ()=>checkListen(false);
@@ -6480,6 +6613,7 @@ function migrate(){
   return ls;
 }
 function init(){
+  okMemRender();
   const fresh = migrate();
   lessons = arr(fresh || load("vok_lessons", []));
   lessons.forEach(l=>{ if(!LANGS[l.lang]) l.lang = "la"; });
@@ -6693,7 +6827,7 @@ function gQuizShow(){
   if(typeof ans==="string"){
     const acc = ans.replace(/^=/, "").split("|"), row = E("div", "gqin"), inp = E("input"), go = E("button", "primary", "Prüfen");
     inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.placeholder = "Antwort eintippen";
-    const check = ()=>{ if(!inp.value.trim() || inp.disabled) return; inp.disabled = go.disabled = true; judge(acc.some(a=>gNorm(a)===gNorm(inp.value)), acc[0]); };
+    const check = ()=>{ if(!inp.value.trim() || inp.disabled) return; inp.disabled = go.disabled = true; const ok = acc.some(a=>gNorm(a)===gNorm(inp.value)); judge(ok, acc[0]); if(!ok) okButton(fb, {ok:()=>{ Q.ok++; }, undo:()=>{ Q.ok--; }}); };
     go.onclick = check; inp.onkeydown = e=>{ if(e.key==="Enter") check(); };
     row.appendChild(inp); row.appendChild(go); box.appendChild(row);
   } else {
@@ -6859,6 +6993,7 @@ function trBilden(body){
       fb.innerHTML = "";
       const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
       fb.appendChild(E("div", "fbs", (ok ? "" : "Richtig: ")+it.F[k].slice(0, 3).join(" / ")));
+      if(!ok) okButton(fb, {ok:()=>{ R.ok++; }, undo:()=>{ R.ok--; }});
       go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
       setTimeout(()=>go.focus({preventScroll:true}), 50);
     };
@@ -7075,6 +7210,7 @@ function trIrr(body){
         fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
         const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Nicht ganz")); fb.appendChild(h);
         fb.appendChild(E("div", "fbs", v[0]+" – "+v[1]+" – "+v[2]));
+        if(!ok) okButton(fb, {ok:()=>{ R.ok++; }, undo:()=>{ R.ok--; }});
         speak(v[0]+", "+v[1].replace("/", ", ")+", "+v[2].replace("/", ", "));
         go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
         setTimeout(()=>go.focus({preventScroll:true}), 50);
@@ -7135,6 +7271,7 @@ function trTenses(body){
       fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
       const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
       fb.appendChild(E("div", "fbs", (ok ? "" : "Richtig: ")+t.show));
+      if(!ok) okButton(fb, {ok:()=>{ R.ok++; }, undo:()=>{ R.ok--; }});
       if(t.rule) fb.appendChild(E("div", "fbs", t.rule));
       speak(t.show);
       go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
@@ -7592,6 +7729,7 @@ function uGap(body, R, S, L){
     fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
     const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
     const r = E("div", "fbs"); r.innerHTML = (ok ? "" : "Richtig: ")+"<b>"+gEsc(L.a)+"</b>"+(L.an ? " – "+gEsc(L.an) : ""); fb.appendChild(r);
+    if(!ok) okButton(fb, {ok:()=>{ ok = true; R.ok++; inp.classList.remove("bad"); inp.classList.add("good"); }, undo:()=>{ ok = false; R.ok--; inp.classList.remove("good"); inp.classList.add("bad"); }});
     uNote(fb, S);
     go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
     setTimeout(()=>go.focus({preventScroll:true}), 50);
@@ -7897,11 +8035,7 @@ function uKIRun(body, lng, items, type){
         fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
         const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Nicht ganz")); fb.appendChild(h);
         fb.appendChild(E("div", "fbs", (ok ? "" : "Lösung: ")+it.a));
-        if(!ok){
-          const own = E("button", "ulink", "Meins war auch richtig ✓");
-          own.onclick = ()=>{ ok = true; R.ok++; own.remove(); fb.className = "fb yes"; h.firstChild.textContent = "Richtig!"; };
-          fb.appendChild(own);
-        }
+        if(!ok) okButton(fb, {label:"👍 Meins war auch richtig", ok:()=>{ ok = true; R.ok++; }, undo:()=>{ ok = false; R.ok--; }});
         go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go); return;
       }
       if(short && !v) return;
