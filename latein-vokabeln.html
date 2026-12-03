@@ -1533,7 +1533,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 02.12.2026 · Version 15 (Sätze & Texte, KI-Aufgaben, Foto bei Schatten)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 16 (jede richtige Bedeutung zählt, gleiche Wörter, Wort-Hilfe)</p>
     </div>
   </div>
 </section>
@@ -2768,13 +2768,26 @@ function saveHS(){
 
 /* ---------- Bewertung ---------- */
 function nFw(s){
-  let t = String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const base = String(s||"").toLowerCase().replace(/æ/g,"ae").replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const fin = x=>x.replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
+  let t = base;
   if(lang==="en") t = t.replace(/\([^)]*\)/g," ").replace(/\b(sb|sth|smb|smth|someone|somebody|something)\b\.?/g," ");
-  t = t.replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
-  if(lang==="en") t = t.replace(/^(to|the|a|an)\s+/,"");
+  t = fin(t);
+  if(!t) t = fin(base);                                   // „someone“, „(to) be“: nicht alles wegstreichen
+  if(lang==="en"){ const r = t.replace(/^(to|the|a|an)\s+/,""); if(r) t = r; }
   return t;
 }
-const nDe = s=>s.toLowerCase().replace(/\([^)]*\)/g,"").replace(/[^a-zäöüß\s]/g," ").replace(/\s+/g," ").trim().replace(/^(der|die|das|ein|eine)\s+/,"");
+// Vergleichsschlüssel: Latein j = i und v = u (iuvenis/juvenis, venire/uenire)
+const kFw = s=>{ const t = nFw(s); return lang==="la" ? t.replace(/j/g,"i").replace(/v/g,"u") : t; };
+const sq = s=>s.replace(/ /g,"");
+function acceptedFw(c){
+  const t = [c.fw, parseFw(c.fw).head];
+  if(lang==="en"){
+    const ps = c.fw.split(/[,;\/]/), ph = x=>/^\s*(?:\(?to\)?\s+)?(?:sb|sth|smb|smth|someone|somebody|something)\.?\s*$/i.test(x);
+    t.push(...(ps.every(ph) ? ps : ps.filter(x=>!ph(x))));          // „to look after sb/sth“: „sth“ allein zählt nicht
+  }
+  return t;
+}
 // Latein wie im Buch in zwei Spalten: Grundform | Formen („lēgātus“ | „lēgātī m“). Gespeichert wird beides zusammen („lēgātus, lēgātī m“).
 function fwParts(fw){
   const s = String(fw||"").trim(), i = s.indexOf(",");
@@ -2795,11 +2808,6 @@ function parseFw(s){
   const parts = t.split(",").map(x=>x.trim()).filter(Boolean);
   return {head:parts[0]||"", forms:parts.slice(1), gender:g, rest:fwParts(s).rest};
 }
-function acceptedFw(c){
-  const t = [c.fw, parseFw(c.fw).head];
-  if(lang==="en") t.push(...c.fw.split(/[,;\/]/));
-  return t;
-}
 function lev(a,b){
   const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
   let p = Array.from({length:n+1},(_,j)=>j);
@@ -2812,35 +2820,193 @@ function lev(a,b){
 }
 const tol = s=>SET.typo==="s" ? 0 : SET.typo==="l" ? (s.length<=3 ? 1 : s.length<=6 ? 2 : 3) : (s.length<=3 ? 0 : s.length<=7 ? 1 : 2);
 const close = (a,b)=>!!a && !!b && (a===b || lev(a,b)<=tol(b));
-function meanings(c){ return [...new Set(c.de.replace(/\([^)]*\)/g,"").split(/[;,]/).map(nDe).filter(Boolean))]; }
-function gradeDe(c, v){
-  const M = meanings(c);
-  const U = v.replace(/\([^)]*\)/g,"").split(/[;,\/]/).map(nDe).filter(Boolean);
-  let n = 0, typo = false;
-  const used = new Set();
-  // Jede Eingabe zählt für höchstens eine Bedeutung, exakte Treffer zuerst ("Freund" ist kein Tippfehler von "Freundin")
-  U.forEach(u=>{
-    let k = M.findIndex((m,i)=>!used.has(i) && m===u);
-    if(k<0){ k = M.findIndex((m,i)=>!used.has(i) && close(u,m)); if(k>=0) typo = true; }
-    if(k>=0){ used.add(k); n++; }
+// Deutsche Bedeutungen vergleichen. Wie im Buch geschrieben, z. B. „jmdn. loben“, „(sich) freuen“, „der/die Bürger(in)“,
+// „Sklave/Sklavin“, „1. Mann 2. Ehemann“, „mit (+Abl.)“ – gezählt wird, was man wirklich meint.
+const DE_PH = /\b(?:jmdn|jmdm|jmds|jmd|jdn|jdm|jds|jd|jmnd|jem|etw)\b\.?|\bjemand(?:en|em|es)?\b/g;
+const DE_GR1 = /\b(?:m\.|mit)\s*(?:akk|dat|gen|abl)\b\.?/g;            // „Präp. mit Akk.: gegen“ (aber „mit Abl.“ allein = „mit“)
+const DE_GR = /\+\s*[a-z]+\.?|\b(?:akk|dat|gen|abl|nom|konj|inf|pl|sg|adv|adj|subst|praep|interj)\b\.?|\b(?:part|pron)\./g;
+const foldDe = s=>String(s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"");
+const finDe = s=>s.replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
+function normDe(s){
+  let t = foldDe(s);
+  for(const re of [DE_PH, DE_GR1, DE_GR]){ const r = t.replace(re, " "); if(finDe(r)) t = r; }
+  t = finDe(t);
+  for(let k=0;k<2;k++){ const r = t.replace(/^(?:der|die|das|ein|eine|einen|einem|einer|eines|den|dem|des)\s+/, ""); if(r===t || !r) break; t = r; }
+  return t;
+}
+const nDe = normDe;
+// Bedeutungen trennen (Komma, Semikolon, Schrägstrich, Nummern) – nicht innerhalb von Klammern
+function deSegs(s){
+  let t = String(s||"").replace(/\[/g,"(").replace(/\]/g,")");
+  const ph = "(?:jmdn|jmdm|jmds|jmd|jdn|jdm|jds|jd|jmnd|jem|etw|jemanden|jemandem|jemandes|jemand|etwas)\\.?";
+  t = t.replace(new RegExp("\\b("+ph+")\\s*\\/\\s*"+ph, "gi"), "$1");                       // „jmdn./etw. lieben“
+  t = t.replace(/\b(der|die|das|ein|eine)\s*\/\s*(?:der|die|das|ein|eine)\b/gi, "$1");          // „der/die Bürger“
+  t = t.replace(/(^|[\s;,])(?:\d{1,2}[.)]|[a-h]\))\s*/g, "$1;");                               // „1. Mann 2. Ehemann“, „a) … b) …“
+  t = t.replace(/(^|\s)(?:bzw\.?|o\.)\s+/gi, ";");
+  const out = []; let cur = "", d = 0;
+  for(const ch of t){
+    if(ch==="(") d++; else if(ch===")") d = Math.max(0, d-1);
+    if(!d && /[;,\/]/.test(ch)){ out.push(cur); cur = ""; } else cur += ch;
+  }
+  out.push(cur);
+  return out.map(x=>x.trim()).filter(x=>/\p{L}/u.test(x));
+}
+// Schreibweisen einer Bedeutung: ohne Klammerteil, mit Klammerteil, ohne „sich“ (verkürzt)
+function deVars(seg){
+  const out = new Map(), add = (x, red)=>{ if(x) out.set(x, out.has(x) ? out.get(x) && red : red); };
+  for(const raw of [seg.replace(/\([^)]*\)/g, " "), seg.replace(/[()]/g, "")]){
+    const n = normDe(raw); add(n, false);
+    if(/^sich ./.test(n)) add(n.slice(5), true);
+  }
+  return out;
+}
+const DEG = new Map();
+function deGroups(de){
+  de = String(de||"");
+  if(DEG.has(de)) return DEG.get(de);
+  const G = [];
+  deSegs(de).forEach(s=>{
+    const fem = s.match(/^-?\s*(in|innen)$/i);                                                   // „Bürger/-in“
+    if(fem && G.length){ const p = G[G.length-1]; [...p.v].forEach(([x, r])=>{ if(!r) p.v.set(x+fem[1].toLowerCase(), false); }); return; }
+    const v = deVars(s); if(!v.size) return;
+    const main = v.keys().next().value, prev = G[G.length-1];
+    // „Sklave, Sklavin“, „Freund/Freundin“: die weibliche Form gehört zur selben Bedeutung
+    if(prev && !main.includes(" ") && /in(nen)?$/.test(main) && main.length>prev.main.length && main.length-prev.main.length<=3 && main.startsWith(prev.main.replace(/e$/, ""))){ v.forEach((r, x)=>{ if(!prev.v.has(x)) prev.v.set(x, r); }); return; }
+    G.push({main, v});
   });
-  const whole = nDe(v.replace(/[()]/g," ")), full = nDe(c.de.replace(/[()]/g," "));
-  if(!n && close(whole,full)){ n = M.length||1; typo = typo || whole!==full; }
-  return {n, total:M.length||1, typo};
+  if(DEG.size>3000) DEG.clear();
+  DEG.set(de, G);
+  return G;
+}
+function meanings(c){ return deGroups(c.de).map(g=>g.main); }
+// alle Schreibweisen (für „gleiche Bedeutung?“ – lieber zu vorsichtig)
+const deKeys = de=>new Set(deGroups(de).flatMap(g=>[...g.v].filter(([x, r])=>!r).map(([x])=>sq(x))));
+// genaue Bedeutungen mit Klammerteil (für „auch richtig“: „sein (Possessiv)“ ist nicht „sein“)
+const deStrict = de=>new Set(deSegs(de).map(s=>sq(normDe(s.replace(/[()]/g, "")))).filter(Boolean));
+const overlap = (A, B)=>{ for(const x of A) if(B.has(x)) return true; return false; };
+const deEq = (a, b)=>a===b || sq(a)===sq(b);
+// „König“ ist kein Tippfehler von „Königin“ (und umgekehrt)
+const fem = (a, b)=>[a, a.replace(/e$/, "")].some(x=>b===x+"in" || b===x+"innen");
+const deClose = (u, m)=>!fem(u, m) && !fem(m, u) && (close(u, m) || close(sq(u), sq(m)));
+function deMatch(U, G, used, typoOk){
+  for(let k=0;k<G.length;k++){
+    if(used.has(k)) continue;
+    for(const [u] of U) for(const [m, r] of G[k].v){
+      if(deEq(u, m)) return {k, typo:false, red:r};
+      if(typoOk && deClose(u, m)) return {k, typo:true, red:r};
+    }
+  }
+  return null;
+}
+function gradeDe(c, v){
+  const G = deGroups(c.de), used = new Set();
+  let n = 0, typo = false, red = false;
+  const hit = r=>{ used.add(r.k); n++; typo = typo || r.typo; red = red || r.red; };
+  // jede Eingabe zählt für höchstens eine Bedeutung, exakte Treffer zuerst („Freund“ ist kein Tippfehler von „Freundin“)
+  const one = (p, typoOk)=>{ const r = deMatch(deVars(p), G, used, typoOk); if(r){ hit(r); return true; } return false; };
+  const rest = [];
+  deSegs(v).forEach(p=>{ if(!one(p, false)) rest.push(p); });
+  rest.forEach(p=>{
+    if(one(p, true)) return;
+    // „sehen und erblicken“, „sehen oder schauen“
+    const sub = p.split(/\s+(?:und|oder|sowie|bzw\.?|&)\s+|\s+[-–]\s+/i).filter(x=>/\p{L}/u.test(x));
+    if(sub.length>1){ let any = false; sub.forEach(x=>{ if(one(x, true)) any = true; }); if(any) return; }
+    // „sehen erblicken“ ohne Komma: in Bedeutungen zerlegen
+    const w = normDe(p).split(" ");
+    if(w.length<2 || w.length>8) return;
+    const part = (i, ks)=>{
+      if(i===w.length) return ks;
+      for(let j=w.length; j>i; j--){
+        const ch = w.slice(i, j).join(" ");
+        for(let k=0;k<G.length;k++){
+          if(used.has(k) || ks.includes(k)) continue;
+          if([...G[k].v.keys()].some(m=>deEq(ch, m))){ const r = part(j, [...ks, k]); if(r) return r; }
+        }
+      }
+      return null;
+    };
+    const ks = part(0, []);
+    if(ks && ks.length>1) ks.forEach(k=>hit({k, typo:false, red:false}));
+  });
+  if(!n){
+    const whole = normDe(String(v).replace(/[()]/g," ")), full = normDe(String(c.de).replace(/[()]/g," "));
+    if(whole && full && (deEq(whole, full) || deClose(whole, full))){ n = G.length||1; typo = typo || !deEq(whole, full); }
+  }
+  return {n:Math.min(n, G.length||1), total:G.length||1, typo, red};
 }
 function gradeFw(v, targets){
-  const u = nFw(v), ts = targets.map(nFw).filter(Boolean);
-  if(u && ts.includes(u)) return {ok:true, typo:false};
-  const ok = ts.some(t=>close(u,t));
+  const u = kFw(v), ts = targets.map(kFw).filter(Boolean);
+  if(!u) return {ok:false, typo:false};
+  if(ts.some(t=>deEq(u, t))) return {ok:true, typo:false};
+  const ok = ts.some(t=>close(u, t) || close(sq(u), sq(t)));
   return {ok, typo:ok};
 }
 function noteDe(g, c){
   const n = [];
   if(g.typo) n.push("Kleiner Tippfehler, zählt trotzdem.");
   if(g.total>1 && g.n>0) n.push(g.n===g.total ? "Alle Bedeutungen genannt, Bonus!" : "Es gibt "+g.total+" Bedeutungen, du hast "+g.n+" genannt. Alle: "+c.de);
+  else if(g.red) n.push("Genau heißt es: "+c.de);
   return n.join("\n");
 }
 const ptsDe = g=>g.n>0 ? 10+5*(g.n-1) : 0;
+// Gleiche Wörter und gleiche Bedeutungen in allen Lektionen – z. B. cum = „mit“ und cum = „als, weil“; videre und cernere = „sehen“
+const allEntries = ()=>langLessons().flatMap(l=>parse(l.text));
+const headK = c=>kFw(parseFw(c.fw).head.replace(/\([^)]*\)/g, " "));
+// Zusatz am Wort selbst, z. B. „cum (+Abl.)“ ↔ „cum (+Konj.)“
+const parK = h=>{ const m = String(h).match(/\(([^)]*)\)/); return m ? sq(kFw(m[1])) : ""; };
+// nicht eindeutig zu unterscheiden? (gleiches Wort oder gemeinsame Bedeutung) – dann nie zusammen als „falsch“ zeigen
+function confusable(a, b){ return a!==b && (headK(a)===headK(b) || a.de===b.de || overlap(deKeys(a.de), deKeys(b.de))); }
+// Formen in Klammern zeigen ein anderes Wort? (liber, librī m. „Buch“ ↔ liber, libera, liberum „frei“)
+function formsDiffer(A, B){
+  if(A.gender && B.gender) return A.gender!==B.gender;
+  if(!!A.gender !== !!B.gender){ const ng = A.gender ? B : A; if(ng.forms.length>=2) return true; }
+  const a = A.forms[0], b = B.forms[0];
+  if(a && b){ const x = sq(kFw(a)), y = sq(kFw(b)), k = Math.min(2, x.length, y.length); if(k && x.slice(-k)!==y.slice(-k)) return true; }
+  return false;
+}
+// andere Einträge mit demselben fremdsprachigen Wort; same = man kann sie beim Abfragen nicht unterscheiden
+function homonyms(c, formsShown){
+  const P = parseFw(c.fw), h = headK(c);
+  return allEntries().filter(x=>x.de!==c.de && headK(x)===h).map(x=>{
+    const Q = parseFw(x.fw), pa = parK(P.head), pb = parK(Q.head);
+    return {x, same:!(pa && pb && pa!==pb) && (!formsShown || !formsDiffer(P, Q))};
+  }).sort((a, b)=>b.same-a.same);
+}
+// andere Wörter mit derselben Bedeutung
+function synonyms(c){ const S = deStrict(c.de), h = headK(c); return allEntries().filter(x=>headK(x)!==h && overlap(S, deStrict(x.de))); }
+// Fremdsprache → Deutsch: auch die Bedeutung eines gleich geschriebenen Wortes zählt
+function gradeDeAll(c, v, formsShown){
+  const g = gradeDe(c, v);
+  if(g.n || !String(v).trim()) return {g, note:noteDe(g, c)};
+  for(const {x, same} of homonyms(c, formsShown)){
+    const g2 = gradeDe(x, v); if(!g2.n) continue;
+    if(same) return {g:{n:1, total:1, typo:g2.typo}, note:"Auch richtig: „"+parseFw(c.fw).head+"“ heißt auch „"+x.de+"“. Hier war gemeint: "+c.de, alt:x};
+    return {g, note:"„"+String(v).trim()+"“ heißt "+fwShow(x.fw)+". Gefragt war "+fwShow(c.fw)+" – achte auf die Formen in Klammern."};
+  }
+  return {g, note:""};
+}
+// „amicus m“, „laudare laudo“: Grundform und Formen ohne Komma
+function fwLoose(v, c){
+  if(lang!=="la") return null;
+  const u = kFw(v).split(" "), P = parseFw(c.fw);
+  if(u.length<2 || kFw(P.head).includes(" ")) return null;
+  const all = new Set(kFw(c.fw).split(" ")), g = gradeFw(u[0], [P.head]);
+  return g.ok && u.slice(1).every(w=>all.has(w)) ? g : null;
+}
+// Deutsch → Fremdsprache: Grundform reicht; auch ein Wort mit derselben Bedeutung zählt
+function gradeFwAll(c, v){
+  let g = gradeFw(v, acceptedFw(c));
+  if(fwCols()){ const h0 = v.split(/[,(]/)[0].trim(); if(h0 && h0!==v.trim()){ const g2 = gradeFw(h0, [parseFw(c.fw).head]); if(g2.ok && (!g.ok || (g.typo && !g2.typo))) g = g2; } }
+  if(!g.ok){ const g4 = fwLoose(v, c); if(g4) g = g4; }
+  if(g.ok || !String(v).trim()) return {g, note:""};
+  for(const x of synonyms(c)){
+    let g3 = gradeFw(v, acceptedFw(x));
+    if(!g3.ok && fwCols()){ const h0 = v.split(/[,(]/)[0].trim(); if(h0) g3 = gradeFw(h0, [parseFw(x.fw).head]); }
+    if(!g3.ok) g3 = fwLoose(v, x) || g3;
+    if(g3.ok) return {g:g3, note:"Auch richtig! „"+parseFw(x.fw).head+"“ heißt auch „"+x.de+"“. Gesucht war: "+fwShow(c.fw), alt:x};
+  }
+  return {g, note:""};
+}
 
 /* ---------- Ablauf ---------- */
 function startTest(idxs){
@@ -2859,6 +3025,7 @@ function ask(){
   let qt = T.mode;
   if(qt==="mix") qt = Math.random()<.5 ? "mc" : "type";
   if(qt==="mc" && cards.length<3) qt = "type";
+  if(qt==="mc"){ T.opts = mcOthers(T.q[T.pos]); if(!T.opts.length) qt = "type"; }
   if(qt==="type" && T.table && (P.forms.length || P.gender)) qt = "table";
   T.qt = qt; T.done = false; T.P = P;
   prog(); anim(document.querySelector("#tplay .qcard"), "in");
@@ -2884,7 +3051,7 @@ function ask(){
   if(qt==="table"){ buildTable(c, P); return; }
   const ans = x=>T.fd ? cards[x].de : fwShow(cards[x].fw);
   const right = ans(i);
-  const others = shuffle([...new Set(cards.map((_,k)=>k).filter(k=>k!==i).map(ans).filter(a=>a!==right))]).slice(0,3);
+  const others = T.opts || [];
   shuffle([right, ...others]).forEach((t,n)=>{
     const b = E("button","opt"); b.dataset.v = t;
     b.appendChild(E("kbd","",String(n+1))); b.appendChild(E("span","",t));
@@ -2892,6 +3059,17 @@ function ask(){
     o.appendChild(b);
   });
   stagger(o, true);
+}
+// Falsche Antworten für Multiple Choice: kein gleiches Wort und keine gleiche Bedeutung (sonst gäbe es zwei richtige)
+function mcOthers(i){
+  const c = cards[i], ans = x=>T.fd ? cards[x].de : fwShow(cards[x].fw), seen = new Set([ans(i)]), out = [];
+  for(const k of shuffle(cards.map((_, k)=>k))){
+    if(out.length>=3) break;
+    if(k===i) continue;
+    const a = ans(k); if(seen.has(a) || confusable(c, cards[k])) continue;
+    seen.add(a); out.push(a);
+  }
+  return out;
 }
 // Bezeichnungen für die weiteren Formen
 function formLabels(P){
@@ -2951,8 +3129,8 @@ function checkTable(){
   T.F.forEach((f, n)=>{
     let g = false, sol = "";
     const extra = (f.k==="fo" || f.k==="ge") && !T.formsReq;       // Formen und Geschlecht: freiwillig (Bonus) – außer bei „Müssen stimmen“
-    if(f.k==="tr"){ const r = gradeDe(c, f.el.value); g = r.n>0; sol = c.de; if(g){ pts += ptsDe(r); typo = typo || r.typo; note = noteDe({...r, typo:false}, c); } }
-    else if(f.k==="fw"){ const r = gradeFw(f.el.value, [P.head]); g = r.ok; sol = P.head; if(g){ pts += 10; typo = typo || r.typo; } }
+    if(f.k==="tr"){ const R = gradeDeAll(c, f.el.value, false), r = R.g; g = r.n>0; sol = c.de; if(g){ pts += ptsDe(r); typo = typo || r.typo; note = R.alt ? R.note : noteDe({...r, typo:false}, c); } else if(R.note) note = R.note; }
+    else if(f.k==="fw"){ let r = gradeFw(f.el.value, [P.head]); if(!r.ok){ const R = gradeFwAll(c, f.el.value); if(R.alt){ r = R.g; note = R.note; } } g = r.ok; sol = P.head; if(g){ pts += 10; typo = typo || r.typo; } }
     else if(f.k==="fo"){ const r = formOk(f.el.value, P.forms[f.i]); g = r.ok; sol = P.forms[f.i]; if(g){ pts += 5; typo = typo || !!r.typo; } }
     else { const v = f.el.dataset.v; g = !!v && P.gender.split("/").includes(v); sol = P.gender; if(g) pts += 5; f.el.querySelectorAll("button").forEach(b=>b.disabled = true); }
     if(f.el.tagName==="INPUT") f.el.disabled = true;
@@ -3027,14 +3205,13 @@ function check(){
   if($("tin").disabled || T.done) return;
   const c = cards[T.q[T.pos]], v = $("tin").value;
   if(T.fd){
-    const g = gradeDe(c,v);
-    judge(g.n>0, c.de, ptsDe(g), noteDe(g,c));
+    const r = gradeDeAll(c, v, true), g = r.g;
+    judge(g.n>0, c.de, ptsDe(g), r.note);
   } else {
-    let g = gradeFw(v, acceptedFw(c));
     // Formen muss man nicht schreiben: stimmt die Grundform (vor Komma/Klammer), zählt es
-    if(fwCols()){ const h0 = v.split(/[,(]/)[0].trim(); if(h0 && h0!==v.trim()){ const g2 = gradeFw(h0, [parseFw(c.fw).head]); if(g2.ok && (!g.ok || (g.typo && !g2.typo))) g = g2; } }
-    const fo = g.ok && fwCols() && parseFw(c.fw).rest ? "Vollständig: "+fwShow(c.fw) : "";      // Formen zum Mitlernen
-    judge(g.ok, fwShow(c.fw), g.ok ? 10 : 0, [g.typo ? "Kleiner Tippfehler, zählt trotzdem." : "", fo].filter(Boolean).join("\n"));
+    const r = gradeFwAll(c, v), g = r.g;
+    const fo = g.ok && !r.alt && fwCols() && parseFw(c.fw).rest ? "Vollständig: "+fwShow(c.fw) : "";      // Formen zum Mitlernen
+    judge(g.ok, fwShow(c.fw), g.ok ? 10 : 0, [g.typo ? "Kleiner Tippfehler, zählt trotzdem." : "", r.note, fo].filter(Boolean).join("\n"));
   }
 }
 $("tcheck").onclick = check;
@@ -5950,18 +6127,24 @@ $("spMic").onclick = ()=>{ if(listening){ try{ rec.stop(); }catch(e){} return; }
 function evalSpeech(alts){
   if(!SP || SP.done) return;
   const c = SP.c, P = SP.P; SP.tries++;
-  let best = {sim:0, rank:9, conf:0, t:(alts[0] && alts[0].t) || ""};
-  if(lang==="en"){
-    const ts = [...new Set(acceptedFw(c).map(nFw).filter(Boolean))];
-    alts.forEach((a,k)=>{ const u = nFw(a.t); ts.forEach(t=>{ let v = simStr(u, t); if(t.length>2 && (" "+u+" ").includes(" "+t+" ")) v = Math.max(v, .92); if(v>best.sim+1e-9 || (Math.abs(v-best.sim)<1e-9 && k<best.rank)) best = {sim:v, rank:k, conf:+a.c||0, t:a.t}; }); });
-  } else {
-    const ts = [phon(P.head), phon(c.fw.replace(/\s[mfn]\.?(\s*\/\s*[mfn]\.?)?\s*$/i,""))];
-    alts.forEach((a,k)=>{ const u = phon(a.t); ts.forEach(t=>{ let v = simStr(u, t); if(t.length>=5 && u.slice(0,4)===t.slice(0,4) && Math.abs(u.length-t.length)<=2) v = Math.max(v, .75); if(t.length<=3 && u && Math.abs(u.length-t.length)<=1 && (t.startsWith(u) || u.startsWith(t))) v = Math.max(v, .7); if(v>best.sim+1e-9) best = {sim:v, rank:k, conf:+a.c||0, t:a.t}; }); });
-  }
-  const ok = lang==="en" ? best.sim>=.8 : best.sim>=.66;
+  const rate = (c, P)=>{
+    let best = {sim:0, rank:9, conf:0, t:(alts[0] && alts[0].t) || ""};
+    if(lang==="en"){
+      const ts = [...new Set(acceptedFw(c).map(nFw).filter(Boolean))];
+      alts.forEach((a,k)=>{ const u = nFw(a.t); ts.forEach(t=>{ let v = simStr(u, t); if(t.length>2 && (" "+u+" ").includes(" "+t+" ")) v = Math.max(v, .92); if(v>best.sim+1e-9 || (Math.abs(v-best.sim)<1e-9 && k<best.rank)) best = {sim:v, rank:k, conf:+a.c||0, t:a.t}; }); });
+    } else {
+      const ts = [phon(P.head), phon(c.fw.replace(/\s[mfn]\.?(\s*\/\s*[mfn]\.?)?\s*$/i,""))];
+      alts.forEach((a,k)=>{ const u = phon(a.t); ts.forEach(t=>{ let v = simStr(u, t); if(t.length>=5 && u.slice(0,4)===t.slice(0,4) && Math.abs(u.length-t.length)<=2) v = Math.max(v, .75); if(t.length<=3 && u && Math.abs(u.length-t.length)<=1 && (t.startsWith(u) || u.startsWith(t))) v = Math.max(v, .7); if(v>best.sim+1e-9) best = {sim:v, rank:k, conf:+a.c||0, t:a.t}; }); });
+    }
+    return best;
+  };
+  const pass = b=>lang==="en" ? b.sim>=.8 : b.sim>=.66;
+  let best = rate(c, P), syn = null;
+  if(!pass(best)) for(const x of synonyms(c)){ const b = rate(x, parseFw(x.fw)); if(pass(b)){ best = b; syn = x; break; } }
+  const ok = pass(best);
   show("spRes", true); const res = $("spRes"); res.className = "spres "+(ok ? "yes" : "no");
   $("spVerdict").textContent = ok ? "Richtig! ✓" : "Nicht ganz.";
-  $("spMsg").textContent = "Verstanden: „"+best.t.trim()+"“"+(ok ? "" : " · Richtig ist:");
+  $("spMsg").textContent = "Verstanden: „"+best.t.trim()+"“"+(syn ? " · auch richtig, „"+parseFw(syn.fw).head+"“ heißt auch „"+syn.de+"“. Gesucht war:" : ok ? "" : " · Richtig ist:");
   $("spTarget").textContent = fwShow(c.fw);
   show("spSay", !!LANGS[lang].tts && ttsOK);
   let pts = 0;
@@ -6056,9 +6239,9 @@ const mmss = s=>Math.floor(s/60)+":"+pad(s%60);
 function newPairs(){
   clearInterval(paTimer);
   const grid = $("paGrid"); grid.innerHTML = ""; show("paDone", false); show("paGrid", true); show("paInfo", true);
-  const idx = [], sf = new Set(), sd = new Set();
+  const idx = [];
   MQ.pairs = [];
-  for(;;){ const i = nextIdx("pairs"); if(i<0) break; const c = cards[i], h = parseFw(c.fw).head; if(!sf.has(h) && !sd.has(c.de)){ sf.add(h); sd.add(c.de); idx.push(i); } if(idx.length===6 || !qLeft("pairs")) break; }
+  for(;;){ const i = nextIdx("pairs"); if(i<0) break; const c = cards[i]; if(!idx.some(j=>confusable(c, cards[j]))) idx.push(i); if(idx.length===6 || !qLeft("pairs")) break; }
   if(idx.length<3){ PA = null; $("paLeft").textContent = ""; noCards("paGrid", "Für Paare brauchst du mindestens 3 verschiedene Vokabeln."); return; }
   const tiles = shuffle(idx.flatMap(i=>[{i, side:"f", t:parseFw(cards[i].fw).head}, {i, side:"d", t:cards[i].de}]));
   PA = {left:idx.length, n:idx.length, err:0, t0:Date.now(), sel:null, lock:false};
@@ -6212,9 +6395,10 @@ $("blGo").onclick = ()=>{
 };
 function nextBlitz(){
   const c = cards[Math.floor(Math.random()*cards.length)];
-  let de = c.de;
-  if(Math.random()<.5){ const o = cards.filter(x=>x.de!==c.de); if(o.length) de = o[Math.floor(Math.random()*o.length)].de; }
-  BL.cur = {c, truth:de===c.de};
+  let de = c.de, truth = true;
+  // „stimmt nicht“ nur mit einer Bedeutung, die wirklich nicht passt (kein gleiches Wort, keine gleiche Bedeutung)
+  if(Math.random()<.5){ const o = cards.filter(x=>!confusable(c, x) && x.de!==c.de); if(o.length){ de = o[Math.floor(Math.random()*o.length)].de; truth = false; } }
+  BL.cur = {c, truth};
   const h = parseFw(c.fw).head;
   $("blF").textContent = h; $("blF").className = "w"+fit(h);
   $("blD").textContent = de; $("blD").className = "w de"+fit(de);
@@ -7296,8 +7480,8 @@ function uCard(body, R, title, S){
 // Angaben zu einem Wort: Grundform, Bedeutung, Form
 function uInfo(t){
   const e = t.e, src = e && e.v ? e.v : e;
-  let fw = src ? src.fw : (t.lem || t.w), de = src ? src.de : (t.de || "");
-  if(!src && t.pk && t.lem) fw = t.lem;
+  // Grundform und Bedeutung: aus dem Wörterbuch-Eintrag, sonst vom Wort selbst (z. B. Pronomen wie suus, meus)
+  const fw = (src && src.fw) || t.lem || t.w, de = (src && src.de) || t.de || "";
   const an = t.an || (t.key ? (t.pre||"")+LAT.label(t.key) : "");
   return {w:t.w, fw, de, an, card:src && src.user ? src.card : null};
 }
@@ -7346,9 +7530,12 @@ function uHelp(box, t, btn, o){
 // Musterlösung; Wörter, die auch in der eigenen Übersetzung stehen, werden markiert
 const U_STOP = new Set("der die das den dem des ein eine einen einem einer eines und oder hat haben habe hast ist sind war waren wird werden er sie es ihn ihm ihr zu in im an am auf von mit dass".split(" "));
 function uMark(sol, mine){
-  const have = new Set(gNorm(mine).split(" ").filter(w=>w && !U_STOP.has(w)));
-  if(!have.size) return gEsc(sol);
-  return sol.split(" ").map(w=>{ const n = gNorm(w); return n && have.has(n) ? "<mark>"+gEsc(w)+"</mark>" : gEsc(w); }).join(" ");
+  const f = w=>foldDe(gNorm(w)).replace(/[^a-z]/g, "");
+  const have = [...new Set(gNorm(mine).split(" ").filter(w=>w && !U_STOP.has(w)).map(f).filter(Boolean))];
+  if(!have.length) return gEsc(sol);
+  // gleiches Wort, auch in anderer Form („Freund“ – „Freunde“ – „Freunden“)
+  const hit = n=>have.some(h=>h===n || (Math.min(h.length, n.length)>=4 && Math.abs(h.length-n.length)<=2 && (h.startsWith(n) || n.startsWith(h))));
+  return sol.split(" ").map(w=>{ const g = gNorm(w), n = f(w); return g && !U_STOP.has(g) && n && hit(n) ? "<mark>"+gEsc(w)+"</mark>" : gEsc(w); }).join(" ");
 }
 function uNote(fb, S){ if(S.note){ const n = E("div", "fbs unote"); n.textContent = "📘 "+S.note; fb.appendChild(n); } }
 
@@ -7399,7 +7586,8 @@ function uGap(body, R, S, L){
     if(done) return uNext(body, R, S, ok);
     const v = inp.value.trim(); if(!v) return;
     done = true; inp.disabled = true;
-    ok = SATZ.norm(v)===SATZ.norm(L.a);
+    const fj = x=>SATZ.norm(x).replace(/j/g, "i").replace(/v/g, "u");      // iuvenis = juvenis, venit = uenit
+    ok = fj(v)===fj(L.a);
     if(ok){ R.ok++; sfx("ok"); inp.classList.add("good"); } else { sfx("bad"); inp.classList.add("bad"); }
     fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
     const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Leider falsch")); fb.appendChild(h);
