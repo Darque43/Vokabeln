@@ -658,6 +658,9 @@ var SATZ = (function(){
   const PT = {praes:"p", impf:"v", perf:"v", plqpf:"v", fut:"f", fut2:"f"};
   const PERF = new Set(["perf","plqpf","fut2"]);
   let W = null, USED = new Set(), CTX = {};
+  // OWN: nur Nomen, Verben und Adjektive aus der eigenen Vokabelliste. STRICT: Grundwortschatz gar nicht verwenden
+  let OWN = false, STRICT = false, LOOSE = false;
+  function setOwn(on){ OWN = !!on; }
   const TNAME = {praes:"Präsens", impf:"Imperfekt", perf:"Perfekt", plqpf:"Plusquamperfekt", fut:"Futur I", fut2:"Futur II"};
 
   /* ---------- Wortschatz ---------- */
@@ -670,7 +673,8 @@ var SATZ = (function(){
   function pick(kind, pred, pu){
     pu = pu===undefined ? 0.8 : pu;
     const ok = e=>pred(e) && !USED.has(lk(e));
-    const u = W.U[kind].filter(ok), c = W.C[kind].filter(ok);
+    if(OWN && kind!=="names" && !LOOSE) pu = 1;
+    const u = W.U[kind].filter(ok), c = OWN && STRICT && kind!=="names" ? [] : W.C[kind].filter(ok);
     let pool = u.length && (!c.length || ch(pu)) ? u : c.length ? c : u;
     if(!pool.length) return null;
     if(kind==="a"){ const good = pool.filter(a=>!a.guess); if(good.length && ch(0.75)) pool = good; }
@@ -1786,17 +1790,32 @@ var SATZ = (function(){
     if(!W) setVocab([]);
     CTX = ctx || {};
     let last = null;
-    for(let k=0; k<60; k++){
+    // Nur eigene Vokabeln: erst streng versuchen; reicht die Liste für diesen Satz nicht, mit wenigen Grundwörtern ergänzen
+    for(let k=0; k<(OWN ? 135 : 60); k++){
       USED = new Set(CTX.keep || []);
+      STRICT = OWN && k<60; LOOSE = OWN && k>=75;
       try{
         const S = finalize(G[topic]());
         S.topic = topic; S.tname = TBY[topic] ? TBY[topic].t : topic;
         if(!S.toks.some(t=>t.f)){ const v = S.toks.find(t=>t.e && t.e.t==="v"); if(v) v.f = true; }
+        if(OWN) S.extra = extraWords(S);
+        STRICT = LOOSE = false;
         return S;
       }catch(e){ if(e!==RETRY) last = e; }
     }
+    STRICT = LOOSE = false;
     if(last && typeof console!=="undefined") console.warn("SATZ", topic, last);
     return null;
+  }
+  // Inhaltswörter eines Satzes, die nicht aus der eigenen Liste stammen (Grundwortschatz)
+  function extraWords(S){
+    const out = [];
+    S.toks.forEach(t=>{
+      const e = t.e && t.e.v ? t.e.v : t.e;
+      if(!e || e.user || e.name || !/^[nva]$/.test(e.t||"") || (e.t==="v" && /^(esse|posse)$/.test(pl(e.lem||"")))) return;
+      const w = e.fw || e.lem; if(w && !out.includes(w)) out.push(w);
+    });
+    return out;
   }
   const hasTense = ts=>ts.filter(t=>PT[t]);
   function sentences(topics, n, ctx){
@@ -1943,7 +1962,7 @@ var SATZ = (function(){
     return {q:S.kqs ? "Welcher Fall liegt vor?" : "Welche Konstruktion steckt in diesem Satz?", a:S.kq, opts:shuffleA(opts)};
   }
   const latin = S=>S.toks.map(t=>(t.cap ? t.w.charAt(0).toUpperCase()+t.w.slice(1) : t.w)+(t.suf||"")).join(" ").replace(/ ([,.!?;])/g, "$1");
-  return {setVocab, sentence, sentences, text, TOPICS, TBY, bestimmen, bestimmeEins, luecke, bausteine, kq, latin, norm:s=>pl(s).replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim(), _G:G, _X:X};
+  return {setVocab, setOwn, sentence, sentences, text, TOPICS, TBY, bestimmen, bestimmeEins, luecke, bausteine, kq, latin, norm:s=>pl(s).replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim(), _G:G, _X:X};
 })();
 
 window.SATZ = SATZ; window.DEU = DEU;

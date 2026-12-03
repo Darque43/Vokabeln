@@ -537,7 +537,9 @@ var EN_T = (()=>{
   }
   function tasks(group){
     const list = [];
-    T.forEach(t=>{ if(group!=="all" && t[1]!==group) return; list.push(t); });
+    // group: "all", eine Gruppe ("easy", "perf", "fut") oder eine einzelne Zeit ("t:Simple Past")
+    T.forEach(t=>{ if(group!=="all" && t[1]!==group && "t:"+t[0]!==group) return; list.push(t); });
+    if(!list.length) T.forEach(t=>list.push(t));
     const out = [];
     for(let i = 0; i<12; i++){
       const t = list[Math.floor(Math.random()*list.length)], S = SUBJ[Math.floor(Math.random()*SUBJ.length)], v = V[Math.floor(Math.random()*V.length)];

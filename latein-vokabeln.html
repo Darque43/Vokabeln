@@ -979,6 +979,8 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .gtr .gbtn{width:100%;margin-top:10px;padding:14px;border-radius:14px}
 .gopts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
 .gopts .lchip{padding:7px 12px;font-size:.82rem}
+.gtsel{margin:-4px 0 14px;padding:10px 14px;font-size:.9rem}
+.gtenl{font-size:.78rem;color:var(--mute);margin:-2px 0 6px}
 .gfind{display:grid;grid-template-columns:1fr auto;gap:8px}
 .gfr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .gfr b{font-weight:600}
@@ -1026,6 +1028,49 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .ocrrec .bar{margin:10px 0 0}
 /* Sätze & Texte */
 .gtool.big{grid-column:1/-1}
+.scsrc{display:flex;gap:8px;margin:4px 0 6px}
+.scsrc button{flex:1;padding:12px 10px}
+.scsrc .scx{flex:none;width:48px;padding:12px 0}
+.scst{font-size:.86rem;color:var(--mute);margin:4px 2px 8px;min-height:1px}
+.scst:empty{display:none}
+.scta{width:100%;font:400 1.05rem/1.5 var(--serif);resize:vertical;min-height:130px}
+.scacts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.scacts .primary{flex:1 1 150px;padding:13px 10px}
+.scacts .ghost{flex:none}
+.scsum{margin:0 0 12px}
+.sctx{font:400 1.2rem/1.75 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.scw{background:none;border:0;border-radius:6px;padding:0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted var(--line);text-underline-offset:5px}
+.scw.o{text-decoration:underline solid var(--ok);text-decoration-thickness:2px}
+.scw.u{text-decoration:underline wavy var(--bad);text-decoration-thickness:1px}
+.scw.on,.scil1.on{background:var(--soft);color:var(--acc)}
+.sclist .ph{align-items:center}
+.scone{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mute);font-weight:400;cursor:pointer}
+.scone input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.scr{padding:10px 0;border-top:1px solid var(--line)}
+.scr:first-child{border-top:0}
+.scrh b{font:600 1.05rem var(--serif)}
+.scm{color:var(--bad);font-size:.85rem}
+.scd{margin-top:4px}
+.scd.alt{opacity:.8}
+.scl{line-height:1.4;overflow-wrap:anywhere}
+.scfw{font-weight:600}
+.scde{color:var(--ink)}
+.scown{display:inline-block;margin-left:6px;font-size:.7rem;font-weight:600;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:99px;padding:1px 8px;vertical-align:1px}
+.scf{font-size:.8rem;color:var(--mute);margin-top:2px}
+.scr.unk .ulink{font-size:.85rem}
+.scsave input{margin:8px 0}
+.scsave p{margin:0;line-height:1.45}
+.sctr .usm{margin:6px 0}
+.scilb{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:flex-start}
+.scil1{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:var(--card2);border:0;border-radius:10px;padding:5px 8px;font:inherit;color:inherit;cursor:pointer;max-width:100%;text-align:left}
+.scil1 .la{font:600 1.02rem var(--serif);overflow-wrap:anywhere}
+.scil1 .de{font-size:.74rem;color:var(--mute);line-height:1.2;overflow-wrap:anywhere}
+.scil1.o .de{color:var(--ok)}
+.scil1.u .de{color:var(--bad)}
+.scbr{flex-basis:100%;height:6px}
+.uown{border:0;padding:6px 2px 8px;font-weight:600}
+.uw.ux{text-decoration:underline dashed var(--mute);text-underline-offset:4px;text-decoration-thickness:1px}
+.uxn{font-size:.78rem;color:var(--mute);margin:-2px 0 6px}
 .uvinfo{background:var(--soft);border-radius:14px;padding:10px 13px;font-size:.86rem;line-height:1.45;margin:4px 0 6px}
 .uhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 2px}
 .uhd h3{font-size:1.05rem}
@@ -1302,7 +1347,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="pills"><span>🔥 Serie: ab 3 richtigen +2</span><span>💯 Fehlerfrei +20</span><span>Tippfehler erlaubt</span></div>
     <details>
       <summary>Punkte und Regeln</summary>
-      <p class="small">Multiple Choice gibt 5 Punkte, Schreiben 10. Hat eine Vokabel mehrere Bedeutungen, reicht eine. Jede weitere richtige Bedeutung gibt +5 Punkte (mit Komma trennen). Klammern und kleine Tippfehler sind egal. Wird eine richtige Antwort trotzdem als falsch gewertet, tippe auf „👍 Ich hatte recht“ – dann zählt sie, und die App merkt sich die Antwort für dieses Wort.</p>
+      <p class="small">Multiple Choice gibt 5 Punkte, Schreiben 10. Hat eine Vokabel mehrere Bedeutungen, reicht eine. Jede weitere richtige Bedeutung gibt +5 Punkte (mit Komma trennen). Klammern und kleine Tippfehler sind egal. Wird eine richtige Antwort trotzdem als falsch gewertet, kannst du unter Einstellungen → 📝 Test den Knopf „👍 Ich hatte recht“ einschalten – dann zählt sie, und die App merkt sich die Antwort für dieses Wort.</p>
       <p class="small">Ab der 3. richtigen Antwort in Folge gibt es für jede weitere richtige Antwort +2 Serienbonus. Ein Test ohne Fehler (ab 5 Fragen) bringt +20 Bonus.</p>
       <p class="small" id="rulesForm"></p>
       <p class="small">Alle Punkte aus Tests landen auch auf deinem Punktekonto ⭐.</p>
@@ -1527,6 +1572,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="seg" data-set="typo"><button data-v="s">Streng</button><button data-v="n">Normal</button><button data-v="l">Locker</button></div>
       <div class="lbl">Zeitlimit pro Frage</div>
       <div class="seg" data-set="tlimit"><button data-v="0">Aus</button><button data-v="30">30 s</button><button data-v="15">15 s</button><button data-v="8">8 s</button></div>
+      <label class="tgl" style="margin-top:12px"><span>„👍 Ich hatte recht“-Knopf bei Fehlern</span><input type="checkbox" id="setOkBtn"><i></i></label>
       <div class="okmem"><span id="okMemN"></span><button id="okMemClr" type="button">Vergessen</button></div>
     </div>
     <div class="panel">
@@ -1541,7 +1587,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 17 („Ich hatte recht“-Knopf, gemerkte Antworten)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 18 (Text-Scanner, Zeiten wählen, nur eigene Vokabeln)</p>
     </div>
   </div>
 </section>
@@ -2202,7 +2248,7 @@ function fireworks(){
 }
 
 /* ---------- Animationen, Töne & Einstellungen ---------- */
-const SET_DEF = {sound:true, vib:true, calm:false, vol:70, auto:false, rate:"n", accent:"en-GB", laRec:"it-IT", typo:"n", tlimit:"0", conf:true, quest:true, start:"l", mvol:50, ftMin:25, music:null};
+const SET_DEF = {sound:true, vib:true, calm:false, vol:70, auto:false, rate:"n", accent:"en-GB", laRec:"it-IT", typo:"n", tlimit:"0", okBtn:false, conf:true, quest:true, start:"l", mvol:50, ftMin:25, music:null};
 const SET = Object.assign({}, SET_DEF, load("vok_set", {}));
 function applySettings(){ RM = SYS_RM || !!SET.calm; document.documentElement.classList.toggle("calm", !!SET.calm); }
 function buzz(p){ if(!SET.vib) return; try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
@@ -2314,9 +2360,9 @@ function closeLevelUp(){ if($("lvup").hidden) return; flyCoins($("lvupOk"), 25);
 $("lvupOk").onclick = closeLevelUp;
 $("lvup").addEventListener("click", e=>{ if(e.target===$("lvup")) closeLevelUp(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeLevelUp(); });
-[["setSound","sound"],["setVib","vib"],["setCalm","calm"],["setAuto","auto"],["setConf","conf"],["setQuest","quest"]].forEach(([id,k])=>{
+[["setSound","sound"],["setVib","vib"],["setCalm","calm"],["setAuto","auto"],["setConf","conf"],["setQuest","quest"],["setOkBtn","okBtn"]].forEach(([id,k])=>{
   const el = $(id); el.checked = !!SET[k];
-  el.onchange = ()=>{ SET[k] = el.checked; save("vok_set", SET); applySettings(); if(k==="sound" && SET.sound) sfx("ok"); if(k==="vib" && SET.vib) buzz(30); if(k==="quest") renderQuests(); if(k==="conf" && SET.conf) confetti(null, true); };
+  el.onchange = ()=>{ SET[k] = el.checked; save("vok_set", SET); applySettings(); if(k==="sound" && SET.sound) sfx("ok"); if(k==="vib" && SET.vib) buzz(30); if(k==="quest") renderQuests(); if(k==="okBtn") okMemRender(); if(k==="conf" && SET.conf) confetti(null, true); };
 });
 function segSet(){
   document.querySelectorAll(".seg[data-set]").forEach(sg=>{
@@ -3047,6 +3093,7 @@ function okMemRender(){
   for(const l in S) for(const k in objOr(S[l])) for(const fw in objOr(S[l][k])) n += (S[l][k][fw]||[]).length;
   el.textContent = n ? "👍 Selbst als richtig gezählte Antworten: "+n : "👍 Selbst als richtig gezählte Antworten: keine";
   const b = $("okMemClr"); if(b) b.disabled = !n;
+  el.parentNode.hidden = !n && !SET.okBtn;
 }
 // Zustand eines Wortes vor dem Werten (Wiederholplan, Fehlerkiste, „gewusst“) – wird bei „Ich hatte recht“ wiederhergestellt
 function wordSnap(c){ const mk = lang+"|"+c.fw, e = srs[lang][c.fw]; return {s:e ? {...e} : null, t:trouble[lang][c.fw], m:objOr(XP.miss)[mk], k:known.has(c.fw)}; }
@@ -3061,6 +3108,7 @@ function wordRestore(c, w){
 }
 // Knopf unter einer „falsch“-Rückmeldung: o.ok() zählt die Antwort als richtig, o.undo() macht das rückgängig
 function okButton(fb, o){
+  if(!SET.okBtn) return null;   // Standard: aus – Fehler bleiben Fehler (wie früher)
   const b = E("button", "okbtn", o.label || "👍 Ich hatte recht"); b.type = "button";
   b.onclick = ()=>{
     if(b.disabled) return; b.disabled = true;
@@ -6666,7 +6714,7 @@ function init(){
 }
 /* ================= Grammatik ================= */
 // Inhalte (Kapitel, Formen-Bildung, Verblisten) stehen in grammatik.js und werden erst beim Öffnen geladen.
-const GRAM_SRC = "grammatik.js?v=1";
+const GRAM_SRC = "grammatik.js?v=2";
 let gramP = null, gView = "home", gCur = null, gQz = null, gTool = null, gTr = null, gSearchT = "";
 let GPROG = load("vok_gram", {});
 const saveG = ()=>save("vok_gram", GPROG);
@@ -6868,6 +6916,7 @@ function gQuizEnd(){
 /* ---------- Trainer ---------- */
 const GTOOLS = {
   saetze:{lang:"la", e:"✍️", n:"Sätze & Texte", d:"Übersetzen, Lücken, Bestimmen, Übersetzungstexte und KI-Aufgaben – zur Grammatik, die du ankreuzt", vocab:true, big:true},
+  scan:{lang:"la", e:"📷", n:"Text-Scanner", d:"Latein-Text fotografieren oder einfügen → Bedeutung jedes Wortes oder ganze Übersetzung", big:true},
   kiEn:{lang:"en", e:"🤖", n:"KI-Aufgaben", d:"Übungen zur angekreuzten Grammatik mit deinen Vokabeln – von ChatGPT oder Claude", vocab:true, big:true},
   bilden:{lang:"la", e:"🛠️", n:"Formen bilden", d:"aus deinen Vokabeln", vocab:true},
   bestimmen:{lang:"la", e:"🔎", n:"Formen bestimmen", d:"Welche Form ist das?", vocab:true},
@@ -6885,19 +6934,32 @@ function gramTool(id){
   const box = $("gram"); box.innerHTML = "";
   gToolHead(box, t);
   const body = E("div"); body.id = "gToolBody"; box.appendChild(body);
-  ({bilden:trBilden, bestimmen:trBestimmen, finder:trFinder, irr:trIrr, tenses:trTenses, saetze:trSaetze, kiEn:b=>uKI(b, "en")})[id](body);
+  ({scan:trScan, bilden:trBilden, bestimmen:trBestimmen, finder:trFinder, irr:trIrr, tenses:trTenses, saetze:trSaetze, kiEn:b=>uKI(b, "en")})[id](body);
 }
 function gChips(box, opts, cur, cb){
   const w = E("div", "gopts");
   opts.forEach(([v, n])=>{ const b = E("button", "lchip"+(v===cur ? " on" : ""), n); b.onclick = ()=>{ w.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b)); cb(v); }; w.appendChild(b); });
   box.appendChild(w); return w;
 }
-const GSET = Object.assign({lvl:"1", kind:"all", irr:"top", ten:"all"}, load("vok_gset", {}));
+const GSET = Object.assign({lvl:"1", kind:"all", irr:"top", ten:"all", lten:"all"}, load("vok_gset", {}));
 const saveGS = ()=>save("vok_gset", GSET);
 
+// Latein-Zeiten für „Formen bilden/bestimmen“ (GSET.lten: "all" oder Liste der gewählten Zeiten)
+const LTEN = [["praes","Präsens"],["impf","Imperfekt"],["fut","Futur I"],["perf","Perfekt"],["plqpf","Plusquamperfekt"],["fut2","Futur II"]];
+const latTenSet = ()=>{ const t = GSET.lten; return Array.isArray(t) && t.length && t.length<LTEN.length ? t : null; };
+// Zeit einer Verbform (null = ohne Zeit, z. B. Gerundium)
+function latTense(k){
+  const p = k.split(".");
+  if(p[0]==="ind" || p[0]==="konj" || p[0]==="inf") return p[1];
+  if(p[0]==="imp" || p[0]==="ppa") return "praes";
+  if(p[0]==="ppp") return "perf";
+  if(p[0]==="pfa") return "fut";
+  return null;
+}
 // Latein: Vokabeln mit bildbaren Formen aus den ausgewählten Lektionen
 function latPool(kind){
   const seen = new Set(), out = [];
+  if(kind==="all" && latTenSet()) kind = "verb";   // eine bestimmte Zeit gewählt → nur Verben
   cards.forEach(c=>{
     if(seen.has(c.fw)) return; seen.add(c.fw);
     let x = null; try{ x = LAT.parse(c.fw); }catch(e){}
@@ -6914,7 +6976,9 @@ function latKeys(F, lvl, pos){
   return Object.keys(F).filter(k=>{
     if(/^vok/.test(k) || F[k][0]==="–") return false;
     if(pos==="verb"){
-      if(lvl==="1") return /^ind\.(praes|impf|perf)\.act\./.test(k) || k==="inf.praes.act";
+      const ts = latTenSet();
+      if(ts){ const t = latTense(k); if(!t || !ts.includes(t)) return false; }
+      if(lvl==="1") return /^ind\.[a-z0-9]+\.act\./.test(k) || k==="inf.praes.act";
       if(lvl==="2") return /^ind\./.test(k) || /^imp\./.test(k) || /^inf\./.test(k);
       return true;
     }
@@ -6929,10 +6993,53 @@ function latKeys(F, lvl, pos){
 const gPlainEq = (a, b)=>gNorm(a)===gNorm(b);
 function latLevelChips(body, restart){
   gChips(body, [["1","Leicht"],["2","Mittel"],["3","Alles"]], GSET.lvl, v=>{ GSET.lvl = v; saveGS(); restart(); });
-  gChips(body, [["all","Alle Wortarten"],["verb","Verben"],["noun","Nomen"],["adj","Adjektive"]], GSET.kind, v=>{ GSET.kind = v; saveGS(); restart(); });
+  let tw = null;
+  gChips(body, [["all","Alle Wortarten"],["verb","Verben"],["noun","Nomen"],["adj","Adjektive"]], GSET.kind, v=>{ GSET.kind = v; saveGS(); if(tw) tw.hidden = !(v==="all" || v==="verb"); restart(); });
+  tw = latTenseChips(body, restart);
+  tw.hidden = !(GSET.kind==="all" || GSET.kind==="verb");
+}
+// Zeiten wählen: „Alle Zeiten“ oder eine Zeit antippen – weitere Zeiten dazutippen zum Mischen
+function latTenseChips(body, restart){
+  const box = E("div", "gtenbox");
+  box.appendChild(E("div", "gtenl", "Zeit – tippe eine an oder mische mehrere:"));
+  const w = E("div", "gopts gten"); box.appendChild(w);
+  const paint = ()=>{
+    const ts = latTenSet();
+    w.querySelectorAll("button").forEach(b=>{ const on = b.dataset.t==="all" ? !ts : !!ts && ts.includes(b.dataset.t); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  };
+  [["all","Alle Zeiten"], ...LTEN].forEach(([t, n])=>{
+    const b = E("button", "lchip", n); b.type = "button"; b.dataset.t = t;
+    b.onclick = ()=>{
+      let ts = latTenSet();
+      if(t==="all") ts = null;
+      else if(!ts) ts = [t];
+      else if(ts.includes(t)) ts = ts.filter(x=>x!==t);
+      else ts = ts.concat(t);
+      GSET.lten = ts && ts.length && ts.length<LTEN.length ? LTEN.map(x=>x[0]).filter(x=>ts.includes(x)) : "all";
+      saveGS(); paint(); sfx("tap"); restart();
+    };
+    w.appendChild(b);
+  });
+  paint(); body.appendChild(box);
+  return box;
+}
+// zufällige Vokabel mit passenden Formen (min = so viele Formen braucht die Aufgabe mindestens)
+function latPick(pool, min, last){
+  const cand = pool.map(it=>({it, keys:latKeys(it.F, GSET.lvl, it.x.pos)})).filter(x=>x.keys.length>=min);
+  if(!cand.length) return null;
+  let x, k, guard = 0;
+  do { x = cand[Math.floor(Math.random()*cand.length)]; k = x.keys[Math.floor(Math.random()*x.keys.length)]; }
+  while(x.it.c.fw+k===last && ++guard<20);
+  return {it:x.it, keys:x.keys, k};
 }
 function gNoPool(box){
   const p = E("div", "gempty");
+  const ts = latTenSet();
+  if(ts && (GSET.kind==="all" || GSET.kind==="verb")){
+    p.appendChild(E("p", "", "Für "+(ts.length>1 ? "diese Zeiten" : "das "+LTEN.find(x=>x[0]===ts[0])[1])+" gibt es in den ausgewählten Lektionen keine passenden Verbformen."));
+    p.appendChild(E("p", "small", "Für Perfekt, Plusquamperfekt und Futur II braucht ein Verb seine Stammformen – z. B. „vocāre, vocō, vocāvī, vocātum“. Tippe oben auf „Alle Zeiten“ oder wähle eine andere Zeit bzw. Stufe."));
+    box.appendChild(p); return;
+  }
   p.appendChild(E("p", "", "In den ausgewählten Lektionen gibt es dafür keine passenden Vokabeln."));
   p.appendChild(E("p", "small", "Damit Formen gebildet werden können, brauchen Vokabeln ihre Angaben – z. B. „vocāre, vocō, vocāvī, vocātum“, „amīcus, amīcī m.“ oder „bonus, bona, bonum“. Wähle oben andere Lektionen aus."));
   box.appendChild(p);
@@ -6969,10 +7076,9 @@ function trBilden(body){
     if(!pool.length) return gNoPool(area);
     const R = gTr || (gTr = gRound());
     if(R.n>=R.max) return gRoundEnd(area, R, restart);
-    let it, keys, k, guard = 0;
-    do { it = pool[Math.floor(Math.random()*pool.length)]; keys = latKeys(it.F, GSET.lvl, it.x.pos); k = keys[Math.floor(Math.random()*keys.length)]; }
-    while((!keys.length || it.c.fw+k===R.last) && ++guard<30);
-    if(!keys.length) return gNoPool(area);
+    const pk = latPick(pool, 1, R.last);
+    if(!pk) return gNoPool(area);
+    const {it, keys, k} = pk;
     R.last = it.c.fw+k;
     const card = gTrCard(area, R, "Formen bilden");
     card.appendChild(E("div", "gtq", parseFw(it.c.fw).head));
@@ -7017,10 +7123,9 @@ function trBestimmen(body){
     if(!pool.length) return gNoPool(area);
     const R = gTr || (gTr = gRound());
     if(R.n>=R.max) return gRoundEnd(area, R, restart);
-    let it, keys, k, guard = 0;
-    do { it = pool[Math.floor(Math.random()*pool.length)]; keys = latKeys(it.F, GSET.lvl, it.x.pos); k = keys[Math.floor(Math.random()*keys.length)]; }
-    while((!keys.length || keys.length<4 || it.c.fw+k===R.last) && ++guard<40);
-    if(!keys.length) return gNoPool(area);
+    const pk = latPick(pool, 4, R.last);
+    if(!pk) return gNoPool(area);
+    const {it, keys, k} = pk;
     R.last = it.c.fw+k;
     const form = it.F[k][0], all = Object.keys(it.F).filter(x=>!/^vok/.test(x) && it.F[x].some(f=>gPlainEq(f, form)));
     const lab = x=>LAT.label(x).replace(/ (maskulin|feminin|neutrum)$/, (m, g)=>" "+g);
@@ -7246,7 +7351,18 @@ function trTenses(body){
   body.innerHTML = "";
   body.appendChild(E("p", "small", "Bilde den Satzanfang in der gefragten Zeitform – mit Subjekt, z. B. „she has played“. Kurzformen wie „hasn’t“ zählen auch."));
   const area = E("div");
-  gChips(body, [["all","Alle Zeiten"],["easy","Grundzeiten"],["perf","Perfekt-Zeiten"],["fut","Zukunft & would"]], GSET.ten, v=>{ GSET.ten = v; saveGS(); gTr = gRound(); step(); });
+  const ch = gChips(body, [["all","Alle Zeiten"],["easy","Grundzeiten"],["perf","Perfekt-Zeiten"],["fut","Zukunft & would"]], GSET.ten, v=>{ GSET.ten = v; saveGS(); sel.value = ""; gTr = gRound(); step(); });
+  // oder genau eine Zeit üben
+  const sel = E("select", "gtsel"); sel.setAttribute("aria-label", "Nur eine Zeit üben");
+  sel.appendChild(new Option("… oder nur eine Zeit üben", ""));
+  EN_T.T.forEach(t=>sel.appendChild(new Option(t[0], "t:"+t[0])));
+  sel.value = /^t:/.test(GSET.ten) && EN_T.T.some(t=>"t:"+t[0]===GSET.ten) ? GSET.ten : "";
+  sel.onchange = ()=>{
+    GSET.ten = sel.value || "all"; saveGS();
+    ch.querySelectorAll("button").forEach((x, i)=>x.classList.toggle("on", !sel.value && i===0));
+    gTr = gRound(); step();
+  };
+  body.appendChild(sel);
   body.appendChild(area);
   const step = ()=>{
     area.innerHTML = "";
@@ -7435,8 +7551,290 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("fsheet").hi
 
 /* ---------- Sätze & Texte: Übungen zur angekreuzten Grammatik (Latein) + KI-Aufgaben ---------- */
 // Der Satz-Generator (saetze.js) wird erst hier geladen; er braucht LAT aus grammatik.js.
-const SATZ_SRC = "saetze.js?v=1";
+const SATZ_SRC = "saetze.js?v=2";
 let satzP = null;
+/* ================= Text-Scanner (Latein): Foto oder Text → Bedeutung jedes Wortes oder ganze Übersetzung ================= */
+// Bedeutungen kommen aus den eigenen Vokabeln (alle Latein-Lektionen) und aus dem eingebauten Wörterbuch (lexikon.js, wird erst hier geladen)
+const LEX_SRC = "lexikon.js?v=1";
+let lexP = null;
+function lexLoad(){
+  if(window.LEXIKON) return Promise.resolve();
+  if(lexP) return lexP;
+  lexP = gramLoad().then(()=>new Promise((res, rej)=>{
+    const s = document.createElement("script"); s.src = LEX_SRC;
+    s.onload = ()=>window.LEXIKON ? res() : (lexP = null, rej(new Error("bad")));
+    s.onerror = ()=>{ s.remove(); lexP = null; rej(new Error("net")); };
+    document.head.appendChild(s);
+  }));
+  return lexP;
+}
+const SC_PRON = {is:"er, sie, es; dieser", hic:"dieser (hier)", ille:"jener; er, sie, es", iste:"dieser (da)", ipse:"selbst", idem:"derselbe", qui:"der, welcher (Relativpronomen)", quis:"wer?, was?", ego:"ich", tu:"du", sui:"sich, seiner"};
+const SC_ENC = {que:"-que (angehängt) = und", ne:"-ne (angehängt) = Fragesilbe", ve:"-ve (angehängt) = oder"};
+const scK = s=>laNorm(s).replace(/[^a-z]/g, "");
+const scHeads = fw=>String(fw).split(",")[0].replace(/\(.*?\)/g, "").split("/").map(s=>s.trim()).filter(Boolean);
+let SC = null, SCAN = {text:String(load("vok_scan", "")||""), view:null, once:true};
+function scIndex(){
+  const own = allLangCards(), key = own.length+":"+own.reduce((n, c)=>n+c.fw.length+c.de.length, 0)+":"+String(window.LEXIKON||"").length;
+  if(SC && SC.key===key) return SC.idx;
+  const idx = new Map();
+  const add = (f, E, k)=>{ const n = scK(f); if(!n) return; let a = idx.get(n); if(!a) idx.set(n, a = []); if(!a.some(h=>h.E===E && h.k===k)) a.push({E, k}); };
+  const entry = (fw, de, own, card, extra)=>{
+    const E = {fw, de, own, card, h:scK(scHeads(fw)[0]||fw)};
+    scHeads(fw).forEach(h=>{ if(!/\s/.test(h)) add(h, E, "lemma"); });
+    if(/,/.test(fw) || /^\S+$/.test(fw.trim())){
+      let x = null; try{ x = LAT.parse(fw); }catch(e){}
+      if(x && x.pos){
+        E.pos = x.pos; let F = null; try{ F = LAT.forms(x); }catch(e){}
+        if(F) for(const k in F) F[k].forEach(f=>{ if(f && f!=="–" && !/\s/.test(f)) add(f, E, k); });
+      }
+    }
+    (extra||[]).forEach(f=>add(f, E, "form"));
+  };
+  own.forEach(c=>entry(c.fw, c.de, true, c));
+  for(const id in LAT.PRONOUNS){
+    if(id==="nos" || id==="uos") continue;
+    const E = {fw:LAT.PRONOUNS[id].d, de:SC_PRON[id]||"", own:false, pos:"pron", h:id};
+    let F = {}; try{ F = LAT.pronForms(id); }catch(e){}
+    for(const k in F) F[k].forEach(f=>{ if(f && !/\s/.test(f)) add(f, E, k); });
+  }
+  String(window.LEXIKON||"").split("\n").forEach(l=>{ const p = l.split("|"); if(p.length>=2) entry(p[0], p[1], false, null, p[2] ? p[2].replace(/^\+/, "").split(" ").filter(Boolean) : null); });
+  SC = {key, idx}; return idx;
+}
+// ein Wort nachschlagen → {by:[{E, ks}], enc}
+function scLook(w){
+  const n = scK(w); if(!n) return {by:[], enc:null};
+  const idx = scIndex();
+  let hits = idx.get(n), enc = null;
+  if(!hits || !hits.length){
+    for(const e of ["que", "ne", "ve"]) if(n.length>e.length+1 && n.endsWith(e)){ const h = idx.get(n.slice(0, -e.length)); if(h && h.length){ hits = h; enc = e; break; } }
+  }
+  const by = [];
+  (hits||[]).forEach(h=>{ let g = by.find(x=>x.E===h.E); if(!g) by.push(g = {E:h.E, ks:[]}); if(!g.ks.includes(h.k)) g.ks.push(h.k); });
+  // gleiches Wort aus dem Wörterbuch weglassen, wenn es in den eigenen Vokabeln steht
+  const ownH = new Set(by.filter(g=>g.E.own).map(g=>g.E.h+"|"+(g.E.pos||"")));
+  const out = by.filter(g=>g.E.own || !ownH.has(g.E.h+"|"+(g.E.pos||"")));
+  out.sort((a, b)=>(b.E.own - a.E.own) || (b.ks.includes("lemma") - a.ks.includes("lemma")));
+  return {by:out.slice(0, 4), enc};
+}
+const scLabels = ks=>{ const L = [...new Set(ks.filter(k=>k!=="lemma" && k!=="form").map(k=>LAT.label(k)))]; return (ks.includes("lemma") ? ["Grundform"] : []).concat(L.slice(0, 3)).concat(L.length>3 ? ["…"] : []); };
+const scGloss = de=>String(de||"").replace(/\(.*?\)/g, "").split(/[;,]| bzw\. /)[0].replace(/^\s*\d+\.\s*/, "").replace(/^(der|die|das)\s+/i, "").trim();
+const scDict = w=>"https://www.frag-caesar.de/lateinwoerterbuch/"+encodeURIComponent(scK(w))+"-uebersetzung.html";
+// Text aus dem Foto aufräumen: Trennstriche am Zeilenende, Zeilenumbrüche innerhalb eines Absatzes
+function scClean(t){
+  return String(t||"").replace(/\r/g, "").replace(/(\p{L})[-‐¬]\s*\n\s*(\p{Ll})/gu, "$1$2")
+    .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "¶").replace(/\n/g, " ").replace(/¶/g, "\n\n").replace(/ +\n/g, "\n").trim();
+}
+function scWords(t){ return (String(t).match(/\p{L}+/gu)||[]); }
+function trScan(body){
+  body.innerHTML = "";
+  body.appendChild(E("p", "small", "Fotografiere einen lateinischen Text oder füge ihn ein. Dann bekommst du zu jedem Wort Grundform, Bedeutung und Form – oder lässt den ganzen Text übersetzen."));
+  const src = E("div", "scsrc");
+  const ph = E("button", "primary", "📷 Foto"), pa = E("button", "", "📋 Einfügen"), bX = E("button", "scx", "🗑");
+  bX.setAttribute("aria-label", "Text löschen"); bX.title = "Text löschen";
+  const fi = E("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
+  src.appendChild(ph); src.appendChild(pa); src.appendChild(bX); src.appendChild(fi); body.appendChild(src);
+  const st = E("p", "scst"); body.appendChild(st);
+  const prev = E("div", "scan"); prev.hidden = true; const pim = E("img"); pim.alt = ""; prev.appendChild(pim); prev.appendChild(E("i")); body.appendChild(prev);
+  const ta = E("textarea", "scta"); ta.rows = 6; ta.placeholder = "Lateinischen Text hier eintippen oder einfügen …"; ta.setAttribute("aria-label", "Lateinischer Text");
+  ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.value = SCAN.text;
+  ta.oninput = ()=>{ SCAN.text = ta.value; save("vok_scan", SCAN.text); };
+  body.appendChild(ta);
+  const acts = E("div", "scacts");
+  const bW = E("button", "primary", "📖 Bedeutung aller Wörter"), bT = E("button", "primary", "🌍 Komplett übersetzen");
+  acts.appendChild(bW); acts.appendChild(bT); body.appendChild(acts);
+  const out = E("div", "scout"); body.appendChild(out);
+  const need = ()=>{
+    if(scWords(ta.value).length) return true;
+    toast("☝️", "Erst einen Text", "Mach ein Foto oder füge einen lateinischen Text ein."); ta.focus(); return false;
+  };
+  const run = view=>{
+    if(!need()) return;
+    SCAN.view = view; ta.blur();
+    out.innerHTML = ""; out.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
+    lexLoad().catch(()=>null).then(()=>{
+      if(!out.isConnected) return;
+      setTimeout(()=>{ try{ (view==="tr" ? scTrans : scMeanings)(out, ta.value); }catch(e){ out.innerHTML = ""; out.appendChild(E("p", "gempty", "Das hat leider nicht geklappt: "+(e.message||e))); } gSee(out.firstChild || out); }, 20);
+    });
+  };
+  bW.onclick = ()=>run("words"); bT.onclick = ()=>run("tr");
+  bX.onclick = ()=>{ if(!ta.value.trim()){ ta.focus(); return; } if(!confirm("Den Text löschen?")) return; ta.value = ""; SCAN.text = ""; SCAN.view = null; save("vok_scan", ""); out.innerHTML = ""; st.textContent = ""; ta.focus(); };
+  pa.onclick = async ()=>{
+    try{
+      const t = await navigator.clipboard.readText();
+      if(t && t.trim()){ ta.value = (ta.value.trim() ? ta.value.trim()+"\n\n" : "")+t.trim(); ta.oninput(); sfx("tap"); return; }
+    }catch(e){}
+    ta.focus(); toast("📋", "Einfügen", "Halte den Finger im Textfeld gedrückt und tippe auf „Einsetzen“.");
+  };
+  ph.onclick = ()=>{ if(ocrBusy){ toast("⏳", "Einen Moment", "Gerade wird schon ein Foto gelesen."); return; } fi.value = ""; fi.click(); };
+  fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(f) scPhoto(f, {ta, st, prev, pim, ph}); };
+  if(SCAN.view && ta.value.trim()) run(SCAN.view);
+}
+// Foto lesen: Rahmen ziehen (wie beim Vokabel-Import), dann Texterkennung für Latein
+async function scPhoto(file, U){
+  if(ocrBusy) return;
+  ocrBusy = true; U.ph.disabled = true;
+  const cT = $("cropT"), cH = document.querySelector("#crop .crophint"), t0 = cT.textContent, h0 = cH ? cH.innerHTML : "", more = $("cropMore"), m0 = more.hidden;
+  cT.textContent = "Rahmen um den Text ziehen";
+  if(cH) cH.textContent = "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen. Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“.";
+  more.hidden = true; OCR_FILES = null;
+  let im = null, w = null;
+  try{
+    U.st.textContent = "Öffne das Foto …";
+    const workerP = ocrWorker({ocr:"lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = "Lese den Text … "+Math.round(m.progress*100)+" %"; });
+    workerP.catch(()=>{});
+    im = await loadImg(file, null);
+    U.st.textContent = "Wähle den Bereich mit dem Text aus …";
+    const quads = await cropDialog(im, 0, 1);
+    if(!quads){ U.st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto machen."; return; }
+    U.st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
+    w = await workerP;
+    const parts = [];
+    for(let i=0; i<quads.length; i++){
+      const img = prepImage(im.src, quads[i]);
+      try{ U.pim.src = img.toDataURL("image/jpeg", .55); U.prev.hidden = false; }catch(e){}
+      const r = await w.recognize(img, {rotateAuto:true});
+      parts.push(String((r.data && r.data.text) || ""));
+      freeCanvas(img);
+    }
+    const t = scClean(parts.join("\n\n"));
+    if(!scWords(t).length){ U.st.textContent = "⚠️ Auf dem Foto wurde kein Text gefunden. Versuche es mit mehr Licht und gerade von oben."; return; }
+    U.ta.value = (U.ta.value.trim() ? U.ta.value.trim()+"\n\n" : "")+t; U.ta.oninput();
+    U.st.textContent = "✓ Text gelesen. Prüfe ihn kurz – Fotos werden nicht immer ganz genau gelesen – und tippe dann auf einen der Knöpfe.";
+    sfx("ok"); gSee(U.ta);
+  }catch(e){
+    U.st.textContent = "⚠️ "+((e && e.message) || "Das Foto konnte nicht gelesen werden.");
+  }finally{
+    if(im && im.src) freeCanvas(im.src);
+    if(w) try{ await w.terminate(); }catch(e){}
+    cT.textContent = t0; if(cH) cH.innerHTML = h0; more.hidden = m0;
+    U.prev.hidden = true; U.ph.disabled = false; ocrBusy = false;
+  }
+}
+// Wortinfo (Kasten unter dem Text)
+function scInfo(box, w, R){
+  box.innerHTML = ""; box.hidden = false;
+  const x = E("button", "uhx", "×"); x.setAttribute("aria-label", "Schließen"); x.onclick = ()=>{ box.hidden = true; document.querySelectorAll(".scw.on").forEach(b=>b.classList.remove("on")); }; box.appendChild(x);
+  box.appendChild(scRow(w, R, true));
+}
+function scRow(w, R, big){
+  const r = E("div", "scr"+(R.by.length ? "" : " unk"));
+  const h = E("div", "scrh"); h.appendChild(E("b", "", w));
+  if(!R.by.length){
+    h.appendChild(E("span", "scm", /^\p{Lu}/u.test(w) ? " – nicht gefunden (vielleicht ein Name)" : " – nicht gefunden"));
+    r.appendChild(h);
+    const a = E("a", "ulink", "Im Online-Wörterbuch nachschlagen ↗"); a.href = scDict(w); a.target = "_blank"; a.rel = "noopener"; r.appendChild(a);
+    return r;
+  }
+  r.appendChild(h);
+  R.by.forEach((g, i)=>{
+    const d = E("div", "scd");
+    const l = E("div", "scl"); l.appendChild(E("span", "scfw", g.E.fw)); if(g.E.de) l.appendChild(E("span", "scde", " = "+g.E.de));
+    if(g.E.own) l.appendChild(E("span", "scown", "deine Vokabel"));
+    d.appendChild(l);
+    const lab = scLabels(g.ks); if(lab.length) d.appendChild(E("div", "scf", lab.join(" · ")));
+    if(i && !big) d.classList.add("alt");
+    r.appendChild(d);
+  });
+  if(R.enc) r.appendChild(E("div", "scf", "＋ "+SC_ENC[R.enc]));
+  if(R.by.length>1) r.appendChild(E("div", "scf", "Mehrere Möglichkeiten – welche passt, zeigt der Satz."));
+  return r;
+}
+// Ansicht 1: Bedeutung aller Wörter
+function scMeanings(out, text){
+  out.innerHTML = "";
+  const t0 = performance.now(), toks = String(text).split(/(\p{L}+)/u), cache = new Map();
+  const look = w=>{ const k = scK(w); if(!cache.has(k)) cache.set(k, scLook(w)); return cache.get(k); };
+  const words = scWords(text), uniq = [...new Set(words.map(scK))];
+  let nOwn = 0, nDict = 0, nUnk = 0;
+  uniq.forEach(k=>{ const R = look(k); if(!R.by.length) nUnk++; else if(R.by[0].E.own) nOwn++; else nDict++; });
+  const sum = E("div", "uvinfo scsum");
+  sum.textContent = "📖 "+words.length+" Wörter, davon "+uniq.length+" verschiedene: "+nOwn+" aus deinen Vokabeln, "+nDict+" aus dem Wörterbuch"+(nUnk ? ", "+nUnk+" nicht gefunden" : "")+".";
+  out.appendChild(sum);
+  // Text mit antippbaren Wörtern
+  const tp = E("div", "panel sctext"), tb = E("div", "sctx"), info = E("div", "uhelp ufix"); info.hidden = true;
+  tp.appendChild(E("p", "usm", "Tippe auf ein Wort. Grün unterstrichen = deine Vokabel, rot = nicht gefunden."));
+  toks.forEach((s, i)=>{
+    if(!s) return;
+    if(i%2===0){ tb.appendChild(document.createTextNode(s)); return; }
+    const R = look(s), b = E("button", "scw"+(!R.by.length ? " u" : R.by[0].E.own ? " o" : ""), s); b.type = "button";
+    b.onclick = ()=>{ const was = b.classList.contains("on"); document.querySelectorAll(".scw.on").forEach(x=>x.classList.remove("on")); if(was){ info.hidden = true; return; } b.classList.add("on"); scInfo(info, s, R); };
+    tb.appendChild(b);
+  });
+  tp.appendChild(tb); out.appendChild(tp); out.appendChild(info);
+  // Liste
+  const lp = E("div", "panel sclist"), lh = E("div", "ph"); lh.appendChild(E("b", "", "Alle Wörter"));
+  const once = E("label", "scone"), oc = E("input"); oc.type = "checkbox"; oc.checked = SCAN.once !== false;
+  once.appendChild(oc); once.appendChild(document.createTextNode(" jedes nur einmal")); lh.appendChild(once); lp.appendChild(lh);
+  const list = E("div"); lp.appendChild(list);
+  const draw = ()=>{
+    list.innerHTML = ""; const seen = new Set();
+    words.forEach(w=>{ const k = scK(w); if(oc.checked){ if(seen.has(k)) return; seen.add(k); } list.appendChild(scRow(w, look(w), false)); });
+  };
+  oc.onchange = ()=>{ SCAN.once = oc.checked; draw(); };
+  draw(); out.appendChild(lp);
+  // neue Wörter als Lektion speichern
+  const fresh = [], fs = new Set();
+  uniq.forEach(k=>{ const R = look(k); if(R.by.length && !R.by.some(g=>g.E.own)){ const g = R.by[0]; if(g.E.de && g.E.pos!=="pron" && !/^\p{Lu}/u.test(g.E.fw) && !fs.has(g.E.fw)){ fs.add(g.E.fw); fresh.push(g.E); } } });
+  if(fresh.length){
+    const sp = E("div", "panel scsave");
+    sp.appendChild(E("p", "", "💾 "+fresh.length+(fresh.length===1 ? " Wort kommt" : " Wörter kommen")+" noch nicht in deinen Vokabeln vor. Du kannst sie als neue Lektion speichern und dann lernen."));
+    const nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = "Text-Scanner "+new Date().toLocaleDateString("de-DE", {day:"numeric", month:"numeric"}); nm.setAttribute("aria-label", "Name der Lektion");
+    const sb = E("button", "primary wide", "Als Lektion speichern");
+    sb.onclick = ()=>{
+      const name = nm.value.trim().slice(0, 30); if(!name){ nm.focus(); return; }
+      const text = fresh.map(e=>e.fw+" = "+e.de).join("\n");
+      const ex = lessons.find(l=>l.name===name && l.lang==="la");
+      if(ex) ex.text = (ex.text.trim()+"\n"+text).trim(); else lessons.push({name, text, lang:"la"});
+      saveLessons(); SC = null;
+      toast("✅", fresh.length+(fresh.length===1 ? " Vokabel" : " Vokabeln")+" gespeichert", "in der Lektion „"+name+"“");
+      sfx("badge"); sp.innerHTML = ""; sp.appendChild(E("p", "", "✓ In „"+name+"“ gespeichert. Du findest die Lektion oben in der Lektionsauswahl."));
+    };
+    sp.appendChild(nm); sp.appendChild(sb); out.appendChild(sp);
+  }
+  if(window.SC_DBG) window.SC_DBG.push(performance.now()-t0);
+}
+// Ansicht 2: ganzer Text – Wort-für-Wort-Hilfe + Übersetzung von Google, ChatGPT oder Claude
+function scTrans(out, text){
+  out.innerHTML = "";
+  const t = String(text).trim(), enc = encodeURIComponent(t);
+  const p = E("div", "panel sctr"); p.appendChild(E("div", "ph")).appendChild(E("b", "", "🌍 Ganzen Text übersetzen lassen"));
+  p.appendChild(E("p", "usm", "Eine richtige Übersetzung des ganzen Textes kann die App nicht selbst machen. Tipp auf einen Dienst – dein Text wird dort gleich eingefügt."));
+  const prompt = "Übersetze diesen lateinischen Text ins Deutsche. Gib zuerst eine möglichst wörtliche und dann eine gut lesbare Übersetzung. Erkläre kurz schwierige Stellen (z. B. AcI, Ablativus absolutus, Partizipien). Ich lerne Latein in der Schule.\n\n"+t, pe = encodeURIComponent(prompt.slice(0, 6000));
+  const row = E("div", "ukil sclinks");
+  const link = (txt, href)=>{ const a = E("a", "ubtn", txt); a.href = href; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); return a; };
+  link("Google Übersetzer ↗", "https://translate.google.com/?sl=la&tl=de&text="+enc+"&op=translate");
+  link("ChatGPT ↗", "https://chatgpt.com/?q="+pe);
+  link("Claude ↗", "https://claude.ai/new?q="+pe);
+  const cp = E("button", "ubtn", "📋 Text kopieren");
+  cp.onclick = async ()=>{ try{ await navigator.clipboard.writeText(prompt); toast("📋", "Kopiert", "Du kannst den Auftrag jetzt in eine KI einfügen."); }catch(e){ toast("⚠️", "Kopieren ging nicht", "Markiere den Text im Feld oben und kopiere ihn selbst."); } };
+  row.appendChild(cp); p.appendChild(row);
+  if(t.length>4000) p.appendChild(E("p", "usm", "⚠️ Der Text ist sehr lang. Falls er nicht ganz ankommt: „Text kopieren“ und selbst einfügen."));
+  p.appendChild(E("p", "usm", "Die KI-Übersetzung kann Fehler haben – vergleiche sie mit der Wort-für-Wort-Hilfe."));
+  out.appendChild(p);
+  // Wort für Wort: unter jedem lateinischen Wort die erste Bedeutung
+  const w = E("div", "panel scil"); w.appendChild(E("div", "ph")).appendChild(E("b", "", "📖 Wort-für-Wort-Hilfe"));
+  w.appendChild(E("p", "usm", "Unter jedem Wort steht seine häufigste Bedeutung – das ist noch keine Übersetzung, hilft dir aber beim Selbst-Übersetzen. Tippe auf ein Wort für mehr."));
+  const box = E("div", "scilb"), info = E("div", "uhelp ufix"); info.hidden = true;
+  const cache = new Map(), look = s=>{ const k = scK(s); if(!cache.has(k)) cache.set(k, scLook(s)); return cache.get(k); };
+  let pre = "";
+  String(t).split(/(\p{L}+)/u).forEach((s, i)=>{
+    if(i%2===0){
+      const m = s.match(/^(\S*)([\s\S]*?)(\S*)$/), c = box.lastChild, cl = c && c.classList && c.classList.contains("scil1") ? c.firstChild : null;
+      if(m[2] || !cl){ if(m[1] && cl) cl.appendChild(document.createTextNode(m[1])); else pre += m[1]; pre += m[3]; }
+      else cl.appendChild(document.createTextNode(m[1]+m[3]));
+      if(/\n\s*\n/.test(s)) box.appendChild(E("div", "scbr"));
+      return;
+    }
+    const R = look(s), g = R.by[0];
+    const b = E("button", "scil1"+(!g ? " u" : g.E.own ? " o" : ""));
+    b.type = "button";
+    b.appendChild(E("span", "la", pre+s)); pre = "";
+    b.appendChild(E("span", "de", g ? scGloss(g.E.de)+(R.enc==="que" ? " und" : R.enc==="ve" ? " oder" : "") : "?"));
+    b.onclick = ()=>{ const was = b.classList.contains("on"); document.querySelectorAll(".scil1.on").forEach(x=>x.classList.remove("on")); if(was){ info.hidden = true; return; } b.classList.add("on"); scInfo(info, s, R); };
+    box.appendChild(b);
+  });
+  w.appendChild(box); out.appendChild(w); out.appendChild(info);
+}
 function satzLoad(){
   if(window.SATZ) return Promise.resolve();
   if(satzP) return satzP;
@@ -7453,7 +7851,7 @@ function satzLoad(){
   satzP.catch(()=>{ satzP = null; });
   return satzP;
 }
-const UEB = Object.assign({la:[], en:[], len:8, kiT:{la:"tr", en:"tr"}, kiN:10, kiA:{}}, load("vok_ueb", {}));
+const UEB = Object.assign({la:[], en:[], len:8, kiT:{la:"tr", en:"tr"}, kiN:10, kiA:{}, own:false}, load("vok_ueb", {}));
 const saveU = ()=>save("vok_ueb", UEB);
 let uRun = null;
 const U_TENS = ["praes","impf","perf","plqpf","fut","fut2"];
@@ -7470,7 +7868,8 @@ const U_MODES = [
 ];
 const uNum = x=>String(x).replace(/\.5$/, "½").replace(/^0½$/, "½");
 const uTopics = ()=>UEB.la.filter(id=>window.SATZ && SATZ.TBY[id]);
-function uVocab(){ return SATZ.setVocab(cards); }
+// own: nur Wörter aus der eigenen Vokabelliste (UEB.own) – geht nur, wenn die Lektionen brauchbare Wörter haben
+function uVocab(){ const V = SATZ.setVocab(cards); if(SATZ.setOwn) SATZ.setOwn(!!UEB.own && V.used>0); return V; }
 function uLoadFail(body, again){
   body.innerHTML = "";
   const p = E("div", "gempty");
@@ -7480,6 +7879,10 @@ function uLoadFail(body, again){
 }
 function uVinfoText(){
   const V = uVocab();
+  if(UEB.own){
+    if(!V.used) return "📚 Nur meine Vokabeln: In den oben gewählten Lektionen gibt es noch keine Wörter, aus denen Sätze gebaut werden können (Nomen, Verben oder Adjektive mit ihren Angaben). Bis dahin nimmt die App einen Grundwortschatz.";
+    return "📚 Nur meine Vokabeln: Die Sätze bestehen aus deinen "+V.used+" Wörtern ("+V.n+" Nomen, "+V.v+" Verben, "+V.a+" Adjektive). Reicht deine Liste für einen Satz nicht, wird ein Wort ergänzt – es ist dann gestrichelt unterstrichen. Kleine Wörter wie est, et, in bleiben immer erlaubt.";
+  }
   if(!V.total) return "📚 Wähle oben Lektionen aus, dann kommen deine eigenen Vokabeln in den Sätzen vor. Bis dahin nimmt die App einen Grundwortschatz.";
   return "📚 "+V.used+" von "+V.total+" Vokabeln aus deinen Lektionen sind dabei"+(V.used<V.total ? " (der Rest passt nicht in Sätze, z. B. Redewendungen oder Wörter ohne Angaben)" : "")+". Was noch fehlt, ergänzt ein Grundwortschatz.";
 }
@@ -7498,6 +7901,10 @@ function trSaetze(body){
   }
   uRun = null;
   body.appendChild(E("p", "small", "Kreuze an, welche Grammatik du üben willst. Die App baut daraus lateinische Sätze mit deinen Vokabeln aus den oben gewählten Lektionen – und kennt immer die passende Übersetzung."));
+  const og = E("label", "tgl uown"), oc = E("input"); oc.type = "checkbox"; oc.id = "uOwn"; oc.checked = !!UEB.own;
+  og.appendChild(E("span", "", "Nur Wörter aus meiner Vokabelliste")); og.appendChild(oc); og.appendChild(E("i"));
+  oc.onchange = ()=>{ UEB.own = oc.checked; saveU(); vi.textContent = uVinfoText(); sfx("tap"); };
+  body.appendChild(og);
   const vi = E("div", "uvinfo", uVinfoText()); vi.id = "uVinfo"; body.appendChild(vi);
   const sel = new Set(uTopics());
   const head = E("div", "uhd"), cnt = E("small");
@@ -7612,6 +8019,7 @@ function uCard(body, R, title, S){
   ph.appendChild(E("b", "", title)); ph.appendChild(E("span", "", (R.n+1)+" / "+R.max+" · ✓ "+uNum(R.ok)));
   p.appendChild(ph);
   if(S && S.tname) p.appendChild(E("div", "utag", S.tname));
+  if(S && S.extra && S.extra.length) p.appendChild(E("div", "uxn", "📗 Ergänzt, weil deine Liste nicht reichte: "+S.extra.map(w=>parseFw(w).head).join(", ")));
   body.appendChild(p); return p;
 }
 // Angaben zu einem Wort: Grundform, Bedeutung, Form
@@ -7620,7 +8028,7 @@ function uInfo(t){
   // Grundform und Bedeutung: aus dem Wörterbuch-Eintrag, sonst vom Wort selbst (z. B. Pronomen wie suus, meus)
   const fw = (src && src.fw) || t.lem || t.w, de = (src && src.de) || t.de || "";
   const an = t.an || (t.key ? (t.pre||"")+LAT.label(t.key) : "");
-  return {w:t.w, fw, de, an, card:src && src.user ? src.card : null};
+  return {w:t.w, fw, de, an, card:src && src.user ? src.card : null, x:!!t._x};
 }
 // Lateinischer Satz mit antippbaren Wörtern; o.help = Kasten für die Worthilfe, o.gap = Index der Lücke, o.hl = hervorgehobenes Wort
 function uSent(S, o){
@@ -7628,13 +8036,15 @@ function uSent(S, o){
   const w = E(o.inline ? "span" : "div", o.inline ? "us" : "usent");
   if(o.num){ const n = E("sup", "", String(o.num)); w.appendChild(n); }
   let last = null;
+  const xs = S.extra && S.extra.length ? S.extra : null;
   S.toks.forEach((t, i)=>{
     if(t.p){ if(last) last.appendChild(document.createTextNode(t.w)); else w.appendChild(document.createTextNode(t.w)); return; }
+    if(xs){ const e = t.e && t.e.v ? t.e.v : t.e; t._x = !!(e && !e.user && xs.includes(e.fw || e.lem)); }
     if(last) w.appendChild(document.createTextNode(" "));
     const it = E("span", "uwi"); last = it;
     const txt = (t.cap ? t.w.charAt(0).toUpperCase()+t.w.slice(1) : t.w)+(t.suf||"");
     if(o.gap===i && o.gapEl){ it.appendChild(o.gapEl); w.appendChild(it); return; }
-    const b = E("button", "uw"+(o.hl===i ? " hl" : ""), txt);
+    const b = E("button", "uw"+(o.hl===i ? " hl" : "")+(t._x ? " ux" : ""), txt);
     b.type = "button";
     if(o.help) b.onclick = ()=>uHelp(o.help, t, b, o);
     else b.tabIndex = -1;
@@ -7655,6 +8065,7 @@ function uHelp(box, t, btn, o){
   box.appendChild(h);
   if(I.de) box.appendChild(E("div", "uhde", I.de));
   if(I.an && !(o.noAn && o.noAn(t))) box.appendChild(E("div", "uhan", I.an));
+  if(I.x) box.appendChild(E("div", "uhan", "📗 Aus dem Grundwortschatz – nicht in deiner Vokabelliste."));
   if(I.card){
     const inK = !!trouble[lang][I.card.fw], k = E("button", "uhk", inK ? "✓ In der Fehlerkiste" : "➕ In die Fehlerkiste");
     k.disabled = inK;
@@ -7826,6 +8237,7 @@ function uText(body){
   const art = E("div", "panel utext");
   art.appendChild(E("h3", "utitle", T.title));
   art.appendChild(E("p", "usm", "Übersetze den Text ins Deutsche – am besten schriftlich. Tippe auf ein Wort, wenn du Hilfe brauchst."));
+  if(T.sents.some(S=>S.extra && S.extra.length)) art.appendChild(E("p", "usm", "📗 Gestrichelt unterstrichene Wörter stehen nicht in deiner Vokabelliste."));
   const help = E("div", "uhelp ufix"); help.hidden = true;
   const para = E("div", "utxt");
   T.sents.forEach((S, i)=>{ if(i) para.appendChild(document.createTextNode(" ")); para.appendChild(uSent(S, {help, inline:true, num:i+1})); });
