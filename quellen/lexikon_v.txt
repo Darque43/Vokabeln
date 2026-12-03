@@ -471,3 +471,15 @@ pudet|es beschämt (mich pudet = ich schäme mich)|+puduit pudere
 piget|es verdrießt, es ärgert|+piguit
 paenitet|es reut (me paenitet = ich bereue)|+paenituit paenitere
 taedet|es ekelt, es langweilt|+taeduit
+collocare, -o, -avi, -atum|aufstellen, unterbringen
+convocare, -o, -avi, -atum|zusammenrufen, versammeln
+conscribere, conscribo, conscripsi, conscriptum|aufschreiben; (Soldaten) ausheben
+perducere, perduco, perduxi, perductum|hinführen; (eine Mauer) ziehen
+praeficere, praeficio, praefeci, praefectum|an die Spitze stellen
+transportare, -o, -avi, -atum|hinüberbringen
+desistere, desisto, destiti|ablassen, aufhören
+impetrare, -o, -avi, -atum|erreichen, durchsetzen
+remanere, remaneo, remansi|zurückbleiben
+removere, removeo, removi, remotum|entfernen
+renuntiare, -o, -avi, -atum|melden, berichten
+repellere, repello, reppuli, repulsum|zurückschlagen, abweisen
