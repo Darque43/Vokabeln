@@ -1,6 +1,6 @@
 // Offline-Unterstützung: Die App lädt immer zuerst die neueste Version aus dem Netz
 // und greift nur ohne Internet auf die gespeicherte Kopie zurück.
-const CACHE = "vokabeln-v4";
+const CACHE = "vokabeln-v5";
 const CORE = ["./latein-vokabeln.html", "./grammatik.js", "./saetze.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e=>{
