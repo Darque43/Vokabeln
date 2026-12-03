@@ -3,7 +3,7 @@ accusare, -o, -avi, -atum|anklagen
 aedificare, -o, -avi, -atum|bauen
 ambulare, -o, -avi, -atum|spazieren gehen
 amare, -o, -avi, -atum|lieben
-appellare, -o, -avi, -atum|anrufen, nennen
+appellare, -o, -avi, -atum|nennen, anrufen
 cantare, -o, -avi, -atum|singen
 celebrare, -o, -avi, -atum|feiern
 cenare, -o, -avi, -atum|essen, speisen
@@ -29,7 +29,7 @@ excitare, -o, -avi, -atum|wecken, erregen
 existimare, -o, -avi, -atum|meinen, einschätzen
 explicare, -o, -avi, -atum|erklären
 expugnare, -o, -avi, -atum|erobern
-exspectare, -o, -avi, -atum|warten, erwarten
+exspectare, -o, -avi, -atum|erwarten, warten
 festinare, -o, -avi, -atum|eilen, sich beeilen
 habitare, -o, -avi, -atum|wohnen, bewohnen
 imperare, -o, -avi, -atum|befehlen, herrschen
@@ -212,7 +212,7 @@ emere, emo, emi, emptum|kaufen
 expellere, expello, expuli, expulsum|vertreiben
 fingere, fingo, finxi, fictum|bilden, formen; sich ausdenken
 frangere, frango, fregi, fractum|brechen, zerbrechen
-gerere, gero, gessi, gestum|tragen; ausführen; bellum gerere: Krieg führen
+gerere, gero, gessi, gestum|ausführen, tragen; bellum gerere: Krieg führen
 gignere, gigno, genui, genitum|erzeugen, hervorbringen
 imponere, impono, imposui, impositum|auferlegen; hineinsetzen
 incendere, incendo, incendi, incensum|anzünden, entflammen
@@ -237,7 +237,7 @@ ostendere, ostendo, ostendi, ostentum|zeigen
 pellere, pello, pepuli, pulsum|stoßen, schlagen, vertreiben
 perdere, perdo, perdidi, perditum|zugrunde richten; verlieren
 permittere, permitto, permisi, permissum|erlauben; überlassen
-petere, peto, petivi, petitum|bitten, verlangen; aufsuchen; angreifen
+petere, peto, petivi, petitum|erbitten, bitten, verlangen; aufsuchen; angreifen
 pingere, pingo, pinxi, pictum|malen
 ponere, pono, posui, positum|setzen, stellen, legen
 componere, compono, composui, compositum|zusammenstellen, ordnen, verfassen
@@ -287,7 +287,7 @@ oblivisci, obliviscor, oblitus sum|vergessen
 adipisci, adipiscor, adeptus sum|erreichen, erlangen
 ulcisci, ulciscor, ultus sum|rächen, sich rächen
 # kurzvokalische i-Konjugation
-capere, capio, cepi, captum|fangen, nehmen, ergreifen
+capere, capio, cepi, captum|nehmen, fangen, ergreifen; erobern
 accipere, accipio, accepi, acceptum|annehmen, empfangen; erfahren
 decipere, decipio, decepi, deceptum|täuschen
 excipere, excipio, excepi, exceptum|aufnehmen, empfangen

@@ -24,6 +24,7 @@
   --ok:#4cc386;--okInk:#06170d;--okbg:rgba(76,195,134,.14);
   --bad:#ef7f74;--badbg:rgba(239,127,116,.14);
   --acc:#e3ae52;--accInk:#1c1406;--soft:rgba(227,174,82,.15);
+  --k1:#6ea8ff;--k2:#b794f6;--k3:#3cc4b4;--k4:#f08ab8;
   --shadow:0 14px 34px rgba(0,0,0,.38);
   --disp:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --serif:"Libre Caslon Text",Georgia,serif;
@@ -37,6 +38,7 @@
     --ok:#128045;--okInk:#fff;--okbg:rgba(18,128,69,.1);
     --bad:#c9443a;--badbg:rgba(201,68,58,.1);
     --acc:#b45309;--accInk:#fff;--soft:rgba(180,83,9,.1);
+    --k1:#2563eb;--k2:#7c3aed;--k3:#0f766e;--k4:#be185d;
     --shadow:0 12px 30px rgba(20,30,50,.09);
   }
   :root:not([data-mode=dark])[data-lang=en]{--acc:#2563eb;--accInk:#fff;--soft:rgba(37,99,235,.1)}
@@ -47,6 +49,7 @@
     --ok:#128045;--okInk:#fff;--okbg:rgba(18,128,69,.1);
     --bad:#c9443a;--badbg:rgba(201,68,58,.1);
     --acc:#b45309;--accInk:#fff;--soft:rgba(180,83,9,.1);
+    --k1:#2563eb;--k2:#7c3aed;--k3:#0f766e;--k4:#be185d;
     --shadow:0 12px 30px rgba(20,30,50,.09);
 }
 :root[data-mode=light][data-lang=en]{--acc:#2563eb;--accInk:#fff;--soft:rgba(37,99,235,.1)}
@@ -1074,6 +1077,22 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .scil1 .f{font-size:.66rem;color:var(--mute);line-height:1.15;opacity:.9}
 .sclg .scil1{display:inline;padding:1px 7px;margin-right:3px;font-size:.78rem;font-weight:600;cursor:default;color:var(--ink)}
 .scg{font-size:.86rem;color:var(--acc);margin-top:2px;font-weight:600}
+.scil1.sj .la{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.scil1.kk{box-shadow:inset 0 -3px 0 var(--kc)}
+.scil1.kk.pr{box-shadow:inset 0 0 0 2px var(--acc),inset 0 -5px 0 var(--kc)}
+.scbk{align-self:center;font:600 1.25rem var(--serif);color:var(--kc);padding:0 1px;line-height:1}
+.scbk sup{font:700 .62rem var(--disp);vertical-align:super;margin-left:1px}
+.sclg .scil1.sj{padding:1px 4px}
+.sclg .scil1.sj .la{font:inherit}
+.sbs{margin-top:10px}
+.sbh{font:700 .74rem var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.sbi{border-left:3px solid var(--kc);padding:4px 0 4px 10px;margin:6px 0}
+.sbw{font-size:.76rem;font-weight:700;color:var(--kc);display:flex;align-items:center;gap:6px}
+.sbn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:99px;background:var(--kc);color:var(--card);font-size:.68rem}
+.sbla{font:600 .98rem var(--serif);margin-top:2px;overflow-wrap:anywhere}
+.sbde{font-size:.9rem;margin-top:2px;overflow-wrap:anywhere}
+.sbx{margin-top:10px}
+.sbx summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--acc)}
 .scsug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;font-size:.86rem}
 .scsug .ubtn{flex:none;padding:6px 12px;font-family:var(--serif);font-size:.95rem}
 .schist{margin:6px 0 0}
@@ -1614,7 +1633,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 20 (Wort-für-Wort mit deutschen Formen, „Meintest du?“, frühere Texte)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 21 (Satzbau-Hilfe: Nebensätze, AcI, Abl. abs., Partizipien; Nomen mit Artikel)</p>
     </div>
   </div>
 </section>
@@ -8264,7 +8283,7 @@ function uChapBtn(box, c){
 /* ================= Text-Scanner (Latein): Foto oder Text → Bedeutung jedes Wortes oder ganze Übersetzung ================= */
 // Bedeutungen kommen aus den eigenen Vokabeln (alle Latein-Lektionen) und aus dem eingebauten Wörterbuch (lexikon.js).
 // Das Wörterbuch braucht LAT aus grammatik.js, um alle Formen jedes Wortes zu bilden – beides wird erst hier geladen.
-const LEX_SRC = "lexikon.js?v=3";
+const LEX_SRC = "lexikon.js?v=4";
 function lexLoad(){ return gramLoad().then(()=>lazyScript(LEX_SRC, ()=>!!window.LEXIKON)); }
 const SC_PRON = {is:"er, sie, es; dieser", hic:"dieser (hier)", ille:"jener; er, sie, es", iste:"dieser (da)", ipse:"selbst", idem:"derselbe", qui:"der, welcher (Relativpronomen)", quis:"wer?, was?", ego:"ich; Pl. wir", tu:"du; Pl. ihr", sui:"sich, seiner"};
 const SC_ENC = {que:"-que (angehängt) = und", ne:"-ne (angehängt) = Fragesilbe", ve:"-ve (angehängt) = oder", cum:"-cum (angehängt) = mit"};
@@ -8308,14 +8327,14 @@ function scIndex(){
   if(SC && SC.key===key) return SC.idx;
   const idx = new Map(), types = new Map();
   const add = (f, E, k)=>{ const n = scK(f); if(!n || /\s/.test(f) || f==="–") return; let a = idx.get(n); if(!a) idx.set(n, a = []); if(!a.some(h=>h.E===E && h.k===k)) a.push({E, k, f}); };
-  const entry = (fw, de, own, card, extra, type)=>{
-    const E = {fw, de, own, card, type, h:scK(scHeads(fw)[0]||fw)};
+  const entry = (fw, de, own, card, extra, type, ng)=>{
+    const E = {fw, de, own, card, type, ng, h:scK(scHeads(fw)[0]||fw)};
     scHeads(fw).forEach(h=>add(h, E, "lemma"));
     (extra||[]).forEach(f=>add(f, E, "form"));
     if(!L || type || !(/,/.test(fw) || /^\S+$/.test(fw.trim()))) return E;
     let x = null, F = null; try{ x = L.parse(fw); if(x && x.pos) F = L.forms(x); }catch(e){}
     if(!F) return E;
-    E.pos = x.pos; E.dep = !!x.dep;
+    E.pos = x.pos; E.dep = !!x.dep; if(x.pos==="noun" && /^[mfn]$/.test(x.g)) E.lg = x.g;
     for(const k in F){
       if(k==="komp") scKomp(add, E, L.plain(F.komp[0]||""), L.plain(F.komp[1]||""));
       else if(k==="sup"){ scDecl(add, E, F.sup[0], "S"); if(F.sup[0]) add(L.plain(F.sup[0]).replace(/us$/, "e"), E, "Sadv"); }
@@ -8326,10 +8345,10 @@ function scIndex(){
   };
   const lex = String(window.LEXIKON||"").split("\n").map(l=>{
     const p = l.split("|"); if(p.length<2) return null;
-    const extra = (p.find((s, i)=>i>1 && s[0]==="+")||"").slice(1).split(" ").filter(Boolean), type = (p.find((s, i)=>i>1 && s[0]==="#")||"").slice(1) || null;
+    const extra = (p.find((s, i)=>i>1 && s[0]==="+")||"").slice(1).split(" ").filter(Boolean), type = (p.find((s, i)=>i>1 && s[0]==="#")||"").slice(1) || null, ng = p.find((s, i)=>i>1 && s[0]==="=") || null;
     // gleiche Grundform mit verschiedenen Wortarten (cum: Präposition/Subjunktion) → keine Wortart übernehmen
     if(type) scHeads(p[0]).forEach(h=>{ const k = scK(h); types.set(k, types.has(k) && types.get(k)!==type ? null : type); });
-    return [p[0], p[1], extra, type];
+    return [p[0], p[1], extra, type, ng];
   }).filter(Boolean);
   // eigene Vokabeln zuerst; unveränderliche Wörter bekommen ihre Wortart aus dem Wörterbuch
   own.forEach(c=>{ const E = entry(c.fw, c.de, true, c, null, null); if(!E.pos && types.get(E.h)) E.type = types.get(E.h); });
@@ -8339,7 +8358,7 @@ function scIndex(){
     let F = {}; try{ F = L.pronForms(id); }catch(e){}
     for(const k in F) F[k].forEach(f=>add(f, E, k));
   }
-  lex.forEach(([fw, de, extra, type])=>entry(fw, de, false, null, extra, type));
+  lex.forEach(([fw, de, extra, type, ng])=>entry(fw, de, false, null, extra, type, ng));
   SC = {key, idx}; return idx;
 }
 // ähnliche bekannte Wörter zu einem unbekannten (Tippfehler oder Lesefehler im Foto: rn↔m, c↔e, li↔h …)
@@ -8470,6 +8489,12 @@ function scDeVerb(gl){
   }
   return null;
 }
+// Bedeutung fürs Passiv/PPP: „siegen, besiegen“ → besiegen
+function scVerbGl(de, pass){
+  const alts = String(de||"").replace(/\(.*?\)/g, "").split(/[;,]| bzw\. /).map(s=>s.replace(/^\s*\d+\.\s*/, "").trim()).filter(a=>a && !/:/.test(a));
+  if(!pass || alts.length<2) return alts[0] || "";
+  return alts.find(a=>/\b(jmdn|jdn|etw)\./.test(a)) || alts.find(a=>/^be[a-zäöü]/.test(a) && !/^bei/.test(a)) || alts[0];
+}
 function scDeVc(V, o, noPro){
   const D = window.DEU; let q = null; try{ q = D.vc(V.v, o); }catch(e){}
   if(!q || !q.fin) return null;
@@ -8479,18 +8504,25 @@ function scDeVc(V, o, noPro){
 function scDeWord(E, ks, o){
   const gl = scGloss(E.de), r = {de:gl || "?", tag:"", fin:false, v:false};
   if(!gl) return r;
-  const D = window.DEU, V = E.pos==="verb" ? scDeVerb(gl) : null;
+  const D = window.DEU, V = E.pos==="verb" ? scDeVerb(gl) : null, gp = E.pos==="verb" ? scVerbGl(E.de, true) : gl, VP = gp!==gl ? scDeVerb(gp) || V : V;
+  const pm = E.pos==="verb" && String(E.de).match(/Passiv:\s*([^;,]+)/), VA = pm ? scDeVerb(pm[1].trim()) : null;   // videri = scheinen
+  // „legere“: Infinitiv statt „du wirst gelesen“
+  if(ks.includes("inf.praes.act")) ks = ks.filter(k=>!/^(ind|konj)\.\w+\.pass\.2s$/.test(k));
   if(V){
     const fin = [], oth = [], more = V.more ? V.more+" " : "", refl = V.v.refl ? "sich " : "";
     ks.forEach(k=>{
       const m = k.match(/^(ind|konj)\.(\w+)\.(act|pass)\.(\d[sp])$/);
       try{
-        if(m){ const o = {t:m[2], pass:m[3]==="pass", p:m[4]}, x = scDeVc(V, o, true); if(x) fin.push({x, p:m[4], konj:m[1]==="konj", t:m[2], pass:o.pass}); }
+        if(m){
+          const o = {t:m[2], pass:m[3]==="pass", p:m[4]}, ga = o.pass && !!VA, VV = ga ? VA : o.pass ? VP : V;
+          const x = scDeVc(VV, ga ? Object.assign({}, o, {pass:false}) : o, true);
+          if(x) fin.push({x, p:m[4], konj:m[1]==="konj", t:m[2], pass:o.pass, ga, V:VV});
+        }
         else if(k==="inf.praes.act") oth.push([refl+more+V.v.inf, "Infinitiv"]);
-        else if(k==="inf.praes.pass") oth.push([more+D.pii(V.v)+" werden", "Infinitiv Passiv"]);
+        else if(k==="inf.praes.pass") oth.push([(VP.more ? VP.more+" " : "")+D.pii(VP.v)+" werden", "Infinitiv Passiv"]);
         else if(k==="inf.perf.act") oth.push([more+D.pii(V.v)+" "+D.auxOf(V.v), "Infinitiv Perfekt"]);
         else if(/^imp\.2[sp]$/.test(k)){ const n = k.slice(-1); oth.push([[D.imp(V.v, n), V.v.refl ? (n==="s" ? "dich" : "euch") : "", V.more, V.v.sep].filter(Boolean).join(" ")+"!", "Imperativ"]); }
-        else if(/^ppp\|/.test(k)) oth.push([more+D.pii(V.v), "PPP"]);
+        else if(/^ppp\|/.test(k)) oth.push([E.dep ? more+D.pii(V.v) : (VP.more ? VP.more+" " : "")+D.pii(VP.v), "PPP"]);
         else if(/^ppa\|/.test(k)) oth.push([refl+more+V.v.inf+"d", "PPA"]);
         else if(/^pfa\|/.test(k)) oth.push(["im Begriff, "+more+D.zuInf(V.v), "PFA"]);
         else if(/^gerv\|/.test(k)) oth.push([more+D.zuInf(V.v), "Gerundiv"]);
@@ -8503,7 +8535,7 @@ function scDeWord(E, ks, o){
     if(fin.length){
       const ps = [...new Set(fin.map(f=>f.p))], xs = [...new Set(fin.map(f=>f.x))].slice(0, 2);
       r.de = ps.length===1 ? SC_PRO[ps[0]]+" "+xs.join(" / ") : fin.slice(0, 2).map(f=>SC_PRO[f.p]+" "+f.x).join(" / ");
-      r.fin = true;
+      r.fin = true; r.V = fin[0].V; r.vo = {t:fin[0].t, pass:fin[0].pass, ga:fin[0].ga, p:fin[0].p, konj:fin[0].konj};
       if(fin.every(f=>f.konj)) r.tag = "Konj. "+SC_TN[fin[0].t];
     } else if(oth.length){
       r.de = [...new Set(oth.map(o=>o[0]))].slice(0, 2).join(" / ");
@@ -8513,6 +8545,7 @@ function scDeWord(E, ks, o){
     return r;
   }
   if(E.pos==="adj"){
+    if(E.h==="omnis" && ks.some(k=>/^\w+\.p/.test(k)) && !ks.some(k=>/^\w+\.s/.test(k))) r.de = "alle";
     const ad = ()=>{ try{ return D ? D.adj(gl) : null; }catch(e){ return null; } };
     if(ks.some(k=>/^K\|/.test(k) || k==="Kadv")){ const a = ad(); r.de = a ? D.komp(a) : gl+"er"; r.tag = "Komparativ"; }
     else if(ks.some(k=>/^S\|/.test(k) || k==="Sadv")){ r.de = "sehr "+gl; r.tag = "Superlativ"; }
@@ -8520,17 +8553,43 @@ function scDeWord(E, ks, o){
     const ct = scCaseTag(ks); if(ct) r.tag = r.tag ? r.tag+" · "+ct : ct;
     return r;
   }
-  if(E.pos==="noun" || E.pos==="pron") r.tag = scCaseTag(ks);
+  if(E.pos==="noun" || scNoTab(E)){ r.tag = scCaseTag(ks); const nd = scNounDe(E, ks.includes("lemma") || E.pos ? ks : ["lemma"]); if(nd) r.de = nd; }
+  else if(E.pos==="pron") r.tag = scCaseTag(ks);
   return r;
 }
+// Ziele ohne Präposition (Städte, kleine Inseln, domus, rus) und Verben der Bewegung
+const SC_ZIEL = new Set(["roma", "athenae", "carthago", "troia", "ostia", "corinthus", "delphi", "syracusae", "capua", "domus", "rus"]);
+const SC_MOTION = /^(gehen|kommen|eilen|laufen|zurückkehren|zurückkommen|heimkehren|schicken|senden|führen|bringen|segeln|fahren|reisen|aufbrechen|fliehen|gelangen|ziehen|marschieren|fliegen|zurückführen|hinführen|zurückgehen|wandern|rennen|herbeikommen|kehren)$/;
+// Ablativ ohne Präposition: Zeit („nocte“ → in der Nacht) oder Mittel („gladio“ → mit dem Schwert)
+const SC_ZEIT = {nox:"in", dies:"an", hora:"in", annus:"in", tempus:"in", aestas:"in", hiems:"in", mensis:"in", uesper:"an", lux:"bei", aetas:"in"};
+const scAblPre = x=>SC_ZEIT[scK(x.g.E.h||"")] || "mit";
+// Bedeutung nach dem Objekt: „urbem capere“ → erobern
+const SC_ORT = new Set(["urbs", "oppidum", "castra", "arx", "moenia", "roma", "troia", "carthago", "athenae", "corinthus"]);
+const scGlFor = (E, pass, n)=>scVerbIs(E, new Set(["capere"])) && n && n.g && SC_ORT.has(scK(n.g.E.h || scHeads(n.g.E.fw)[0] || "")) ? "erobern" : scVerbGl(E.de, pass);
 // Präposition mit festem Fall? (in, cum, ab …)
 function scPrepCase(E){
   if(E.pos) return null;
   const s = E.fw+" "+E.de, a = /\+\s*Akk/.test(s), b = /\+\s*Abl/.test(s);
   return a===b ? null : a ? "akk" : "abl";
 }
+// deutscher Fall nach der deutschen Präposition (sonst wie im Lateinischen, Ablativ → Dativ)
+const SC_PDE = {nach:"dat", zu:"dat", bei:"dat", vor:"dat", zwischen:"dat", unter:"dat", aus:"dat", von:"dat", mit:"dat", seit:"dat", gegenüber:"dat",
+  ohne:"akk", für:"akk", durch:"akk", gegen:"akk", um:"akk", wegen:"gen", während:"gen", innerhalb:"gen", außerhalb:"gen", jenseits:"gen", diesseits:"gen", statt:"gen"};
+// Präposition mit Akk. und Abl. (in, sub): Fall vom nächsten Wort, wenn eindeutig
+function scPrep2(E, nx){
+  if(E.pos || !nx) return null;
+  const s = E.fw+" "+E.de; if(!(/\+\s*Akk/.test(s) && /\+\s*Abl/.test(s))) return null;
+  const c = scCases(nx.R); nx.R.by.forEach(g=>{ if(scNoTab(g.E)) scEndCases(nx.w, g.E).forEach(x=>c.add(x)); });
+  return c.has("akk") && !c.has("abl") ? "akk" : c.has("abl") && !c.has("akk") ? "abl" : null;
+}
+// Fälle eines Pluralwortes ohne Tabelle (castra, divitiae, Helvetii) aus der Endung
+function scEndCases(w, E){
+  const h = scK(scHeads(E.fw)[0]||""); if(!/(ae|a|i)$/.test(h)) return [];
+  w = scK(w);
+  return /(is|ibus)$/.test(w) ? ["dat", "abl"] : /(orum|arum)$/.test(w) ? ["gen"] : /(os|as)$/.test(w) ? ["akk"] : /a$/.test(w) ? ["nom", "akk"] : /(ae|i)$/.test(w) ? ["nom"] : [];
+}
 // passende Bedeutung nach dem Zusammenhang: cum + Ablativ = mit, sonst als/weil; ut + Konjunktiv = dass/damit …
-function scPick(x, next, rest){
+function scPick(x, next, rest, prev){
   let by = x.R.by;
   if(x.only){ const f = by.map(g=>({E:g.E, ks:g.ks.filter(k=>scCaseOf(k)===x.only)})).filter(g=>g.ks.length); if(f.length) by = f; }
   if(by.length<2) return by[0] || null;
@@ -8540,6 +8599,8 @@ function scPick(x, next, rest){
     if(m) return m;
     const o = by.find(g=>!scPrepCase(g.E) && g.E.type!=="Präposition"); if(o) return o;
   }
+  const vi = by.find(g=>g.E.pos==="verb" && g.ks.some(k=>/^ind\./.test(k)));
+  if(vi && by[0].E.pos==="verb" && by[0].ks.every(k=>/^konj\./.test(k)) && !(prev||[]).some(y=>y.R.by.some(g=>g.E.type==="Subjunktion" || (g.E.pos==="pron" && g.E.h==="qui")))) return vi;
   const uk = by.find(g=>/\+\s*Konj/.test(g.E.fw)), ui = by.find(g=>/\+\s*Ind/.test(g.E.fw));
   if(uk && ui){
     const v = rest.find(y=>y.R.by.some(g=>g.ks.some(k=>/^(ind|konj)\./.test(k))));
@@ -8551,33 +8612,644 @@ function scPick(x, next, rest){
 function scAnalyze(words){
   const same = (x, j)=>words[j] && words[j].sn===x.sn ? words[j] : null;
   words.forEach((x, i)=>{
-    x.g = x.R.by.length ? scPick(x, same(x, i+1), words.slice(i+1).filter(y=>y.sn===x.sn)) : null;
-    const pc = x.g && scPrepCase(x.g.E);
+    x.g = x.R.by.length ? scPick(x, same(x, i+1), words.slice(i+1).filter(y=>y.sn===x.sn), words.slice(0, i).filter(y=>y.sn===x.sn)) : null;
+    // Adjektiv ohne passendes Nomen daneben → als Nomen lesen („Romani“ = die Römer)
+    // … und umgekehrt: „populus Romanus“ = das römische Volk
+    if(x.g && /^(adj|noun)$/.test(x.g.E.pos) && !x.only){
+      const nn = x.R.by.find(g=>g.E.pos==="noun" && g.E.h===x.g.E.h), aa = x.R.by.find(g=>g.E.pos==="adj" && g.E.h===x.g.E.h);
+      const cn = k=>{ const m = String(k).match(SC_CN); return m ? m[1]+m[2] : null; };
+      const nb = [i>0 && words[i-1].sn===x.sn ? words[i-1].g : null, same(x, i+1) ? same(x, i+1).R.by.find(g=>g.E.pos==="noun") : null].filter(g=>g && g.E.pos==="noun");
+      if(nn && aa) x.g = nb.some(g=>g.ks.some(k=>{ const a = cn(k==="lemma" ? "nom.s" : k); return a && aa.ks.some(j=>cn(j)===a); })) ? aa : nn;
+    }
+    x.paren = /^(inquit|inquiunt|inquam|ait|aiunt)$/.test(scK(x.w));   // eingeschoben: „Cur, inquit, …“
+    const nx = same(x, i+1), pc = x.g && (scPrepCase(x.g.E) || scPrep2(x.g.E, nx));
+    const dk = pc && (SC_PDE[scGloss(x.g.E.de)] || (pc==="akk" ? "akk" : "dat"));   // Fall nach der deutschen Präposition (ad = zu + Dativ)
     if(pc) for(let j=i+1; j<=i+2; j++){
-      const y = same(x, j); if(!y || !scCases(y.R).has(pc)) break;
+      const y = same(x, j); if(!y || !(scCases(y.R).has(pc) || y.R.by.some(g=>scNoTab(g.E) && scEndCases(y.w, g.E).includes(pc)))) break;
       if(j===i+2){ const a = words[i+1].R.by[0], b2 = y.R.by[0]; if(!a || !/^(adj|pron)$/.test(a.E.pos) || !b2 || b2.E.pos!=="noun") break; }
-      y.only = pc;
+      y.only = pc; y.dk = dk;
     }
     if(!x.g){ x.d = null; return; }
     const d = x.d = scDeWord(x.g.E, x.g.ks, {bang:x.bang}), n = scK(x.w);
+    // „in Galliam“, „in Italiam“: Land/Stadt ohne Artikel → nach
+    if(n==="in" && pc==="akk" && nx && nx.only==="akk" && nx.R.by.some(g=>{ const dn = scDeNoun(g.E); return dn && dn.name; })){ d.de = "nach"; d.tag = ""; }
+    // Nomen ohne Formentabelle (castris, Helvetiis): Fall aus Endung; nach Präposition der deutsche Fall („ad rivum“ → zu dem Bach)
+    if((scNoTab(x.g.E) && !x.g.ks.includes("lemma")) || (x.dk && x.g.E.pos==="noun")){
+      const rd = scReads(x), dn = scDeNoun(x.g.E);
+      if(dn && rd.length){ const fs = [...new Set(rd.map(r=>scNP(dn, r.n, x.dk || r.c)))]; if(fs.length<=2) d.de = fs.join(" / "); d.tag = scCaseTag(rd.map(r=>r.c+"."+r.n)); }
+    }
     if(x.R.enc==="que") d.de = "und "+d.de;
     else if(x.R.enc==="ve") d.de = "oder "+d.de;
     else if(x.R.enc==="ne") d.de += " (?)";
     else if(x.R.enc==="cum"){ d.de = SC_CUM[n] || "mit "+d.de; d.tag = ""; }
   });
+  // Richtungsakkusativ ohne Präposition bei Städten und „domum“: „Romam properat“ → eilt nach Rom
   words.forEach((x, i)=>{
-    const y = same(x, i+1);
-    if(!x.g || !y || !y.g || x.g.E.pos!=="verb" || y.g.E.h!=="esse") return;
+    if(!x.g || x.only || !SC_ZIEL.has(scK(x.g.E.h || "")) && !SC_ZIEL.has(scK(scHeads(x.g.E.fw)[0]||""))) return;
+    if(i>0 && words[i-1].sn===x.sn && words[i-1].g && (scPrepCase(words[i-1].g.E) || words[i-1].g.E.type==="Präposition")) return;
+    if(!scReads(x).some(r=>r.c==="akk") || scReads(x).some(r=>r.c==="nom" || r.c==="abl")) return;
+    const mv = words.some(y=>y.sn===x.sn && y.g && y.g.E.pos==="verb" && SC_MOTION.test(scVerbGl(y.g.E.de, false)));
+    if(!mv) return;
+    const dn = scDeNoun(x.g.E);
+    x.dir = scK(x.w)==="domum" ? "nach Hause" : scK(x.w)==="rus" ? "aufs Land" : "nach "+(dn ? dn.w : scGloss(x.g.E.de));
+    x.d.de = x.dir; x.d.tag = "Richtung";
+  });
+  // PPP + esse als ein Prädikat: „captus est“, auch „est … divisa“
+  words.forEach((x, i)=>{
+    if(!x.g || x.g.E.pos!=="verb" || (x.d && x.d.fin)) return;
     const pk = x.g.ks.filter(k=>/^ppp\|nom\./.test(k)); if(!pk.length) return;
-    const fk = y.g.ks.map(k=>k.match(/^(ind|konj)\.(praes|impf|fut)\.act\.(\d)([sp])$/)).find(Boolean);
-    if(!fk || !pk.some(k=>k.startsWith("ppp|nom."+fk[4]))) return;
-    const V = scDeVerb(scGloss(x.g.E.de)); if(!V) return;
-    const t = {praes:"perf", impf:"plqpf", fut:"fut2"}[fk[2]], dep = !!x.g.E.dep;
+    let y = null, fk = null;
+    for(const d of [1, -1, -2]){
+      const z = same(x, i+d); if(!z) continue;
+      const mid = d>0 ? [x] : words.slice(i+d, i);
+      if(mid.some(w=>scComma(w)) || (d===-2 && (words[i-1].d && words[i-1].d.fin))){ if(d>0) continue; break; }
+      const f = z.g && z.g.E.h==="esse" && !(z.d && z.d.aux) ? z.g.ks.map(k=>k.match(/^(ind|konj)\.(praes|impf|fut)\.act\.(\d)([sp])$/)).find(m=>m && pk.some(k=>k.startsWith("ppp|nom."+m[4]))) : null;
+      if(f){ y = z; fk = f; break; }
+    }
+    if(!y) return;
+    const dep = !!x.g.E.dep, V = scDeVerb(scVerbGl(x.g.E.de, !dep)); if(!V) return;
+    const t = {praes:"perf", impf:"plqpf", fut:"fut2"}[fk[2]];
     const de = scDeVc(V, {t, pass:!dep, p:fk[3]+fk[4]}); if(!de) return;
-    x.d = {de, tag:(fk[1]==="konj" ? "Konj. " : "")+SC_TN[t]+(dep ? "" : " Passiv"), fin:true, v:true};
-    y.d = {de:"↖ gehört dazu", tag:"Hilfsverb", fin:true, v:true};
+    x.d = {de, tag:(fk[1]==="konj" ? "Konj. " : "")+SC_TN[t]+(dep ? "" : " Passiv"), fin:true, v:true, V, vo:{t, pass:!dep, p:fk[3]+fk[4], konj:fk[1]==="konj"}, auxW:y};
+    y.d = {de:words.indexOf(y)>i ? "↖ gehört dazu" : "gehört dazu ↘", tag:"Hilfsverb", fin:true, v:true, aux:true};
+  });
+  // „venit“, „fugit“: Präsens oder Perfekt? Wie die anderen Verben im Satz und im Satz davor
+  const amb = y=>y.d.vo && y.g.ks.includes("ind.praes.act."+y.d.vo.p) && y.g.ks.includes("ind.perf.act."+y.d.vo.p);
+  words.forEach(x=>{
+    const d = x.d; if(!d || !d.fin || d.aux || d.auxW || !d.V || !amb(x)) return;
+    const ctx = words.filter(y=>y!==x && (y.sn===x.sn || y.sn===x.sn-1) && y.d && y.d.fin && !y.d.aux && y.d.vo && !amb(y));
+    const past = ctx.filter(y=>/^(impf|perf|plqpf)$/.test(y.d.vo.t)).length, pres = ctx.filter(y=>/^(praes|fut)$/.test(y.d.vo.t)).length;
+    if(past===pres) return;
+    const t = past>pres ? "perf" : "praes", de = scDeVc(d.V, {t, pass:false, p:d.vo.p}, true);
+    if(de) x.d = Object.assign({}, d, {de:SC_PRO[d.vo.p]+" "+de, vo:Object.assign({}, d.vo, {t})});
   });
   return words;
+}
+// ---------- Deutsche Nomen mit Artikel: „die Feinde“, „der Stadt“ ----------
+const SC_DEF = {m:["der", "den", "dem", "des"], f:["die", "die", "der", "der"], n:["das", "das", "dem", "des"], p:["die", "die", "den", "der"]};
+const SC_DERW = {m:["er", "en", "em", "es"], f:["e", "e", "er", "er"], n:["es", "es", "em", "es"], p:["e", "e", "en", "er"]};
+const SC_EINW = {m:["", "en", "em", "es"], f:["e", "e", "er", "er"], n:["", "", "em", "es"], p:["e", "e", "en", "er"]};
+const SC_AW = {m:["e", "en", "en", "en"], f:["e", "e", "en", "en"], n:["e", "e", "en", "en"], p:["en", "en", "en", "en"]};
+const SC_AM = {m:["er", "en", "en", "en"], f:["e", "e", "en", "en"], n:["es", "es", "en", "en"], p:["en", "en", "en", "en"]};
+const SC_KI = {nom:0, akk:1, dat:2, gen:3, abl:2, vok:0};
+const SC_PERS = {m:["er", "ihn", "ihm", "seiner"], f:["sie", "sie", "ihr", "ihrer"], n:["es", "es", "ihm", "seiner"], p:["sie", "sie", "ihnen", "ihrer"]};
+const SC_IP = {ego:{s:["ich", "mich", "mir", "meiner"], p:["wir", "uns", "uns", "unser"]}, tu:{s:["du", "dich", "dir", "deiner"], p:["ihr", "euch", "euch", "euer"]}};
+const SC_DET = {hic:"dies", is:"dies", iste:"dies", idem:"dies", ille:"jen", multus:"viel", omnis:"all", paucus:"wenig", nonnullus:"einig"}, SC_POSS = {meus:"mein", tuus:"dein", suus:"sein", noster:"unser", uester:"euer"};
+// deutsches Nomen eines Eintrags: {w, g, pl, weak} (DEU), {w, name} (Name ohne Artikel), {w, adj} (der Gefangene) oder null
+function scDeNoun(E){
+  if(E.dn!==undefined) return E.dn;
+  E.dn = null; const D = window.DEU;
+  if(!D || !(E.pos==="noun" || scNoTab(E))) return null;
+  const raw = String(E.de||"").replace(/\(.*?\)/g, "").split(/[;,]| bzw\. /)[0].replace(/^\s*\d+\.\s*/, "").trim(), w = raw.replace(/^(der|die|das)\s+/i, "");
+  if(!/^[A-ZÄÖÜ][a-zäöüß]+$/.test(w)) return null;
+  const m = String(E.ng||"").match(/^=([mfnpa])([*~]?)(?:\/(.+))?$/); let n = null;
+  try{
+    if(m && m[1]==="p") n = {w, g:"p", pl:w};
+    else if(m && m[1]==="a") n = {w, g:"m", adj:true};
+    else if(m){ n = D.noun({m:"der", f:"die", n:"das"}[m[1]]+" "+w); if(n){ if(m[2]) n.weak = m[2]==="~"; if(m[3]) n.pl = m[3]; } }
+    else n = D.noun(raw) || (/^\p{Lu}/u.test(E.fw) ? {w, name:true} : null);
+  }catch(e){ n = null; }
+  const pm = String(E.de).match(/Pl\.\s+([A-ZÄÖÜ][a-zäöüß]+(en|ern))\b/);
+  if(n && pm) n.plw = {w:pm[1], g:"p", pl:pm[1]};
+  return E.dn = n;
+}
+// Artikel + Nomen im Fall (Ablativ wie Dativ; „mit“ usw. kommt von der Präposition)
+function scNP(n, nu, kas, det, adjs){
+  const ki = SC_KI[kas];
+  if(nu==="p" && n.plw) n = n.plw;
+  if(n.name) return kas==="gen" ? n.w+(/[sxzß]$/.test(n.w) ? "’" : "s") : n.w;
+  if(n.pl==="-") nu = "s";
+  const g = nu==="p" || n.g==="p" ? "p" : n.g, k = kas==="abl" ? "dat" : kas==="vok" ? "nom" : kas;
+  const w = n.adj ? n.w.replace(/er$/, "")+(nu==="s" && k==="nom" ? "e" : "en") : window.DEU.nForm(n, nu, k);
+  const mix = det && det.poss, end = (mix ? SC_AM : SC_AW)[g][ki];
+  const art = !det ? SC_DEF[g][ki] : det.poss ? (det.poss==="euer" && SC_EINW[g][ki] ? "eur" : det.poss)+SC_EINW[g][ki] : det.d+SC_DERW[g][ki];
+  const as = (adjs||[]).map(a=>(a.deg==="komp" ? window.DEU.komp(a) : a.deg==="sup" ? window.DEU.sup(a) : /[aeiouäöü]el$/.test(a.a) ? a.a : window.DEU.aStem(a))+end);
+  return [kas==="vok" ? "" : art].concat(as, [w]).filter(Boolean).join(" ");
+}
+const SC_CN = /^(nom|gen|dat|akk|abl|vok)\.([sp])(?:\.([mfn]))?$/;
+// Lesarten eines Wortes als {pre, c, n, g}: „ppp|abl.p.m“ → {pre:"ppp", c:"abl", n:"p", g:"m"}
+function scReads(x){
+  if(!x || !x.g) return [];
+  if(x.rd) return x.rd;
+  const E = x.g.E, out = [];
+  x.g.ks.forEach(k=>{
+    if(k==="lemma"){
+      if(E.pos==="noun") out.push({pre:"", c:"nom", n:"s", g:E.lg||""});
+      else if(scNoTab(E)){ const h = scK(scHeads(E.fw)[0]||""); (/(ae|i)$/.test(h) ? [["nom", "p"]] : /a$/.test(h) ? [["nom", "p"], ["akk", "p"]] : [["nom", "s"]]).filter(c=>!x.only || c[0]===x.only).forEach(([c, n])=>out.push({pre:"", c, n, g:""})); }
+      return;
+    }
+    const i = k.indexOf("|"), m = k.slice(i+1).match(SC_CN);
+    if(m) out.push({pre:i>0 ? k.slice(0, i) : "", c:m[1], n:m[2], g:m[3] || (E.pos==="noun" ? E.lg||"" : "")});
+  });
+  if(!out.length && scNoTab(E)) scEndCases(x.w, E).filter(c=>!x.only || c===x.only).forEach(c=>out.push({pre:"", c, n:"p", g:""}));
+  return x.rd = out;
+}
+const scHas = (x, pre, c, n, g)=>scReads(x).some(r=>r.pre===pre && (!c || r.c===c) && (!n || r.n===n) && (!g || !r.g || r.g===g));
+// Nomen-Lesarten eines Wortes (deutsch): „die Feinde“, bei zwei Möglichkeiten „des Galliers / die Gallier“
+function scNounDe(E, ks){
+  const n = scDeNoun(E); if(!n) return null;
+  let cs = [];
+  ks.forEach(k=>{ const m = (k==="lemma" ? (E.pos==="noun" ? "nom.s" : "nom.p") : k).match(SC_CN); if(m && !cs.some(c=>c[0]===m[1] && c[1]===m[2])) cs.push([m[1], m[2]]); });
+  if(cs.some(c=>c[0]!=="vok")) cs = cs.filter(c=>c[0]!=="vok");
+  const fs = [...new Set(cs.map(c=>scNP(n, c[1], c[0])))];
+  return fs.length && fs.length<=2 ? fs.join(" / ") : null;
+}
+// Pronomen allein auf Deutsch: eum → ihn, hi → diese, se → sich
+function scPronDe(h, kas, nu, g){
+  // „ea geruntur“, „haec videt“: Neutrum Plural allein = dies (diese Dinge)
+  if(nu==="p" && g==="n" && /^(is|hic|ille|iste|idem)$/.test(h) && (kas==="nom" || kas==="akk")) return h==="idem" ? "dasselbe" : "diese Dinge";
+  const ki = SC_KI[kas]; g = nu==="p" ? "p" : (g||"m");
+  if(SC_IP[h]) return SC_IP[h][nu==="p" ? "p" : "s"][ki];
+  if(h==="sui") return "sich";
+  if(h==="is") return SC_PERS[g][ki];
+  if(SC_DET[h]) return SC_DET[h]+SC_DERW[g][ki];
+  if(h==="ipse") return SC_PERS[g][ki]+" selbst";
+  if(h==="qui" && window.DEU) return window.DEU.RELP[g][ki];
+  return null;
+}
+
+// ---------- Satzbau: Nebensätze, AcI/NcI, Ablativus absolutus, Partizip (PC) ----------
+const SC_ACI = new Set(("dicere narrare nuntiare respondere negare affirmare scribere tradere ostendere docere putare credere arbitrari existimare censere iudicare sperare "+
+  "uidere audire sentire intellegere cognoscere scire nescire ignorare comperire animaduertere cogitare meminisse gaudere dolere iubere uetare sinere pati "+
+  "promittere polliceri simulare fateri confiteri clamare queri mirari constare apparere").split(" "));
+const SC_NCI = new Set("dicere tradere putare existimare iudicare credere uidere".split(" "));
+const SC_PRED = new Set("dux consul rex imperator auctor comes testis iudex".split(" "));
+const SC_KO = new Set(["et", "atque", "ac", "neque", "nec", "aut", "uel", "sed"]);
+const scVerbIs = (E, set)=>!!E && E.pos==="verb" && String(E.fw).split(/[,\s]+/).some(s=>set.has(scK(s)));
+const scFin = x=>!!(x && x.d && x.d.fin && !x.d.aux && !x.paren);
+const scNoTab = E=>E.type==="Nomen" || E.type==="Name";   // Nomen ohne Formentabelle (castra, Helvetii)
+const scNounish = x=>!!(x && x.g && (x.g.E.pos==="noun" || x.g.E.pos==="pron" || scNoTab(x.g.E)));
+const scComma = x=>/[,;:–—]/.test(x.after||"");
+// öffnet das Wort einen Nebensatz? → "ns" | "rel" | "frage" | null
+function scOpener(x, j, S){
+  if(!x.g || x.R.enc) return null;
+  const E = x.g.E, n = scK(x.w), q = j===0 && S[S.length-1] && /\?/.test(S[S.length-1].after);
+  if(q) return null;   // direkte Frage: „Cur venis?“
+  if(E.type==="Subjunktion"){
+    if(/^(quasi|tamquam|sicut|uelut|ueluti|nonne|an|dummodo)$/.test(E.h)) return null;
+    if(n==="ne" && S.slice(j+1, j+4).some(y=>scK(y.w)==="quidem")) return null;
+    if(n==="quod"){ const p = S[j-1]; if(p && scComma(p) && scNounish(p) && scHas(p, "", null, "s", "n")) return "rel"; }
+    return /^(num|utrum)$/.test(E.h) ? (j ? "frage" : null) : "ns";
+  }
+  if(E.pos==="pron" && E.h==="qui") return x.rsa ? null : "rel";
+  // „quam“, „quod“ … nach Komma: eher Relativpronomen als Konjunktion
+  const qg = j>0 && scComma(S[j-1]) && x.R.by.find(g=>g.E.pos==="pron" && g.E.h==="qui");
+  if(qg){ x.g = qg; x.rd = null; x.d = scDeWord(qg.E, qg.ks, {}); return "rel"; }
+  if(j>0 && ((E.pos==="pron" && E.h==="quis") || /^(cur|quomodo|quare)$/.test(n))) return "frage";
+  return null;
+}
+// Subjekt zum Prädikat v in den Wörtern ws: [Wörter] | [] (steckt im Verb)
+function scSubj(ws, v, used){
+  const vo = v.d && v.d.vo; if(!vo || vo.p[0]!=="3") return [];
+  // „Quae cum audivisset“: Satzanschluss mit Akkusativ-Lesart eher als Objekt (= dies)
+  const nu = vo.p[1], ok = y=>y!==v && !used.has(y) && !y.only && scNounish(y) && !(y.rsa && scHas(y, "", "akk"));
+  let c = ws.filter(y=>ok(y) && scHas(y, "", "nom", nu));
+  c = c.filter(y=>y.g.E.pos!=="pron").concat(c.filter(y=>y.g.E.pos==="pron"));
+  // „Senatus populusque Romanus … petit“: zwei verbundene Subjekte auch beim Singular-Verb
+  if(c.length>=2){
+    const a = ws.indexOf(c[0]), b = ws.indexOf(c[1]);
+    if(b>a && b-a<=3 && (c[1].R.enc==="que" || ws.slice(a+1, b).some(y=>/^(et|atque|ac)$/.test(scK(y.w))))){ if(c[1].R.enc==="que") c[1].noque = true; return [c[0], c[1]]; }
+  }
+  if(!c.length && nu==="p"){ const s1 = ws.filter(y=>ok(y) && scHas(y, "", "nom", "s")); if(s1.length>=2 && ws.some(y=>SC_KO.has(scK(y.w)) || y.R.enc==="que")) return s1; }
+  return c.slice(0, 1);
+}
+// Adjektive/Pronomen, die zu einem Nomen gehören (gleicher Fall, Zahl, Geschlecht, gleich daneben)
+function scMods(x, ws, kas, nu, used, copula){
+  const i = ws.indexOf(x), out = [];
+  if(i<0 || !(x.g.E.pos==="noun" || scNoTab(x.g.E))) return out;
+  const g = (scReads(x).find(r=>r.c===kas && r.n===nu)||{}).g;
+  for(const d of [-1, -2, 1, 2]){
+    const y = ws[i+d]; if(!y || !y.g || used.has(y) || y.gap) continue;
+    const between = d<0 ? ws.slice(i+d, i) : ws.slice(i, i+d);
+    if(between.some(z=>scComma(z) || z.gap)) continue;
+    const pre = d===-2 && x.only && ws[i-1].g && (ws[i-1].g.E.type==="Präposition" || scPrepCase(ws[i-1].g.E));
+    if(Math.abs(d)===2 && !out.includes(ws[i+d/2]) && !pre) continue;
+    const E = y.g.E, h = E.h;
+    // Partizip direkt daneben, ohne Komma und Ergänzungen: wie ein Adjektiv („urbs capta“ → die eroberte Stadt)
+    const part = E.pos==="verb" && Math.abs(d)===1 && !(y.d && y.d.fin) && !y.only && !scComma(d<0 ? y : x);
+    if(!(E.pos==="adj" || part || (E.pos==="pron" && (SC_DET[h] || y.rsa)))) continue;
+    if(copula && kas==="nom" && (E.pos==="adj" || part)) continue;   // „Galli fortes sunt“: Prädikatsnomen
+    if(scReads(y).some(r=>(part ? r.pre==="ppp" || r.pre==="ppa" : r.pre!=="ppp" && r.pre!=="ppa" && r.pre!=="pfa" && r.pre!=="gerv") && r.c===kas && r.n===nu && (!g || !r.g || r.g===g))) out.push(y);
+  }
+  return out;
+}
+// Nominalgruppe auf Deutsch (kas = deutscher bzw. lateinischer Fall)
+function scNPde(x, kas, nu, mods){
+  const D = window.DEU, E = x.g.E, rd = scReads(x).filter(r=>r.c===kas && (!nu || r.n===nu));
+  nu = nu || (rd[0] && rd[0].n) || (scNoTab(E) ? "p" : "s");
+  const pre = x.R.enc==="que" && !x.noque ? "und " : x.R.enc==="ve" ? "oder " : "";
+  if(x.dk && kas===x.only) kas = x.dk;   // nach Präposition: deutscher Fall
+  if(x.dir && kas==="akk") return pre+x.dir;
+  if(E.pos==="pron") return pre+(scPronDe(x.rsa ? "hic" : E.h, kas, nu, rd[0] && rd[0].g) || scGloss(E.de));
+  const n = scDeNoun(E); if(!n) return pre+(scGloss(E.de) || x.w);
+  let det = null; const adjs = [];
+  (mods||[]).forEach(m=>{
+    const h = m.g.E.h;
+    if(SC_DET[h] || m.rsa) det = {d:SC_DET[h] || "dies"}; else if(SC_POSS[h]) det = {poss:SC_POSS[h]};
+    else if(m.g.E.pos==="verb"){
+      const ppa = scReads(m).some(r=>r.pre==="ppa"), V = scDeVerb(scGlFor(m.g.E, !ppa && !m.g.E.dep, x));
+      let a = null; try{ if(V && !V.more && !V.v.refl) a = D.adj(ppa ? V.v.inf+"d" : D.pii(V.v)); }catch(e){} if(a) adjs.push(a);
+    }
+    else { let a = null; try{ a = D.adj(scGloss(m.g.E.de)); }catch(e){} if(a){ if(m.g.ks.some(k=>/^K\|/.test(k))) a.deg = "komp"; else if(m.g.ks.some(k=>/^S\|/.test(k))) a.deg = "sup"; adjs.push(a); } }
+  });
+  return pre+scNP(n, nu, kas, det, adjs);
+}
+// Fall eines Nomens im Satz wählen: nach Präposition fest, sonst Akk > Dat > Gen > Abl > Nom (bei „esse“ Nom zuerst)
+const SC_PREF = ["akk", "dat", "gen", "abl", "nom", "vok"], SC_PREFC = ["nom", "akk", "dat", "gen", "abl", "vok"], SC_PREFA = ["akk", "gen", "abl", "dat", "nom", "vok"];
+// Verben mit Dativ – sonst ist „gladiis“ eher Ablativ (mit den Schwertern) als Dativ
+const SC_DATV = new Set(("dare donare reddere tradere mittere dicere narrare nuntiare respondere ostendere monstrare promittere scribere parere oboedire nocere placere displicere "+
+  "persuadere imperare credere fauere resistere appropinquare occurrere succurrere subuenire studere seruire ignoscere inuidere irasci minari nubere "+
+  "adesse deesse praeesse prodesse obesse interesse inferre imponere praeficere praeponere licere libere uideri accidere contingere").split(" "));
+function scCasePick(x, pref){
+  if(x.only) return x.only;
+  const cs = new Set(scReads(x).filter(r=>!r.pre).map(r=>r.c));
+  return pref.find(c=>cs.has(c)) || "nom";
+}
+// Verb auf Deutsch: Nebensatz (Verb am Ende) oder Hauptsatz (fin an 2. Stelle)
+function scVerbDe(V, o){
+  const D = window.DEU, pass = o.pass && !o.ga; let q = null; try{ q = D.vc(V.v, Object.assign({}, o, {pass})); }catch(e){}
+  if(!q || !q.fin) return null;
+  const fin = o.wuerde ? q.fin.replace(/^wird$/, "würde").replace(/^werden$/, "würden") : q.fin;
+  return {fin, refl:V.v.refl && !pass ? D.REFL[o.p] : "", tail:[V.more].concat(q.rest, [q.sep]).filter(Boolean).join(" "), end:[V.more].concat(q.rest, [(q.sep||"")+fin]).filter(Boolean).join(" ")};
+}
+// Infinitiv als Ergänzung: „zu loben“ (nach können, wollen, müssen … ohne „zu“)
+const SC_MOD = /^(können|wollen|müssen|sollen|dürfen|mögen|lassen)$/;
+function scInfDe(y, modal){
+  const D = window.DEU, ks = y.g.ks, dep = !!y.g.E.dep;
+  const perf = ks.some(k=>/^inf\.perf/.test(k)), pass = ks.some(k=>/^inf\.\w+\.pass/.test(k)) && !dep;
+  const V = scDeVerb(scVerbGl(y.g.E.de, pass)); if(!V) return null;
+  const s = pass ? D.pii(V.v)+(modal ? " werden" : " zu werden") : perf ? D.pii(V.v)+(modal ? " " : " zu ")+D.auxOf(V.v) : modal ? V.v.inf : D.zuInf(V.v);
+  return [V.v.refl ? "sich" : "", V.more, s].filter(Boolean).join(" ");
+}
+// Zeit des Infinitivs im AcI/NcI: Präsens gleichzeitig, Perfekt vorzeitig, Futur nachzeitig
+function scInfO(inf, P, past, pe){
+  const dep = !!(P || inf).g.E.dep;
+  if(P && scReads(P).some(r=>r.pre==="pfa")) return {t:"fut", pass:false, p:pe, wuerde:past};
+  if(P) return {t:past ? "plqpf" : "perf", pass:!dep, p:pe};
+  const ks = inf.g.ks, perf = ks.some(k=>/^inf\.perf/.test(k)), pass = ks.some(k=>/^inf\.\w+\.pass/.test(k)) && !dep;
+  return {t:perf ? (past ? "plqpf" : "perf") : (past ? "impf" : "praes"), pass, p:pe};
+}
+// übrige Wörter eines Bausteins auf Deutsch, in lateinischer Reihenfolge: Nomen mit ihren Adjektiven im passenden Fall
+function scRestDe(ws, used, o){
+  const pref = o.copula ? SC_PREFC : o.datv===false ? SC_PREFA : SC_PREF, NP = new Map(), taken = new Set();
+  // erst jedem Nomen seine Adjektive/Pronomen zuordnen – auch wenn sie davor stehen („multas urbes“)
+  [y=>y.g.E.pos!=="pron", y=>y.g.E.pos==="pron"].forEach(pass=>ws.forEach(y=>{
+    if(y.gap || used.has(y) || taken.has(y) || !scNounish(y) || !pass(y)) return;
+    const kas = scCasePick(y, pref), nu = (scReads(y).find(r=>!r.pre && r.c===kas)||{}).n;
+    const ms = scMods(y, ws, kas, nu, used, o.copula).filter(m=>!taken.has(m));
+    ms.forEach(m=>taken.add(m));
+    NP.set(y, {kas, nu, ms});
+  }));
+  const out = [];
+  let gap = false;
+  ws.forEach(y=>{
+    if(y.gap){ gap = true; return; }   // eingeschobene Teile: im Deutschen kein „…“ (sie stehen als eigene Bausteine darunter)
+    gap = false;
+    if(used.has(y) || taken.has(y)) return;
+    used.add(y);
+    if(y.paren) return;
+    const np = NP.get(y);
+    if(np) out.push((np.kas==="abl" && !y.only && !y.dir && y.g.E.pos!=="pron" ? scAblPre(y)+" " : "")+scNPde(y, np.kas, np.nu, np.ms));
+    else if(y.g && y.g.E.pos==="verb" && !(y.d && y.d.fin) && y.g.ks.some(k=>/^inf\./.test(k))) out.push(scInfDe(y, o.modal) || y.d.de);
+    else out.push(y.d ? (y.d.de==="?" ? y.w : y.d.de.split(" / ")[0].replace(y.noque ? /^und / : /^$/, "")) : y.w);
+  });
+  taken.forEach(m=>used.add(m));
+  return out.join(" ").replace(/ \(\?\)/g, "");
+}
+// eine Klausel (Hauptsatz oder Nebensatz) als deutscher Baustein
+// ws: Wörter (mit {gap} für eingebettete Teile), vs: Prädikate, mode "v2" (Hauptsatz) | "end" (Verb am Ende), o: {conj, relSubj, neg}
+const SC_QW = {cur:"warum", quare:"warum", ubi:"wo", quomodo:"wie", quando:"wann", unde:"woher", num:"", nonne:"nicht"};
+function scClauseDe(ws, vs, mode, o, used){
+  while(ws.length && ws[0].gap) ws = ws.slice(1);   // eingebettete Nebensätze am Rand: kein „…“
+  while(ws.length && ws[ws.length-1].gap) ws = ws.slice(0, -1);
+  const parts = [], subj = [];
+  let from = 0, lastSubj = null;
+  const copula = vs.some(v=>v.g.E.h==="esse" || (v.nci && v.nci.inf.g.E.h==="esse" && !v.nci.part));
+  const core = ws.filter(y=>!y.gap).length>11;   // sehr lange Klausel: nur Subjekt + Prädikat, Rest als „…“
+  vs.forEach((v, k)=>{
+    let to = k===vs.length-1 ? ws.length : Math.max(ws.indexOf(v), v.d.auxW ? ws.indexOf(v.d.auxW) : -1)+1;
+    // Wörter nach dem Verb gehören noch dazu, bis ein „et“/„-que“ den nächsten Teil beginnt („dimittit in artes naturamque novat“)
+    if(k<vs.length-1){ const nv = ws.indexOf(vs[k+1]); for(let j=to; j<nv; j++){ const y = ws[j]; if(!y.gap && y.R && (y.R.enc==="que" || (y.g && SC_KO.has(scK(y.w))))){ to = j; break; } } }
+    const seg = ws.slice(from, to); from = to;
+    used.add(v); if(v.d.auxW) used.add(v.d.auxW);
+    let co = "";
+    const f = seg.find(y=>!y.gap);
+    if(k>0 && f && f.g && SC_KO.has(scK(f.w))){ co = f.d ? f.d.de.split(" / ")[0] : "und"; used.add(f); }
+    else if(k>0 && v.R.enc==="que") co = "und";
+    else if(k>0 && f && f!==v && f.R && f.R.enc==="que"){ co = "und"; f.noque = true; }
+    // direkte Frage: Fragewort und Verb nach vorn („Cur hic stas?“ → warum stehst du hier)
+    let qw = null, qs = false;
+    if(mode==="v2" && o.q && k===0 && f && f.g){
+      const w0 = scK(f.w), E0 = f.g.E;
+      if(E0.pos==="pron" && E0.h==="quis"){ const r0 = scReads(f)[0] || {c:"nom"}; qw = (r0.g==="n" && /^(nom|akk)$/.test(r0.c)) || w0==="quid" ? "was" : {nom:"wer", akk:"wen", dat:"wem", gen:"wessen", abl:"womit", vok:"wer"}[r0.c]; qs = r0.c==="nom"; used.add(f); }
+      else if(w0 in SC_QW){ qw = SC_QW[w0]; used.add(f); }
+      else if(f.R.enc==="ne") qw = "";
+    }
+    const S = (o.relSubj && k===0) || qs ? [] : scSubj(seg, v, used);
+    S.forEach(y=>{ used.add(y); subj.push(y); y.sjn = (v.vde || v.d.vo).p[1]; });
+    // „Marcus et Iulia“: das „et“ steckt schon im Subjekt
+    if(S.length>1) seg.slice(seg.indexOf(S[0]), seg.indexOf(S[S.length-1])).forEach(y=>{ if(y.g && SC_KO.has(scK(y.w))) used.add(y); });
+    const vo = v.vde || v.d.vo;
+    let V = v.d.V;
+    // mit Akkusativ-Objekt die transitive Bedeutung: „Gallos vicerunt“ → haben die Gallier besiegt (nicht „gesiegt“)
+    if(V && vo && !vo.pass && !v.g.E.dep && v.g.E.pos==="verb" && seg.some(y=>y!==v && !y.gap && !used.has(y) && !y.only && scNounish(y) && scCasePick(y, SC_PREF)==="akk")){
+      const g0 = scVerbGl(v.g.E.de, false), gt = scVerbGl(v.g.E.de, true);
+      const ob = seg.find(y=>y!==v && !y.gap && !used.has(y) && !y.only && scNounish(y) && scCasePick(y, SC_PREF)==="akk"), go = scGlFor(v.g.E, false, ob);
+      if(go!==g0){ const V2 = scDeVerb(go); if(V2) V = V2; }
+      else if(gt && gt==="be"+g0){ const V2 = scDeVerb(gt); if(V2) V = V2; }
+    }
+    // zwei Subjekte → deutsches Verb im Plural („der Senat und das Volk bitten“)
+    const vd = V && vo ? scVerbDe(V, S.length>1 && vo.p==="3s" ? Object.assign({}, vo, {p:"3p"}) : vo) : null;
+    let sd = "";
+    // bei „Marcus et Iulia“ behält jedes Subjekt seine eigene Zahl
+    const sn = y=>S.length>1 ? (scReads(y).find(r=>!r.pre && r.c==="nom")||{}).n : vo.p[1];
+    if(S.length) sd = S.map(y=>{ const ms = scMods(y, seg, "nom", sn(y), used, copula); ms.forEach(m=>used.add(m)); return scNPde(y, "nom", sn(y), ms); }).join(" und ");
+    else if(vd && !qs && !(o.relSubj && k===0) && !(k>0 && co && lastSubj===vo.p)) sd = SC_PRO[vo.p] || "";
+    if(vo) lastSubj = vo.p;
+    // NcI: „Rex divitias habere dicitur“ → man sagt, dass der König Reichtümer hat
+    if(v.nci && vd){
+      const N = v.nci, past = scTense(v)==="past", nu = vo.p[1];
+      [N.inf, N.part].forEach(y=>y && used.add(y));
+      const rest = scRestDe(seg, used, {copula:N.inf.g.E.h==="esse" && !N.part});
+      const io = scInfO(N.inf, N.part, past, "3"+nu), IV = scDeVerb(scVerbGl((N.part || N.inf).g.E.de, io.pass)), id = IV ? scVerbDe(IV, io) : null;
+      if(scVerbIs(v.g.E, new Set(["uidere"]))){
+        const zu = IV ? (/^(praes|impf)$/.test(io.t) ? window.DEU.zuInf(IV.v) : window.DEU.pii(IV.v)+" zu "+window.DEU.auxOf(IV.v)) : N.inf.d.de;
+        parts.push([co, sd, nu==="p" ? (past ? "schienen" : "scheinen") : (past ? "schien" : "scheint"), rest, zu].filter(Boolean).join(" "));
+      } else {
+        const HV = scDeVerb(scGloss(v.g.E.de)), hd = HV ? scVerbDe(HV, {t:vo.t, pass:false, p:"3s"}) : null;
+        parts.push([co, "man", hd ? hd.fin : "sagt", hd ? hd.tail : ""].filter(Boolean).join(" ")+", "+["dass", sd, id ? id.refl : "", rest, id ? id.end : N.inf.d.de].filter(Boolean).join(" "));
+      }
+      return;
+    }
+    const datv = vs.some(y=>y.g.E.h==="esse" || scVerbIs(y.g.E, SC_DATV));
+    let rest = scRestDe(seg, used, {modal:!!(V && SC_MOD.test(V.v.inf)), copula, datv});
+    if(core && rest) rest = "…";
+    if(!vd) parts.push([co, k===0 ? o.conj : "", sd, rest, v.d.de].filter(Boolean).join(" "));
+    else if(qw!==null) parts.push([co, qw, vd.fin, sd, vd.refl, rest, vd.tail].filter(Boolean).join(" "));
+    else if(mode==="v2") parts.push([co, sd, vd.fin, vd.refl, rest, vd.tail].filter(Boolean).join(" "));
+    else parts.push([co, k===0 ? o.conj : "", sd, vd.refl, rest, o.neg ? "nicht" : "", vd.end].filter(Boolean).join(" "));
+  });
+  return {de:parts.join(" ").replace(/\s+/g, " ").replace(/ …( …)+/g, " …").trim(), subj};
+}
+function scTense(v){ const t = v && v.d && v.d.vo ? v.d.vo.t : "impf"; return /^(impf|perf|plqpf)$/.test(t) ? "past" : "pres"; }
+// ganzer Satz → Strukturen; markiert die Wörter (x.sj = Subjekt, x.ks = Farbe, x.op/x.cl = Klammern)
+function scStruct(words){
+  const res = [];
+  let nr = 0;
+  const bySn = new Map();
+  words.forEach(x=>{ if(!bySn.has(x.sn)) bySn.set(x.sn, []); bySn.get(x.sn).push(x); });
+  bySn.forEach((S, sn)=>{
+    S.forEach((x, j)=>{ x.j = j; });
+    // relativer Satzanschluss: „Quibus rebus cognitis …“, „Quae cum audivisset …“ → dies-
+    const f0 = S[0], s1 = S[1];
+    if(f0 && f0.g && !f0.R.enc && f0.g.E.pos==="pron" && f0.g.E.h==="qui"){
+      const agree = s1 && s1.g && s1.g.E.pos!=="pron" && scNounish(s1) && scReads(f0).some(r=>scReads(s1).some(q=>q.c===r.c && q.n===r.n && (!q.g || !r.g || q.g===r.g)));
+      // „Quibus rebus“, „Quae cum …“, „Quem Caesar laudavit.“ – aber nicht „Qui tacet, consentire videtur“ (wer …)
+      const sj = s1 && s1.g && s1.g.E.type==="Subjunktion";
+      if(agree || sj || (sn!==words[0].sn && !S.some(scComma))){
+        f0.rsa = true;
+        const fs = [...new Set(scReads(f0).map(r=>scPronDe("hic", r.c, r.n, r.g)).filter(Boolean))];
+        if(fs.length) f0.d.de = fs.slice(0, 2).join(" / ")+" (Satzanschluss)";
+      }
+    }
+    const st = [], stack = [], mains = [];
+    let last = null;
+    // 1. Nebensätze: Einleitewort … bis zum Prädikat (verschachtelt über einen Stapel)
+    S.forEach((x, j)=>{
+      const op = scOpener(x, j, S);
+      if(op){
+        let a = j; const p = S[j-1];
+        if(op==="rel" && p && p.g && (p.g.E.type==="Präposition" || scPrepCase(p.g.E)) && !scComma(p)) a = j-1;
+        if(op==="ns" && j===1 && S[0].rsa) a = 0;   // „Quos ubi vidit, …“
+        stack.push({k:op==="ns" ? "ns" : op, a, op:x, vs:[]}); return;
+      }
+      if(!scFin(x)) return;
+      const end = Math.max(j, x.d.auxW ? x.d.auxW.j : j);
+      if(stack.length){
+        const c = stack.pop(); c.vs.push(x); c.b = end;
+        // Wörter nach dem Prädikat bis zum nächsten Komma gehören noch dazu
+        if(!scComma(S[end])) for(let k=end+1; k<S.length; k++){ const y = S[k]; if(scOpener(y, k, S) || scFin(y)) break; if(scComma(y)){ c.b = k; break; } }
+        st.push(c); last = c; return;
+      }
+      // „cum … vidisset et … vellet“: zweites Prädikat im selben Nebensatz
+      if(last && !mains.some(m=>m.j>last.b) && !!x.d.vo && !!last.vs[0].d.vo && x.d.vo.konj===last.vs[0].d.vo.konj){
+        const mid = S.slice(last.b+1, j);
+        if(mid.length<6 && (mid.some(y=>SC_KO.has(scK(y.w))) || x.R.enc==="que") && !S.slice(last.vs[last.vs.length-1].j, j).some(scComma)){ last.vs.push(x); last.b = end; return; }
+      }
+      mains.push(x);
+    });
+    // Klauseln ohne Prädikat (z. B. „ut“ = wie + Nomen) fallen weg
+    const inside = (x, c)=>x.j>=c.a && x.j<=c.b;
+    const cid = x=>{ let best = null; st.forEach(c=>{ if(inside(x, c) && (!best || c.b-c.a < best.b-best.a)) best = c; }); return best; };
+    const taken = new Set();
+    // 2. AcI / NcI nach Verben des Sagens, Meinens, Wahrnehmens
+    S.forEach(h=>{
+      if(!scFin(h) || !h.d.vo) return;
+      const E = h.g.E, pass = h.d.vo.pass, home = cid(h);
+      const isA = !pass && scVerbIs(E, SC_ACI), isN = pass && h.d.vo.p[0]==="3" && scVerbIs(E, SC_NCI) && !home;
+      if(!isA && !isN) return;
+      const reg = S.filter(y=>y!==h && cid(y)===home && !taken.has(y)), sc = isA ? "akk" : "nom";
+      const esse = z=>z && z.g && z.g.E.h==="esse" && z.g.ks.includes("inf.praes.act");
+      // Infinitiv: echte Form, PPP/PFA + esse (venturum esse, captum esse) oder PFA allein
+      let inf = null, part = null;
+      for(const y of reg){
+        if(!y.g || y.g.E.pos!=="verb") continue;
+        const pp = scReads(y).filter(r=>(r.pre==="ppp" || r.pre==="pfa") && r.c===sc);
+        if(esse(y)){ inf = y; part = [S[y.j-1], S[y.j+1]].find(z=>z && z.g && z.g.E.pos==="verb" && scReads(z).some(r=>(r.pre==="ppp" || r.pre==="pfa") && r.c===sc)) || null; break; }
+        if(pp.length){ const e = [S[y.j+1], S[y.j-1]].find(esse); if(e){ inf = e; part = y; break; } if(pp.some(r=>r.pre==="pfa")){ inf = y; part = y; break; } continue; }
+        if(y.g.ks.some(k=>/^inf\./.test(k))){ inf = y; break; }
+      }
+      if(!inf) return;
+      if(isN){ h.nci = {inf, part}; [inf, part].forEach(y=>y && taken.add(y)); return; }
+      const lo = Math.min(inf.j, part ? part.j : inf.j), hi = Math.max(inf.j, part ? part.j : inf.j);
+      // Subjekt des AcI: erster Akkusativ (Pronomen bevorzugt) vor dem Infinitiv
+      const cand = reg.filter(y=>y.j<lo && (h.j<lo ? y.j>h.j : true) && scNounish(y) && !y.only && scHas(y, "", "akk"));
+      const after = reg.filter(y=>y.j>hi && (h.j>hi ? y.j<h.j : true) && scNounish(y) && !y.only && scHas(y, "", "akk"));
+      const subj = cand.find(y=>y.g.E.pos==="pron") || cand[0] || after.find(y=>y.g.E.pos==="pron") || after[0];
+      if(!subj) return;
+      const sm = scMods(subj, S, "akk", (scReads(subj).find(r=>r.c==="akk")||{}).n, new Set(), false);
+      const a = Math.min(subj.j, lo, ...sm.map(m=>m.j)), b = Math.max(hi, subj.j, ...sm.map(m=>m.j));
+      if(a<=h.j && h.j<=b) return;
+      const c = {k:"aci", a, b, head:h, inf, part, subj};
+      S.slice(a, b+1).forEach(y=>taken.add(y)); st.push(c);
+    });
+    // 3. Ablativus absolutus: Nomen + Partizip im Ablativ, nicht nach einer Präposition
+    S.forEach((p, j)=>{
+      if(taken.has(p) || !p.g || p.only || (p.d && p.d.fin)) return;
+      const pr = scReads(p).filter(r=>(r.pre==="ppp" || r.pre==="ppa") && r.c==="abl");
+      const pn = !pr.length && p.g.E.pos==="noun" && SC_PRED.has(p.g.E.h) && scHas(p, "", "abl");
+      if(!pr.length && !pn) return;
+      if(pr.length && p.g.E.pos!=="verb") return;
+      let best = null;
+      for(const d of [-1, -2, -3, 1]){
+        const n = S[j+d]; if(!n || taken.has(n) || n===p) continue;
+        const mid = d<0 ? S.slice(j+d, j) : S.slice(j, j+d);
+        if(mid.some(scComma) || mid.some(y=>scFin(y))) break;
+        if(!scNounish(n) || n.only) continue;
+        const q = S[n.j-1]; if(q && q.g && (q.g.E.type==="Präposition" || scPrepCase(q.g.E)) && !scComma(q)) continue;
+        const ok = pr.length ? scReads(n).some(r=>!r.pre && r.c==="abl" && pr.some(s=>s.n===r.n && (!r.g || !s.g || s.g===r.g)))
+                             : (n.g.E.pos==="noun" || n.g.E.pos==="pron") && scReads(n).some(r=>!r.pre && r.c==="abl");
+        if(ok){ best = n; break; }
+      }
+      if(!best || cid(best)!==cid(p)) return;
+      const ms = scMods(best, S, "abl", (scReads(best).find(r=>!r.pre && r.c==="abl")||{}).n, new Set(), false).filter(m=>cid(m)===cid(p));
+      const a = Math.min(best.j, p.j, ...ms.map(m=>m.j)), b = Math.max(best.j, p.j, ...ms.map(m=>m.j));
+      if(S.slice(a, b+1).some(y=>taken.has(y))) return;
+      const c = {k:"aa", a, b, n:best, p, nom:pn, pre:pr.length ? (pr.some(r=>r.pre==="ppa") ? "ppa" : "ppp") : null};
+      S.slice(a, b+1).forEach(y=>taken.add(y)); st.push(c);
+    });
+    // 4. Partizip als Attribut/PC: gehört zu einem Nomen im gleichen Fall (Komma-Einschub oder mit eigenen Ergänzungen)
+    S.forEach((p, j)=>{
+      if(taken.has(p) || !p.g || p.only || p.g.E.pos!=="verb" || (p.d && p.d.fin)) return;
+      const pr = scReads(p).filter(r=>/^(ppp|ppa|pfa)$/.test(r.pre) && r.c!=="abl" && r.c!=="vok");
+      if(!pr.length) return;
+      if(S[j+1] && S[j+1].g && S[j+1].g.E.h==="esse") return;
+      let best = null;
+      // Nomen davor (bis 4 Wörter, eingeschobene Nebensätze überspringen) oder danach (bis 2)
+      const back = []; for(let k=j-1; k>=0 && back.length<4; k--) if(cid(S[k])===cid(p)) back.push(S[k]);
+      for(const n of back.concat([S[j+1], S[j+2]])){
+        if(!n || taken.has(n)) continue;
+        if(!scNounish(n) || n.only) continue;
+        if(scReads(n).some(r=>!r.pre && pr.some(s=>s.c===r.c && s.n===r.n && (!r.g || !s.g || s.g===r.g)))){ best = n; break; }
+      }
+      if(!best || cid(best)!==cid(p)) return;
+      let a = Math.min(best.j, p.j)+(best.j<p.j ? 1 : 0), b = Math.max(best.j, p.j)-(best.j>p.j ? 1 : 0);
+      if(best.j<p.j) for(let k=p.j-1; k>best.j; k--) if(cid(S[k])!==cid(p)){ a = k+1; break; }   // „Milites, qui … erant, a Caesare laudati“
+      // gleich daneben ohne Ergänzungen und ohne Komma: einfaches Attribut („urbs capta“) – nur im Wort zeigen
+      if(Math.abs(best.j-p.j)===1 && !scComma(S[Math.min(best.j, p.j)])) return;
+      if(S.slice(a, b+1).some(y=>taken.has(y) || scFin(y))) return;
+      const c = {k:"pc", a, b, n:best, p, pre:pr[0].pre, r:pr.find(s=>scReads(best).some(r=>!r.pre && r.c===s.c && r.n===s.n))||pr[0]};
+      S.slice(a, b+1).forEach(y=>taken.add(y)); st.push(c);
+    });
+    // Klammern dürfen sich nicht überkreuzen
+    st.sort((x, y)=>x.a-y.a || y.b-x.b);
+    const ok = [];
+    st.forEach(c=>{ if(ok.every(o=>c.b<o.a || c.a>o.b || (c.a>=o.a && c.b<=o.b) || (o.a>=c.a && o.b<=c.b))) ok.push(c); });
+    ok.forEach(c=>{ c.nr = ++nr; });
+    const mainTense = scTense(mains[0] || (ok.find(c=>c.vs) || {vs:[]}).vs[0]);
+    // deutsche Bausteine
+    const used = new Set(), items = [];
+    // direkt eingebettete Teile einer Klammer (bzw. des ganzen Satzes) → im Baustein als „…“
+    const kids = c=>{ const ins = ok.filter(o=>o!==c && (!c || (o.a>=c.a && o.b<=c.b && !(o.a===c.a && o.b===c.b)))); return ins.filter(o=>!ins.some(z=>z!==o && o.a>=z.a && o.b<=z.b && !(o.a===z.a && o.b===z.b))); };
+    const flat = (from, to, ks)=>{ const out = []; for(let k=from; k<=to; k++){ const e = ks.find(o=>k>=o.a && k<=o.b); if(e){ if(!out.length || out[out.length-1].c!==e) out.push({gap:true, c:e}); } else out.push(S[k]); } return out; };
+    const la = ws=>ws.map(y=>y.gap ? "…" : y.w).join(" ").replace(/ …( …)+/g, " …");
+    ok.forEach(c=>{
+      const ws = flat(c.a, c.b, kids(c)), it = {k:c.k, nr:c.nr, la:la(ws), de:"", c};
+      try{
+        if(c.vs){
+          let conj = "", relSubj = false, neg = false;
+          const op = c.op, ow = scK(op.w), vo0 = c.vs[0].d.vo;
+          if(c.k==="rel" || (c.k==="frage" && op.g.E.pos==="pron")){
+            const rd = scReads(op);
+            const asSubj = vo0 && vo0.p[0]==="3" && rd.find(x=>x.c==="nom" && x.n===vo0.p[1]);
+            const rr = asSubj || rd.find(x=>x.c!=="nom") || rd[0];
+            const kas = rr ? rr.c : "nom";
+            let w;
+            if(c.k==="frage") w = (rr && rr.g==="n" && (kas==="nom" || kas==="akk")) || /^quid$/.test(ow) ? "was" : {nom:"wer", akk:"wen", dat:"wem", gen:"wessen", abl:"womit"}[kas];
+            // Relativsatz ohne Bezugswort am Satzanfang: „Qui tacet, …“ → wer schweigt
+            else if(op.j===0 && c.a===0) w = rr && rr.g==="n" && (kas==="nom" || kas==="akk") ? "was" : {nom:"wer", akk:"wen", dat:"wem", gen:"wessen", abl:"wem"}[kas];
+            else {
+              // Bezugswort: letztes passendes Nomen davor → sein deutsches Geschlecht
+              let g = rr ? (rr.n==="p" ? "p" : rr.g || "m") : "m";
+              for(let k=op.j-1; k>=Math.max(0, op.j-6) && rr && rr.n==="s"; k--){ const y = S[k]; if(y.g && y.g.E.pos==="noun" && scReads(y).some(z=>z.n===rr.n && (!z.g || !rr.g || z.g===rr.g))){ const dn = scDeNoun(y.g.E); if(dn && dn.g && dn.g!=="p" && !dn.name) g = dn.g; break; } }
+              w = window.DEU.RELP[g][SC_KI[kas]];
+            }
+            const prep = c.a<op.j ? S[c.a] : null;
+            conj = (prep && prep.d ? prep.d.de.split(" / ")[0]+" " : "")+w;
+            if(prep) used.add(prep);
+            relSubj = !!asSubj;
+          } else if(/^(num|utrum)$/.test(ow)) conj = "ob";
+          else if(c.k==="frage") conj = (op.d ? op.d.de.split(" / ")[0] : ow).replace(/\?.*$/, "");
+          else if(ow==="ne" || ow==="nisi"){ conj = ow==="nisi" ? "wenn" : S.slice(0, c.a).some(y=>y.g && scVerbIs(y.g.E, new Set(["timere", "metuere", "uereri"]))) ? "dass" : "damit"; neg = true; }
+          else if(ow==="cum" && vo0) conj = vo0.konj ? (/^(impf|plqpf)$/.test(vo0.t) ? "als" : "da") : (/^(impf|perf|plqpf)$/.test(vo0.t) ? "als" : "wenn");
+          else if(/^(postquam|ubi|simulac)$/.test(ow) && vo0 && !vo0.konj && c.vs[0].g.ks.some(k=>/^ind\.perf\./.test(k))){
+            conj = ow==="postquam" ? "nachdem" : "sobald";
+            c.vs[0].vde = Object.assign({}, vo0, {t:mainTense==="past" ? "plqpf" : "perf"});
+          }
+          else if(ow==="ut" && vo0 && vo0.konj){
+            const before = S.slice(0, c.a).map(y=>scK(y.w));
+            conj = before.some(w=>/^(ita|sic|tam|tantus|tanta|tantum|adeo|talis|tot)$/.test(w)) ? "sodass" : before.some(w=>/^(rog|or|pet|postul|imper|mon|hort|persuad|cur|effic|accid|fieri|fit)/.test(w)) ? "dass" : "damit";
+          }
+          else conj = (op.d ? op.d.de.split(" / ")[0] : ow).replace(/\s*\(\?\)$/, "");
+          used.add(c.op);
+          const r = scClauseDe(ws, c.vs, "end", {conj, relSubj, neg, op:c.op}, used);
+          it.de = r.de; r.subj.forEach(y=>{ y.sj = true; });
+          it.what = c.k==="rel" ? "Relativsatz" : c.k==="frage" ? "indirekte Frage („"+c.op.w.toLowerCase()+"“)" : "Nebensatz („"+c.op.w.toLowerCase()+"“"+(c.vs[0].d.vo && c.vs[0].d.vo.konj ? " + Konjunktiv" : "")+")";
+        } else if(c.k==="aa"){
+          const n = c.n, p = c.p, nu = (scReads(n).find(r=>r.c==="abl")||{}).n || "s";
+          used.add(n); used.add(p);
+          const ms = scMods(n, ws, "abl", nu, used, false); ms.forEach(m=>used.add(m));
+          const np = scNPde(n, "nom", nu, ms);
+          const oth = scRestDe(ws, used, {});
+          if(c.nom){
+            const pd = scGloss(p.g.E.de);
+            it.de = ["als", np, oth, pd, mainTense==="past" ? (nu==="p" ? "waren" : "war") : (nu==="p" ? "sind" : "ist")].filter(Boolean).join(" ");
+            it.what = "Ablativus absolutus (ohne Partizip)";
+          } else {
+            const dep = !!p.g.E.dep, ppp = c.pre==="ppp", V = scDeVerb(scGlFor(p.g.E, ppp && !dep, n));
+            const t = ppp ? (mainTense==="past" ? "plqpf" : "perf") : (mainTense==="past" ? "impf" : "praes");
+            const vd = V ? scVerbDe(V, {t, pass:ppp && !dep, p:"3"+nu}) : null;
+            it.de = [ppp ? "nachdem" : "während", np, vd ? vd.refl : "", oth, vd ? vd.end : p.d.de].filter(Boolean).join(" ");
+            it.what = "Ablativus absolutus ("+(ppp ? (dep ? "PPP, vorzeitig" : "PPP, vorzeitig, passiv") : "PPA, gleichzeitig")+")";
+          }
+        } else if(c.k==="aci"){
+          const h = c.head, hv = h.d.vo, s = c.subj, inf = c.inf, P = c.part, sh = s.g.E.h;
+          const rd = scReads(s).filter(r=>r.c==="akk"), sn = (rd[0]||{}).n || "s";
+          const pe = sh==="sui" ? hv.p : SC_IP[sh] ? (sh==="ego" ? "1" : "2")+sn : "3"+sn;
+          const o = scInfO(inf, P, scTense(h)==="past", pe), V = scDeVerb(scVerbGl((P || inf).g.E.de, o.pass)), vd = V ? scVerbDe(V, o) : null;
+          used.add(s); [inf, P].forEach(y=>y && used.add(y));
+          const ms = scMods(s, ws, "akk", sn, used, false); ms.forEach(m=>used.add(m));
+          const sd = sh==="sui" ? (SC_PRO[hv.p] || "er/sie") : scNPde(s, "nom", sn, ms);
+          const oth = scRestDe(ws, used, {copula:inf.g.E.h==="esse" && !P});
+          it.de = ["dass", sd, vd ? vd.refl : "", oth, vd ? vd.end : inf.d.de].filter(Boolean).join(" ");
+          it.what = "AcI nach „"+h.w.toLowerCase()+"“";
+          s.sj = true;
+        } else if(c.k==="pc"){
+          const n = c.n, p = c.p, r = c.r, nu = r.n;
+          const E = p.g.E, dep = !!E.dep, past = mainTense==="past", V = scDeVerb(scGlFor(E, c.pre==="ppp" && !dep, n));
+          const dn = n.g.E.pos==="noun" ? scDeNoun(n.g.E) : null, g = nu==="p" ? "p" : dn && dn.g && !dn.name ? (dn.g==="p" ? "p" : dn.g) : (r.g || "m");
+          const rp = window.DEU.RELP[g][0];
+          let vd = null, tail = "";
+          if(c.pre==="pfa"){ tail = V ? V.v.inf+" "+(past ? (nu==="p" ? "wollten" : "wollte") : (nu==="p" ? "wollen" : "will")) : p.d.de; }
+          else { const ppp = c.pre==="ppp"; vd = V ? scVerbDe(V, {t:ppp ? (past ? "plqpf" : "perf") : (past ? "impf" : "praes"), pass:ppp && !dep, p:"3"+nu}) : null; tail = vd ? vd.end : p.d.de; }
+          used.add(p);
+          const oth = scRestDe(ws, used, {});
+          it.de = [scNPde(n, r.c, nu)+",", rp, vd ? vd.refl : "", oth, tail].filter(Boolean).join(" ");
+          it.what = "Partizip ("+({ppp:"PPP", ppa:"PPA", pfa:"PFA"})[c.pre]+") gehört zu „"+n.w.toLowerCase()+"“";
+          it.la = la(ws)+" ← "+n.w;
+        }
+      }catch(e){ it.de = ""; }
+      items.push(it);
+    });
+    // Hauptsatz: alles außerhalb der Klammern
+    if(mains.length){
+      const ws = flat(0, S.length-1, kids(null));
+      let de = "";
+      try{
+        const r = scClauseDe(ws, mains, "v2", {conj:"", q:/\?/.test(S[S.length-1].after)}, used); de = r.de; r.subj.forEach(y=>{ y.sj = true; });
+        // Nebensätze ohne eigenes Subjekt meinen meist das Subjekt des Hauptsatzes: „Caesar, cum … vidisset“ → als er …
+        const s0 = r.subj.length===1 ? r.subj[0] : null, q0 = s0 && scReads(s0).find(q=>q.c==="nom" && q.n===s0.sjn);
+        if(q0 && q0.n==="s" && s0.g.E.pos!=="pron"){
+          const n0 = scDeNoun(s0.g.E), g0 = n0 && n0.g && !n0.name ? n0.g : (q0.g || s0.g.E.lg), pr = {m:"er", f:"sie", n:"es"}[g0];
+          if(pr) items.forEach(it=>{ if(it.de) it.de = it.de.replace(/(^|[ ,])er\/sie(?= )/g, "$1"+pr); });
+        }
+      }catch(e){}
+      const nci = mains.find(m=>m.nci);
+      items.unshift({k:"hs", la:la(ws), de, what:nci ? "Hauptsatz mit NcI („"+nci.w.toLowerCase()+"“)" : "Hauptsatz", nk:nci ? "nci" : null});
+    }
+    ok.forEach(c=>{
+      S[c.a].op = (S[c.a].op || []).concat([c]);
+      S[c.b].cl = (S[c.b].cl || []).concat([c]);
+      for(let k=c.a; k<=c.b; k++) S[k].kk = c.k;   // innerste Klammer gewinnt (läuft von außen nach innen)
+    });
+    if(items.length) res.push({sn, items});
+    // Subjekt erkannt → im Wort nur noch die Nominativ-Form („die Römer“ statt „des Römers / die Römer“)
+    S.forEach(y=>{
+      if(!y.sj || !y.sjn || !y.d || !y.g || !(y.g.E.pos==="noun" || scNoTab(y.g.E)) || !scHas(y, "", "nom", y.sjn)) return;
+      y.d = Object.assign({}, y.d, {de:scNPde(y, "nom", y.sjn), tag:scCaseTag(["nom."+y.sjn])});
+    });
+  });
+  return res;
 }
 // zuletzt gescannte Texte (höchstens 8; ein bearbeiteter Text ersetzt seine ältere Fassung)
 function scHist(){ const H = load("vok_scanh", []); return Array.isArray(H) ? H.filter(h=>h && typeof h.t==="string") : []; }
@@ -8858,14 +9530,16 @@ function scTrans(out, text){
   // Wort für Wort: unter jedem Wort die Bedeutung in der passenden Form, Satz für Satz
   const w = E("div", "panel scil"); w.appendChild(E("div", "ph")).appendChild(E("b", "", "📖 Wort-für-Wort-Hilfe"));
   w.appendChild(E("p", "usm", "Unter jedem Wort steht seine Bedeutung in der passenden Form (z. B. „sie hatten erobert“) – noch keine Übersetzung, aber eine gute Hilfe beim Selbst-Übersetzen. Tippe auf ein Wort für mehr."));
-  const lg = E("p", "usm sclg"); lg.appendChild(E("span", "scil1 pr", "Prädikat")); lg.appendChild(document.createTextNode(" = das Verb des Satzes. Such es zuerst, dann das Subjekt (Nominativ)."));
+  const lg = E("p", "usm sclg"); lg.appendChild(E("span", "scil1 pr", "Prädikat")); lg.appendChild(document.createTextNode(" = das Verb des Satzes, "));
+  const lsj = E("span", "scil1 sj"); lsj.appendChild(E("span", "la", "Subjekt")); lg.appendChild(lsj); lg.appendChild(document.createTextNode(" = wer oder was handelt. Such zuerst das Prädikat, dann das Subjekt. Klammern zeigen Nebensätze [ ] und Konstruktionen ( ) – erklärt unter „Satzbau“."));
   w.appendChild(lg);
   const box = E("div", "scilb"), info = E("div", "uhelp ufix"); info.hidden = true;
   const look = scLooker(), toks = String(t).split(/(\p{L}+)/u), words = [];
-  // Sätze zählen: Satzzeichen und danach ein Großbuchstabe
+  // Sätze zählen: Satzzeichen (auch Doppelpunkt vor direkter Rede) und danach ein Großbuchstabe
   let sn = 1;
-  toks.forEach((s, i)=>{ if(i%2) words.push({w:s, sn, R:look(s)}); else if(i && /[.!?]/.test(s) && (/^\p{Lu}/u.test(toks[i+1]||"") || i===toks.length-1)){ if(/!/.test(s)) words.filter(x=>x.sn===sn).forEach(x=>x.bang = true); sn++; } });
+  toks.forEach((s, i)=>{ if(i%2) words.push({w:s, sn, R:look(s), after:toks[i+1]||""}); else if(i && /[.!?:]/.test(s) && (/^\p{Lu}/u.test(toks[i+1]||"") || i===toks.length-1)){ if(/!/.test(s)) words.filter(x=>x.sn===sn).forEach(x=>x.bang = true); sn++; } });
   scAnalyze(words);
+  let SB = []; try{ SB = scStruct(words); }catch(e){ SB = []; }
   // Satzzeichen: direkt angehängte zum Wort davor bzw. danach, frei stehende (z. B. „–“) als eigenes Zeichen
   let pre = "", last = null, wi = 0, cur = 0;
   toks.forEach((s, i)=>{
@@ -8886,7 +9560,9 @@ function scTrans(out, text){
       if(box.lastChild && !box.lastChild.classList.contains("scbr")) box.appendChild(E("div", "scbr"));
       box.appendChild(E("span", "scn", String(cur)));
     }
-    const b = E("button", "scil1"+(!g ? " u" : g.E.own ? " o" : "")+(d && d.fin ? " pr" : "")); b.type = "button";
+    (x.op||[]).forEach(c=>box.appendChild(scBracket(c, true)));
+    const b = E("button", "scil1"+(!g ? " u" : g.E.own ? " o" : "")+(d && d.fin ? " pr" : "")+(x.sj ? " sj" : "")+(x.kk ? " kk" : "")); b.type = "button";
+    if(x.kk) b.style.setProperty("--kc", "var(--"+SC_KC[x.kk]+")");
     const la = E("span", "la", pre+s); pre = "";
     b.appendChild(la);
     b.appendChild(E("span", "de", d ? d.de : "?"));
@@ -8894,8 +9570,58 @@ function scTrans(out, text){
     // im Infokasten die passende Bedeutung zuerst
     scTap(b, info, s, g ? Object.assign({}, x.R, {by:[g].concat(x.R.by.filter(h=>h.E!==g.E))}) : x.R);
     box.appendChild(b); last = la;
+    (x.cl||[]).slice().reverse().forEach(c=>box.appendChild(scBracket(c, false)));
   });
   w.appendChild(box); out.appendChild(w); out.appendChild(info);
+  if(SB.length) out.appendChild(scSatzbau(SB, new Set(words.map(x=>x.sn)).size>1));
+}
+// Klammer im Wort-für-Wort: [¹ Nebensatz ]  (² Konstruktion )
+const SC_KC = {ns:"k1", rel:"k1", frage:"k1", aa:"k2", aci:"k3", nci:"k3", pc:"k4"};
+function scBracket(c, open){
+  const ns = SC_KC[c.k]==="k1", sp = E("span", "scbk"+(open ? " o" : ""));
+  sp.style.setProperty("--kc", "var(--"+SC_KC[c.k]+")");
+  sp.appendChild(document.createTextNode(open ? (ns ? "[" : "(") : (ns ? "]" : ")")));
+  if(open) sp.appendChild(E("sup", "", String(c.nr)));
+  sp.setAttribute("aria-hidden", "true");
+  return sp;
+}
+const SC_HOW = {
+  ns:"Nebensatz: beginnt mit einem Einleitewort (cum, ut, postquam, si …) und endet meist mit seinem Prädikat. Im Deutschen steht das Verb am Ende.",
+  rel:"Relativsatz: beginnt mit qui, quae, quod … und erklärt ein Nomen davor genauer – auf Deutsch „der, die, das“.",
+  frage:"Indirekte Frage: ein Fragewort mitten im Satz (cur, quis, num …) – auf Deutsch „warum …“, „wer …“, „ob …“, Verb am Ende.",
+  aci:"AcI (Akkusativ mit Infinitiv) nach Verben wie sagen, glauben, sehen: mit „dass“ übersetzen. Der Akkusativ wird zum Subjekt, der Infinitiv zum Prädikat. Infinitiv Präsens = gleichzeitig, Perfekt = vorzeitig, Futur = nachzeitig.",
+  nci:"NcI (Nominativ mit Infinitiv) bei passiven Verben wie dicitur oder videtur: „man sagt, dass …“ bzw. „scheint … zu …“.",
+  aa:"Ablativus absolutus: Nomen + Partizip im Ablativ, ohne Präposition, oft mit Komma abgetrennt. PPP → „nachdem … worden war“ (vorzeitig), PPA → „während …“ (gleichzeitig). Je nach Sinn auch „weil“ oder „obwohl“.",
+  pc:"Partizip (PC): passt in Fall, Zahl und Geschlecht zu einem Nomen. Übersetze mit einem Relativsatz („der …“) oder einem Nebensatz (nachdem, während, weil)."
+};
+// Kasten „Satzbau“: je Satz Hauptsatz und eingeklammerte Teile als deutsche Bausteine
+function scSatzbau(SB, many){
+  const p = E("div", "panel scsb"); p.appendChild(E("div", "ph")).appendChild(E("b", "", "🧩 Satzbau"));
+  p.appendChild(E("p", "usm", "So gehst du vor: Erst den Hauptsatz übersetzen, dann jeden Teil in Klammern – und zum Schluss alles zu einem deutschen Satz zusammensetzen. Die Bausteine macht die App automatisch: Sie zeigen den Weg, können aber Fehler haben."));
+  const kinds = new Set();
+  SB.forEach(s=>{
+    const g = E("div", "sbs");
+    if(many) g.appendChild(E("div", "sbh", "Satz "+s.sn));
+    s.items.forEach(it=>{
+      kinds.add(it.k); if(it.nk) kinds.add(it.nk);
+      const d = E("div", "sbi"); d.style.setProperty("--kc", it.k==="hs" ? "var(--acc)" : "var(--"+SC_KC[it.k]+")");
+      const h = E("div", "sbw");
+      if(it.nr) h.appendChild(E("span", "sbn", String(it.nr)));
+      h.appendChild(document.createTextNode(it.what));
+      d.appendChild(h);
+      d.appendChild(E("div", "sbla", it.la));
+      if(it.de) d.appendChild(E("div", "sbde", "→ "+it.de));
+      g.appendChild(d);
+    });
+    p.appendChild(g);
+  });
+  const ex = Object.keys(SC_HOW).filter(k=>kinds.has(k));
+  if(ex.length){
+    const dt = E("details", "sbx"); dt.appendChild(E("summary", "", "💡 Was bedeuten die Klammern?"));
+    ex.forEach(k=>dt.appendChild(E("p", "usm", SC_HOW[k])));
+    p.appendChild(dt);
+  }
+  return p;
 }
 
 let installEv = null;
