@@ -286,6 +286,21 @@ details[open] summary::before{transform:rotate(90deg)}
 
 /* ---------- Vokabeln ---------- */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+/* Vokabeln teilen */
+#shPanel .gopts{margin:4px 0 10px}
+.shfmt button{font-size:.86rem;padding:8px 6px}
+.shone{grid-template-columns:1fr}
+.shsub{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.shsub .two{margin-top:10px}
+#shTxt{min-height:130px;margin-top:10px;font-size:.9rem}
+.shrow{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}
+.shrow:first-of-type{border-top:0}
+.shrow input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--acc);flex:none}
+.shrow b{display:block;overflow-wrap:anywhere}
+.shrow small{display:block;color:var(--mute);font-size:.8rem;margin-top:2px}
+.shrow.off{opacity:.55;cursor:default}
+#shPrev{margin-top:12px;background:var(--card2);border-radius:14px;padding:6px 12px 12px}
+#shPrev .bar{margin:10px 0 0}
 .two button{padding:14px 10px;border-radius:14px;font-weight:600}
 .two button:not(.primary){background:var(--card2)}
 .lrow{display:flex;align-items:center;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
@@ -1633,7 +1648,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 03.12.2026 · Version 21 (Satzbau-Hilfe: Nebensätze, AcI, Abl. abs., Partizipien; Nomen mit Artikel)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 04.12.2026 · Version 22 (Vokabeln teilen: als Datei senden und von anderen übernehmen)</p>
     </div>
   </div>
 </section>
@@ -1697,7 +1712,26 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <p class="small">Eine Vokabel pro Zeile: Fremdwort = Deutsch, z. B. <i class="ex"></i></p>
     <div class="bar" style="margin-bottom:0"><button id="msave" class="primary">Speichern</button><button id="mcancel">Abbrechen</button></div>
   </div>
-  <div class="panel" style="margin-top:18px">
+  <div class="panel" id="shPanel" style="margin-top:18px">
+    <div class="ph"><b>📤 Vokabeln teilen</b></div>
+    <p class="small" style="margin-top:0">Schick deine Lektionen als Datei an Freunde – per WhatsApp, AirDrop oder Mail. Tippe an, welche mit sollen.</p>
+    <div class="gopts" id="shList"></div>
+    <div class="seg shfmt" id="shFmt" role="group" aria-label="Dateiart"><button type="button" data-f="txt" class="on" aria-pressed="true">Für die App (.txt)</button><button type="button" data-f="csv" aria-pressed="false">Tabelle (.csv)</button></div>
+    <p class="small" id="shInfo" aria-live="polite"></p>
+    <div class="two" id="shBtns" style="margin-top:8px"><button class="primary" id="shSend">📤 Senden …</button><button id="shDl">⬇️ Download</button></div>
+    <div class="shsub">
+      <b>📥 Vokabeln von anderen übernehmen</b>
+      <p class="small">Datei aus WhatsApp oder Mail vorher in „Dateien“ sichern – oder kopierten Text einfügen. Deine Lektionen bleiben, neue Wörter kommen dazu.</p>
+      <div class="two"><button id="shIn">📂 Datei wählen</button><button id="shPaste">📋 Text einfügen</button></div>
+      <input type="file" id="shFile" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json" hidden>
+      <div id="shPasteBox" hidden>
+        <textarea id="shTxt" spellcheck="false" placeholder="Hier einfügen (lange drücken → Einsetzen), z. B.&#10;Lektion 5 (Latein)&#10;amicus, -i m. = der Freund"></textarea>
+        <button class="primary wide" id="shPasteGo" style="margin-top:8px">Weiter</button>
+      </div>
+      <div id="shPrev" hidden></div>
+    </div>
+  </div>
+  <div class="panel">
     <div class="ph"><b>Sichern &amp; Gerät wechseln</b></div>
     <p class="small" style="margin-top:0">Alles wird nur in diesem Browser gespeichert. Mit einem Backup nimmst du Lektionen, Punkte, Münzen und deinen Avatar auf ein anderes Gerät mit.</p>
     <div class="two"><button id="bkOut">💾 Backup speichern</button><button id="bkIn">📂 Backup laden</button></div>
@@ -3514,6 +3548,7 @@ function renderLessons(){
   const box = $("llist"); box.innerHTML = ""; stagger(box, false);
   const ll = langLessons(), dl = $("vnames"); dl.innerHTML = "";
   ll.forEach(l=>{ const o = E("option"); o.value = l.name; dl.appendChild(o); });
+  renderShare();
   if(!ll.length){ box.appendChild(E("p","small","Noch keine "+LANGS[lang].name+"-Lektion. Leg oben eine an.")); return; }
   const hist = getHist();
   ll.forEach(l=>{
@@ -5922,7 +5957,7 @@ async function shareLesson(l){
     try{ await navigator.share({title:l.name, text:txt}); return; }
     catch(e){ if(e && e.name==="AbortError") return; }
   }
-  try{ await navigator.clipboard.writeText(txt); toast("📋","Lektion kopiert","Schick sie z. B. per Chat. Einfügen geht mit „Selbst eintippen“."); }
+  try{ await navigator.clipboard.writeText(txt); toast("📋","Lektion kopiert","Schick sie z. B. per Chat. Übernehmen: „Vokabeln teilen“ → „Text einfügen“."); }
   catch(e){ openEdit(l); toast("📋","Kopieren ging nicht","Markiere den Text im Feld und kopiere ihn selbst."); }
 }
 $("bkOut").onclick = ()=>{
@@ -5947,6 +5982,164 @@ $("bkFile").onchange = async e=>{
     Object.entries(data.keys).forEach(([k,v])=>{ if(k.startsWith("vok_") && typeof v==="string") localStorage.setItem(k, v); });
     location.reload();
   }catch(err){ alert("Das Backup konnte nicht geladen werden: "+err.message); }
+};
+
+/* ---------- Vokabeln teilen: als Datei schicken und von anderen übernehmen ---------- */
+let shOff = {la:new Set(), en:new Set()}, shFmt = "txt", shPlans = null;
+const shCanFile = (()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File(["x"], "x.txt", {type:"text/plain"})]})); }catch(e){ return false; } })();
+const shPicked = ()=>langLessons().filter(l=>!shOff[lang].has(l.name) && parse(l.text).length);
+function renderShare(){
+  const box = $("shList"); if(!box) return;
+  const ll = langLessons().filter(l=>parse(l.text).length); box.innerHTML = "";
+  ll.forEach(l=>{
+    const on = !shOff[lang].has(l.name), b = E("button", "lchip"+(on ? " on" : ""), (on ? "✓ " : "")+l.name);
+    b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.onclick = ()=>{ if(shOff[lang].has(l.name)) shOff[lang].delete(l.name); else shOff[lang].add(l.name); renderShare(); };
+    box.appendChild(b);
+  });
+  document.querySelectorAll("#shFmt button").forEach(b=>{ const on = b.dataset.f===shFmt; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  const ls = shPicked(), n = ls.reduce((a, l)=>a+parse(l.text).length, 0);
+  show("shList", ll.length>0); show("shFmt", ll.length>0); show("shBtns", ll.length>0);
+  $("shInfo").textContent = !ll.length ? "Noch keine "+LANGS[lang].name+"-Lektion zum Teilen."
+    : !ls.length ? "Tippe oben mindestens eine Lektion an."
+    : (ls.length===1 ? "1 Lektion" : ls.length+" Lektionen")+" · "+n+(n===1 ? " Vokabel" : " Vokabeln")+". "
+      +(shFmt==="txt" ? "Die Datei kann jeder lesen – und mit dieser App mit einem Tipp übernehmen." : "Für Excel, Numbers oder Quizlet. Auch diese Datei kann die App wieder übernehmen.");
+  show("shSend", shCanFile); $("shBtns").classList.toggle("shone", !shCanFile); $("shDl").classList.toggle("primary", !shCanFile);
+}
+document.querySelectorAll("#shFmt button").forEach(b=>b.onclick = ()=>{ shFmt = b.dataset.f; renderShare(); });
+function shBuild(ls, f){
+  const L = LANGS[lang].name;
+  if(f==="csv"){
+    const q = s=>/[";\r\n]/.test(s) ? '"'+s.replace(/"/g, '""')+'"' : s;
+    const rows = [[L, "Deutsch", "Lektion"]].concat(ls.flatMap(l=>parse(l.text).map(c=>[c.fw, c.de, l.name])));
+    return {text:"\uFEFF"+rows.map(r=>r.map(q).join(";")).join("\r\n")+"\r\n", type:"text/csv", ext:"csv"};
+  }
+  const head = "Vokabeln ("+L+") – aus dem Vokabeltrainer\nÜbernehmen: In der App unter „Vokabeln“ auf „📂 Datei wählen“ tippen.\n";
+  return {text:head+ls.map(l=>"\n## "+l.name+" · "+L+"\n"+parse(l.text).map(c=>c.fw+" = "+c.de).join("\n")+"\n").join(""), type:"text/plain", ext:"txt"};
+}
+const shFile = ls=>("Vokabeln "+LANGS[lang].name+" - "+(ls.length===1 ? ls[0].name : ls.length+" Lektionen")).replace(/[\\/:*?"<>|#%]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 70);
+async function shOut(dl){
+  const ls = shPicked();
+  if(!ls.length){ toast("☝️", "Keine Lektion gewählt", "Tippe oben die Lektionen an, die du schicken willst."); return; }
+  const b = shBuild(ls, shFmt), name = shFile(ls)+"."+b.ext, blob = new Blob([b.text], {type:b.type+";charset=utf-8"});
+  if(!dl && shCanFile){
+    try{ await navigator.share({files:[new File([blob], name, {type:b.type})], title:name}); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  const a = E("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("⬇️", "Datei gespeichert", /iphone|ipad|ipod/i.test(navigator.userAgent) ? "In der App „Dateien“ unter Downloads – von dort kannst du sie verschicken." : "Sie liegt in deinen Downloads.");
+}
+$("shSend").onclick = ()=>shOut(false);
+$("shDl").onclick = ()=>shOut(true);
+// Datei oder Text lesen: .txt aus dieser App („## Lektion · Latein“), alter Teilen-Text („Lektion (Latein)“), Tabelle (.csv/Quizlet), Backup (.json)
+const SH_LN = {latein:"la", latin:"la", englisch:"en", english:"en"};
+function shCells(line, sep){
+  const out = []; let cur = "", q = false;
+  for(let i=0; i<line.length; i++){
+    const ch = line[i];
+    if(q){ if(ch==='"' && line[i+1]==='"'){ cur += '"'; i++; } else if(ch==='"') q = false; else cur += ch; }
+    else if(ch==='"' && !cur.trim()) q = true;
+    else if(ch===sep){ out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim()); return out;
+}
+function shParse(text, base){
+  text = String(text||"").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  base = String(base||"Geteilte Vokabeln").replace(/\.(txt|csv|tsv|json)$/i, "").replace(/^Vokabeln (Latein|Englisch) - /, "").trim().slice(0, 30) || "Geteilte Vokabeln";
+  const out = [], add = (name, lg, fw, de)=>{
+    fw = String(fw||"").replace(/\s*=\s*/g, " – ").replace(/\s+/g, " ").trim(); de = String(de||"").replace(/\s*=\s*/g, " – ").replace(/\s+/g, " ").trim();
+    if(!fw || !de) return;
+    name = String(name||base).trim().slice(0, 30) || base; lg = LANGS[lg] ? lg : lang;
+    let L = out.find(x=>x.name===name && x.lang===lg); if(!L){ L = {name, lang:lg, rows:[]}; out.push(L); }
+    L.rows.push(fw+" = "+de);
+  };
+  // Backup-Datei: nur die Lektionen
+  if(/^\s*[{[]/.test(text)){
+    let d = null; try{ d = JSON.parse(text); }catch(e){}
+    const ls = d && d.app==="vokabeln" && d.keys ? (()=>{ try{ return arr(JSON.parse(d.keys.vok_lessons||"[]")); }catch(e){ return []; } })() : arr(d);
+    ls.forEach(l=>l && parse(l.text).forEach(c=>add(l.name, l.lang, c.fw, c.de)));
+    return out;
+  }
+  const lines = text.split("\n").filter(l=>l.trim());
+  const eq = lines.filter(l=>l.indexOf("=")>0).length, sep = ["\t", ";", ","].find(c=>lines.filter(l=>l.includes(c)).length>lines.length/2);
+  if(sep && eq<lines.length/2){
+    // Tabelle: Fremdwort | Deutsch | (Lektion); erste Zeile darf Überschrift sein
+    let lg = lang;
+    lines.forEach((l, i)=>{
+      const c = shCells(l, sep);
+      if(i===0 && /^(latein|englisch|latin|english|fremdwort|wort|vokabel|begriff|term|word)$/i.test(c[0]) && /^(deutsch|german|bedeutung|definition)$/i.test(c[1]||"")){ lg = SH_LN[c[0].toLowerCase()] || lang; return; }
+      add(c[2] || base, lg, c[0], c[1]);
+    });
+    return out;
+  }
+  // Text: Überschriften wie „## Lektion 5 · Latein“ oder „Lektion 5 (Latein)“, darunter „Wort = Bedeutung“
+  let cur = null;
+  lines.forEach(l=>{
+    const t = l.trim(), i = t.indexOf("=");
+    if(i<=0){
+      let m = t.match(/^#{2,}\s*(.+?)(?:\s+[·–-]\s+(Latein|Englisch))?\s*$/i) || t.match(/^(.+?)\s*\((Latein|Englisch)\)\s*$/i);
+      if(m) cur = {name:m[1].trim(), lang:m[2] ? SH_LN[m[2].toLowerCase()] : null};
+      return;
+    }
+    add(cur ? cur.name : base, cur && cur.lang, t.slice(0, i), t.slice(i+1));
+  });
+  return out;
+}
+function shPreview(found){
+  const box = $("shPrev"); box.innerHTML = ""; show("shPasteBox", false);
+  if(!found.length){ shPlans = null; box.appendChild(E("p", "small", "Darin habe ich keine Vokabeln gefunden. Jede Zeile braucht „Wort = Bedeutung“ (oder eine Tabelle mit zwei Spalten).")); show("shPrev", true); return; }
+  shPlans = found.map(L=>{
+    const ex = lessons.find(l=>l.name===L.name && l.lang===L.lang), seen = new Set(ex ? parse(ex.text).map(c=>norm(c.fw)) : []);
+    const add = parse(L.rows.join("\n")).filter(c=>{ const k = norm(c.fw); if(seen.has(k)) return false; seen.add(k); return true; });
+    return {L, ex, add, on:add.length>0};
+  });
+  box.appendChild(E("p", "small", "Gefunden – wähle aus, was du übernehmen willst:"));
+  shPlans.forEach(P=>{
+    const row = E("label", "shrow"+(P.add.length ? "" : " off")), cb = E("input"); cb.type = "checkbox"; cb.checked = P.on; cb.disabled = !P.add.length;
+    cb.onchange = ()=>{ P.on = cb.checked; };
+    const t = E("span"); t.appendChild(E("b", "", P.L.name));
+    const n = P.add.length;
+    t.appendChild(E("small", "", LANGS[P.L.lang].name+" · "+(!n ? "schon alle Vokabeln da" : P.ex ? "+"+n+(n===1 ? " neue Vokabel" : " neue Vokabeln")+" für deine Lektion" : n+(n===1 ? " Vokabel" : " Vokabeln")+" · neue Lektion")));
+    row.appendChild(cb); row.appendChild(t); box.appendChild(row);
+  });
+  const any = shPlans.some(P=>P.add.length), bar = E("div", "bar"), ok = E("button", "primary", any ? "Übernehmen" : "Alles schon da 👍"), no = E("button", "", any ? "Abbrechen" : "Schließen");
+  ok.disabled = !any;
+  ok.onclick = shApply; no.onclick = ()=>{ shPlans = null; show("shPrev", false); };
+  bar.appendChild(ok); bar.appendChild(no); box.appendChild(bar);
+  show("shPrev", true); box.scrollIntoView({behavior: RM ? "auto" : "smooth", block:"nearest"});
+}
+function shApply(){
+  const ps = (shPlans||[]).filter(P=>P.on && P.add.length);
+  if(!ps.length){ toast("☝️", "Nichts ausgewählt", "Hake mindestens eine Lektion an."); return; }
+  const sel = getSel();
+  ps.forEach(P=>{
+    const t = P.add.map(c=>c.fw+" = "+c.de).join("\n");
+    if(P.ex) P.ex.text = (P.ex.text.trim()+"\n"+t).trim();
+    else{ lessons.push({name:P.L.name, text:t, lang:P.L.lang}); if(P.L.lang===lang && sel.length && !sel.includes(P.L.name)) sel.push(P.L.name); }
+  });
+  setSel(sel);
+  const n = ps.reduce((a, P)=>a+P.add.length, 0), other = ps.filter(P=>P.L.lang!==lang);
+  shPlans = null; show("shPrev", false); $("shTxt").value = "";
+  saveLessons();
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+  sfx("badge");
+  if(other.length===ps.length){ setLang(other[0].L.lang); toast("✅", n+(n===1 ? " Vokabel" : " Vokabeln")+" übernommen", "Umgeschaltet auf "+LANGS[other[0].L.lang].name+"."); }
+  else toast("✅", n+(n===1 ? " Vokabel" : " Vokabeln")+" übernommen", other.length ? "Die "+LANGS[other[0].L.lang].name+"-Lektionen siehst du, wenn du oben umschaltest." : "Du findest sie bei deinen Lektionen.");
+}
+$("shIn").onclick = ()=>$("shFile").click();
+$("shFile").onchange = async e=>{
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  if(f.size>3e6){ toast("📂", "Die Datei ist zu groß", "Wähle eine Vokabel-Datei (.txt oder .csv)."); return; }
+  try{ shPreview(shParse(await f.text(), f.name)); }
+  catch(err){ toast("📂", "Datei ließ sich nicht lesen", "Probier es mit einer .txt- oder .csv-Datei."); }
+};
+$("shPaste").onclick = ()=>{ const on = $("shPasteBox").hidden; show("shPasteBox", on); show("shPrev", false); if(on) $("shTxt").focus(); };
+$("shPasteGo").onclick = ()=>{
+  const t = $("shTxt").value.trim();
+  if(!t){ toast("📋", "Noch kein Text", "Lange ins Feld drücken → Einsetzen."); $("shTxt").focus(); return; }
+  shPreview(shParse(t, ""));
 };
 
 /* ================= Tagesaufgaben ================= */
