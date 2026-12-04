@@ -92,6 +92,10 @@ Vokabeltrainer für **Latein** und **Englisch** mit Grammatik-Teil. Die App ist 
   - **Foto-Warnung:** Ist die Schrift auf dem Foto zu klein oder war vieles schwer zu lesen (unscharf, blass), sagt die App das gleich mit einem Tipp, z. B. „Geh näher ran oder fotografiere jede Seite einzeln“.
 - **Als App installieren**: Auf dem Handy über „Zum Home-Bildschirm“ (iPhone) bzw. „App installieren“ (Android). Läuft dann auch offline, die Grammatik und die Satz-Übungen eingeschlossen. Nur das Einlesen von Fotos braucht Internet.
 - **Suche** über alle Lektionen, Lektionen **teilen** (z. B. per Chat) und **Backup** speichern/laden, um auf ein anderes Gerät umzuziehen. Das Backup enthält auch Grammatik-Fortschritt, Lernplan und Eselsbrücken.
+- **📤 Vokabeln teilen** (unter „Vokabeln“): Lektionen antippen und als Datei verschicken – „📤 Senden …“ öffnet auf dem iPhone das Teilen-Menü (WhatsApp, AirDrop, Mail …), „⬇️ Download“ speichert die Datei. Zwei Arten:
+  - *Für die App (.txt)*: lesbar für jeden, mit Überschrift pro Lektion (`## Lektion 5 · Latein`, darunter `amicus, -i m. = der Freund`).
+  - *Tabelle (.csv)*: für Excel, Numbers oder Quizlet (Spalten Latein/Englisch, Deutsch, Lektion).
+- **📥 Vokabeln von anderen übernehmen**: Datei wählen (.txt, .csv, Quizlet-Tabelle oder sogar eine Backup-Datei) oder kopierten Text einfügen. Vorher zeigt die App, was sie gefunden hat; du wählst aus. Nichts wird gelöscht: Neue Lektionen kommen dazu, bei gleichem Namen werden nur die fehlenden Vokabeln ergänzt. Englisch-Lektionen landen automatisch bei Englisch.
 - **Animationen & Töne**: Avatar blinzelt, springt bei richtigen Antworten und schüttelt sich bei falschen; großes Level-Fenster, fliegende Münzen, Serien-Einblendungen, hochzählende Ergebnisse, Scan-Ansicht beim Foto-Import. Töne, Vibration und „Weniger Animationen“ lassen sich unter Vokabeln → Einstellungen abschalten.
 - Helles und dunkles Design (folgt der Systemeinstellung).
 
