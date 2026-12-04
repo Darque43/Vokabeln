@@ -1648,7 +1648,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 04.12.2026 · Version 22 (Vokabeln teilen: als Datei senden und von anderen übernehmen)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 04.12.2026 · Version 23 (Vokabeln teilen: iPhone-Senden repariert, PDF und Fotos übernehmen)</p>
     </div>
   </div>
 </section>
@@ -1718,12 +1718,13 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="gopts" id="shList"></div>
     <div class="seg shfmt" id="shFmt" role="group" aria-label="Dateiart"><button type="button" data-f="txt" class="on" aria-pressed="true">Für die App (.txt)</button><button type="button" data-f="csv" aria-pressed="false">Tabelle (.csv)</button></div>
     <p class="small" id="shInfo" aria-live="polite"></p>
+    <p class="small" id="shIosTip" hidden>Im Menü: WhatsApp, AirDrop, Nachrichten, Mail – oder „In Dateien sichern“.</p>
     <div class="two" id="shBtns" style="margin-top:8px"><button class="primary" id="shSend">📤 Senden …</button><button id="shDl">⬇️ Download</button></div>
     <div class="shsub">
       <b>📥 Vokabeln von anderen übernehmen</b>
-      <p class="small">Datei aus WhatsApp oder Mail vorher in „Dateien“ sichern – oder kopierten Text einfügen. Deine Lektionen bleiben, neue Wörter kommen dazu.</p>
+      <p class="small">Datei aus WhatsApp oder Mail vorher „In Dateien sichern“ – dann hier wählen. Das klappt mit der Vokabel-Datei, aber auch mit einer PDF oder einem Foto der Liste. Oder kopierten Text einfügen. Deine Lektionen bleiben, neue Wörter kommen dazu.</p>
       <div class="two"><button id="shIn">📂 Datei wählen</button><button id="shPaste">📋 Text einfügen</button></div>
-      <input type="file" id="shFile" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json" hidden>
+      <input type="file" id="shFile" hidden>
       <div id="shPasteBox" hidden>
         <textarea id="shTxt" spellcheck="false" placeholder="Hier einfügen (lange drücken → Einsetzen), z. B.&#10;Lektion 5 (Latein)&#10;amicus, -i m. = der Freund"></textarea>
         <button class="primary wide" id="shPasteGo" style="margin-top:8px">Weiter</button>
@@ -5987,6 +5988,8 @@ $("bkFile").onchange = async e=>{
 /* ---------- Vokabeln teilen: als Datei schicken und von anderen übernehmen ---------- */
 let shOff = {la:new Set(), en:new Set()}, shFmt = "txt", shPlans = null;
 const shCanFile = (()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File(["x"], "x.txt", {type:"text/plain"})]})); }catch(e){ return false; } })();
+// iPhone/iPad: Downloads öffnen dort nur eine Seitenansicht (daraus wird beim Weiterschicken eine PDF) – also immer das Teilen-Menü
+const shIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
 const shPicked = ()=>langLessons().filter(l=>!shOff[lang].has(l.name) && parse(l.text).length);
 function renderShare(){
   const box = $("shList"); if(!box) return;
@@ -6004,7 +6007,10 @@ function renderShare(){
     : !ls.length ? "Tippe oben mindestens eine Lektion an."
     : (ls.length===1 ? "1 Lektion" : ls.length+" Lektionen")+" · "+n+(n===1 ? " Vokabel" : " Vokabeln")+". "
       +(shFmt==="txt" ? "Die Datei kann jeder lesen – und mit dieser App mit einem Tipp übernehmen." : "Für Excel, Numbers oder Quizlet. Auch diese Datei kann die App wieder übernehmen.");
-  show("shSend", shCanFile); $("shBtns").classList.toggle("shone", !shCanFile); $("shDl").classList.toggle("primary", !shCanFile);
+  const one = !shCanFile || shIOS;
+  show("shSend", shCanFile); show("shDl", !(shIOS && shCanFile)); $("shBtns").classList.toggle("shone", one); $("shDl").classList.toggle("primary", !shCanFile);
+  $("shSend").textContent = shIOS ? "📤 Senden oder sichern …" : "📤 Senden …";
+  show("shIosTip", shIOS && shCanFile && ll.length>0);
 }
 document.querySelectorAll("#shFmt button").forEach(b=>b.onclick = ()=>{ shFmt = b.dataset.f; renderShare(); });
 function shBuild(ls, f){
@@ -6026,9 +6032,10 @@ async function shOut(dl){
     try{ await navigator.share({files:[new File([blob], name, {type:b.type})], title:name}); return; }
     catch(e){ if(e && e.name==="AbortError") return; }
   }
-  const a = E("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  // altes iPhone ohne Datei-Teilen: als „Download“ erzwingen, sonst zeigt Safari nur eine Seitenansicht
+  const a = E("a"); a.href = URL.createObjectURL(shIOS ? new Blob([b.text], {type:"application/octet-stream"}) : blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  toast("⬇️", "Datei gespeichert", /iphone|ipad|ipod/i.test(navigator.userAgent) ? "In der App „Dateien“ unter Downloads – von dort kannst du sie verschicken." : "Sie liegt in deinen Downloads.");
+  toast("⬇️", "Datei gespeichert", shIOS ? "In der App „Dateien“ unter Downloads – von dort kannst du sie verschicken." : "Sie liegt in deinen Downloads.");
 }
 $("shSend").onclick = ()=>shOut(false);
 $("shDl").onclick = ()=>shOut(true);
@@ -6045,15 +6052,15 @@ function shCells(line, sep){
   }
   out.push(cur.trim()); return out;
 }
-function shParse(text, base){
+function shParse(text, base, wrap){
   text = String(text||"").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   base = String(base||"Geteilte Vokabeln").replace(/\.(txt|csv|tsv|json)$/i, "").replace(/^Vokabeln (Latein|Englisch) - /, "").trim().slice(0, 30) || "Geteilte Vokabeln";
   const out = [], add = (name, lg, fw, de)=>{
     fw = String(fw||"").replace(/\s*=\s*/g, " – ").replace(/\s+/g, " ").trim(); de = String(de||"").replace(/\s*=\s*/g, " – ").replace(/\s+/g, " ").trim();
-    if(!fw || !de) return;
+    if(!fw || !de) return null;
     name = String(name||base).trim().slice(0, 30) || base; lg = LANGS[lg] ? lg : lang;
     let L = out.find(x=>x.name===name && x.lang===lg); if(!L){ L = {name, lang:lg, rows:[]}; out.push(L); }
-    L.rows.push(fw+" = "+de);
+    L.rows.push(fw+" = "+de); return L;
   };
   // Backup-Datei: nur die Lektionen
   if(/^\s*[{[]/.test(text)){
@@ -6063,7 +6070,7 @@ function shParse(text, base){
     return out;
   }
   const lines = text.split("\n").filter(l=>l.trim());
-  const eq = lines.filter(l=>l.indexOf("=")>0).length, sep = ["\t", ";", ","].find(c=>lines.filter(l=>l.includes(c)).length>lines.length/2);
+  const eq = lines.filter(l=>l.indexOf("=")>0).length, sep = lines.length<2 ? null : ["\t", ";", ","].find(c=>lines.filter(l=>l.includes(c)).length>lines.length/2);
   if(sep && eq<lines.length/2){
     // Tabelle: Fremdwort | Deutsch | (Lektion); erste Zeile darf Überschrift sein
     let lg = lang;
@@ -6075,19 +6082,35 @@ function shParse(text, base){
     return out;
   }
   // Text: Überschriften wie „## Lektion 5 · Latein“ oder „Lektion 5 (Latein)“, darunter „Wort = Bedeutung“
-  let cur = null;
-  lines.forEach(l=>{
-    const t = l.trim(), i = t.indexOf("=");
+  // PDF (wrap): Zeichen ohne Text sind \u0000 – „verbum \u0000 Wort“ war ein „=“; zu lange Zeilen sind umgebrochen
+  const ls2 = wrap ? lines.map(l=>(l.indexOf("=")<0 ? l.replace(/ \u0000 /, " = ") : l).replace(/\u0000/g, "")) : lines;
+  const junk = t=>!/\p{L}/u.test(t) || /^(blob:|https?:|file:|www\.|seite\s+\d|page\s+\d|\d+\s*(\/|von|of)\s*\d+)/i.test(t);
+  let cur = null, last = null, pend = null, carry = "";
+  const nm = ()=>cur ? cur.name : base, lg = ()=>cur && cur.lang;
+  ls2.forEach((l, k)=>{
+    let t = l.trim(); const i = t.indexOf("=");
     if(i<=0){
       let m = t.match(/^#{2,}\s*(.+?)(?:\s+[·–-]\s+(Latein|Englisch))?\s*$/i) || t.match(/^(.+?)\s*\((Latein|Englisch)\)\s*$/i);
-      if(m) cur = {name:m[1].trim(), lang:m[2] ? SH_LN[m[2].toLowerCase()] : null};
+      if(m){ cur = {name:m[1].trim(), lang:m[2] ? SH_LN[m[2].toLowerCase()] : null}; last = pend = null; carry = ""; return; }
+      if(!wrap || junk(t)) return;
+      // „laudare, laudo, laudavi,“ ↵ „laudatum = loben“: Anfang des nächsten Wortes
+      const nx = (ls2[k+1]||"").trim();
+      if(/,$/.test(t) && nx.indexOf("=")>0 && !pend){ carry += t+" "; return; }
+      // „laudatum =“ ↵ „loben“: die Bedeutung steht in der nächsten Zeile
+      if(pend){ last = add(pend.n, pend.l, pend.fw, t); pend = null; return; }
+      // Rest einer umgebrochenen Bedeutung
+      if(last) last.rows[last.rows.length-1] += " "+t.replace(/\s+/g, " ");
       return;
     }
-    add(cur ? cur.name : base, cur && cur.lang, t.slice(0, i), t.slice(i+1));
+    t = carry+t; carry = "";
+    const j = t.indexOf("=");
+    if(wrap && !t.slice(j+1).trim()){ pend = {n:nm(), l:lg(), fw:t.slice(0, j)}; last = null; return; }
+    pend = null;
+    last = add(nm(), lg(), t.slice(0, j), t.slice(j+1));
   });
   return out;
 }
-function shPreview(found){
+function shPreview(found, note){
   const box = $("shPrev"); box.innerHTML = ""; show("shPasteBox", false);
   if(!found.length){ shPlans = null; box.appendChild(E("p", "small", "Darin habe ich keine Vokabeln gefunden. Jede Zeile braucht „Wort = Bedeutung“ (oder eine Tabelle mit zwei Spalten).")); show("shPrev", true); return; }
   shPlans = found.map(L=>{
@@ -6095,7 +6118,7 @@ function shPreview(found){
     const add = parse(L.rows.join("\n")).filter(c=>{ const k = norm(c.fw); if(seen.has(k)) return false; seen.add(k); return true; });
     return {L, ex, add, on:add.length>0};
   });
-  box.appendChild(E("p", "small", "Gefunden – wähle aus, was du übernehmen willst:"));
+  box.appendChild(E("p", "small", (note ? note+" " : "")+"Gefunden – wähle aus, was du übernehmen willst:"));
   shPlans.forEach(P=>{
     const row = E("label", "shrow"+(P.add.length ? "" : " off")), cb = E("input"); cb.type = "checkbox"; cb.checked = P.on; cb.disabled = !P.add.length;
     cb.onchange = ()=>{ P.on = cb.checked; };
@@ -6128,14 +6151,93 @@ function shApply(){
   if(other.length===ps.length){ setLang(other[0].L.lang); toast("✅", n+(n===1 ? " Vokabel" : " Vokabeln")+" übernommen", "Umgeschaltet auf "+LANGS[other[0].L.lang].name+"."); }
   else toast("✅", n+(n===1 ? " Vokabel" : " Vokabeln")+" übernommen", other.length ? "Die "+LANGS[other[0].L.lang].name+"-Lektionen siehst du, wenn du oben umschaltest." : "Du findest sie bei deinen Lektionen.");
 }
+// PDF lesen (z. B. wenn die Liste auf dem iPhone als Seite geöffnet und als PDF weitergeschickt wurde) – PDF-Leser erst bei Bedarf laden
+const PDF_SRC = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/";
+function shLoadPdf(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((res, rej)=>{
+    const s = document.createElement("script"); s.src = PDF_SRC+"pdf.min.js";
+    s.onload = ()=>{ const L = window.pdfjsLib; if(!L) return rej(new Error("pdf")); L.GlobalWorkerOptions.workerSrc = PDF_SRC+"pdf.worker.min.js"; res(L); };
+    s.onerror = ()=>{ s.remove(); rej(new Error("offline")); };
+    document.head.appendChild(s);
+  });
+}
+async function shPdfText(buf){
+  const L = await shLoadPdf(), doc = await L.getDocument({data:buf, isEvalSupported:false}).promise, out = [];
+  for(let i=1; i<=Math.min(doc.numPages, 40); i++){
+    const tc = await (await doc.getPage(i)).getTextContent();
+    let line = "", y = null, xe = null;
+    tc.items.forEach(it=>{
+      if(typeof it.str!=="string") return;
+      const ty = it.transform[5], tx = it.transform[4];
+      if(y!==null && it.str && Math.abs(ty-y)>Math.max(2, (it.height||10)*.5)){ out.push(line); line = ""; xe = null; }
+      if(line && xe!==null && tx-xe>1 && !/\s$/.test(line) && !/^\s/.test(it.str)) line += " ";
+      // Zeichen ohne Text-Zuordnung (leer oder Privatbereich U+E000…) als Platzhalter merken
+      line += it.str ? it.str.replace(/[\uE000-\uF8FF]/g, "\u0000") : (it.width>.5 && !it.hasEOL ? "\u0000" : ""); if(it.str){ y = ty; xe = tx+(it.width||0); }
+      if(it.hasEOL){ out.push(line); line = ""; y = null; xe = null; }
+    });
+    if(line) out.push(line);
+  }
+  try{ doc.destroy(); }catch(e){}
+  return out.join("\n");
+}
+// einfache RTF- und HTML-Dateien als Text
+function shRtf(t){
+  // Gruppen ohne Text (Schriften, Farben, Infos …) samt Unterklammern entfernen
+  let o = "";
+  for(let i=0; i<t.length; i++){
+    const m = t[i]==="{" && /^\{\\(\*|fonttbl|colortbl|stylesheet|info|listtable|listoverridetable|generator)/.test(t.slice(i, i+24));
+    if(!m){ o += t[i]; continue; }
+    let d = 0; for(; i<t.length; i++){ if(t[i]==="\\"){ i++; continue; } if(t[i]==="{") d++; else if(t[i]==="}" && --d===0) break; }
+  }
+  return o.replace(/\\par\b ?|\\line\b ?/g, "\n").replace(/\\'([0-9a-f]{2})/gi, (m, h)=>new TextDecoder("windows-1252").decode(new Uint8Array([parseInt(h, 16)])))
+    .replace(/\\u(-?\d+)\??/g, (m, n)=>String.fromCharCode((+n+65536)%65536)).replace(/\\[a-z]+-?\d* ?/gi, "").replace(/[{}]/g, "");
+}
+function shHtml(t){
+  const d = new DOMParser().parseFromString(t.replace(/<(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, m=>m+"\n").replace(/<\/t[dh]>/gi, " = "), "text/html");
+  return (d.body ? d.body.textContent : "").replace(/ = \s*\n/g, "\n").replace(/ = \s*$/gm, "");
+}
+async function shReadFile(f){
+  const buf = new Uint8Array(await f.arrayBuffer()), hd = String.fromCharCode(...buf.slice(0, 12));
+  if(hd.startsWith("%PDF")) return {text:await shPdfText(buf), pdf:true};
+  if(/^image\//.test(f.type) || /^\xFF\xD8\xFF|^\x89PNG|^GIF8|^RIFF|^....ftyp(heic|heix|mif1|avif)/.test(hd)) return {image:true};
+  if(/^PK\x03\x04/.test(hd)) return {other:true};
+  let t = new TextDecoder("utf-8").decode(buf);
+  if((t.match(/\uFFFD/g)||[]).length>2) t = new TextDecoder("windows-1252").decode(buf);   // Excel/Windows
+  if(/^\s*\{\\rtf/.test(t)) t = shRtf(t);
+  else if(/^\s*<(!doctype html|html|\?xml)/i.test(t)) t = shHtml(t);
+  return {text:t};
+}
 $("shIn").onclick = ()=>$("shFile").click();
 $("shFile").onchange = async e=>{
   const f = e.target.files[0]; e.target.value = ""; if(!f) return;
-  if(f.size>3e6){ toast("📂", "Die Datei ist zu groß", "Wähle eine Vokabel-Datei (.txt oder .csv)."); return; }
-  try{ shPreview(shParse(await f.text(), f.name)); }
-  catch(err){ toast("📂", "Datei ließ sich nicht lesen", "Probier es mit einer .txt- oder .csv-Datei."); }
+  if(f.size>25e6){ toast("📂", "Die Datei ist zu groß", "Wähle die Vokabel-Datei (.txt, .csv oder PDF)."); return; }
+  show("shPrev", false); show("shPasteBox", false);
+  $("shIn").disabled = true; const lab = $("shIn").textContent; $("shIn").textContent = "⏳ Lese Datei …";
+  try{
+    const r = await shReadFile(f);
+    if(r.image){
+      // Foto oder Screenshot einer Vokabelliste → Foto-Erkennung oben
+      if(ocrBusy){ toast("📷", "Es wird schon ein Foto gelesen", "Warte kurz und probier es dann noch einmal."); return; }
+      toast("📷", "Das ist ein Foto", "Ich lese die Vokabeln daraus – oben erscheint gleich die Liste.");
+      window.scrollTo({top:0, behavior: RM ? "auto" : "smooth"}); runOCR([f]); return;
+    }
+    if(r.other){ toast("📂", "Diese Datei kann ich nicht lesen", "Lass sie dir mit „📤 Senden …“ aus der App schicken – oder kopiere den Text und nimm „Text einfügen“."); return; }
+    shPreview(shParse(r.text, f.name, r.pdf), r.pdf ? "Aus der PDF gelesen – schau kurz drüber." : "");
+  }catch(err){
+    const off = err && err.message==="offline";
+    toast("📂", off ? "PDF braucht einmal Internet" : "Datei ließ sich nicht lesen", off ? "Zum Lesen von PDFs lädt die App einen Helfer. Verbinde dich mit dem Internet." : "Probier es mit einer .txt-, .csv- oder PDF-Datei – oder kopiere den Text und nimm „Text einfügen“.");
+  }finally{ $("shIn").disabled = false; $("shIn").textContent = lab; }
 };
-$("shPaste").onclick = ()=>{ const on = $("shPasteBox").hidden; show("shPasteBox", on); show("shPrev", false); if(on) $("shTxt").focus(); };
+$("shPaste").onclick = async ()=>{
+  const on = $("shPasteBox").hidden;
+  // erst direkt aus der Zwischenablage probieren (iPhone fragt mit „Einsetzen“), sonst Feld zum Einfügen
+  if(on && navigator.clipboard && navigator.clipboard.readText){
+    try{ const t = String(await navigator.clipboard.readText()||"").trim(), found = t ? shParse(t, "") : [];
+      if(found.length){ $("shTxt").value = t; shPreview(found); return; } }catch(e){}
+  }
+  show("shPasteBox", on); show("shPrev", false); if(on) $("shTxt").focus();
+};
 $("shPasteGo").onclick = ()=>{
   const t = $("shTxt").value.trim();
   if(!t){ toast("📋", "Noch kein Text", "Lange ins Feld drücken → Einsetzen."); $("shTxt").focus(); return; }
