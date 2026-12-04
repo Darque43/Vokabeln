@@ -1029,6 +1029,60 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .plan h2{margin:0 0 6px;font-size:1.1rem}
 .plan input[type=date]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font-size:1rem;min-height:48px;-webkit-appearance:none;appearance:none}
 .plan .gopts{display:flex;flex-wrap:wrap;gap:6px}
+.plan .seg{margin:0}
+/* Klassenarbeiten */
+.exadd{margin-top:-4px}
+.exhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.excal{flex:none;width:46px;border-radius:12px;background:var(--card2);text-align:center;overflow:hidden;line-height:1;border:1px solid var(--line)}
+.excal small{display:block;background:var(--acc);color:var(--accInk);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 0 3px}
+.excal b{display:block;font-family:var(--disp);font-size:1.28rem;font-weight:600;padding:5px 0 6px;color:var(--ink)}
+.exti{flex:1;min-width:0}
+.exti b{display:block;font-family:var(--disp);font-size:1.02rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exti small{display:block;color:var(--mute);font-size:.8rem;margin-top:2px;line-height:1.3}
+.excd{flex:none;font-size:.78rem;font-weight:700;color:var(--acc);background:var(--soft);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.excd.soon{background:var(--acc);color:var(--accInk)}
+.excd.past{color:var(--mute);background:none;border:1px solid var(--line)}
+.exrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.exrow:hover{border-color:var(--mute)}
+.exrow.past{opacity:.75}
+.exrow .excal{width:40px}
+.exrow .exti b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.exrow .excal b{font-size:1.1rem;padding:4px 0 5px}
+.excard p.exinfo{margin:0 0 4px}
+.excard .lbl{margin:14px 2px 8px}
+.exl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.exl li{display:flex;gap:6px;align-items:stretch;min-width:0}
+.extp{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:9px 12px;font-size:.93rem;color:var(--ink);min-height:46px}
+.extp .ck{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:.78rem;font-weight:800;color:transparent;transition:background .15s,border-color .15s}
+.extp .tx{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.extp .tx small{display:block;color:var(--mute);font-size:.78rem;margin-top:1px}
+.extp.on .ck{background:var(--ok);border-color:var(--ok);color:var(--okInk)}
+.extp.on .tx{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.extp.exv .ck{border:0;font-size:1.05rem;color:inherit}
+.extp.exv.on .ck{font-size:.78rem;color:var(--okInk)}
+.extp.exv.on .tx{text-decoration:none;color:var(--ink)}
+.exgo{flex:none;padding:0 12px;border-radius:13px;font-size:.82rem;font-weight:600;color:var(--acc);background:var(--soft);white-space:nowrap}
+.exed h3{font-size:1.02rem;margin:0}
+.exneed{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:14px;transition:border-color .2s,box-shadow .2s}
+.exneed.bad{border-color:var(--bad);box-shadow:0 0 0 3px var(--badbg)}
+.exneed .small{margin:4px 0 0}
+.exneed .lbl{margin:14px 2px 8px}
+.exkinds{margin-top:8px}
+.exkinds .lchip,.exsugg .lchip{padding:7px 13px;font-size:.84rem}
+.exdh{color:var(--acc);font-weight:600;font-size:.82rem;min-height:1.2em}
+.exedl{margin-bottom:8px}
+.exedl:empty{display:none}
+.exedl li{align-items:center;background:var(--soft);border-radius:12px;padding:4px 4px 4px 12px}
+.extx{flex:1;min-width:0;font-size:.92rem;overflow-wrap:anywhere;line-height:1.3}
+.exrm{flex:none;width:36px;height:36px;padding:0;border-radius:10px;background:none;color:var(--mute);font-size:.9rem}
+.exrm:hover{color:var(--bad)}
+.exaddrow{display:flex;gap:6px}
+.exaddrow input{flex:1;min-width:0}
+.explus{flex:none;width:52px;padding:0;font-size:1.3rem}
+.exsugg{margin-top:10px;align-items:center}
+.exsgl{width:100%;font-size:.76rem;color:var(--mute)}
+.exmsg{color:var(--bad);font-weight:600;min-height:0}
+.exmsg:empty{display:none}
 .bnote{font-size:.84rem;line-height:1.35;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 11px;max-width:92%;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .notebox{margin-top:14px}
 @media (max-width:360px){.nav{padding-left:4px;padding-right:4px}.nav button{font-size:.64rem;letter-spacing:-.01em;padding-left:0;padding-right:0}}
@@ -1648,7 +1702,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 04.12.2026 · Version 23 (Vokabeln teilen: iPhone-Senden repariert, PDF und Fotos übernehmen)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 04.12.2026 · Version 24 (Klassenarbeiten: Termin und „Was musst du können?“ zum Abhaken)</p>
     </div>
   </div>
 </section>
@@ -3576,7 +3630,7 @@ $("msave").onclick = ()=>{
     setSel(getSelRaw().map(n=>n===old ? nn : n));
     const fix = k=>save(k, arr(load(k, [])).map(e=>(e.lang||"la")===l.lang && e.l===old ? {...e, l:nn} : e));
     fix("vok_hs"); fix("vok_hist");
-    const pl = load("vok_plan_"+l.lang, null); if(pl && Array.isArray(pl.lessons)){ pl.lessons = pl.lessons.map(n=>n===old ? nn : n); save("vok_plan_"+l.lang, pl); }
+    renameExamLesson(l.lang, old, nn);
   }
   l.text = $("mtext").value.trim(); editRef = null; show("medit",false); saveLessons();
 };
@@ -7745,114 +7799,315 @@ function trTenses(body){
   step();
 }
 
-/* ================= Lernplan für die Klassenarbeit ================= */
-let planEdit = false;
-const planKey = ()=>"vok_plan_"+lang;
-const getPlan = ()=>load(planKey(), null);
-const savePlan = p=>{ if(p) save(planKey(), p); else { try{ localStorage.removeItem(planKey()); }catch(e){} } };
+/* ================= Klassenarbeiten: Termin und was man können muss ================= */
+// Mehrere Termine, Latein und Englisch gemischt (gespeichert in „vok_exams“). Jede Klassenarbeit braucht ein Datum
+// und mindestens einen Eintrag bei „Was musst du können?“: Vokabel-Lektionen (Fortschritt kommt aus „gewusst“)
+// und/oder Themen zum Abhaken (wenn es passt, mit einem Grammatik-Kapitel verknüpft).
+let planEdit = false, exOpen = null;          // planEdit: false | "new" | id der Klassenarbeit, die bearbeitet wird
+const EX_KEY = "vok_exams";
 const pDate = s=>{ const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m||1)-1, d||1); };
 const daysTo = s=>Math.round((pDate(s)-pDate(today()))/86400000);
 const WDL = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const fmtDay = s=>{ const d = pDate(s); return WDL[d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+"."; };
-function planWords(p){
+const exWhen = dl=>dl<0 ? "vorbei" : dl===0 ? "heute!" : dl===1 ? "morgen" : "in "+dl+" Tagen";
+const exUid = ()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2, 6);
+const exN = s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
+const exShort = t=>String(t).split(/ \(|: /)[0];
+const exQ = t=>"„"+t+"“";
+const EX_KINDS = ["Klassenarbeit", "Test", "Vokabeltest"];
+const EX_QUICK = {
+  la:[["Text übersetzen", "la-uebersetzen"], ["Formen bestimmen", ""], ["AcI", "la-aci"], ["Ablativus absolutus", "la-ablabs"], ["Participium coniunctum", "la-pc"], ["Relativsätze", "la-relativ"], ["Konjunktiv", "la-konj-bildung"], ["Deklinationen", ""]],
+  en:[["Text schreiben", ""], ["Leseverstehen", ""], ["Simple Past", "en-simple-past"], ["Present Perfect", "en-present-perfect"], ["Zukunft (will, going to)", "en-future"], ["if-Sätze", "en-if"], ["Passiv", "en-passive"], ["Relativsätze", "en-relative"]]
+};
+
+function getExams(){
+  let xs = load(EX_KEY, null);
+  if(!Array.isArray(xs)){
+    // Der frühere Lernplan (einer je Sprache) wird übernommen.
+    xs = [];
+    Object.keys(LANGS).forEach(l=>{
+      const p = load("vok_plan_"+l, null);
+      if(p && p.date) xs.push({id:exUid(), lang:l, name:p.name || "Klassenarbeit", date:p.date, lessons:Array.isArray(p.lessons) ? p.lessons : [], topics:[], created:p.created || today(), ds:p.ds});
+    });
+    save(EX_KEY, xs);
+    Object.keys(LANGS).forEach(l=>{ try{ localStorage.removeItem("vok_plan_"+l); }catch(e){} });
+  }
+  return xs.filter(x=>x && typeof x==="object" && x.date && LANGS[x.lang])
+    .map(x=>({...x, name:String(x.name || "Klassenarbeit"), lessons:arr(x.lessons), topics:arr(x.topics).filter(t=>t && t.t)}));
+}
+const saveExams = xs=>save(EX_KEY, xs);
+function putExam(x){ const xs = getExams(), i = xs.findIndex(y=>y.id===x.id); if(i>=0) xs[i] = x; else xs.push(x); saveExams(xs); }
+function dropExam(id){ saveExams(getExams().filter(x=>x.id!==id)); if(exOpen===id) exOpen = null; }
+function renameExamLesson(l, old, nn){
+  const xs = getExams(); let ch = false;
+  xs.forEach(x=>{ if(x.lang===l && x.lessons.includes(old)){ x.lessons = x.lessons.map(n=>n===old ? nn : n); ch = true; } });
+  if(ch) saveExams(xs);
+}
+function exWords(x){
   const seen = new Set(), out = [];
-  langLessons().filter(l=>p.lessons.includes(l.name)).forEach(l=>parse(l.text).forEach(c=>{ if(!seen.has(c.fw)){ seen.add(c.fw); out.push(c); } }));
+  lessons.filter(l=>l.lang===x.lang && x.lessons.includes(l.name)).forEach(l=>parse(l.text).forEach(c=>{ if(!seen.has(c.fw)){ seen.add(c.fw); out.push(c); } }));
   return out;
 }
+function exStat(x){
+  const ws = exWords(x), ks = knownSets[x.lang] || new Set(), tot = ws.length, unk = ws.filter(c=>!ks.has(c.fw)).length;
+  const tp = x.topics, td = tp.filter(t=>t.ok).length, parts = [];
+  if(x.lessons.length) parts.push(tot ? (tot-unk)/tot : 0);
+  if(tp.length) parts.push(td/tp.length);
+  return {tot, unk, tp, td, open:tp.filter(t=>!t.ok), pct:parts.length ? parts.reduce((a, b)=>a+b, 0)/parts.length : 0};
+}
+// Grammatik-Kapitel zu einem Thema (nur wenn die Grammatik schon geladen ist)
+function exChapFor(txt, l){
+  if(!window.GRAM || !GRAM[l]) return null;
+  const q = exN(txt); if(!q) return null;
+  return GRAM[l].find(c=>{ const par = (c.t.match(/\(([^)]*)\)/) || [])[1]; return [c.t, exShort(c.t), par].some(v=>v && exN(v)===q); }) || null;
+}
+function exChapSugg(txt, l){
+  if(!window.GRAM || !GRAM[l]) return [];
+  const ws = exN(txt).split(" ").filter(w=>w.length>1); if(!ws.length) return [];
+  const inT = c=>ws.every(w=>exN(c.t).includes(w)) ? 0 : 1;
+  return GRAM[l].filter(c=>{ const h = exN(c.t+" "+(c.s||"")+" "+(c.k||"")); return ws.every(w=>h.includes(w)); }).sort((a, b)=>inT(a)-inT(b)).slice(0, 4);
+}
+
 function renderPlan(){
   const box = $("planBox"); if(!box) return;
   box.innerHTML = "";
-  if(planEdit) return planEditor(box);
-  const p = getPlan();
-  if(!p || !p.date){
-    if(!langLessons().length) return;
-    const b = E("button", "planadd", "📅 Klassenarbeit oder Test bald? Lernplan erstellen");
-    b.onclick = ()=>{ planEdit = true; renderPlan(); };
+  if(planEdit) return exEditor(box, planEdit==="new" ? null : getExams().find(x=>x.id===planEdit) || null);
+  let xs = getExams();
+  // Eine Woche nach dem Termin verschwindet eine Klassenarbeit von selbst.
+  const keep = xs.filter(x=>daysTo(x.date)>=-7); if(keep.length!==xs.length){ xs = keep; saveExams(xs); }
+  if(!xs.length){
+    const b = E("button", "planadd", "📅 Klassenarbeit eintragen – Termin und was du können musst");
+    b.onclick = exNew;
     box.appendChild(b); return;
   }
-  const ws = planWords(p), tot = ws.length, unk = ws.filter(c=>!known.has(c.fw)).length, dl = daysTo(p.date);
-  if(!p.ds || p.ds.d!==today()){ p.ds = {d:today(), unk}; savePlan(p); }
-  const card = E("div", "plan panel");
-  const hd = E("div", "ph");
-  hd.appendChild(E("b", "", "📅 "+(p.name || "Klassenarbeit")));
-  hd.appendChild(E("span", "", dl<0 ? "vorbei" : dl===0 ? "heute!" : dl===1 ? "morgen" : "in "+dl+" Tagen · "+fmtDay(p.date)));
-  card.appendChild(hd);
-  const bar = E("div", "prog"), fill = E("i"); fill.style.width = (tot ? (tot-unk)/tot*100 : 0)+"%"; bar.appendChild(fill); card.appendChild(bar);
-  const info = E("p", "small");
-  const btns = E("div", "bar");
-  const go = E("button", "primary"); let more = E("button", "", "Bearbeiten");
-  more.onclick = ()=>{ planEdit = true; renderPlan(); };
-  if(!tot && dl>=0){
-    info.textContent = "Die Lektionen aus deinem Plan gibt es nicht mehr. Tippe auf „Bearbeiten“ und wähl die Lektionen neu aus.";
-    go.textContent = "Bearbeiten"; go.onclick = more.onclick; more = null;
-  } else if(dl<0){
-    info.textContent = "Die Klassenarbeit ist vorbei – wie lief’s? Du kannst jetzt einen neuen Plan erstellen.";
-    go.textContent = "Plan beenden"; go.onclick = ()=>{ savePlan(null); renderPlan(); };
-  } else if(dl===0){
-    info.textContent = "Heute ist es so weit – viel Erfolg! 🍀 "+(unk ? (unk===1 ? "Ein Wort ist noch unsicher" : "Noch "+unk+" Wörter sind unsicher")+": schnell nochmal anschauen?" : "Du kannst alle Wörter.");
-    go.textContent = "Schnell wiederholen"; go.onclick = ()=>planLearn(p, !!unk);
-  } else if(dl===1){
-    info.textContent = "Morgen ist die Klassenarbeit. Heute ist Generalprobe: Mach einen Test mit "+(tot===1 ? "deinem Wort" : "allen "+tot+" Wörtern")+" – was du nicht weißt, landet in der Fehlerkiste.";
-    go.textContent = "Generalprobe starten"; go.onclick = ()=>planTest(p);
-  } else {
-    const days = dl-1, goal = Math.max(1, Math.ceil(p.ds.unk/days)), doneT = Math.max(0, p.ds.unk-unk);
-    if(!unk) info.textContent = "Du kannst schon alle "+(tot===1 ? "Wörter" : tot+" Wörter")+"! 🎉 Wiederhole sie ab und zu – am Tag vor der Arbeit gibt es eine Generalprobe.";
-    else if(doneT>=goal) info.textContent = "✓ Tagesportion geschafft! Noch "+unk+" von "+tot+(tot===1 ? " Wort" : " Wörtern")+" offen. Morgen geht’s weiter.";
-    else info.textContent = "Heute: "+(goal-doneT===1 ? "1 neues Wort" : (goal-doneT)+" neue Wörter")+" lernen (Tagesportion "+goal+"). Noch "+unk+" von "+tot+" offen, "+days+(days===1 ? " Lerntag" : " Lerntage")+" bis zur Generalprobe.";
-    go.textContent = unk ? "Heute lernen" : "Wiederholen"; go.onclick = ()=>planLearn(p, !!unk);
-  }
-  card.appendChild(info);
-  btns.appendChild(go); if(more) btns.appendChild(more); card.appendChild(btns);
-  box.appendChild(card);
+  xs.sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : 0);
+  const open = xs.find(x=>x.id===exOpen) || xs.find(x=>daysTo(x.date)>=0) || xs[xs.length-1];
+  xs.forEach(x=>box.appendChild(x===open ? exCard(x) : exRow(x)));
+  const add = E("button", "planadd exadd", "＋ Noch eine Klassenarbeit eintragen"); add.onclick = exNew;
+  box.appendChild(add);
 }
-function planSelect(p){
+function exNew(){ planEdit = "new"; renderPlan(); exTop(); }
+function exTop(){ try{ $("planBox").scrollIntoView({block:"start", behavior:"auto"}); }catch(e){} }
+function exCal(x){
+  const d = pDate(x.date), c = E("span", "excal"); c.setAttribute("aria-hidden", "true");
+  c.appendChild(E("small", "", MON[d.getMonth()])); c.appendChild(E("b", "", String(d.getDate())));
+  return c;
+}
+const exCd = dl=>E("span", "excd"+(dl<0 ? " past" : dl<=1 ? " soon" : ""), exWhen(dl));
+function exRow(x){
+  const s = exStat(x), dl = daysTo(x.date), b = E("button", "exrow"+(dl<0 ? " past" : ""));
+  b.appendChild(exCal(x));
+  const t = E("span", "exti"); t.appendChild(E("b", "", x.name)); t.appendChild(E("small", "", LANGS[x.lang].name+" · "+fmtDay(x.date)+" · "+Math.round(s.pct*100)+" % geschafft")); b.appendChild(t);
+  b.appendChild(exCd(dl));
+  b.onclick = ()=>{ exOpen = x.id; renderPlan(); };
+  return b;
+}
+// Tagestipp und Hauptknopf
+function exAdvice(x, s, dl){
+  const openG = s.open.find(t=>t.g), gram = openG ? [exQ(exShort(openG.t))+" üben", ()=>exGram(x, openG.g)] : null;
+  const learn = s.tot && s.unk ? ["Heute lernen", ()=>exLearn(x, true)] : s.tot ? ["Wiederholen", ()=>exLearn(x, false)] : null;
+  const ws = n=>n===1 ? "1 Wort" : n+" Wörter";
+  if(dl<0) return {info:"Die Arbeit ist vorbei – wie lief’s? Tippe auf „Erledigt“, dann verschwindet sie aus der Liste.",
+    go:["Erledigt ✓", ()=>{ dropExam(x.id); renderPlan(); sfx("ok"); toast("🎉", "Erledigt", "Hoffentlich lief es gut!"); }]};
+  if(dl===0){
+    let t = "Heute ist es so weit – viel Erfolg! 🍀";
+    if(s.unk) t += " Noch "+ws(s.unk)+" unsicher – schnell nochmal anschauen?";
+    if(s.open.length) t += " Kurz nochmal anschauen: "+s.open.slice(0, 3).map(o=>exQ(o.t)).join(", ")+".";
+    return {info:t, go:s.unk ? ["Schnell wiederholen", ()=>exLearn(x, true)] : gram};
+  }
+  if(dl===1){
+    let t = "Morgen ist es so weit. Heute ist Generalprobe:";
+    if(s.tot) t += " Mach einen Test mit "+(s.tot===1 ? "deinem Wort" : "allen "+s.tot+" Wörtern")+" – was du nicht weißt, landet in der Fehlerkiste.";
+    if(s.open.length) t += " Geh die offenen Themen nochmal durch: "+s.open.map(o=>exQ(o.t)).join(", ")+".";
+    else if(s.tp.length) t += " Alle Themen hast du schon abgehakt – super!";
+    if(!s.tot && !s.tp.length) t += " Schau dir alles nochmal an.";
+    return {info:t, go:s.tot ? ["Generalprobe starten", ()=>exTest(x)] : gram};
+  }
+  const days = dl-1, out = []; let go = null, fb = learn;
+  if(s.tot){
+    const base = x.ds && x.ds.d===today() ? x.ds.unk : s.unk, goal = Math.max(1, Math.ceil(base/days)), doneT = Math.max(0, base-s.unk);
+    if(!s.unk) out.push("Die Vokabeln kannst du schon alle! 🎉");
+    else if(doneT>=goal){ out.push("✓ Vokabel-Portion für heute geschafft – noch "+s.unk+" von "+s.tot+" offen."); fb = ["Weiterlernen", ()=>exLearn(x, true)]; }
+    else { out.push("Heute: "+(goal-doneT===1 ? "1 neues Wort" : (goal-doneT)+" neue Wörter")+" lernen (noch "+s.unk+" von "+s.tot+" offen)."); go = learn; }
+  } else if(x.lessons.length) out.push("Die Lektionen aus diesem Termin gibt es nicht mehr – tippe auf „Bearbeiten“.");
+  if(s.open.length){
+    const n = Math.min(s.open.length, Math.ceil(s.open.length/days)), td = s.open.slice(0, n).map(o=>exQ(o.t)).join(", ");
+    out.push((n===1 ? "Thema für heute: " : "Themen für heute: ")+td+" – hake ab, was du kannst.");
+  } else if(s.tp.length) out.push("Alle Themen abgehakt ✓");
+  out.push("Noch "+days+(days===1 ? " Lerntag" : " Lerntage")+", dann kommt die Generalprobe.");
+  return {info:out.join(" "), go:go || gram || fb};
+}
+function exCard(x){
+  const s = exStat(x), dl = daysTo(x.date);
+  if(s.tot && (!x.ds || x.ds.d!==today())){ x.ds = {d:today(), unk:s.unk}; putExam(x); }
+  const card = E("div", "plan panel excard"), hd = E("div", "exhd");
+  hd.appendChild(exCal(x));
+  const t = E("div", "exti"); t.appendChild(E("b", "", x.name)); t.appendChild(E("small", "", LANGS[x.lang].name+" · "+fmtDay(x.date))); hd.appendChild(t);
+  hd.appendChild(exCd(dl));
+  card.appendChild(hd);
+  const pr = Math.round(s.pct*100), bar = E("div", "prog"), fill = E("i"); fill.style.width = pr+"%"; bar.appendChild(fill);
+  bar.setAttribute("role", "img"); bar.setAttribute("aria-label", pr+" % geschafft"); card.appendChild(bar);
+  const a = exAdvice(x, s, dl);
+  card.appendChild(E("p", "small exinfo", a.info));
+  card.appendChild(E("div", "lbl", "Das musst du können"+(s.tp.length ? " · "+s.td+" von "+s.tp.length+" abgehakt" : "")));
+  const ul = E("ul", "exl");
+  if(x.lessons.length){
+    const li = E("li"), done = s.tot && !s.unk, vb = E("button", "extp exv"+(done ? " on" : ""));
+    vb.appendChild(E("span", "ck", done ? "✓" : "📚"));
+    const tx = E("span", "tx", "Vokabeln"), nm = x.lessons.length>3 ? x.lessons.slice(0, 3).join(", ")+" + "+(x.lessons.length-3)+" weitere" : x.lessons.join(", ");
+    tx.appendChild(E("small", "", nm+" · "+(s.tot ? (s.tot-s.unk)+" von "+s.tot+" gewusst" : "nicht mehr da")));
+    vb.appendChild(tx);
+    vb.setAttribute("aria-label", "Vokabeln lernen: "+(s.tot ? (s.tot-s.unk)+" von "+s.tot+" gewusst" : "Lektionen nicht mehr da"));
+    vb.onclick = ()=>{ if(s.tot) exLearn(x, !!s.unk); else { planEdit = x.id; renderPlan(); exTop(); } };
+    li.appendChild(vb); ul.appendChild(li);
+  }
+  s.tp.forEach((tp, i)=>{
+    const li = E("li"), b = E("button", "extp"+(tp.ok ? " on" : ""));
+    b.setAttribute("aria-pressed", tp.ok ? "true" : "false");
+    b.appendChild(E("span", "ck", "✓")); b.appendChild(E("span", "tx", tp.t));
+    b.onclick = ()=>{
+      const xs = getExams(), y = xs.find(z=>z.id===x.id), tt = y && y.topics[i]; if(!tt) return;
+      tt.ok = !tt.ok; saveExams(xs); exOpen = x.id; renderPlan();
+      if(tt.ok){ sfx("ok"); if(y.topics.every(z=>z.ok)) toast("🎉", "Alles abgehakt!", "Du kannst alle Themen für „"+y.name+"“."); }
+      else sfx("tap");
+    };
+    li.appendChild(b);
+    if(tp.g){ const g = E("button", "exgo", "📖 Üben"); g.setAttribute("aria-label", exQ(tp.t)+" im Grammatik-Kapitel üben"); g.onclick = ()=>exGram(x, tp.g); li.appendChild(g); }
+    ul.appendChild(li);
+  });
+  card.appendChild(ul);
+  const btns = E("div", "bar");
+  if(a.go){ const go = E("button", "primary", a.go[0]); go.onclick = a.go[1]; btns.appendChild(go); }
+  const ed = E("button", "", "Bearbeiten"); ed.onclick = ()=>{ planEdit = x.id; renderPlan(); exTop(); }; btns.appendChild(ed);
+  card.appendChild(btns);
+  return card;
+}
+function exSwitch(x){ exOpen = x.id; if(x.lang!==lang) setLang(x.lang); }
+function exSelect(x){
   troubleMode = dueMode = false;
-  setSel(p.lessons.filter(n=>langLessons().some(l=>l.name===n)));
+  setSel(x.lessons.filter(n=>langLessons().some(l=>l.name===n)));
   renderLessonSel(); rebuildCards();
 }
-function planLearn(p, onlyNew){
+function exLearn(x, onlyNew){
+  exSwitch(x);
   if(LM!=="cards") setLMode("cards");
   onlyUnknown = onlyNew; $("only").classList.toggle("on", onlyUnknown);
-  planSelect(p);
+  exSelect(x);
   tab("l");
   setTimeout(()=>{ try{ $("card").scrollIntoView({block:"center", behavior:RM ? "auto" : "smooth"}); }catch(e){} }, 80);
 }
-function planTest(p){
-  planSelect(p);
+function exTest(x){
+  exSwitch(x); exSelect(x);
   TS.count = "all"; save("vok_tset", TS); seg("tcount", "count");
   tab("t");
-  toast("📝", "Generalprobe", "Alle Wörter aus deinem Lernplan sind ausgewählt – tippe auf Start.");
+  toast("📝", "Generalprobe", "Alle Wörter für „"+x.name+"“ sind ausgewählt – tippe auf Start.");
 }
-function planEditor(box){
-  const old = getPlan(), p = old ? {...old} : {name:"Klassenarbeit", date:"", lessons:getSel().slice()};
-  const pn = E("div", "panel plan");
-  pn.appendChild(E("h2", "", "📅 Lernplan"));
-  pn.appendChild(E("p", "small", "Wann ist die Klassenarbeit und welche Lektionen kommen dran? Die App verteilt die Wörter auf die Tage bis dahin – am Tag davor gibt es eine Generalprobe."));
-  const l1 = E("label", "fld", "Was steht an?"), nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = p.name||""; nm.placeholder = "z. B. Klassenarbeit, Vokabeltest"; l1.appendChild(nm); pn.appendChild(l1);
-  const l2 = E("label", "fld", "Datum"), dt = E("input"); dt.type = "date"; dt.min = today(); dt.value = p.date||""; l2.appendChild(dt); pn.appendChild(l2);
-  pn.appendChild(E("div", "lbl", "Lektionen"));
-  const ch = E("div", "gopts");
-  langLessons().forEach(l=>{
-    const b = E("button", "lchip"+(p.lessons.includes(l.name) ? " on" : ""), l.name);
-    b.onclick = ()=>{ const i = p.lessons.indexOf(l.name); if(i>=0) p.lessons.splice(i, 1); else p.lessons.push(l.name); b.classList.toggle("on", i<0); };
-    ch.appendChild(b);
+function exGram(x, id){ exSwitch(x); gCur = id; gView = "chap"; tab("g"); }
+
+function exEditor(box, old){
+  const x = old ? JSON.parse(JSON.stringify(old)) : {id:exUid(), lang, name:"Klassenarbeit", date:"", lessons:[], topics:[], created:today()};
+  x.lessons = x.lessons.filter(n=>lessons.some(l=>l.lang===x.lang && l.name===n));
+  const pn = E("div", "panel plan exed");
+  pn.appendChild(E("h2", "", old ? "📅 Klassenarbeit bearbeiten" : "📅 Klassenarbeit eintragen"));
+  pn.appendChild(E("p", "small", "Trag ein, wann sie ist und was du dafür können musst. Die App verteilt die Vokabeln auf die Tage bis dahin, Themen hakst du ab, sobald du sie kannst – und am Tag davor gibt es eine Generalprobe."));
+  // Fach
+  pn.appendChild(E("div", "lbl", "Fach"));
+  const fach = E("div", "seg"); fach.setAttribute("role", "group"); fach.setAttribute("aria-label", "Fach");
+  const drawFach = ()=>fach.querySelectorAll("button").forEach(b=>{ const on = b.dataset.v===x.lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  Object.entries(LANGS).forEach(([k, L])=>{
+    const b = E("button", "", L.name); b.dataset.v = k;
+    b.onclick = ()=>{ if(x.lang===k) return; x.lang = k; x.lessons = []; x.topics.forEach(t=>{ if(t.g && !t.g.startsWith(k+"-")) delete t.g; }); drawFach(); drawLessons(); drawTopics(); ti.placeholder = exPh(); drawSugg(); };
+    fach.appendChild(b);
   });
-  pn.appendChild(ch);
-  const msg = E("p", "small"); msg.style.color = "var(--bad)"; pn.appendChild(msg);
-  const bar = E("div", "bar"), ok = E("button", "primary", "Plan speichern"), no = E("button", "", "Abbrechen");
-  ok.onclick = ()=>{
-    if(!dt.value){ msg.textContent = "Bitte wähle ein Datum."; return; }
-    if(daysTo(dt.value)<0){ msg.textContent = "Das Datum liegt in der Vergangenheit."; return; }
-    if(!p.lessons.length){ msg.textContent = "Bitte wähle mindestens eine Lektion."; return; }
-    savePlan({name:nm.value.trim() || "Klassenarbeit", date:dt.value, lessons:p.lessons, created:today()});
-    planEdit = false; renderPlan(); sfx("ok");
-    toast("📅", "Lernplan gespeichert", "Jeden Tag siehst du hier deine Tagesportion.");
+  pn.appendChild(fach);
+  // Art und Datum
+  const l1 = E("label", "fld", "Was steht an?"), nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = x.name; nm.placeholder = "z. B. 2. Klassenarbeit"; l1.appendChild(nm); pn.appendChild(l1);
+  const kinds = E("div", "gopts exkinds");
+  const drawKinds = ()=>kinds.querySelectorAll("button").forEach(b=>{ const on = nm.value.trim()===b.textContent; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  EX_KINDS.forEach(k=>{ const b = E("button", "lchip", k); b.type = "button"; b.onclick = ()=>{ nm.value = k; drawKinds(); }; kinds.appendChild(b); });
+  nm.oninput = drawKinds; pn.appendChild(kinds);
+  const l2 = E("label", "fld", "Datum"), dt = E("input"); dt.type = "date"; dt.value = x.date; if(!old || daysTo(old.date)>=0) dt.min = today(); l2.appendChild(dt);
+  const dh = E("span", "exdh"); l2.appendChild(dh); pn.appendChild(l2);
+  const drawDate = ()=>{ dh.textContent = dt.value ? fmtDay(dt.value)+" · "+exWhen(daysTo(dt.value)) : ""; };
+  dt.oninput = dt.onchange = ()=>{ drawDate(); if(msg.dataset.k==="date") msg.textContent = ""; };
+  // Was musst du können? (Pflicht)
+  const need = E("div", "exneed");
+  need.appendChild(E("h3", "", "Was musst du können?"));
+  need.appendChild(E("p", "small", "Pflicht: Tippe die Vokabel-Lektionen an und/oder schreib auf, welche Themen drankommen."));
+  need.appendChild(E("div", "lbl", "📚 Vokabeln aus diesen Lektionen"));
+  const ch = E("div", "gopts"); need.appendChild(ch);
+  const drawLessons = ()=>{
+    ch.innerHTML = "";
+    const ls = lessons.filter(l=>l.lang===x.lang);
+    if(!ls.length){ ch.appendChild(E("p", "small", "Du hast noch keine "+LANGS[x.lang].name+"-Lektionen. Schreib unten auf, was drankommt.")); return; }
+    ls.forEach(l=>{
+      const b = E("button", "lchip"+(x.lessons.includes(l.name) ? " on" : ""), l.name); b.type = "button";
+      b.setAttribute("aria-pressed", x.lessons.includes(l.name) ? "true" : "false");
+      b.onclick = ()=>{ const i = x.lessons.indexOf(l.name); if(i>=0) x.lessons.splice(i, 1); else x.lessons.push(l.name); b.classList.toggle("on", i<0); b.setAttribute("aria-pressed", i<0 ? "true" : "false"); okNeed(); };
+      ch.appendChild(b);
+    });
   };
-  no.onclick = ()=>{ planEdit = false; renderPlan(); };
+  need.appendChild(E("div", "lbl", "✏️ Themen, Grammatik, Texte"));
+  const tl = E("ul", "exl exedl"); need.appendChild(tl);
+  const drawTopics = ()=>{
+    tl.innerHTML = "";
+    x.topics.forEach((t, i)=>{
+      const li = E("li");
+      li.appendChild(E("span", "extx", (t.g ? "📖 " : "• ")+t.t));
+      const rm = E("button", "exrm", "✕"); rm.type = "button"; rm.setAttribute("aria-label", exQ(t.t)+" entfernen");
+      rm.onclick = ()=>{ x.topics.splice(i, 1); drawTopics(); drawSugg(); };
+      li.appendChild(rm); tl.appendChild(li);
+    });
+  };
+  const exPh = ()=>x.lang==="la" ? "z. B. AcI oder Seite 34–36 übersetzen" : "z. B. Simple Past oder Brief schreiben";
+  const row = E("div", "exaddrow"), ti = E("input"); ti.type = "text"; ti.maxLength = 60; ti.placeholder = exPh(); ti.enterKeyHint = "done";
+  ti.setAttribute("aria-label", "Thema eintragen");
+  const ta = E("button", "primary explus", "＋"); ta.type = "button"; ta.setAttribute("aria-label", "Thema hinzufügen");
+  row.appendChild(ti); row.appendChild(ta); need.appendChild(row);
+  const sg = E("div", "gopts exsugg"); need.appendChild(sg);
+  const addTopic = (txt, g)=>{
+    txt = String(txt||"").replace(/\s+/g, " ").trim().slice(0, 60);
+    if(!txt || x.topics.some(t=>exN(t.t)===exN(txt) || (g && t.g===g))) return false;
+    if(!g){ const c = exChapFor(txt, x.lang); if(c) g = c.id; }
+    x.topics.push(g ? {t:txt, ok:false, g} : {t:txt, ok:false});
+    drawTopics(); okNeed(); return true;
+  };
+  const drawSugg = ()=>{
+    sg.innerHTML = "";
+    const q = ti.value.trim(), have = new Set(x.topics.map(t=>exN(t.t))), haveG = new Set(x.topics.map(t=>t.g).filter(Boolean));
+    const items = q ? exChapSugg(q, x.lang).filter(c=>!haveG.has(c.id)).map(c=>[exShort(c.t), c.id])
+      : (EX_QUICK[x.lang] || []).filter(([t, g])=>!have.has(exN(t)) && !(g && haveG.has(g)));
+    if(!items.length) return;
+    sg.appendChild(E("span", "exsgl", q ? "Passende Grammatik-Kapitel:" : "Vorschläge zum Antippen:"));
+    items.forEach(([t, g])=>{ const b = E("button", "lchip exsg", "＋ "+t); b.type = "button"; b.onclick = ()=>{ addTopic(t, g); ti.value = ""; drawSugg(); }; sg.appendChild(b); });
+  };
+  const addTyped = ()=>{ const ok = addTopic(ti.value); if(ok || ti.value.trim()) ti.value = ""; drawSugg(); return ok; };
+  ti.onkeydown = e=>{ if(e.key==="Enter"){ e.preventDefault(); addTyped(); } };
+  ti.oninput = drawSugg;
+  ta.onclick = ()=>{ if(!ti.value.trim()){ ti.focus(); return; } addTyped(); };
+  pn.appendChild(need);
+  const msg = E("p", "small exmsg"); msg.setAttribute("aria-live", "polite"); pn.appendChild(msg);
+  const okNeed = ()=>{ if(x.lessons.length || x.topics.length){ need.classList.remove("bad"); if(msg.dataset.k==="need") msg.textContent = ""; } };
+  const fail = (t, el, k)=>{ msg.textContent = t; msg.dataset.k = k; sfx("bad"); try{ el.scrollIntoView({block:"center", behavior:RM ? "auto" : "smooth"}); }catch(e){} };
+  const bar = E("div", "bar"), ok = E("button", "primary", "Speichern"), no = E("button", "", "Abbrechen");
+  ok.onclick = ()=>{
+    if(ti.value.trim()) addTyped();
+    if(!dt.value) return fail("Bitte wähl das Datum aus.", l2, "date");
+    if(daysTo(dt.value)<0 && !(old && old.date===dt.value)) return fail("Das Datum liegt in der Vergangenheit.", l2, "date");
+    if(!x.lessons.length && !x.topics.length){ need.classList.add("bad"); return fail("Trag noch ein, was du können musst: Tippe Lektionen an oder schreib Themen auf.", need, "need"); }
+    x.name = nm.value.trim() || "Klassenarbeit"; x.date = dt.value;
+    if(!old || old.lang!==x.lang || old.lessons.join("\n")!==x.lessons.join("\n")) delete x.ds;
+    putExam(x); planEdit = false; exOpen = x.id; renderPlan(); exTop(); sfx("ok");
+    const c = document.querySelector("#planBox .excard"); if(c) anim(c, "enter");
+  };
+  no.onclick = ()=>{ planEdit = false; renderPlan(); exTop(); };
   bar.appendChild(ok); bar.appendChild(no);
-  if(old){ const del = E("button", "", "Löschen"); del.onclick = ()=>{ if(confirm("Lernplan löschen?")){ savePlan(null); planEdit = false; renderPlan(); } }; bar.appendChild(del); }
+  if(old){ const del = E("button", "", "Löschen"); del.onclick = ()=>{ if(confirm(exQ(old.name)+" am "+fmtDay(old.date)+" löschen?")){ dropExam(old.id); planEdit = false; renderPlan(); exTop(); } }; bar.appendChild(del); }
   pn.appendChild(bar);
   box.appendChild(pn);
+  drawFach(); drawKinds(); drawDate(); drawLessons(); drawTopics(); drawSugg();
+  if(!window.GRAM) gramLoad().then(()=>{ if(sg.isConnected) drawSugg(); }).catch(()=>{});
 }
 
 /* ================= Eselsbrücken ================= */
