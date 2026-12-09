@@ -501,13 +501,13 @@ var SATZ_LEX = (function(){
   }
   const safe = f=>{ try{ return f(); }catch(e){ return null; } };
   // ----- Einträge bauen -----
-  function nounE(x, deStr, user, card){
+  function nounE(x, deStr, user, card, common){
     if(!x || x.pos!=="noun" || x.pl || !x.g) return null;
     const F = safe(()=>LAT.forms(x)); if(!F || !F["nom.s"] || !F["akk.s"]) return null;
     const lg = String(x.g).charAt(0);
     if(!/^[mfn]$/.test(lg)) return null;
-    // Eigenname?
-    if(/^[A-ZĀĒĪŌŪ]/.test(x.nom||"")){
+    // Eigenname? (common: großgeschriebenes Nomen wie Germānus „der Germane“)
+    if(/^[A-ZĀĒĪŌŪ]/.test(x.nom||"") && !common){
       if(lg==="n") return null;
       let de = String(deStr||"").split(/[;,(]/)[0].trim();
       if(!/^[A-ZÄÖÜ][a-zäöüß]+$/.test(de)) de = pl(x.nom).replace(/^./, c=>c.toUpperCase());
@@ -616,20 +616,38 @@ var SATZ_LEX = (function(){
     CORE = {n, v, a, names};
     return CORE;
   }
-  // eigene Vokabeln einlesen
+  // deutsches Nomen mit richtigem Plural bekannt machen (Wörter zu Sachthemen): „der Laden“ + „Läden“ (+ „,w“ = schwach: den Nachbarn)
+  function regNoun(de, dpl, cls){
+    const m = String(de||"").trim().match(/^(der|die|das) ([A-ZÄÖÜ][a-zäöüß]+)$/); if(!m) return;
+    const w = m[2], g = {der:"m", die:"f", das:"n"}[m[1]], L = DEU.NOUNS[w];
+    if(L && L.g===g) return;
+    let p = String(dpl||""), weak = /,w$/.test(p);
+    if(weak) p = p.slice(0, -2);
+    if(g==="m" && (/e$/.test(w) || /(ant|ist|at)$/.test(w))) weak = true;
+    DEU.NOUNS[w] = {w, g, pl:!p || p==="-" ? null : p, cls:cls||"T", weak};
+  }
+  // eigene Vokabeln einlesen; c.topic = Wort zu einem Sachthema (c.mine = dieselbe Vokabel aus der eigenen Liste),
+  // c.cls = Wortklasse (Nomen/Adjektiv), c.fr = Verbrahmen, c.dpl = deutscher Plural, Klasse "0" = nicht im Satz verwenden
   function fromCards(cards){
     core();
-    const out = {n:[], v:[], a:[], names:[], skipped:0, total:0};
+    const out = {n:[], v:[], a:[], names:[], skipped:0, total:0, topic:0};
     const seen = new Set();
     (cards||[]).forEach(c=>{
       if(!c || !c.fw || seen.has(c.fw)) return; seen.add(c.fw);
+      if(c.cls==="0" || c.fr==="0") return;
       const x = safe(()=>LAT.parse(c.fw));
       if(!x || !/^(noun|verb|adj)$/.test(x.pos)) return;
       out.total++;
+      const user = c.topic ? !!c.mine : true, card = c.topic ? c.mine || null : c;
       let e = null;
-      if(x.pos==="noun"){ e = nounE(x, c.de, true, c); if(e) (e.name ? out.names : out.n).push(e); }
-      else if(x.pos==="verb"){ e = verbE(x, c.de, null, true, c); if(e) out.v.push(e); }
-      else { e = adjE(x, c.de, true, c); if(e) out.a.push(e); }
+      if(x.pos==="noun"){
+        if(c.dpl) regNoun(c.de, c.dpl, c.cls);
+        e = nounE(x, c.de, user, card, !!(c.topic && c.dpl));
+        if(e){ if(c.cls && !e.name) e.cls = c.cls; if(c.dpl==="-") e.sg = true; (e.name ? out.names : out.n).push(e); }
+      }
+      else if(x.pos==="verb"){ e = verbE(x, c.de, c.fr || null, user, card); if(e) out.v.push(e); }
+      else { e = adjE(x, c.de, user, card); if(e){ if(c.cls){ e.cls = c.cls; e.guess = false; } out.a.push(e); } }
+      if(e && c.topic){ e.topic = true; out.topic++; }
       if(!e) out.skipped++;
     });
     return out;
@@ -667,14 +685,17 @@ var SATZ = (function(){
   function setVocab(cards){
     const C = X.core(), U = X.fromCards(cards);
     W = {C, U};
-    return {total:U.total, used:U.n.length+U.v.length+U.a.length+U.names.length, n:U.n.length+U.names.length, v:U.v.length, a:U.a.length};
+    return {total:U.total, used:U.n.length+U.v.length+U.a.length+U.names.length, n:U.n.length+U.names.length, v:U.v.length, a:U.a.length, topic:U.topic};
   }
   const lk = e=>pl(e.lem||"");
   function pick(kind, pred, pu){
     pu = pu===undefined ? 0.8 : pu;
     const ok = e=>pred(e) && !USED.has(lk(e));
     if(OWN && kind!=="names" && !LOOSE) pu = 1;
-    const u = W.U[kind].filter(ok), c = OWN && STRICT && kind!=="names" ? [] : W.C[kind].filter(ok);
+    let u = W.U[kind].filter(ok);
+    const c = OWN && STRICT && kind!=="names" ? [] : W.C[kind].filter(ok);
+    // Sachthema: dessen Wörter meistens vorziehen
+    if(W.U.topic && u.length && ch(0.75)){ const t = u.filter(e=>e.topic); if(t.length) u = t; }
     let pool = u.length && (!c.length || ch(pu)) ? u : c.length ? c : u;
     if(!pool.length) return null;
     if(kind==="a"){ const good = pool.filter(a=>!a.guess); if(good.length && ch(0.75)) pool = good; }
@@ -1798,7 +1819,7 @@ var SATZ = (function(){
         const S = finalize(G[topic]());
         S.topic = topic; S.tname = TBY[topic] ? TBY[topic].t : topic;
         if(!S.toks.some(t=>t.f)){ const v = S.toks.find(t=>t.e && t.e.t==="v"); if(v) v.f = true; }
-        if(OWN) S.extra = extraWords(S);
+        if(OWN){ S.extra = extraWords(S); S.xde = {}; S.extra.forEach(w=>{ S.xde[w] = XDE[w]; }); }
         STRICT = LOOSE = false;
         return S;
       }catch(e){ if(e!==RETRY) last = e; }
@@ -1808,12 +1829,15 @@ var SATZ = (function(){
     return null;
   }
   // Inhaltswörter eines Satzes, die nicht aus der eigenen Liste stammen (Grundwortschatz)
+  // (Wörter zum Sachthema zählen dazu, wenn sie nicht auch in der eigenen Liste stehen; Namen nur, wenn sie zum Sachthema gehören)
+  const XDE = {};
   function extraWords(S){
     const out = [];
     S.toks.forEach(t=>{
       const e = t.e && t.e.v ? t.e.v : t.e;
-      if(!e || e.user || e.name || !/^[nva]$/.test(e.t||"") || (e.t==="v" && /^(esse|posse)$/.test(pl(e.lem||"")))) return;
-      const w = e.fw || e.lem; if(w && !out.includes(w)) out.push(w);
+      if(!e || e.user || (e.name && !e.topic) || !/^[nva]$/.test(e.t||"") || (e.t==="v" && /^(esse|posse)$/.test(pl(e.lem||"")))) return;
+      const w = e.fw || e.lem; if(!w || out.includes(w)) return;
+      out.push(w); XDE[w] = {de:String(e.de || (e.d && (e.d.de || e.d.w)) || "").trim(), topic:!!e.topic};
     });
     return out;
   }

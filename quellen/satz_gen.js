@@ -17,14 +17,17 @@ var SATZ = (function(){
   function setVocab(cards){
     const C = X.core(), U = X.fromCards(cards);
     W = {C, U};
-    return {total:U.total, used:U.n.length+U.v.length+U.a.length+U.names.length, n:U.n.length+U.names.length, v:U.v.length, a:U.a.length};
+    return {total:U.total, used:U.n.length+U.v.length+U.a.length+U.names.length, n:U.n.length+U.names.length, v:U.v.length, a:U.a.length, topic:U.topic};
   }
   const lk = e=>pl(e.lem||"");
   function pick(kind, pred, pu){
     pu = pu===undefined ? 0.8 : pu;
     const ok = e=>pred(e) && !USED.has(lk(e));
     if(OWN && kind!=="names" && !LOOSE) pu = 1;
-    const u = W.U[kind].filter(ok), c = OWN && STRICT && kind!=="names" ? [] : W.C[kind].filter(ok);
+    let u = W.U[kind].filter(ok);
+    const c = OWN && STRICT && kind!=="names" ? [] : W.C[kind].filter(ok);
+    // Sachthema: dessen Wörter meistens vorziehen
+    if(W.U.topic && u.length && ch(0.75)){ const t = u.filter(e=>e.topic); if(t.length) u = t; }
     let pool = u.length && (!c.length || ch(pu)) ? u : c.length ? c : u;
     if(!pool.length) return null;
     if(kind==="a"){ const good = pool.filter(a=>!a.guess); if(good.length && ch(0.75)) pool = good; }
@@ -1148,7 +1151,7 @@ var SATZ = (function(){
         const S = finalize(G[topic]());
         S.topic = topic; S.tname = TBY[topic] ? TBY[topic].t : topic;
         if(!S.toks.some(t=>t.f)){ const v = S.toks.find(t=>t.e && t.e.t==="v"); if(v) v.f = true; }
-        if(OWN) S.extra = extraWords(S);
+        if(OWN){ S.extra = extraWords(S); S.xde = {}; S.extra.forEach(w=>{ S.xde[w] = XDE[w]; }); }
         STRICT = LOOSE = false;
         return S;
       }catch(e){ if(e!==RETRY) last = e; }
@@ -1158,12 +1161,15 @@ var SATZ = (function(){
     return null;
   }
   // Inhaltswörter eines Satzes, die nicht aus der eigenen Liste stammen (Grundwortschatz)
+  // (Wörter zum Sachthema zählen dazu, wenn sie nicht auch in der eigenen Liste stehen; Namen nur, wenn sie zum Sachthema gehören)
+  const XDE = {};
   function extraWords(S){
     const out = [];
     S.toks.forEach(t=>{
       const e = t.e && t.e.v ? t.e.v : t.e;
-      if(!e || e.user || e.name || !/^[nva]$/.test(e.t||"") || (e.t==="v" && /^(esse|posse)$/.test(pl(e.lem||"")))) return;
-      const w = e.fw || e.lem; if(w && !out.includes(w)) out.push(w);
+      if(!e || e.user || (e.name && !e.topic) || !/^[nva]$/.test(e.t||"") || (e.t==="v" && /^(esse|posse)$/.test(pl(e.lem||"")))) return;
+      const w = e.fw || e.lem; if(!w || out.includes(w)) return;
+      out.push(w); XDE[w] = {de:String(e.de || (e.d && (e.d.de || e.d.w)) || "").trim(), topic:!!e.topic};
     });
     return out;
   }

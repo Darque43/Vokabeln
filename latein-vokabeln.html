@@ -890,9 +890,9 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 @supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   .nav{background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
-.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
-.nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;color:var(--mute);font-size:.7rem;font-weight:600}
-.nav svg{width:22px;height:22px;padding:4px 10px;box-sizing:content-box;border-radius:99px;transition:background .2s}
+.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;border-radius:12px;color:var(--mute);font-size:.66rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap;min-width:0}
+.nav svg{width:22px;height:22px;padding:4px 8px;box-sizing:content-box;border-radius:99px;transition:background .2s}
 .nav button:hover{color:var(--ink)}
 .nav button.on{color:var(--acc)}
 .nav button.on svg{background:var(--soft)}
@@ -929,6 +929,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .ghead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 2px 12px}
 .ghead h2{font-size:1.35rem}
 .ghead small{color:var(--mute);font-size:.82rem;text-align:right}
+@media (max-width:360px){.usrcb small{display:none}.useg button{font-size:.8rem}}
 .gtools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .gtool{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:0}
 .gtool .e{font-size:1.35rem;line-height:1.25}
@@ -1085,7 +1086,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .exmsg:empty{display:none}
 .bnote{font-size:.84rem;line-height:1.35;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 11px;max-width:92%;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .notebox{margin-top:14px}
-@media (max-width:360px){.nav{padding-left:4px;padding-right:4px}.nav button{font-size:.64rem;letter-spacing:-.01em;padding-left:0;padding-right:0}}
+@media (max-width:360px){.nav{padding-left:4px;padding-right:4px}.nav button{font-size:.58rem;letter-spacing:-.02em;padding-left:0;padding-right:0}.nav svg{padding:4px 6px}}
 .notebox textarea{min-height:84px;font:inherit;font-size:1rem}
 .notebox .bar{margin:12px 0 0}
 .fsheet{position:fixed;inset:0;z-index:75;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,12,.55);animation:fadeIn .2s}
@@ -1196,6 +1197,59 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .umodes{margin-top:10px}
 .utop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .utsel{color:var(--mute);font-size:.78rem;margin:-2px 2px 10px;line-height:1.4}
+/* Übersetzen-Bereich */
+.useg{margin:0 0 6px}
+.useg button{font-size:.86rem;padding:9px 2px;gap:4px;white-space:nowrap}
+.usrc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.usrcb{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:11px 6px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:0}
+.usrcb .e{font-size:1.35rem;line-height:1.2}
+.usrcb b{font:600 .84rem/1.2 var(--disp)}
+.usrcb small{color:var(--mute);font-size:.7rem;line-height:1.25}
+.usrcb.on{border-color:var(--acc);background:var(--soft)}
+.usrcb.on b{color:var(--acc)}
+.utpick{display:grid;gap:2px;margin:0 0 6px}
+.utpick select{padding:11px 38px 11px 13px;font-size:.95rem}
+.utpick .ulink{justify-self:start}
+.utens{margin-top:8px}
+.utens .lchip{font-weight:600}
+.utens .uall{border-style:dashed}
+.ugd{margin-top:18px}
+.ugd summary{font:600 1.05rem var(--disp);color:var(--ink)}
+.ugd .usm{margin:6px 2px 0}
+.uxn>div{margin-top:3px;line-height:1.45}
+.uxl{display:block;font-weight:600}
+.uxw{display:inline-block;margin-right:12px}
+.uxw b{color:var(--ink);font:600 .9rem var(--serif)}
+.ula{font:1.1rem/1.45 var(--serif)}
+.ulyou{font:1.08rem/1.7 var(--serif);margin:6px 0 2px}
+.ulyou span{padding:1px 3px;border-radius:5px}
+.ulyou .g{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.ulyou .b{background:color-mix(in srgb,var(--bad) 18%,transparent);text-decoration:line-through;text-decoration-thickness:1px}
+.udw{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.udw span{background:var(--card2);border-radius:10px;padding:5px 9px;font-size:.84rem;line-height:1.3}
+.udw b{font:600 .95rem var(--serif);margin-right:2px}
+.ulwfw:empty{display:none}
+.ulwfw{margin-top:10px}
+.ulwfw .panel{margin-bottom:10px;padding:12px;background:var(--card2);border:0}
+.usent .scw{font:inherit}
+.utxt .scw{font:inherit}
+.sfit{padding:12px 12px 10px}
+.sfit .ph{margin-bottom:8px}
+.sfit .gitem{margin-bottom:6px}
+.sfit small{display:block;color:var(--mute);font-size:.78rem;line-height:1.4;margin:2px 2px 0}
+.sscan{width:100%;margin:12px 0 2px}
+.sitem .gn{font-size:1.1rem;background:var(--soft)}
+.sitem i{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sart p{line-height:1.6}
+.sacts{margin-top:10px}
+.swl .swr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:7px 0;border-top:1px solid var(--line);font-size:.92rem;line-height:1.35}
+.swl .swr b{font:600 1rem var(--serif)}
+.swl .swr span:not(.scown){color:var(--mute)}
+.swsave{margin-top:12px}
+.swsave .wide{margin-top:8px}
+.slec{padding:12px 14px}
+.slec summary{color:var(--ink);font-weight:600}
+.slec .usm{margin:8px 0}
 .ucard .ph span{white-space:nowrap}
 .ucard .utag{display:inline-block;font:600 .72rem var(--disp);color:var(--acc);background:var(--soft);border-radius:99px;padding:3px 10px;margin:-2px 0 8px}
 .usent{font:400 1.3rem/1.6 var(--serif);margin:6px 0 4px;overflow-wrap:anywhere}
@@ -1702,7 +1756,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 04.12.2026 · Version 24 (Klassenarbeiten: Termin und „Was musst du können?“ zum Abhaken)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 09.12.2026 · Version 25 (Neuer Bereich „Übersetzen“: Zeiten wählen, Sachthemen, Einscannen)</p>
     </div>
   </div>
 </section>
@@ -1801,10 +1855,12 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 
 <!-- ======== Grammatik ======== -->
 <section id="gram" hidden></section>
+<section id="ueb" hidden></section>
 </main>
 
 <nav class="nav" aria-label="Bereiche"><div>
   <button id="tabL" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h9a4 4 0 0 1 4 4v9"/></svg>Lernen</button>
+  <button id="tabU"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Übersetzen</button>
   <button id="tabT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Test</button>
   <button id="tabG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>Grammatik</button>
   <button id="tabH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8 21h8l-1-4H9z"/></svg>Erfolge</button>
@@ -2740,19 +2796,20 @@ $("reset").onclick = ()=>{ if(known.size && !confirm("Alle „gewusst“-Markier
 function tab(v){
   curTab = v;
   if(v!=="s") clearPreview();
-  show("learn",v==="l"); show("test",v==="t"); show("hs",v==="h"); show("shop",v==="s"); show("vok",v==="v"); show("gram",v==="g");
-  show("lbar", v==="l"||v==="t"||(v==="g" && gView==="tool" && !!GTOOLS[gTool] && !!GTOOLS[gTool].vocab)); show("langbar", true); show("lmodesw", v==="l"); show("qstrip", v==="l" && !!SET.quest);
+  show("learn",v==="l"); show("test",v==="t"); show("hs",v==="h"); show("shop",v==="s"); show("vok",v==="v"); show("gram",v==="g"); show("ueb",v==="u");
+  show("lbar", v==="l"||v==="t"||v==="u"||(v==="g" && gView==="tool" && !!GTOOLS[gTool] && !!GTOOLS[gTool].vocab)); show("langbar", true); show("lmodesw", v==="l"); show("qstrip", v==="l" && !!SET.quest);
   if(v!=="t") clearInterval(qTimer);
   if(v!=="l") stopAllModes(); else showLModes(true);
-  ["L","T","G","H","S","V"].forEach(x=>{ const on = x.toLowerCase()===v; $("tab"+x).classList.toggle("on",on); $("tab"+x).setAttribute("aria-current", on ? "page" : "false"); });
+  ["L","U","T","G","H","S","V"].forEach(x=>{ const on = x.toLowerCase()===v; $("tab"+x).classList.toggle("on",on); $("tab"+x).setAttribute("aria-current", on ? "page" : "false"); });
   if(v==="t"){ show("tsetup",true); show("tplay",false); show("tresult",false); }
   if(v==="h") hsView(hsCur);
   if(v==="s"){ renderShop(); pView(pvCur); renderMusic(); }
   if(v==="v") renderLessons();
   if(v==="l") renderPlan();
   if(v==="g") renderGram();
+  if(v==="u") renderUeb();
   renderDaily(); renderBuybar();
-  anim($({l:"learn", t:"test", h:"hs", s:"shop", v:"vok", g:"gram"}[v]), "enter");
+  anim($({l:"learn", t:"test", h:"hs", s:"shop", v:"vok", g:"gram", u:"ueb"}[v]), "enter");
   if(v==="s") stagger($(shopView==="cats" ? "catGrid" : "items"), true);
   if(v==="v") stagger($("llist"), true);
   if(pendingLv && v!=="t") setTimeout(()=>{ if(pendingLv && $("tplay").hidden) showLevelUp(pendingLv.lv0, pendingLv.lv1); }, 500);
@@ -2764,6 +2821,7 @@ $("tabT").onclick = ()=>tab("t");
 $("tabH").onclick = ()=>tab("h");
 $("tabV").onclick = ()=>tab("v");
 $("tabG").onclick = ()=>tab("g");
+$("tabU").onclick = ()=>tab("u");
 $("tabS").onclick = ()=>tab("s");
 $("coinChip").onclick = $("lvlRing").onclick = ()=>tab("s");
 $("xpChip").onclick = $("stkChip").onclick = ()=>{ hsCur = "p"; tab("h"); };
@@ -3597,7 +3655,7 @@ function rebuildCards(){
   build(true);
   MQ = {};
   if(curTab==="l" && LM!=="cards") startMode(LM);
-  if(curTab==="g") uCardsChanged();
+  if(curTab==="g" || curTab==="u") uCardsChanged();
 }
 function renderLessons(){
   const box = $("llist"); box.innerHTML = ""; stagger(box, false);
@@ -7153,6 +7211,7 @@ function renderGram(){
     return;
   }
   if(gView==="chap" && gCur && gFind(gCur)) return gramChapter(gCur);
+  if(gView==="tool" && gTool==="saetze"){ gTool = null; gView = "home"; }
   if(gView==="tool" && gTool && GTOOLS[gTool] && GTOOLS[gTool].lang===lang) return gramTool(gTool);
   gView = "home"; gramHome();
 }
@@ -7170,7 +7229,7 @@ function gramHome(){
   Object.entries(GTOOLS).filter(([, t])=>t.lang===lang).forEach(([id, t])=>{
     const b = E("button", "gtool"+(t.big ? " big" : ""));
     b.appendChild(E("span", "e", t.e)); b.appendChild(E("b", "", t.n)); b.appendChild(E("small", "", t.d));
-    b.onclick = ()=>{ gTool = id; gTr = null; gramTool(id); window.scrollTo(0, 0); };
+    b.onclick = ()=>{ if(id==="saetze"){ UEB.v = "s"; saveU(); tab("u"); return; } gTool = id; gTr = null; gramTool(id); window.scrollTo(0, 0); };
     tl.appendChild(b);
   });
   box.appendChild(tl);
@@ -7314,7 +7373,7 @@ function gQuizEnd(){
 
 /* ---------- Trainer ---------- */
 const GTOOLS = {
-  saetze:{lang:"la", e:"✍️", n:"Sätze & Texte", d:"Übersetzen, Lücken, Bestimmen, Übersetzungstexte und KI-Aufgaben – zur Grammatik, die du ankreuzt", vocab:true, big:true},
+  saetze:{lang:"la", e:"✍️", n:"Sätze & Texte", d:"jetzt im Bereich „Übersetzen“ unten: Sätze mit Zeitwahl, Texte, Sachthemen", big:true},
   scan:{lang:"la", e:"📷", n:"Text-Scanner", d:"Latein-Text fotografieren oder einfügen → Wortbedeutungen oder Übersetzung", big:true},
   kiEn:{lang:"en", e:"🤖", n:"KI-Aufgaben", d:"Übungen zur angekreuzten Grammatik mit deinen Vokabeln – von ChatGPT oder Claude", vocab:true, big:true},
   bilden:{lang:"la", e:"🛠️", n:"Formen bilden", d:"aus deinen Vokabeln", vocab:true},
@@ -7333,7 +7392,7 @@ function gramTool(id){
   const box = $("gram"); box.innerHTML = "";
   gToolHead(box, t);
   const body = E("div"); body.id = "gToolBody"; box.appendChild(body);
-  ({scan:trScan, bilden:trBilden, bestimmen:trBestimmen, finder:trFinder, irr:trIrr, tenses:trTenses, saetze:trSaetze, kiEn:b=>uKI(b, "en")})[id](body);
+  ({scan:trScan, bilden:trBilden, bestimmen:trBestimmen, finder:trFinder, irr:trIrr, tenses:trTenses, saetze:()=>tab("u"), kiEn:b=>uKI(b, "en")})[id](body);
 }
 function gChips(box, opts, cur, cb){
   const w = E("div", "gopts");
@@ -8151,7 +8210,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("fsheet").hi
 
 /* ---------- Sätze & Texte: Übungen zur angekreuzten Grammatik (Latein) + KI-Aufgaben ---------- */
 // Der Satz-Generator (saetze.js) wird erst hier geladen; er braucht LAT aus grammatik.js.
-const SATZ_SRC = "saetze.js?v=2";
+const SATZ_SRC = "saetze.js?v=3";
 function satzLoad(){
   return gramLoad().then(()=>lazyScript(SATZ_SRC, ()=>!!window.SATZ)).then(()=>{
     // deutsche Wörterliste (falls schon geladen) hilft beim Beugen unbekannter deutscher Wörter
@@ -8164,19 +8223,17 @@ let uRun = null;
 const U_TENS = ["praes","impf","perf","plqpf","fut","fut2"];
 // Kapitel, zu denen es Satz-Übungen gibt
 const U_CH = new Set(["la-praesens","la-imperfekt","la-perfekt","la-plqpf-fut2","la-futur","la-passiv","la-passiv-perf","la-imperativ","la-deponens","la-esse-komp","la-velle","la-infinitive","la-konj-hs","la-konj-bildung","la-genitiv","la-dativ","la-ablativ","la-kasus","la-praep","la-ort-zeit","la-akkusativ","la-adj-ao","la-adj-3","la-adverb","la-steigerung","la-perspron","la-demonstr","la-relativ","la-frage-indef","la-aci","la-nci","la-pc","la-partizipien","la-ablabs","la-gerundium","la-gerundivum","la-gliedsaetze","la-cum","la-consecutio","la-ut-ne","la-si","la-indfrage"]);
-const U_MODES = [
-  ["mix", "🎲", "Gemischt", "alle Übungsarten durcheinander"],
-  ["tr", "🔁", "Übersetzen", "Latein → Deutsch"],
-  ["gap", "✏️", "Form einsetzen", "die Lücke im Satz füllen"],
-  ["best", "🔎", "Bestimmen", "Form oder Konstruktion erkennen"],
-  ["bau", "🧩", "Sätze bauen", "Deutsch → Latein mit Bausteinen"],
-  ["text", "📜", "Übersetzungstext", "eine kleine Geschichte zum Übersetzen"],
-  ["ki", "🤖", "KI-Aufgaben", "neue Aufgaben von ChatGPT oder Claude"]
-];
 const uNum = x=>String(x).replace(/\.5$/, "½").replace(/^0½$/, "½");
 const uTopics = ()=>UEB.la.filter(id=>window.SATZ && SATZ.TBY[id]);
-// own: nur Wörter aus der eigenen Vokabelliste (UEB.own) – geht nur, wenn die Lektionen brauchbare Wörter haben
-function uVocab(){ const V = SATZ.setVocab(cards); if(SATZ.setOwn) SATZ.setOwn(!!UEB.own && V.used>0); return V; }
+// Wortquelle: own = nur Wörter aus der eigenen Vokabelliste, topic = Wörter zum Sachthema (+ eigene), sonst gemischt mit Grundwortschatz
+function uVocab(){
+  let list = cards;
+  const T = UEB.src==="topic" && window.SACH ? sachCur() : null;
+  if(T) list = sachCards(T).concat(cards);
+  const V = SATZ.setVocab(list);
+  if(SATZ.setOwn) SATZ.setOwn(T ? true : UEB.src==="own" && V.used>0);
+  return V;
+}
 function uLoadFail(body, again){
   body.innerHTML = "";
   const p = E("div", "gempty");
@@ -8186,67 +8243,27 @@ function uLoadFail(body, again){
 }
 function uVinfoText(){
   const V = uVocab();
-  if(UEB.own){
+  if(UEB.src==="topic"){
+    const T = window.SACH ? sachCur() : null;
+    if(!T) return "🏛️ Wähle ein Sachthema – oder oben deine Lektion, dann sucht die App das passende Thema.";
+    return "🏛️ Sätze mit "+V.topic+" Wörtern zum Thema „"+T.t+"“"+(V.used>V.topic ? " und deinen Vokabeln" : "")+". Wörter, die nicht in deiner Vokabelliste stehen, sind gestrichelt unterstrichen – ihre Bedeutung steht über dem Satz.";
+  }
+  if(UEB.src==="own"){
     if(!V.used) return "📚 Nur meine Vokabeln: In den gewählten Lektionen sind noch keine Nomen, Verben oder Adjektive mit ihren Angaben. Bis dahin nimmt die App einen Grundwortschatz.";
     const part = [[V.n, "Nomen", "Nomen"], [V.v, "Verb", "Verben"], [V.a, "Adjektiv", "Adjektive"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]===1 ? x[1] : x[2])).join(", ");
-    return "📚 Nur meine Vokabeln: "+V.used+(V.used===1 ? " Wort" : " Wörter")+" ("+part+"). Fehlt für einen Satz ein passendes Wort, wird eins ergänzt und gestrichelt unterstrichen. Kleine Wörter wie est, et, in gehen immer.";
+    return "📚 Nur meine Vokabeln: "+V.used+(V.used===1 ? " Wort" : " Wörter")+" ("+part+"). Reicht die Liste für einen Satz nicht, wird ein Wort ergänzt – es steht mit Bedeutung über dem Satz. Kleine Wörter wie est, et, in gehen immer.";
   }
-  if(!V.total) return "📚 Wähle oben Lektionen aus, dann kommen deine eigenen Vokabeln in den Sätzen vor. Bis dahin nimmt die App einen Grundwortschatz.";
-  return "📚 "+V.used+" von "+V.total+" Vokabeln aus deinen Lektionen sind dabei"+(V.used<V.total ? " (der Rest passt nicht in Sätze, z. B. Redewendungen oder Wörter ohne Angaben)" : "")+". Was noch fehlt, ergänzt ein Grundwortschatz.";
+  if(!V.total) return "🌍 Wähle oben Lektionen aus, dann kommen deine eigenen Vokabeln in den Sätzen vor. Bis dahin nimmt die App einen Grundwortschatz.";
+  return "🌍 "+V.used+" von "+V.total+" Vokabeln aus deinen Lektionen sind dabei"+(V.used<V.total ? " (der Rest passt nicht in Sätze, z. B. Redewendungen oder Wörter ohne Angaben)" : "")+". Was noch fehlt, ergänzt ein Grundwortschatz.";
 }
 // wird aufgerufen, wenn sich die Lektionsauswahl ändert
 function uCardsChanged(){
+  // Übersetzen-Startseite: neu zeichnen (passendes Sachthema, Info zur Wortquelle)
+  if(curTab==="u" && $("uHome") && UEB.v!=="t" && lang==="la"){ const y = window.scrollY; renderUeb(); window.scrollTo(0, y); return; }
   const v = $("uVinfo"); if(v && window.SATZ) v.textContent = uVinfoText();
   const k = $("uKIq"); if(k && k._re) k._re();
 }
 
-function trSaetze(body){
-  body.innerHTML = "";
-  if(!window.SATZ){
-    body.appendChild(E("p", "gload", "Satz-Übungen werden geladen …"));
-    satzLoad().then(()=>{ if(body.isConnected) trSaetze(body); }).catch(()=>{ if(body.isConnected) uLoadFail(body, ()=>trSaetze(body)); });
-    return;
-  }
-  uRun = null;
-  body.appendChild(E("p", "small", "Kreuze an, welche Grammatik du üben willst. Die App baut daraus lateinische Sätze mit deinen Vokabeln aus den oben gewählten Lektionen – und kennt immer die passende Übersetzung."));
-  const og = E("label", "tgl uown"), oc = E("input"); oc.type = "checkbox"; oc.id = "uOwn"; oc.checked = !!UEB.own;
-  og.appendChild(E("span", "", "Nur Wörter aus meiner Vokabelliste")); og.appendChild(oc); og.appendChild(E("i"));
-  oc.onchange = ()=>{ UEB.own = oc.checked; saveU(); vi.textContent = uVinfoText(); sfx("tap"); };
-  body.appendChild(og);
-  const vi = E("div", "uvinfo", uVinfoText()); vi.id = "uVinfo"; body.appendChild(vi);
-  const sel = new Set(uTopics());
-  const head = E("div", "uhd"), cnt = E("small");
-  head.appendChild(E("h3", "", "1. Grammatik ankreuzen")); head.appendChild(cnt); body.appendChild(head);
-  const upd = ()=>{ cnt.textContent = sel.size ? sel.size+" angekreuzt" : "noch nichts angekreuzt"; UEB.la = [...sel]; saveU(); };
-  [...new Set(SATZ.TOPICS.map(t=>t.g))].forEach(g=>{
-    const ts = SATZ.TOPICS.filter(t=>t.g===g);
-    const gh = E("div", "ggrp ugrp"), all = E("button", "ulink");
-    gh.appendChild(E("span", "", g)); gh.appendChild(all); body.appendChild(gh);
-    const w = E("div", "gopts utops"), btns = [];
-    const syncAll = ()=>{ all.textContent = ts.every(t=>sel.has(t.id)) ? "keine" : "alle"; };
-    const set = (b, t, on)=>{ on ? sel.add(t.id) : sel.delete(t.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); };
-    ts.forEach(t=>{
-      const b = E("button", "lchip", t.t); set(b, t, sel.has(t.id));
-      b.onclick = ()=>{ set(b, t, !sel.has(t.id)); syncAll(); upd(); };
-      btns.push(b); w.appendChild(b);
-    });
-    all.onclick = ()=>{ const on = !ts.every(t=>sel.has(t.id)); ts.forEach((t, i)=>set(btns[i], t, on)); syncAll(); upd(); };
-    syncAll(); body.appendChild(w);
-  });
-  upd();
-  const mh = E("div", "uhd"); mh.appendChild(E("h3", "", "2. Übung wählen")); body.appendChild(mh);
-  const grid = E("div", "gtools umodes");
-  U_MODES.forEach(([id, e, n, d])=>{
-    const b = E("button", "gtool"+(id==="mix" ? " big" : ""));
-    b.appendChild(E("span", "e", e)); b.appendChild(E("b", "", n)); b.appendChild(E("small", "", d));
-    b.onclick = ()=>{
-      if(!sel.size){ toast("☝️", "Erst Grammatik ankreuzen", "Wähle oben mindestens ein Thema aus."); gSee(head); return; }
-      uStart(body, id);
-    };
-    grid.appendChild(b);
-  });
-  body.appendChild(grid);
-}
 function uStart(body, mode){
   window.scrollTo(0, 0);
   if(mode==="text") return uText(body);
@@ -8257,12 +8274,11 @@ function uStart(body, mode){
 }
 function uTop(body, extra){
   const row = E("div", "utop");
-  const b = E("button", "ghost gback", "‹ Grammatik-Auswahl"); b.onclick = ()=>{ trSaetze(body); window.scrollTo(0, 0); };
+  const b = E("button", "ghost gback", "‹ Zurück"); b.onclick = ()=>{ uRun = null; renderUeb(); window.scrollTo(0, 0); };
   row.appendChild(b);
   if(extra) row.appendChild(extra);
   body.appendChild(row);
-  const ts = uTopics().map(id=>SATZ.TBY[id].t);
-  if(ts.length) body.appendChild(E("p", "utsel", ts.join(" · ")));
+  body.appendChild(E("p", "utsel", uSumm()));
 }
 function uSentence(){
   const R = uRun, tops = uTopics(), tens = tops.filter(t=>U_TENS.includes(t));
@@ -8284,20 +8300,22 @@ function uStep(body){
   for(let k=0; k<8 && !type; k++){
     const s = uSentence(); if(!s) continue;
     S = s; L = SATZ.luecke(S); B = SATZ.bestimmeEins(S); K = SATZ.kq(S); Z = SATZ.bausteine(S);
-    const av = ["tr", L && "gap", (B || K) && "best", Z && "bau"].filter(Boolean);
+    const D = S.toks.filter(t=>!t.p).length<=12;
+    const av = ["tr", D && "de", L && "gap", (B || K) && "best", Z && "bau"].filter(Boolean);
     if(R.mode==="mix"){ const p = av.filter(x=>x!==R.prev); type = p.length ? p[Math.floor(Math.random()*p.length)] : "tr"; }
     else if(av.includes(R.mode)) type = R.mode;
   }
   if(!S){
     const p = E("div", "gempty");
-    p.appendChild(E("p", "", "Mit dieser Auswahl konnte gerade kein Satz gebaut werden. Kreuze noch ein anderes Thema an oder wähle mehr Lektionen."));
+    p.appendChild(E("p", "", "Mit dieser Auswahl konnte gerade kein Satz gebaut werden. Wähle noch eine andere Zeit oder Grammatik, mehr Lektionen oder „🌍 Gemischt“."));
     body.appendChild(p); return;
   }
   if(!type) type = "tr";
-  R.prev = type;
+  R.prev = type; R.cur = S;
   if(type==="gap") uGap(body, R, S, L);
   else if(type==="best"){ const useK = K && (!B || Math.random()<0.4); uBest(body, R, S, useK ? K : B, !!useK); }
   else if(type==="bau") uBau(body, R, S, Z);
+  else if(type==="de") uDe(body, R, S);
   else uTr(body, R, S);
 }
 function uNext(body, R, S, ok){
@@ -8327,8 +8345,21 @@ function uCard(body, R, title, S){
   ph.appendChild(E("b", "", title)); ph.appendChild(E("span", "", (R.n+1)+" / "+R.max+" · ✓ "+uNum(R.ok)));
   p.appendChild(ph);
   if(S && S.tname) p.appendChild(E("div", "utag", S.tname));
-  if(S && S.extra && S.extra.length) p.appendChild(E("div", "uxn", "📗 Ergänzt, weil deine Liste nicht reichte: "+S.extra.map(w=>parseFw(w).head).join(", ")));
+  if(S && S.extra && S.extra.length) p.appendChild(uXWords(S.extra, S.xde));
   body.appendChild(p); return p;
+}
+// Wörter, die nicht in der eigenen Liste stehen, mit Bedeutung (Wörter zum Sachthema und ergänzte Grundwörter)
+function uXWords(list, xde){
+  const d = E("div", "uxn"), xs = list.map(w=>({w, i:(xde||{})[w]||{}}));
+  const line = (lab, a)=>{
+    if(!a.length) return;
+    const p = E("div"); p.appendChild(E("span", "uxl", lab));
+    a.forEach(x=>{ const s = E("span", "uxw"); s.appendChild(E("b", "", parseFw(x.w).head)); if(x.i.de) s.appendChild(document.createTextNode(" = "+uShortDe(x.i.de))); p.appendChild(s); });
+    d.appendChild(p);
+  };
+  line("🏛️ Wörter zum Sachthema:", xs.filter(x=>x.i.topic));
+  line(UEB.src==="own" ? "📗 Ergänzt, weil deine Liste nicht reichte:" : "📗 Nicht in deiner Vokabelliste:", xs.filter(x=>!x.i.topic));
+  return d;
 }
 // Angaben zu einem Wort: Grundform, Bedeutung, Form
 function uInfo(t){
@@ -8336,7 +8367,7 @@ function uInfo(t){
   // Grundform und Bedeutung: aus dem Wörterbuch-Eintrag, sonst vom Wort selbst (z. B. Pronomen wie suus, meus)
   const fw = (src && src.fw) || t.lem || t.w, de = (src && src.de) || t.de || "";
   const an = t.an || (t.key ? (t.pre||"")+LAT.label(t.key) : "");
-  return {w:t.w, fw, de, an, card:src && src.user ? src.card : null, x:!!t._x};
+  return {w:t.w, fw, de, an, card:src && src.user ? src.card : null, x:!!t._x, tp:!!t._t};
 }
 // Lateinischer Satz mit antippbaren Wörtern; o.help = Kasten für die Worthilfe, o.gap = Index der Lücke, o.hl = hervorgehobenes Wort
 function uSent(S, o){
@@ -8347,7 +8378,7 @@ function uSent(S, o){
   const xs = S.extra && S.extra.length ? S.extra : null;
   S.toks.forEach((t, i)=>{
     if(t.p){ if(last) last.appendChild(document.createTextNode(t.w)); else w.appendChild(document.createTextNode(t.w)); return; }
-    if(xs){ const e = t.e && t.e.v ? t.e.v : t.e; t._x = !!(e && !e.user && xs.includes(e.fw || e.lem)); }
+    if(xs){ const e = t.e && t.e.v ? t.e.v : t.e, k = e && (e.fw || e.lem); t._x = !!(e && !e.user && xs.includes(k)); t._t = t._x && !!(S.xde && S.xde[k] && S.xde[k].topic); }
     if(last) w.appendChild(document.createTextNode(" "));
     const it = E("span", "uwi"); last = it;
     const txt = (t.cap ? t.w.charAt(0).toUpperCase()+t.w.slice(1) : t.w)+(t.suf||"");
@@ -8373,7 +8404,7 @@ function uHelp(box, t, btn, o){
   box.appendChild(h);
   if(I.de) box.appendChild(E("div", "uhde", I.de));
   if(I.an && !(o.noAn && o.noAn(t))) box.appendChild(E("div", "uhan", I.an));
-  if(I.x) box.appendChild(E("div", "uhan", "📗 Aus dem Grundwortschatz – nicht in deiner Vokabelliste."));
+  if(I.x) box.appendChild(E("div", "uhan", I.tp ? "🏛️ Wort zum Sachthema – nicht in deiner Vokabelliste." : "📗 Aus dem Grundwortschatz – nicht in deiner Vokabelliste."));
   if(I.card){
     const inK = !!trouble[lang][I.card.fw], k = E("button", "uhk", inK ? "✓ In der Fehlerkiste" : "➕ In die Fehlerkiste");
     k.disabled = inK;
@@ -8541,11 +8572,13 @@ function uText(body){
   gChips(body, [["6", "Kurz (6 Sätze)"], ["8", "Mittel (8)"], ["12", "Lang (12)"]], String(UEB.len), v=>{ UEB.len = +v; saveU(); uText(body); });
   uVocab();
   const T = SATZ.text(tops, UEB.len);
-  if(!T || !T.sents.length){ body.appendChild(E("p", "gempty", "Mit dieser Auswahl konnte kein Text gebaut werden. Kreuze noch ein anderes Thema an.")); return; }
+  if(!T || !T.sents.length){ body.appendChild(E("p", "gempty", "Mit dieser Auswahl konnte kein Text gebaut werden. Wähle unter „✍️ Sätze“ noch eine andere Zeit oder „🌍 Gemischt“.")); return; }
   const art = E("div", "panel utext");
   art.appendChild(E("h3", "utitle", T.title));
   art.appendChild(E("p", "usm", "Übersetze den Text ins Deutsche – am besten schriftlich. Tippe auf ein Wort, wenn du Hilfe brauchst."));
-  if(T.sents.some(S=>S.extra && S.extra.length)) art.appendChild(E("p", "usm", "📗 Gestrichelt unterstrichene Wörter stehen nicht in deiner Vokabelliste."));
+  const xw = [], xd = {};
+  T.sents.forEach(S=>(S.extra||[]).forEach(w=>{ if(!xw.includes(w)){ xw.push(w); xd[w] = (S.xde||{})[w]; } }));
+  if(xw.length){ art.appendChild(E("p", "usm", "Gestrichelt unterstrichene Wörter stehen nicht in deiner Vokabelliste:")); art.appendChild(uXWords(xw, xd)); }
   const help = E("div", "uhelp ufix"); help.hidden = true;
   const para = E("div", "utxt");
   T.sents.forEach((S, i)=>{ if(i) para.appendChild(document.createTextNode(" ")); para.appendChild(uSent(S, {help, inline:true, num:i+1})); });
@@ -8814,11 +8847,11 @@ function uChapBtn(box, c){
   b.onclick = ()=>{
     if(la){
       b.disabled = true; b.textContent = "Wird geladen …";
-      satzLoad().then(()=>{
+      Promise.all([satzLoad(), sachLoad()]).then(()=>{
         const ids = SATZ.TOPICS.filter(t=>t.ch.includes(c.id)).map(t=>t.id);
         if(ids.length){ UEB.la = ids; saveU(); }
-        gTool = "saetze"; gTr = null; gramTool("saetze");
-        const body = $("gToolBody"); if(body && ids.length) uStart(body, "mix"); else window.scrollTo(0, 0);
+        UEB.v = "s"; saveU(); tab("u");
+        if(ids.length) uStart($("ueb"), "mix");
       }).catch(()=>{ b.disabled = false; b.textContent = "✍️ Mit Sätzen üben"; toast("⚠️", "Laden ging nicht", "Bist du mit dem Internet verbunden?"); });
     } else {
       UEB.en = [c.id]; saveU();
@@ -8826,8 +8859,676 @@ function uChapBtn(box, c){
     }
   };
   w.appendChild(b);
-  w.appendChild(E("small", "", la ? "Sätze aus deinen Vokabeln: übersetzen, Formen einsetzen, bestimmen, Sätze bauen." : "Neue Übungsaufgaben mit deinen Vokabeln – erstellt von ChatGPT oder Claude."));
+  w.appendChild(E("small", "", la ? "Sätze aus deinen Vokabeln im Bereich „Übersetzen“: übersetzen, selbst schreiben, Formen einsetzen, bestimmen." : "Neue Übungsaufgaben mit deinen Vokabeln – erstellt von ChatGPT oder Claude."));
   box.appendChild(w);
+}
+
+/* ================= Übersetzen: eigener Bereich mit Sätzen (Wortquelle + Zeit), Texten und Sachthemen ================= */
+const SACH_SRC = "sachthemen.js?v=1";
+function sachLoad(){ return lazyScript(SACH_SRC, ()=>!!window.SACH); }
+// src: own = nur meine Vokabeln, mix = gemischt, topic = Sachthema; topic: gewähltes Thema ("" = passend zur Lektion); v: Ansicht; lt: Lektion → Thema; my: eingescanntes Thema
+if(!/^(own|mix|topic)$/.test(UEB.src||"")) UEB.src = UEB.own ? "own" : "mix";
+if(!UEB.lt || typeof UEB.lt!=="object") UEB.lt = {};
+if(!/^[stk]$/.test(UEB.v||"")) UEB.v = "s";
+const U_TN = {praes:"Präsens", impf:"Imperfekt", perf:"Perfekt", plqpf:"Plusquamperfekt", fut:"Futur I", fut2:"Futur II"};
+const U_SRC = [
+  ["own", "📚", "Meine Vokabeln", "aus den oben gewählten Lektionen"],
+  ["mix", "🌍", "Gemischt", "deine Vokabeln + Grundwortschatz"],
+  ["topic", "🏛️", "Sachthema", "Wörter zum Thema deiner Lektion"]
+];
+const U_TMODES = [
+  ["mix", "🎲", "Gemischt", "alle Übungsarten durcheinander"],
+  ["tr", "🔁", "Latein → Deutsch", "übersetzen und mit der Lösung vergleichen"],
+  ["de", "✍️", "Deutsch → Latein", "den lateinischen Satz selbst schreiben"],
+  ["bau", "🧩", "Sätze bauen", "Deutsch → Latein mit Bausteinen"],
+  ["gap", "✏️", "Form einsetzen", "die Lücke im Satz füllen"],
+  ["best", "🔎", "Bestimmen", "Form oder Konstruktion erkennen"]
+];
+// Wörter eines Sachthemas als Karten für den Satz-Generator; steht ein Wort auch in deinen Vokabeln, zählt es als deins
+function sachCards(T){
+  const byH = new Map();
+  allLangCards().forEach(c=>{ const h = scK(parseFw(c.fw).head); if(h && !byH.has(h)) byH.set(h, c); });
+  return (T.w||[]).map(l=>{
+    const [fw, de, x, dpl] = String(l).split("|");
+    return {fw, de:de||"", topic:true, cls:x||"", fr:x||"", dpl:dpl||"", mine:byH.get(scK(parseFw(fw).head)) || null};
+  });
+}
+const sachById = id=>id==="my" ? (UEB.my && UEB.my.w && UEB.my.w.length ? UEB.my : null) : (window.SACH||[]).find(t=>t.id===id) || null;
+// Wort → Themen, in denen es vorkommt (zum Erkennen des Themas einer Lektion)
+let SACH_IDX = null;
+function sachIdx(){
+  if(SACH_IDX) return SACH_IDX;
+  const by = new Map();
+  SACH.forEach(T=>{
+    const ws = new Set();
+    T.w.forEach(l=>{ const h = scK(parseFw(l.split("|")[0]).head); if(h.length>2) ws.add(h); });
+    String(T.kw||"").split("|")[0].split(/\s+/).forEach(k=>{ const h = scK(k); if(h.length>2) ws.add(h); });
+    ws.forEach(h=>{ if(!by.has(h)) by.set(h, new Set()); by.get(h).add(T.id); });
+  });
+  return SACH_IDX = by;
+}
+// Sachthema zu den gewählten Lektionen: selbst zugeordnet – sonst nach Lektionsname und gemeinsamen Wörtern
+function sachAuto(){
+  if(!window.SACH || lang!=="la") return null;
+  const sel = getSel(); if(!sel.length) return null;
+  for(let i=sel.length-1; i>=0; i--){ const id = UEB.lt[sel[i]]; if(id && sachById(id)) return {id, how:"set", lec:sel[i]}; }
+  const by = sachIdx(), sc = {}, hit = {}, seen = new Set();
+  langLessons().filter(l=>sel.includes(l.name)).flatMap(l=>parse(l.text)).forEach(c=>{
+    const hd = parseFw(c.fw).head, h = scK(hd); if(!h || seen.has(h)) return; seen.add(h);
+    const ts = by.get(h); if(!ts) return;
+    ts.forEach(id=>{ sc[id] = (sc[id]||0)+1/ts.size; (hit[id] = hit[id]||[]).push(hd); });
+  });
+  const nm = foldDe(sel.join(" "));
+  SACH.forEach(T=>String(T.kw||"").split("|")[1].split(/\s+/).forEach(k=>{ const f = foldDe(k); if(f.length>3 && nm.includes(f)) sc[T.id] = (sc[T.id]||0)+3; }));
+  let best = null; for(const id in sc) if(!best || sc[id]>sc[best]) best = id;
+  if(!best || sc[best]<1.5) return null;
+  return {id:best, how:"auto", words:(hit[best]||[]).slice(0, 4)};
+}
+function sachCur(){ const id = UEB.topic && sachById(UEB.topic) ? UEB.topic : (sachAuto()||{}).id; return id ? sachById(id) : null; }
+// Wörter aller Sachthemen fürs Wörterbuch des Scanners (nur die, die dort noch fehlen); Pluralwörter und griechische Namen mit ihren Formen
+function sachLexWords(){
+  const out = [], seen = new Map();
+  (window.SACH||[]).forEach(T=>T.w.forEach(l=>{
+    const [fw, de] = l.split("|"), h = scK(parseFw(fw).head);
+    if(seen.has(h)){ const o = seen.get(h); if(!o[1].split("; ").includes(de)) o[1] += "; "+de; return; }
+    const o = [fw, de, sachForms(fw)]; seen.set(h, o); out.push(o);
+  }));
+  return out;
+}
+function sachForms(fw){
+  let m = fw.match(/^(\S+)ae, \S+ārum f\.$/); if(m) return ["ae","ārum","īs","ās"].map(e=>m[1]+e);
+  m = fw.match(/^(\S+)ī, \S+ōrum m\.$/); if(m) return ["ī","ōrum","īs","ōs"].map(e=>m[1]+e);
+  m = fw.match(/^(\S+)ās, \S+ae m\.$/); if(m) return ["ae","am","ān","ā"].map(e=>m[1]+e);
+  m = fw.match(/^(\S+)ē, \S+ēs f\.$/); if(m) return ["ēs","ēn"].map(e=>m[1]+e);
+  m = fw.match(/^\S+ēs, (\S+)ium [mf]\.$/); if(m) return ["ēs","ium","ibus","īs"].map(e=>m[1]+e);
+  return null;
+}
+
+function renderUeb(){
+  const box = $("ueb"); uRun = null;
+  box.innerHTML = "";
+  const hd = E("div", "ghead"); hd.appendChild(E("h2", "", "Übersetzen")); box.appendChild(hd);
+  if(lang!=="la"){
+    hd.appendChild(E("small", "", "Englisch"));
+    const n = E("div", "uvinfo", "Sätze mit Zeitwahl, Übersetzungstexte und Sachthemen gibt es für Latein. Für Englisch bekommst du hier KI-Aufgaben zur Grammatik, die du ankreuzt – mit deinen Vokabeln. ");
+    const b = E("button", "ulink", "Zu Latein wechseln"); b.onclick = ()=>setLang("la"); n.appendChild(b); box.appendChild(n);
+    const body = E("div"); box.appendChild(body);
+    if(!window.GRAM){
+      body.appendChild(E("p", "gload", "Wird geladen …"));
+      gramLoad().then(()=>{ if(curTab==="u" && lang==="en") renderUeb(); }).catch(()=>{ if(body.isConnected) uLoadFail(body, renderUeb); });
+      return;
+    }
+    uKI(body, "en"); return;
+  }
+  if(!window.SATZ || !window.SACH){
+    box.appendChild(E("p", "gload", "Übungen werden geladen …"));
+    Promise.all([satzLoad(), sachLoad()]).then(()=>{ if(curTab==="u" && box.isConnected) renderUeb(); }).catch(()=>{ if(curTab==="u") uLoadFail(box, renderUeb); });
+    return;
+  }
+  const seg = E("div", "seg useg");
+  [["s", "✍️ Sätze"], ["t", "📜 Texte"], ["k", "🏛️ Sachthemen"]].forEach(([v, n])=>{
+    const b = E("button", UEB.v===v ? "on" : "", n); b.setAttribute("aria-pressed", UEB.v===v ? "true" : "false");
+    b.onclick = ()=>{ if(UEB.v===v) return; UEB.v = v; saveU(); sfx("tap"); renderUeb(); };
+    seg.appendChild(b);
+  });
+  box.appendChild(seg);
+  const body = E("div"); body.id = "uHome"; box.appendChild(body);
+  ({s:uHomeS, t:uHomeT, k:sachHome})[UEB.v](body);
+}
+function uH(body, t){ const h = E("div", "uhd"); h.appendChild(E("h3", "", t)); h.appendChild(E("small")); body.appendChild(h); return h; }
+// Ansicht „Sätze“: Wortquelle, Zeit, freiwillig mehr Grammatik, Übung
+function uHomeS(body){
+  uH(body, "1. Welche Wörter?");
+  const src = E("div", "usrc");
+  const tp = E("div", "utpick"), vi = E("div", "uvinfo"); vi.id = "uVinfo";
+  U_SRC.forEach(([v, e, n, d])=>{
+    const b = E("button", "usrcb"+(UEB.src===v ? " on" : "")); b.setAttribute("aria-pressed", UEB.src===v ? "true" : "false");
+    b.appendChild(E("span", "e", e)); b.appendChild(E("b", "", n)); b.appendChild(E("small", "", d));
+    b.onclick = ()=>{
+      UEB.src = v; UEB.own = v==="own"; saveU(); sfx("tap");
+      [...src.children].forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      tp.hidden = v!=="topic"; vi.textContent = uVinfoText();
+    };
+    src.appendChild(b);
+  });
+  body.appendChild(src);
+  // Sachthema: passend zur Lektion oder selbst gewählt
+  tp.hidden = UEB.src!=="topic";
+  const sl = E("select"); sl.setAttribute("aria-label", "Sachthema");
+  const au = sachAuto(), A = au && sachById(au.id);
+  const o0 = E("option", "", A ? "Passend zur Lektion: "+A.t : "Passend zur Lektion (oben eine Lektion wählen)"); o0.value = ""; sl.appendChild(o0);
+  if(sachById("my")){ const o = E("option", "", "📷 "+UEB.my.t); o.value = "my"; sl.appendChild(o); }
+  [...new Set(SACH.map(t=>t.g))].forEach(g=>{
+    const og = E("optgroup"); og.label = g;
+    SACH.filter(t=>t.g===g).forEach(t=>{ const o = E("option", "", t.e+" "+t.t); o.value = t.id; og.appendChild(o); });
+    sl.appendChild(og);
+  });
+  sl.value = UEB.topic && sachById(UEB.topic) ? UEB.topic : "";
+  sl.onchange = ()=>{ UEB.topic = sl.value; saveU(); vi.textContent = uVinfoText(); };
+  tp.appendChild(sl);
+  const lk = E("button", "ulink", "🏛️ Alle Sachthemen ansehen"); lk.onclick = ()=>{ UEB.v = "k"; saveU(); renderUeb(); window.scrollTo(0, 0); }; tp.appendChild(lk);
+  body.appendChild(tp);
+  vi.textContent = uVinfoText(); body.appendChild(vi);
+  // Zeiten
+  if(!UEB.la.some(id=>SATZ.TBY[id])){ UEB.la = ["praes", "impf", "perf"]; saveU(); }
+  const sel = new Set(UEB.la.filter(id=>SATZ.TBY[id]));
+  const zc = uH(body, "2. Welche Zeit?").querySelector("small");
+  const zw = E("div", "gopts utens"), tb = {}, all = E("button", "lchip uall", "Alle");
+  const syncT = ()=>{
+    const n = U_TENS.filter(t=>sel.has(t)).length;
+    all.classList.toggle("on", n===U_TENS.length);
+    zc.textContent = n===U_TENS.length ? "alle Zeiten" : n ? n+(n===1 ? " Zeit" : " Zeiten") : "keine Zeit gewählt";
+    UEB.la = [...sel]; saveU();
+  };
+  U_TENS.forEach(t=>{
+    const b = E("button", "lchip"+(sel.has(t) ? " on" : ""), U_TN[t]); tb[t] = b;
+    b.onclick = ()=>{ sel.has(t) ? sel.delete(t) : sel.add(t); b.classList.toggle("on", sel.has(t)); syncT(); };
+    zw.appendChild(b);
+  });
+  all.onclick = ()=>{ const on = !U_TENS.every(t=>sel.has(t)); U_TENS.forEach(t=>{ on ? sel.add(t) : sel.delete(t); tb[t].classList.toggle("on", on); }); syncT(); };
+  zw.appendChild(all); body.appendChild(zw);
+  // mehr Grammatik
+  const gd = E("details", "ugd"), gs = E("summary"); gd.appendChild(gs);
+  const syncG = ()=>{ const n = [...sel].filter(id=>!U_TENS.includes(id)).length; gs.textContent = "3. Mehr Grammatik (freiwillig)"+(n ? " · "+n+" angekreuzt" : ""); };
+  gd.appendChild(E("p", "usm", "Zum Beispiel AcI oder Ablativus absolutus – die gewählten Zeiten gelten dann auch dafür."));
+  [...new Set(SATZ.TOPICS.filter(t=>t.g!=="Zeiten").map(t=>t.g))].forEach(g=>{
+    gd.appendChild(E("div", "ggrp ugrp", g));
+    const w = E("div", "gopts utops");
+    SATZ.TOPICS.filter(t=>t.g===g).forEach(t=>{
+      const b = E("button", "lchip"+(sel.has(t.id) ? " on" : ""), t.t); b.setAttribute("aria-pressed", sel.has(t.id) ? "true" : "false");
+      b.onclick = ()=>{ sel.has(t.id) ? sel.delete(t.id) : sel.add(t.id); const on = sel.has(t.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); syncG(); syncT(); };
+      w.appendChild(b);
+    });
+    gd.appendChild(w);
+  });
+  if([...sel].some(id=>!U_TENS.includes(id))) gd.open = true;
+  body.appendChild(gd);
+  syncT(); syncG();
+  // Übung
+  uH(body, "4. Übung wählen");
+  const grid = E("div", "gtools umodes");
+  U_TMODES.forEach(([id, e, n, d])=>{
+    const b = E("button", "gtool"+(id==="mix" ? " big" : ""));
+    b.appendChild(E("span", "e", e)); b.appendChild(E("b", "", n)); b.appendChild(E("small", "", d));
+    b.onclick = ()=>{
+      if(!sel.size){ toast("☝️", "Erst eine Zeit wählen", "Tippe oben mindestens eine Zeit an."); gSee(zw); return; }
+      if(UEB.src==="topic" && !sachCur()){ toast("☝️", "Erst ein Sachthema wählen", "Such dir oben ein Thema aus."); gSee(tp); return; }
+      uStart($("ueb"), id);
+    };
+    grid.appendChild(b);
+  });
+  body.appendChild(grid);
+}
+// Ansicht „Texte“
+function uHomeT(body){
+  body.appendChild(E("p", "small", "Längere Texte übersetzen – so wie in der Klassenarbeit. Tippe beim Übersetzen auf ein Wort, wenn du Hilfe brauchst."));
+  const grid = E("div", "gtools umodes");
+  const add = (e, n, d, f, big)=>{ const b = E("button", "gtool"+(big ? " big" : "")); b.appendChild(E("span", "e", e)); b.appendChild(E("b", "", n)); b.appendChild(E("small", "", d)); b.onclick = f; grid.appendChild(b); };
+  add("📜", "Übersetzungstext", "eine kleine Geschichte mit deinen Wörtern und den Zeiten von „Sätze“", ()=>{ if(!uTopics().length){ UEB.la = ["perf", "impf"]; saveU(); } uText($("ueb")); }, true);
+  add("📷", "Text aus dem Buch", "fotografieren oder einfügen, dann Satz für Satz übersetzen", ()=>uBook());
+  add("🏛️", "Themen-Texte", "Texte zu Sachthemen – mit Lösung", ()=>{ const T = sachCur(); if(T && T.s2 && T.s2.length) sachText(T); else { UEB.v = "k"; saveU(); renderUeb(); } });
+  add("🤖", "KI-Aufgaben", "neue Aufgaben von ChatGPT oder Claude", ()=>uKI($("ueb"), "la"), true);
+  body.appendChild(grid);
+  body.appendChild(E("div", "uvinfo", "Wörter und Zeiten für den Übersetzungstext: "+uSumm()+". Ändern kannst du das unter „✍️ Sätze“."));
+}
+// Kurzinfo: Wortquelle und Grammatik
+function uSumm(){
+  const T = UEB.src==="topic" ? sachCur() : null;
+  const s = UEB.src==="topic" ? (T ? T.e+" "+T.t : "🏛️ Sachthema") : UEB.src==="own" ? "📚 Meine Vokabeln" : "🌍 Gemischt";
+  const ts = uTopics().map(id=>U_TN[id] || SATZ.TBY[id].t);
+  return s+(ts.length ? " · "+ts.join(", ") : "");
+}
+
+/* Deutsch → Latein selbst schreiben: Vergleich ohne Längen, Groß/klein und Wortstellung; Personalpronomen als Subjekt darf fehlen */
+const uFj = x=>SATZ.norm(x).replace(/j/g, "i").replace(/v/g, "u");
+const U_PRO = new Set(["ego", "tu", "nos", "uos"]);
+function uCmpLa(ans, sol){
+  const solW = String(sol).split(/\s+/).map(w=>w.replace(/[^\p{L}]/gu, "")).filter(Boolean), want = solW.map(uFj);
+  const got = String(ans).trim().split(/\s+/).map(raw=>({raw, n:uFj(raw)})).filter(x=>x.n);
+  const left = want.slice();
+  got.forEach(x=>{ const k = left.indexOf(x.n); x.good = k>=0; if(k>=0) left.splice(k, 1); });
+  const extra = got.filter(x=>!x.good).map(x=>x.n);
+  const onlyPro = extra.concat(left).every(w=>U_PRO.has(w));
+  const ok = got.length>0 && onlyPro;
+  const strip = a=>a.filter(w=>!U_PRO.has(w)).join(" ");
+  const order = ok && strip(got.map(x=>x.n))===strip(want);
+  const miss = left.filter(w=>!U_PRO.has(w)).map(w=>solW[want.indexOf(w)]);
+  return {ok, order, pro:ok && extra.length+left.length>0, got, miss};
+}
+// Eingabe + Prüfen; R: Runde, onNext(ok), note(fb) für zusätzliche Hinweise
+function uDeBox(c, R, sol, lemmas, onNext, note){
+  if(lemmas && lemmas.length){
+    const tip = E("button", "ulink utip", "💡 Welche Wörter brauche ich?");
+    tip.onclick = ()=>{ const d = E("div", "udw"); lemmas.forEach(([fw, de])=>{ const s = E("span"); s.appendChild(E("b", "", fw)); if(de) s.appendChild(document.createTextNode(" "+de)); d.appendChild(s); }); tip.replaceWith(d); };
+    c.appendChild(tip);
+  }
+  const ta = E("textarea", "uta ula"); ta.rows = 2; ta.placeholder = "Dein lateinischer Satz (Längen ā, ē … brauchst du nicht)"; ta.setAttribute("aria-label", "Dein lateinischer Satz");
+  ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.setAttribute("autocorrect", "off"); ta.autocomplete = "off";
+  c.appendChild(ta);
+  const go = E("button", "primary gbtn", "Prüfen"), fb = E("div", "fb");
+  c.appendChild(go); c.appendChild(fb);
+  let done = false, ok = false;
+  go.onclick = ()=>{
+    if(done) return onNext(ok);
+    if(!ta.value.trim()){ toast("✍️", "Noch leer", "Schreib zuerst deinen lateinischen Satz."); ta.focus(); return; }
+    done = true; ta.readOnly = true;
+    const r = uCmpLa(ta.value, sol); ok = r.ok;
+    if(ok){ R.ok++; sfx("ok"); } else sfx("bad");
+    fb.className = "fb "+(ok ? "yes" : "no"); fb.innerHTML = "";
+    const h = E("div", "fbh"); h.appendChild(E("b", "", ok ? "Richtig!" : "Noch nicht ganz")); fb.appendChild(h);
+    if(!ok){
+      const y = E("div", "ulyou"); r.got.forEach((x, i)=>{ if(i) y.appendChild(document.createTextNode(" ")); y.appendChild(E("span", x.good ? "g" : "b", x.raw)); }); fb.appendChild(y);
+      if(r.miss.length) fb.appendChild(E("div", "fbs", "Es fehlt: "+r.miss.join(", ")));
+    }
+    const s = E("div", "fbs"); s.innerHTML = (ok ? "Musterlösung: " : "Richtig: ")+"<b>"+gEsc(sol)+"</b>"; fb.appendChild(s);
+    if(ok && !r.order) fb.appendChild(E("div", "fbs", "Deine Wortstellung ist anders – im Lateinischen ist sie ziemlich frei. Meist steht das Verb am Ende."));
+    if(r.pro) fb.appendChild(E("div", "fbs", "Das Pronomen (ego, tū, nōs, vōs) lässt man im Lateinischen meistens weg – beides zählt."));
+    if(!ok) okButton(fb, {ok:()=>{ ok = true; R.ok++; }, undo:()=>{ ok = false; R.ok--; }});
+    if(note) note(fb);
+    go.textContent = R.n+1<R.max ? "Weiter" : "Ergebnis"; gSee(go);
+    setTimeout(()=>go.focus({preventScroll:true}), 50);
+  };
+  setTimeout(()=>ta.focus({preventScroll:true}), 60);
+}
+// Grundformen der Wörter eines Satzes (Hilfe fürs Schreiben)
+function uLemmas(S){
+  const seen = new Set(), out = [];
+  S.toks.forEach(t=>{ if(t.p) return; const I = uInfo(t); if(!I.fw || seen.has(I.fw)) return; seen.add(I.fw); out.push([I.fw, uShortDe(I.de||"")]); });
+  return shuffle(out);
+}
+function uDe(body, R, S){
+  const c = uCard(body, R, "✍️ Übersetze ins Lateinische", S);
+  c.appendChild(E("div", "ubq", S.de));
+  uDeBox(c, R, SATZ.latin(S), uLemmas(S), ok=>uNext(body, R, S, ok), fb=>uNote(fb, S));
+}
+
+/* Sätze einzeln übersetzen: Themen-Sätze (mit Lösung) oder ein eigener Text aus dem Buch (ohne Lösung: Wort-für-Wort-Hilfe + Übersetzungsdienste) */
+function uLaTap(text, info, o){
+  o = o || {};
+  const w = E(o.inline ? "span" : "div", o.inline ? "us" : "usent"), look = scLooker();
+  if(o.num){ w.appendChild(E("sup", "", String(o.num))); }
+  String(text).split(/(\p{L}+)/u).forEach((s, i)=>{
+    if(!s) return;
+    if(i%2===0){ w.appendChild(document.createTextNode(s)); return; }
+    const R = look(s), b = E("button", "scw"+(!R.by.length ? " u" : R.by[0].E.own ? " o" : ""), s); b.type = "button";
+    scTap(b, info, s, R); w.appendChild(b);
+  });
+  return w;
+}
+function uLines(o){
+  const box = $("ueb");
+  box.innerHTML = ""; box.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
+  lexLoad().catch(()=>null).then(()=>{
+    if(!box.isConnected) return;
+    SCAN.fix = null;
+    const R = uRun = {mode:"lines", n:0, ok:0, max:o.items.length, hist:[], last:[], bag:[]};
+    const step = ()=>{
+      if(uRun!==R) return;
+      box.innerHTML = "";
+      const row = E("div", "utop"), b = E("button", "ghost gback", "‹ Zurück"); b.onclick = ()=>{ uRun = null; (o.back || renderUeb)(); window.scrollTo(0, 0); };
+      row.appendChild(b); box.appendChild(row);
+      if(o.title) box.appendChild(E("p", "utsel", o.title));
+      if(R.n>=R.max){ const a = E("div"); box.appendChild(a); return uRoundEnd(a, R, ()=>uLines(o)); }
+      const it = o.items[R.n];
+      (o.dir==="de" ? uLineDe : uLineLa)(box, R, it, o, ok=>{ R.hist.push({la:it.la, de:it.de||"", ok}); R.n++; step(); window.scrollTo(0, 0); });
+    };
+    step();
+  });
+}
+function uLineCard(box, R, title, o){
+  const c = E("div", "panel gtr ucard"), ph = E("div", "ph");
+  ph.appendChild(E("b", "", title)); ph.appendChild(E("span", "", (R.n+1)+" / "+R.max+" · ✓ "+uNum(R.ok)));
+  c.appendChild(ph);
+  if(o.tag) c.appendChild(E("div", "utag", o.tag));
+  box.appendChild(c); return c;
+}
+function uLineLa(box, R, it, o, next){
+  const c = uLineCard(box, R, "🔁 Übersetze ins Deutsche", o);
+  const info = E("div", "uhelp"); info.hidden = true;
+  c.appendChild(uLaTap(it.la, info)); c.appendChild(info);
+  c.appendChild(E("p", "usm", "Tippe auf ein Wort: Grundform, Bedeutung und Form."));
+  const ta = E("textarea", "uta"); ta.rows = 2; ta.placeholder = it.de ? "Deine Übersetzung (freiwillig)" : "Deine Übersetzung"; ta.setAttribute("aria-label", "Deine Übersetzung");
+  c.appendChild(ta);
+  const hb = E("button", "ulink utip", "💡 Wort-für-Wort-Hilfe und Satzbau"), hx = E("div", "ulwfw");
+  const help = links=>{ if(hb.isConnected) hb.remove(); if(!hx.firstChild) scTrans(hx, it.la, {one:true, noLinks:!links}); };
+  hb.onclick = ()=>help(!it.de);
+  c.appendChild(hb); c.appendChild(hx);
+  const go = E("button", "primary gbtn", it.de ? "Lösung zeigen" : "Fertig – vergleichen"), fb = E("div", "fb");
+  c.appendChild(go); c.appendChild(fb);
+  go.onclick = ()=>{
+    go.remove(); ta.readOnly = true;
+    fb.className = "fb usolb";
+    const h = E("div", "fbh"); h.appendChild(E("b", "", it.de ? "Musterlösung" : "Vergleichen")); fb.appendChild(h);
+    if(it.de){
+      const s = E("div", "usol"); s.innerHTML = uMark(it.de, ta.value); fb.appendChild(s);
+      if(ta.value.trim() && s.querySelector("mark")) fb.appendChild(E("div", "usm", "Markiert: Wörter, die du auch hattest."));
+    } else {
+      fb.appendChild(E("div", "fbs", "Für deinen eigenen Text hat die App keine fertige Lösung. Vergleiche mit der Wort-für-Wort-Hilfe oder lass dir den Satz von einem Dienst übersetzen (oben)."));
+      help(true);
+    }
+    const q = E("div", "urate"); q.appendChild(E("span", "", "Wie war deine Übersetzung?"));
+    const row = E("div", "urow");
+    [["✓ Richtig", 1, "y"], ["≈ Fast", 0.5, "m"], ["✗ Falsch", 0, "n"]].forEach(([n, v, cl])=>{
+      const b = E("button", "urb "+cl, n);
+      b.onclick = ()=>{ R.ok += v; sfx(v ? "ok" : "bad"); next(v===1); };
+      row.appendChild(b);
+    });
+    q.appendChild(row); fb.appendChild(q); gSee(q);
+  };
+}
+function uLineDe(box, R, it, o, next){
+  const c = uLineCard(box, R, "✍️ Übersetze ins Lateinische", o);
+  c.appendChild(E("div", "ubq", it.de));
+  // Grundformen aus dem Wörterbuch
+  const look = scLooker(), seen = new Set(), lem = [];
+  scWords(it.la).forEach(w=>{ const R2 = look(w), g = R2.by[0]; if(!g || seen.has(g.E.fw)) return; seen.add(g.E.fw); lem.push([g.E.fw, uShortDe(g.E.de||"")]); });
+  uDeBox(c, R, it.la, shuffle(lem), next);
+}
+// Sätze eines Textes trennen (Punkt, Ausrufe- oder Fragezeichen, danach ein Großbuchstabe)
+function uSplit(t){
+  const s = String(t).replace(/\s+/g, " ").trim(), parts = s.split(/([.!?]+[“”"»]?\s+)/), out = [];
+  let cur = "";
+  for(let i=0; i<parts.length; i+=2){
+    cur += parts[i]+(parts[i+1]||"");
+    if(!parts[i+1] || /^[„"«(]?\p{Lu}/u.test(parts[i+2]||"")){ if(cur.trim()) out.push(cur.trim()); cur = ""; }
+  }
+  if(cur.trim()) out.push(cur.trim());
+  // ganz kurze Stücke an den Satz davor hängen
+  return out.reduce((a, x)=>{ if(a.length && scWords(x).length<2) a[a.length-1] += " "+x; else a.push(x); return a; }, []).filter(x=>scWords(x).length);
+}
+// Text aus dem Buch: Foto oder einfügen → Satz für Satz
+function uBook(){
+  const box = $("ueb"); box.innerHTML = ""; uRun = null;
+  const row = E("div", "utop"), bk = E("button", "ghost gback", "‹ Zurück"); bk.onclick = ()=>{ renderUeb(); window.scrollTo(0, 0); }; row.appendChild(bk); box.appendChild(row);
+  const hd = E("div", "ghead"); hd.appendChild(E("h2", "", "📷 Text aus dem Buch")); box.appendChild(hd);
+  box.appendChild(E("p", "small", "Fotografiere einen lateinischen Text aus deinem Buch oder füge ihn ein. Dann übersetzt du ihn Satz für Satz – mit Hilfe zu jedem Wort, Wort-für-Wort-Übersetzung und Satzbau."));
+  const U = uSrcRow(box, "book", "lat", "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen.", "Lateinischen Text hier eintippen oder einfügen …");
+  const acts = E("div", "scacts");
+  const go = E("button", "primary", "✍️ Satz für Satz übersetzen"), wf = E("button", "", "📖 Wort für Wort (ganzer Text)");
+  acts.appendChild(go); acts.appendChild(wf); box.appendChild(acts);
+  const out = E("div", "scout"); box.appendChild(out);
+  const need = ()=>{ if(scWords(U.ta.value).length) return true; toast("☝️", "Erst einen Text", "Mach ein Foto oder füge einen lateinischen Text ein."); U.ta.focus(); return false; };
+  go.onclick = ()=>{
+    if(!need()) return;
+    const items = uSplit(U.ta.value).map(la=>({la}));
+    uLines({title:"📷 Text aus dem Buch · "+items.length+(items.length===1 ? " Satz" : " Sätze"), items, dir:"la", back:uBook});
+  };
+  wf.onclick = ()=>{
+    if(!need()) return;
+    SCAN.fix = null; out.innerHTML = ""; out.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
+    Promise.all([lexLoad().catch(()=>null), satzLoad().catch(()=>null)]).then(()=>{ if(out.isConnected){ scTrans(out, U.ta.value); gSee(out.firstChild || out); } });
+  };
+}
+// Foto / Einfügen / Löschen + Textfeld; der Text wird in UEB[key] gemerkt
+function uSrcRow(box, key, ocr, hint, ph){
+  const src = E("div", "scsrc");
+  const pb = E("button", "primary", "📷 Foto"), pa = E("button", "", "📋 Einfügen"), bX = E("button", "scx", "🗑");
+  bX.setAttribute("aria-label", "Text löschen"); bX.title = "Text löschen";
+  const fi = E("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
+  [pb, pa, bX, fi].forEach(x=>src.appendChild(x)); box.appendChild(src);
+  const st = E("p", "scst"); box.appendChild(st);
+  const prev = E("div", "scan"); prev.hidden = true; const pim = E("img"); pim.alt = ""; prev.appendChild(pim); prev.appendChild(E("i")); box.appendChild(prev);
+  const ta = E("textarea", "scta"); ta.rows = 6; ta.placeholder = ph; ta.setAttribute("aria-label", "Text");
+  ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.value = String(UEB[key]||"");
+  box.appendChild(ta);
+  ta.oninput = ()=>{ UEB[key] = ta.value.slice(0, 20000); saveU(); };
+  bX.onclick = ()=>{ if(!ta.value.trim()){ ta.focus(); return; } if(!confirm("Den Text löschen?")) return; ta.value = ""; ta.oninput(); st.textContent = ""; ta.focus(); };
+  pa.onclick = async ()=>{
+    try{ const t = await navigator.clipboard.readText(); if(t && t.trim()){ ta.value = (ta.value.trim() ? ta.value.trim()+"\n\n" : "")+t.trim(); ta.oninput(); sfx("tap"); return; } }catch(e){}
+    ta.focus(); toast("📋", "Einfügen", "Halte den Finger im Textfeld gedrückt und tippe auf „Einsetzen“.");
+  };
+  pb.onclick = ()=>{ if(ocrBusy){ toast("⏳", "Einen Moment", "Gerade wird schon ein Foto gelesen."); return; } fi.value = ""; fi.click(); };
+  fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(f) scPhoto(f, {ta, st, prev, pim, ph:pb, ocr, hint, noHist:true}); };
+  return {ta, st};
+}
+
+/* ---------- Sachthemen ---------- */
+function sachHome(body){
+  body.appendChild(E("p", "small", "Sachthemen, wie sie in Latein-Büchern wie „prima“ vorkommen: Infotext, Wörter und Sätze zum Übersetzen. Die Texte sind für diese App geschrieben, nicht aus dem Buch abgeschrieben."));
+  const au = sachAuto(), A = au && sachById(au.id);
+  if(A){
+    const f = E("div", "panel sfit");
+    f.appendChild(E("div", "ph")).appendChild(E("b", "", "📌 Passt zu deiner Lektion"));
+    f.appendChild(sachItem(A));
+    f.appendChild(E("small", "", au.how==="set" ? "Du hast das Thema der Lektion „"+au.lec+"“ zugeordnet." : au.words && au.words.length ? "Gemeinsame Wörter: "+au.words.join(", ")+" …" : "Erkannt am Namen der Lektion."));
+    body.appendChild(f);
+  } else if(getSel().length) body.appendChild(E("div", "uvinfo", "Zu deiner Lektion wurde noch kein Sachthema erkannt. Öffne ein Thema und ordne es unten mit „📌 Gehört zu meiner Lektion“ zu – oder scanne das Sachthema aus deinem Buch ein."));
+  else body.appendChild(E("div", "uvinfo", "Tipp: Wähle oben deine Lektion – dann zeigt die App das passende Sachthema an."));
+  const sc = E("button", "gtool big sscan");
+  sc.appendChild(E("span", "e", "📷")); sc.appendChild(E("b", "", "Sachthema aus dem Buch einscannen")); sc.appendChild(E("small", "", "Infotext fotografieren oder einfügen (Deutsch oder Latein) → passendes Thema, wichtige Wörter und Sätze dazu"));
+  sc.onclick = sachScan; body.appendChild(sc);
+  if(sachById("my")){ body.appendChild(E("div", "ggrp", "Eingescannt")); body.appendChild(sachItem(UEB.my)); }
+  [...new Set(SACH.map(t=>t.g))].forEach(g=>{
+    body.appendChild(E("div", "ggrp", g));
+    SACH.filter(t=>t.g===g).forEach(t=>body.appendChild(sachItem(t)));
+  });
+}
+function sachItem(T){
+  const b = E("button", "gitem sitem");
+  b.appendChild(E("span", "gn", T.e));
+  const t = E("span"); t.appendChild(E("b", "", T.t)); t.appendChild(E("small", "", T.s||"")); b.appendChild(t);
+  const lec = Object.keys(UEB.lt).filter(n=>UEB.lt[n]===T.id && langLessons().some(l=>l.name===n));
+  b.appendChild(E("i", "", lec.length ? "📌 "+lec[0] : ""));
+  b.onclick = ()=>{ sachShow(T); window.scrollTo(0, 0); };
+  return b;
+}
+// Übungen zu einem Thema starten
+function sachGo(T, what){
+  const box = $("ueb");
+  UEB.src = "topic"; UEB.own = false; UEB.topic = T.id; saveU();
+  if(!uTopics().length){ UEB.la = ["praes", "impf", "perf"]; saveU(); }
+  if(what==="text") return uText(box);
+  uStart(box, "mix");
+}
+function sachLines(T, dir){
+  const items = shuffle((T.s2||[]).map(([la, de])=>({la, de})));
+  uLines({title:T.e+" "+T.t+" · "+(dir==="de" ? "Deutsch → Latein" : "Latein → Deutsch"), tag:dir==="de" ? "Themen-Satz auf Latein" : "Themen-Satz", items, dir, back:()=>sachShow(T)});
+}
+function sachShow(T){
+  const box = $("ueb"); box.innerHTML = ""; uRun = null;
+  const bk = E("button", "ghost gback", "‹ Alle Sachthemen"); bk.onclick = ()=>{ UEB.v = "k"; saveU(); renderUeb(); window.scrollTo(0, 0); }; box.appendChild(bk);
+  const a = E("article", "gart sart");
+  a.appendChild(E("div", "ggrp", T.g||"Sachthema"));
+  a.appendChild(E("h2", "", T.e+" "+T.t));
+  if(T.s) a.appendChild(E("p", "gsub", T.s));
+  (T.info||[]).forEach(p=>a.appendChild(E("p", "", p)));
+  if(T.f){ const d = E("div", "gbox m"); d.appendChild(E("b", "", "💡 Wusstest du?")); d.appendChild(document.createTextNode(T.f)); a.appendChild(d); }
+  box.appendChild(a);
+  // Üben
+  const has = T.s2 && T.s2.length;
+  uH(box, "Übersetzen üben");
+  const grid = E("div", "gtools umodes sacts");
+  const add = (e, n, d, f, big)=>{ const b = E("button", "gtool"+(big ? " big" : "")); b.appendChild(E("span", "e", e)); b.appendChild(E("b", "", n)); b.appendChild(E("small", "", d)); b.onclick = f; grid.appendChild(b); };
+  if(has) add("📜", "Themen-Text übersetzen", T.s2.length+" Sätze zum Thema – mit Lösung", ()=>sachText(T), true);
+  add("🎲", "Neue Sätze mit den Wörtern", "der Generator baut Sätze in den Zeiten, die du wählst", ()=>sachGo(T, "mix"), !has);
+  add("📖", "Neue Geschichte", "kleiner Übersetzungstext mit den Wörtern", ()=>sachGo(T, "text"));
+  if(has){
+    add("🔁", "Themen-Sätze einzeln", "Latein → Deutsch", ()=>sachLines(T, "la"));
+    add("✍️", "Auf Latein schreiben", "Themen-Sätze Deutsch → Latein", ()=>sachLines(T, "de"));
+  }
+  box.appendChild(grid);
+  // Wörter
+  const cs = sachCards(T);
+  const wp = E("div", "panel swl"), wh = E("div", "ph");
+  wh.appendChild(E("b", "", "📖 Wörter zum Thema")); wh.appendChild(E("span", "", cs.length+" Wörter")); wp.appendChild(wh);
+  cs.forEach(c=>{ const r = E("div", "swr"); r.appendChild(E("b", "", c.fw)); r.appendChild(E("span", "", c.de)); if(c.mine) r.appendChild(E("span", "scown", "deine Vokabel")); wp.appendChild(r); });
+  const fresh = cs.filter(c=>!c.mine && !/^\p{Lu}/u.test(c.fw));
+  if(fresh.length){
+    const nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = String(T.t).slice(0, 30); nm.setAttribute("aria-label", "Name der Lektion");
+    const sb = E("button", "primary wide", "💾 "+(fresh.length===1 ? "1 neues Wort" : fresh.length+" neue Wörter")+" als Lektion speichern");
+    sb.onclick = ()=>{
+      const name = nm.value.trim().slice(0, 30); if(!name){ nm.focus(); return; }
+      const text = fresh.map(c=>c.fw+" = "+c.de).join("\n");
+      const ex = lessons.find(l=>l.name===name && l.lang==="la");
+      if(ex){ const have = new Set(parse(ex.text).map(c=>c.fw)); const add = fresh.filter(c=>!have.has(c.fw)).map(c=>c.fw+" = "+c.de).join("\n"); if(add) ex.text = (ex.text.trim()+"\n"+add).trim(); }
+      else lessons.push({name, text, lang:"la"});
+      if(T.id!=="my"){ UEB.lt[name] = T.id; saveU(); }
+      saveLessons(); SC = null;
+      toast("✅", "Gespeichert", "Lektion „"+name+"“ – du findest sie oben in der Lektionsauswahl."); sfx("badge");
+      sachShow(T);
+    };
+    const sv = E("div", "swsave"); sv.appendChild(E("p", "usm", "Speichere die Wörter als Lektion, dann kannst du sie mit Karteikarten und Tests lernen.")); sv.appendChild(nm); sv.appendChild(sb);
+    wp.appendChild(sv);
+  }
+  box.appendChild(wp);
+  // Lektion zuordnen
+  const ll = langLessons();
+  if(T.id!=="my" && ll.length){
+    const d = E("details", "panel slec"), sm = E("summary");
+    const lec = ()=>ll.filter(l=>UEB.lt[l.name]===T.id).map(l=>l.name);
+    const upd = ()=>{ const n = lec(); sm.textContent = "📌 Gehört zu meiner Lektion"+(n.length ? ": "+n.join(", ") : " …"); };
+    d.appendChild(sm);
+    d.appendChild(E("p", "usm", "Tippe die Lektion an, zu der dieses Thema in deinem Buch gehört. Dann nimmt „Sachthema“ bei den Sätzen automatisch dieses Thema, wenn du die Lektion wählst."));
+    const w = E("div", "gopts");
+    ll.forEach(l=>{
+      const b = E("button", "lchip"+(UEB.lt[l.name]===T.id ? " on" : ""), l.name);
+      b.onclick = ()=>{ if(UEB.lt[l.name]===T.id) delete UEB.lt[l.name]; else UEB.lt[l.name] = T.id; saveU(); b.classList.toggle("on", UEB.lt[l.name]===T.id); upd(); sfx("tap"); };
+      w.appendChild(b);
+    });
+    d.appendChild(w); upd(); box.appendChild(d);
+  }
+}
+// Themen-Text: alle Themen-Sätze als zusammenhängender Text, Wörter antippbar, Lösung Satz für Satz
+function sachText(T){
+  const box = $("ueb"); box.innerHTML = ""; uRun = null;
+  box.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
+  lexLoad().catch(()=>null).then(()=>{
+    if(!box.isConnected) return;
+    SCAN.fix = null; box.innerHTML = "";
+    const row = E("div", "utop"), bk = E("button", "ghost gback", "‹ "+T.t); bk.onclick = ()=>{ sachShow(T); window.scrollTo(0, 0); }; row.appendChild(bk); box.appendChild(row);
+    const art = E("div", "panel utext");
+    art.appendChild(E("h3", "utitle", T.e+" "+T.t));
+    art.appendChild(E("p", "usm", "Übersetze den Text ins Deutsche – am besten schriftlich. Tippe auf ein Wort, wenn du Hilfe brauchst."));
+    const help = E("div", "uhelp ufix"); help.hidden = true;
+    const para = E("div", "utxt");
+    T.s2.forEach(([la], i)=>{ if(i) para.appendChild(document.createTextNode(" ")); para.appendChild(uLaTap(la, help, {inline:true, num:i+1})); });
+    art.appendChild(para); box.appendChild(art); box.appendChild(help);
+    const sol = E("div", "panel usols"), ph = E("div", "ph");
+    ph.appendChild(E("b", "", "✅ Lösung"));
+    const allB = E("button", "ulink", "alle zeigen"); ph.appendChild(allB); sol.appendChild(ph);
+    const opens = [];
+    T.s2.forEach(([la, de], i)=>{
+      const b = E("button", "usrb", (i+1)+". Satz – Lösung zeigen");
+      const open = ()=>{ if(!b.isConnected) return; const d = E("div", "usrd"), p = E("p"); p.appendChild(E("b", "", (i+1)+" ")); p.appendChild(document.createTextNode(de)); d.appendChild(p); d.appendChild(E("small", "", U_TN[T.s2[i][2]] || "")); b.replaceWith(d); };
+      b.onclick = open; opens.push(open); sol.appendChild(b);
+    });
+    allB.onclick = ()=>{ opens.forEach(f=>f()); allB.remove(); };
+    box.appendChild(sol);
+    const acts = E("div", "uacts");
+    const one = E("button", "primary", "✍️ Satz für Satz üben"); one.onclick = ()=>sachLines(T, "la");
+    const fin = E("button", "", "✓ Fertig");
+    fin.onclick = ()=>{ fin.disabled = true; fin.textContent = "✓ Geschafft"; const xp = T.s2.length*2; addXP(xp); questEvent("gram"); sfx("badge"); renderTop(); toast("📜", "Text geschafft!", "+"+xp+" Punkte"); };
+    acts.appendChild(one); acts.appendChild(fin); box.appendChild(acts);
+  });
+}
+// Sachthema einscannen: Infotext (Deutsch oder Latein) → passendes Thema + wichtige Wörter → Sätze üben oder als Lektion speichern
+function sachScan(){
+  const box = $("ueb"); box.innerHTML = ""; uRun = null;
+  const bk = E("button", "ghost gback", "‹ Alle Sachthemen"); bk.onclick = ()=>{ UEB.v = "k"; saveU(); renderUeb(); window.scrollTo(0, 0); }; box.appendChild(bk);
+  const hd = E("div", "ghead"); hd.appendChild(E("h2", "", "📷 Sachthema einscannen")); box.appendChild(hd);
+  box.appendChild(E("p", "small", "Fotografiere den Infotext zum Sachthema aus deinem Buch – oder füge ihn ein. Die App sucht das passende Thema und die wichtigen Wörter und baut daraus Sätze. Deutsche und lateinische Texte gehen beide."));
+  const U = uSrcRow(box, "scanT", "deu+lat", "Zieh die 4 Punkte an die Ecken des Infotextes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen.", "Infotext hier eintippen oder einfügen …");
+  const go = E("button", "primary wide", "🔍 Auswerten"); go.style.marginTop = "10px"; box.appendChild(go);
+  const out = E("div", "scout"); box.appendChild(out);
+  go.onclick = ()=>{
+    if(!scWords(U.ta.value).length){ toast("☝️", "Erst einen Text", "Mach ein Foto oder füge den Infotext ein."); U.ta.focus(); return; }
+    out.innerHTML = ""; out.appendChild(E("p", "gload", "Wörterbuch wird geladen …"));
+    lexLoad().catch(()=>null).then(()=>{ if(!out.isConnected) return; try{ sachAnalyze(out, U.ta.value); }catch(e){ out.innerHTML = ""; out.appendChild(E("p", "gempty", "Das hat leider nicht geklappt: "+(e.message||e))); } gSee(out); });
+  };
+}
+const SA_LA = new Set("et est sunt in non cum sed ad quod qui quae ut ne enim atque autem etiam tum nam erat erant esse ab ex de per post ante inter sub iam nunc quia dum si nisi ubi neque nec".split(" "));
+const SA_DE = new Set("und der die das ist sind nicht mit ein eine den dem des sich auf für von zu im war waren wurde wurden auch als oder aber dass wie bei nach".split(" "));
+const SA_STOP = new Set("Die Der Das Den Dem Des Ein Eine Einen Einem Einer Im In Am An Auf Aus Bei Mit Nach Von Vor Zu Zum Zur Als Auch Aber Und Oder Wenn Weil Dass Doch Denn So Sie Er Es Wir Ihr Ich Du Man Dort Hier Dann Nun Schon Noch Wer Was Wie Wo Warum Welche Welcher Welches Diese Dieser Dieses Jeder Jede Alle Viele Manche Einige Später Heute Damals Oft Immer Auch Nicht Kein Keine Sein Seine Ihre Unter Über Durch Gegen Ohne Um Bis Seit Während Wegen Trotz Jahr Jahre Jahren Jahrhundert Zeit Mal Teil Seite Bild Text Lektion".split(" "));
+// deutsches Nomen → lateinisches Wort (aus Sachthemen, eigenen Vokabeln und Wörterbuch)
+let SA_REV = null;
+function sachRev(){
+  if(SA_REV) return SA_REV;
+  const m = new Map();
+  const put = (de, fw, mean)=>{
+    String(de||"").replace(/\([^)]*\)/g, "").split(/[;,]/).forEach(p=>{
+      const x = p.trim().match(/^(?:der|die|das) (\p{Lu}[\p{Ll}ß]+)$/u); if(!x) return;
+      const k = foldDe(x[1]); if(!m.has(k)) m.set(k, {fw, de:mean||de});
+    });
+  };
+  (window.SACH||[]).forEach(T=>T.w.forEach(l=>{ const [fw, de, , dpl] = l.split("|"); put(de, fw, de); if(dpl && dpl!=="-"){ const k = foldDe(dpl.replace(/,w$/, "")); if(!m.has(k)) m.set(k, {fw, de}); } }));
+  allLangCards().forEach(c=>put(c.de, c.fw, c.de));
+  String(window.LEXIKON||"").split("\n").forEach(l=>{ const p = l.split("|"); if(p.length>=2 && /, |^\S+$/.test(p[0])) put(p[1], p[0], p[1]); });
+  return SA_REV = m;
+}
+function sachRevLook(w){
+  const m = sachRev(), k = foldDe(w);
+  const un = s=>s.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u");
+  const cands = [k];
+  ["nen", "ern", "en", "er", "n", "e", "s"].forEach(e=>{ if(k.length-e.length>=3 && k.endsWith(e)) cands.push(k.slice(0, -e.length)); });
+  cands.slice().forEach(c=>{ const u = un(c); if(u!==c) cands.push(u); });
+  for(const c of cands){ const h = m.get(c); if(h) return h; }
+  return null;
+}
+function sachAnalyze(out, text){
+  out.innerHTML = "";
+  const words = scWords(text), low = words.map(w=>w.toLowerCase());
+  let nl = 0, nd = 0; low.forEach(w=>{ if(SA_LA.has(w)) nl++; if(SA_DE.has(w)) nd++; });
+  const isLa = nl>nd;
+  // passendes Thema nach Stichwörtern
+  const fl = low.map(foldDe), kl = low.map(scK);
+  const tops = SACH.map(T=>{
+    const [kla, kde] = String(T.kw||"").split("|"), hits = new Set(); let s = 0;
+    kde.split(/\s+/).forEach(k=>{ const f = foldDe(k); if(f.length<4) return; if(fl.some(w=>w.startsWith(f) || (f.length>=6 && w.includes(f)))){ s++; hits.add(k); } });
+    kla.split(/\s+/).forEach(k=>{ const f = scK(k); if(f.length<4) return; const st = f.slice(0, Math.max(4, f.length-2)); if(kl.some(w=>w.startsWith(st))){ s++; hits.add(k); } });
+    return {T, s, hits:[...hits]};
+  }).filter(x=>x.s>=2).sort((a, b)=>b.s-a.s).slice(0, 3);
+  out.appendChild(E("div", "uvinfo", (isLa ? "🏛️ Lateinischer Text" : "📄 Deutscher Text")+" · "+words.length+" Wörter."));
+  if(tops.length){
+    const p = E("div", "panel sfit"); p.appendChild(E("div", "ph")).appendChild(E("b", "", tops.length===1 ? "📌 Passendes Sachthema" : "📌 Passende Sachthemen"));
+    tops.forEach(x=>{ p.appendChild(sachItem(x.T)); });
+    p.appendChild(E("small", "", "Erkannt an: "+[...new Set(tops[0].hits)].slice(0, 6).join(", ")));
+    out.appendChild(p);
+  } else out.appendChild(E("p", "usm", "Kein fertiges Sachthema passt genau – du kannst aber mit den Wörtern aus deinem Text üben."));
+  // wichtige Wörter
+  const found = [], seen = new Set();
+  if(isLa){
+    const look = scLooker();
+    [...new Set(words)].forEach(w=>{
+      const g = look(w).by[0]; if(!g) return;
+      const E2 = g.E;
+      if(!/^(noun|verb|adj)$/.test(E2.pos||"") || !E2.de || seen.has(E2.fw) || /^(esse|posse)$/.test(scK(scHeads(E2.fw)[0]||""))) return;
+      seen.add(E2.fw); found.push({fw:E2.fw, de:E2.de});
+    });
+  } else {
+    [...new Set(words.filter(w=>/^\p{Lu}/u.test(w) && w.length>=4 && !SA_STOP.has(w)))].forEach(w=>{
+      const h = sachRevLook(w); if(!h || seen.has(h.fw)) return;
+      seen.add(h.fw); found.push({fw:h.fw, de:h.de});
+    });
+  }
+  if(!found.length){ out.appendChild(E("p", "gempty", "In dem Text wurden keine passenden Wörter gefunden.")); return; }
+  const wp = E("div", "panel scsave");
+  wp.appendChild(E("p", "", "📖 "+found.length+(found.length===1 ? " wichtiges Wort" : " wichtige Wörter")+" gefunden"+(isLa ? "" : " (lateinisch zu den deutschen Nomen im Text)")+". Wähle aus, mit welchen du üben willst:"));
+  const box = E("div", "scpl"), cbs = found.slice(0, 60).map(x=>{
+    const l = E("label", "scpi"), c = E("input"); c.type = "checkbox"; c.checked = true;
+    l.appendChild(c); const t = E("span"); t.appendChild(E("b", "", x.fw)); t.appendChild(document.createTextNode(" = "+uShortDe(x.de))); l.appendChild(t); box.appendChild(l);
+    return c;
+  });
+  wp.appendChild(box);
+  const nm = E("input"); nm.type = "text"; nm.maxLength = 30; nm.value = tops.length ? tops[0].T.t.slice(0, 30) : "Mein Sachthema"; nm.setAttribute("aria-label", "Name"); nm.style.marginTop = "10px";
+  wp.appendChild(nm);
+  const pick = ()=>found.slice(0, 60).filter((x, i)=>cbs[i].checked);
+  const mk = ()=>{
+    const ws = pick(); if(!ws.length){ toast("☝️", "Keine Wörter gewählt", "Hake mindestens ein Wort an."); return null; }
+    const ex = String(text).replace(/\s+/g, " ").trim();
+    UEB.my = {id:"my", g:"Eingescannt", e:"📷", t:nm.value.trim().slice(0, 30) || "Mein Sachthema", s:"aus deinem Foto oder Text", info:[ex.length>600 ? ex.slice(0, 600)+" …" : ex], w:ws.map(x=>x.fw+"|"+x.de), s2:[]};
+    saveU(); return UEB.my;
+  };
+  const b1 = E("button", "primary wide", "✍️ Sätze mit diesen Wörtern üben");
+  b1.onclick = ()=>{ const T = mk(); if(T) sachGo(T, "mix"); };
+  const b2 = E("button", "wide", "📖 Ansehen und als Lektion speichern"); b2.style.marginTop = "8px";
+  b2.onclick = ()=>{ const T = mk(); if(T){ sachShow(T); window.scrollTo(0, 0); } };
+  wp.appendChild(b1); wp.appendChild(b2);
+  if(isLa){
+    const b3 = E("button", "wide", "📜 Den Text Satz für Satz übersetzen"); b3.style.marginTop = "8px";
+    b3.onclick = ()=>{ const items = uSplit(text).map(la=>({la})); uLines({title:"📷 Eingescannter Text · "+items.length+(items.length===1 ? " Satz" : " Sätze"), items, dir:"la", back:sachScan}); };
+    wp.appendChild(b3);
+  }
+  out.appendChild(wp);
 }
 
 /* ================= Text-Scanner (Latein): Foto oder Text → Bedeutung jedes Wortes oder ganze Übersetzung ================= */
@@ -8873,7 +9574,7 @@ function scDecl(add, E, nom, pre){
 }
 function scIndex(){
   const L = window.LAT, own = allLangCards();
-  const key = own.length+":"+own.reduce((n, c)=>n+c.fw.length+c.de.length, 0)+":"+String(window.LEXIKON||"").length+":"+!!L;
+  const key = own.length+":"+own.reduce((n, c)=>n+c.fw.length+c.de.length, 0)+":"+String(window.LEXIKON||"").length+":"+!!L+":"+!!window.SACH;
   if(SC && SC.key===key) return SC.idx;
   const idx = new Map(), types = new Map();
   const add = (f, E, k)=>{ const n = scK(f); if(!n || /\s/.test(f) || f==="–") return; let a = idx.get(n); if(!a) idx.set(n, a = []); if(!a.some(h=>h.E===E && h.k===k)) a.push({E, k, f}); };
@@ -8909,6 +9610,8 @@ function scIndex(){
     for(const k in F) F[k].forEach(f=>add(f, E, k));
   }
   lex.forEach(([fw, de, extra, type, ng])=>entry(fw, de, false, null, extra, type, ng));
+  // Wörter zu den Sachthemen, die im Wörterbuch fehlen (z. B. aurīga, quadrīga)
+  if(window.SACH) sachLexWords().forEach(([fw, de, extra])=>{ const a = idx.get(scK(scHeads(fw)[0]||fw)); if(a && a.some(x=>x.k==="lemma")) return; entry(fw, de, false, null, extra, null, null); });
   SC = {key, idx}; return idx;
 }
 // ähnliche bekannte Wörter zu einem unbekannten (Tippfehler oder Lesefehler im Foto: rn↔m, c↔e, li↔h …)
@@ -9896,12 +10599,12 @@ async function scPhoto(file, U){
   ocrBusy = true; U.ph.disabled = true;
   const cT = $("cropT"), cH = document.querySelector("#crop .crophint"), t0 = cT.textContent, h0 = cH ? cH.innerHTML : "", more = $("cropMore"), m0 = more.hidden;
   cT.textContent = "Rahmen um den Text ziehen";
-  if(cH) cH.textContent = "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen. Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“.";
+  if(cH) cH.textContent = (U.hint || "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen.")+" Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“.";
   more.hidden = true; OCR_FILES = null;
   let im = null, w = null;
   try{
     U.st.textContent = "Öffne das Foto …";
-    const workerP = ocrWorker({ocr:"lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = "Lese den Text … "+Math.round(m.progress*100)+" %"; });
+    const workerP = ocrWorker({ocr:U.ocr || "lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = "Lese den Text … "+Math.round(m.progress*100)+" %"; });
     workerP.catch(()=>{});
     im = await loadImg(file, null);
     U.st.textContent = "Wähle den Bereich mit dem Text aus …";
@@ -9919,7 +10622,7 @@ async function scPhoto(file, U){
     }
     const t = scClean(parts.join("\n\n"));
     if(!scWords(t).length){ U.st.textContent = "⚠️ Auf dem Foto wurde kein Text gefunden. Versuche es mit mehr Licht und gerade von oben."; return; }
-    U.ta.value = (U.ta.value.trim() ? U.ta.value.trim()+"\n\n" : "")+t; U.ta.oninput(); scHistAdd(U.ta.value);
+    U.ta.value = (U.ta.value.trim() ? U.ta.value.trim()+"\n\n" : "")+t; U.ta.oninput(); if(!U.noHist) scHistAdd(U.ta.value);
     U.st.textContent = "✓ Text gelesen. Prüfe ihn kurz – Fotos werden nicht immer ganz genau gelesen – und tippe dann auf einen der Knöpfe.";
     sfx("ok"); gSee(U.ta);
   }catch(e){
@@ -10059,11 +10762,13 @@ function scSave(out, fresh){
   upd(); sp.appendChild(nm); sp.appendChild(sb); out.appendChild(sp);
 }
 // Ansicht 2: ganzer Text – Übersetzung von Google, ChatGPT oder Claude + Wort-für-Wort-Hilfe
-function scTrans(out, text){
+// o.one: nur ein Satz (Übersetzen-Bereich), o.noLinks: ohne Übersetzungsdienste (wenn es eine Lösung gibt)
+function scTrans(out, text, o){
+  o = o || {};
   out.innerHTML = "";
   const t = String(text).trim(), enc = encodeURIComponent(t);
-  const p = E("div", "panel sctr"); p.appendChild(E("div", "ph")).appendChild(E("b", "", "🌍 Ganzen Text übersetzen lassen"));
-  p.appendChild(E("p", "usm", "Eine richtige Übersetzung des ganzen Textes kann die App nicht selbst machen. Tipp auf einen Dienst – dein Text wird dort gleich eingefügt."));
+  const p = E("div", "panel sctr"); p.appendChild(E("div", "ph")).appendChild(E("b", "", o.one ? "🌍 Satz übersetzen lassen" : "🌍 Ganzen Text übersetzen lassen"));
+  p.appendChild(E("p", "usm", o.one ? "Erst selbst versuchen! Zum Vergleichen: Tipp auf einen Dienst – der Satz wird dort gleich eingefügt." : "Eine richtige Übersetzung des ganzen Textes kann die App nicht selbst machen. Tipp auf einen Dienst – dein Text wird dort gleich eingefügt."));
   const prompt = "Übersetze diesen lateinischen Text ins Deutsche. Gib zuerst eine möglichst wörtliche und dann eine gut lesbare Übersetzung. Erkläre kurz schwierige Stellen (z. B. AcI, Ablativus absolutus, Partizipien). Ich lerne Latein in der Schule.\n\n"+t, pe = encodeURIComponent(prompt.slice(0, 6000));
   const row = E("div", "ukil sclinks");
   const link = (txt, href)=>{ const a = E("a", "ubtn", txt); a.href = href; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); };
@@ -10075,7 +10780,7 @@ function scTrans(out, text){
   row.appendChild(cp); p.appendChild(row);
   if(t.length>4000) p.appendChild(E("p", "usm", "⚠️ Der Text ist sehr lang. Falls er nicht ganz ankommt: „Auftrag kopieren“ und selbst einfügen."));
   p.appendChild(E("p", "usm", "Die KI-Übersetzung kann Fehler haben – vergleiche sie mit der Wort-für-Wort-Hilfe."));
-  out.appendChild(p);
+  if(!o.noLinks) out.appendChild(p);
   scOffline(out);
   // Wort für Wort: unter jedem Wort die Bedeutung in der passenden Form, Satz für Satz
   const w = E("div", "panel scil"); w.appendChild(E("div", "ph")).appendChild(E("b", "", "📖 Wort-für-Wort-Hilfe"));
