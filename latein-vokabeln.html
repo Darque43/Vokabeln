@@ -888,6 +888,12 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .ch.on::after,.ch:focus-visible::after{inset:9px}
 .loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.6);pointer-events:none;z-index:2}
 .cropbar{display:flex;gap:8px;margin-top:12px}
+.cropwarn{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#3b2f10;border:1px solid #8a6a17;color:#ffe7a3;font-size:.84rem;line-height:1.38;animation:cwIn .35s ease-out}
+.cropwarn.bad{background:#40161a;border-color:#9b2c36;color:#ffd0d4}
+.cwbtns{display:flex;gap:8px;margin-top:8px}
+.cwbtns button{flex:1;padding:9px 6px;border-radius:12px;background:#1d212b;color:#fff;border:1px solid #2e3443;font-weight:600;font-size:.86rem}
+.cwbtns #cropRetake{background:var(--acc);color:var(--accInk);border-color:transparent}
+@keyframes cwIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .cropbar button{flex:1;padding:13px 6px;border-radius:14px;background:#1d212b;color:#fff;border:1px solid #2e3443;font-weight:600;font-size:.9rem}
 .cropbar .primary{flex:1.3;background:var(--acc);color:var(--accInk);border-color:transparent}
 /* ---------- Navigation ---------- */
@@ -2422,7 +2428,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 27.1 (eigenes App-Icon – jetzt auch mit eigenem Bild, Design-Vorlagen & Stil, Tipp-Effekte, Balken, Serien-Symbol, Winterzauber mit Adventskalender)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 28 (viel besseres Scannen: Text-Scanner mit automatischem Seitenrahmen und sauberem Text ohne Überschriften, Fußnoten und Zeilennummern, mehrere Fotos auf einmal, Gedichte mit Verszeilen; unscharfe Fotos werden erkannt und nachgeschärft)</p>
     </div>
   </div>
 </section>
@@ -2559,6 +2565,8 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT">
   <div class="crophead"><b id="cropT">Rahmen um die Vokabeln ziehen</b><span id="cropN"></span></div>
   <p class="crophint">Zieh die 4 Punkte an die Ecken einer Vokabel-Liste – oder tippe gleich auf „Weiter“, dann sucht die App die Liste selbst. <b>Doppelseite?</b> Erst eine Liste einrahmen, dann „＋ Bereich“ und die nächste.</p>
+  <div class="cropwarn" id="cropWarn" hidden role="status"><span id="cropWarnT"></span><div class="cwbtns"><button id="cropRetake">📷 Neues Foto</button><button id="cropWarnOk">Trotzdem lesen</button></div></div>
+  <input type="file" id="photoRetake" accept="image/*" hidden>
   <div class="croptools"><button id="cropRot" aria-label="Foto drehen">↻ Drehen</button><button id="cropFull">Ganzes Foto</button><button id="cropAdd">＋ Bereich</button><button id="cropMore" aria-label="Noch ein Foto hinzufügen">＋ Foto</button></div>
   <div class="cropstage" id="cropStage">
     <canvas id="cropCv" aria-label="Dein Foto"></canvas>
@@ -4826,8 +4834,117 @@ function warpImage(img, q){
   }
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   ctx2d(cv, true).putImageData(out, 0, 0);
-  cv.up = k;
+  cv.up = k; cv.rel = k*s0;
   return cv;
+}
+// Unschärfe schätzen: Wie steil sind die Hell-Dunkel-Kanten der Schrift? Bei scharfen Handyfotos (auf 2600 px gebracht)
+// liegt der Wert um 80, bei verwackelten/unscharfen Fotos um 40. Einmal je Foto.
+function photoBlur(src){
+  if(src.blurM!=null) return src.blurM;
+  let m = 99;
+  try{
+    const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, sc = Math.min(1, 2600/Math.max(w0, h0));
+    const W = Math.max(8, Math.round(w0*sc)), H = Math.max(8, Math.round(h0*sc));
+    let c = src, own = false;
+    if(sc<1 || src.tagName!=="CANVAS"){ c = document.createElement("canvas"); c.width = W; c.height = H; own = true; const g = ctx2d(c, true); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, W, H); }
+    const dd = ctx2d(c, true).getImageData(0, 0, W, H).data; if(own) freeCanvas(c);
+    const gr = new Uint8Array(W*H), hist = new Uint32Array(256);
+    for(let i=0, j=0; j<gr.length; i+=4, j++){ const v = (dd[i]*299+dd[i+1]*587+dd[i+2]*114)/1000|0; gr[j] = v; hist[v]++; }
+    let lo = 0, hi = 255, acc = 0; const n = gr.length;
+    while(lo<254 && (acc += hist[lo]) < n*.01) lo++;
+    acc = 0; while(hi>lo+1 && (acc += hist[hi]) < n*.05) hi--;
+    const f = 255/Math.max(60, hi-lo), gh = new Uint32Array(400); let tot = 0;
+    for(let y=1; y<H-1; y+=2){ const r = y*W; for(let x=1; x<W-1; x++){
+      const gx = (gr[r+x+1]-gr[r+x-1])*f/2, gy = (gr[r+W+x]-gr[r-W+x])*f/2, v = Math.min(399, Math.sqrt(gx*gx+gy*gy)|0); gh[v]++; tot++; } }
+    let k = 399; acc = 0; while(k>0 && (acc += gh[k]) < tot*.01) k--;
+    m = k;
+  }catch(e){}
+  try{ src.blurM = m; }catch(e){}
+  if(Array.isArray(window.OCR_BLURDBG)) window.OCR_BLURDBG.push(m);
+  return m;
+}
+const BLUR_SHARP = window.OCR_BLURT || 55, BLUR_BAD = window.OCR_BLURBAD || 22;
+// Blatt im Foto finden (helles Papier auf dunklerem Tisch/Stoff): Hintergrund = dunkle Fläche, die den Bildrand berührt.
+// Ergebnis: 4 Ecken (oben links, oben rechts, unten rechts, unten links) im Foto – oder null, wenn kein Blatt klar zu sehen ist.
+function findPage(src){
+  try{
+    const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, sc = Math.min(1, 420/Math.max(w0, h0));
+    const W = Math.max(16, Math.round(w0*sc)), H = Math.max(16, Math.round(h0*sc)), c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = ctx2d(c, true); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, W, H);
+    const dd = g.getImageData(0, 0, W, H).data; freeCanvas(c);
+    const n = W*H, gr = new Uint8Array(n), hist = new Float64Array(256);
+    for(let i=0, j=0; j<n; i+=4, j++){ const v = (dd[i]*299+dd[i+1]*587+dd[i+2]*114)/1000|0; gr[j] = v; hist[v]++; }
+    // Otsu-Schwelle zwischen Papier und Hintergrund
+    let sum = 0; for(let i=0; i<256; i++) sum += i*hist[i];
+    let wB = 0, sB = 0, best = 0, thr = 128;
+    for(let t=0; t<256; t++){ wB += hist[t]; if(!wB) continue; const wF = n-wB; if(!wF) break; sB += t*hist[t];
+      const mB = sB/wB, mF = (sum-sB)/wF, v = wB*wF*(mB-mF)*(mB-mF); if(v>best){ best = v; thr = t; } }
+    // dunkle Fläche vom Rand aus füllen (Text im Papier ist zwar dunkel, berührt aber den Rand nicht)
+    const bgm = new Uint8Array(n), st = [];
+    const push = i=>{ if(!bgm[i] && gr[i]<=thr){ bgm[i] = 1; st.push(i); } };
+    for(let x=0; x<W; x++){ push(x); push((H-1)*W+x); }
+    for(let y=0; y<H; y++){ push(y*W); push(y*W+W-1); }
+    while(st.length){ const i = st.pop(), x = i%W; if(x>0) push(i-1); if(x<W-1) push(i+1); if(i>=W) push(i-W); if(i<n-W) push(i+W); }
+    // größte zusammenhängende Nicht-Hintergrund-Fläche
+    const lab = new Int32Array(n); let bestL = 0, bestN = 0, L = 0;
+    for(let s0=0; s0<n; s0++){
+      if(bgm[s0] || lab[s0]) continue;
+      L++; let cnt = 0; st.push(s0); lab[s0] = L;
+      while(st.length){ const i = st.pop(), x = i%W; cnt++;
+        const nb = [x>0 ? i-1 : -1, x<W-1 ? i+1 : -1, i>=W ? i-W : -1, i<n-W ? i+W : -1];
+        for(const k of nb) if(k>=0 && !bgm[k] && !lab[k]){ lab[k] = L; st.push(k); } }
+      if(cnt>bestN){ bestN = cnt; bestL = L; }
+    }
+    const frac = bestN/n;
+    if(frac<.05 || frac>.86) return null;     // Blatt zu klein oder füllt das Foto ohnehin fast ganz
+    // Ecken: äußerste Punkte in den vier Diagonalrichtungen
+    let tl = null, tr = null, br = null, bl = null, inS = 0, inN = 0, outS = 0, outN = 0;
+    for(let i=0; i<n; i++){
+      const x = i%W, y = (i-x)/W;
+      if(lab[i]===bestL){
+        inS += gr[i]; inN++;
+        if(!tl || x+y < tl[0]+tl[1]) tl = [x, y]; if(!br || x+y > br[0]+br[1]) br = [x, y];
+        if(!tr || x-y > tr[0]-tr[1]) tr = [x, y]; if(!bl || x-y < bl[0]-bl[1]) bl = [x, y];
+      } else if(bgm[i]){ outS += gr[i]; outN++; }
+    }
+    if(!inN || !outN || inS/inN - outS/outN < 45) return null;     // Papier nicht deutlich heller als die Umgebung
+    const q = [tl, tr, br, bl], area = Math.abs(q.reduce((a, p, i)=>{ const o = q[(i+1)%4]; return a+p[0]*o[1]-o[0]*p[1]; }, 0))/2;
+    if(bestN < area*.9 || bestN > area*1.042) return null;           // keine klare Viereck-Form (Buch gewölbt, Schatten frisst eine Ecke, Bilder am Rand)
+    // Blatt darf den Fotorand kaum berühren (sonst ist es angeschnitten oder füllt das Foto) …
+    let touch = 0; for(let x=0; x<W; x++){ if(lab[x]===bestL) touch++; if(lab[(H-1)*W+x]===bestL) touch++; } for(let y=1; y<H-1; y++){ if(lab[y*W]===bestL) touch++; if(lab[y*W+W-1]===bestL) touch++; }
+    if(touch > .1*(2*W+2*H)) return null;
+    // … und muss ungefähr ein Rechteck sein (Ecken 60–120°, gegenüberliegende Seiten ähnlich lang)
+    const len = (a, b)=>Math.hypot(a[0]-b[0], a[1]-b[1]);
+    for(let i=0; i<4; i++){
+      const a = q[(i+3)%4], b = q[i], c2 = q[(i+1)%4], v1 = [a[0]-b[0], a[1]-b[1]], v2 = [c2[0]-b[0], c2[1]-b[1]];
+      const cos = (v1[0]*v2[0]+v1[1]*v2[1])/Math.max(1e-6, Math.hypot(...v1)*Math.hypot(...v2));
+      if(Math.abs(cos) > .5) return null;
+    }
+    const r1 = len(q[0], q[1])/Math.max(1, len(q[3], q[2])), r2 = len(q[0], q[3])/Math.max(1, len(q[1], q[2]));
+    if(r1<.6 || r1>1.67 || r2<.6 || r2>1.67) return null;
+    const k = 1/sc, cx = q.reduce((a, p)=>a+p[0], 0)/4, cy = q.reduce((a, p)=>a+p[1], 0)/4;
+    const out = q.map(([x, y])=>[Math.max(0, Math.min(w0, (x+(cx-x)*.01)*k)), Math.max(0, Math.min(h0, (y+(cy-y)*.01)*k))]);
+    if(Array.isArray(window.OCR_PAGEDBG)) window.OCR_PAGEDBG.push({frac:+frac.toFixed(3), fill:+(bestN/area).toFixed(3), q:out.map(p=>p.map(Math.round))});
+    return out;
+  }catch(e){ return null; }
+}
+// Unscharfe Schrift nachschärfen (Unscharf maskieren): Bild minus weichgezeichnetes Bild verstärken
+function sharpenGray(dd, W, H, r, amt){
+  const n = W*H, a = new Float32Array(n), b = new Float32Array(n);
+  for(let i=0, j=0; j<n; i+=4, j++) a[j] = dd[i];
+  const box = (src, dst, rad)=>{     // waagrecht + senkrecht, gleitende Summe
+    const d = 2*rad+1;
+    for(let y=0; y<H; y++){ const o = y*W; let s = 0;
+      for(let x=-rad; x<=rad; x++) s += src[o+Math.min(W-1, Math.max(0, x))];
+      for(let x=0; x<W; x++){ dst[o+x] = s/d; s += src[o+Math.min(W-1, x+rad+1)]-src[o+Math.max(0, x-rad)]; } }
+    for(let x=0; x<W; x++){ let s = 0;
+      for(let y=-rad; y<=rad; y++) s += dst[Math.min(H-1, Math.max(0, y))*W+x];
+      const col = new Float32Array(H);
+      for(let y=0; y<H; y++){ col[y] = s/d; s += dst[Math.min(H-1, y+rad+1)*W+x]-dst[Math.max(0, y-rad)*W+x]; }
+      for(let y=0; y<H; y++) dst[y*W+x] = col[y]; }
+  };
+  box(a, b, r); const c2 = new Float32Array(n); box(b, c2, r);     // zweimal Kasten ≈ weich wie Gauß
+  for(let i=0, j=0; j<n; i+=4, j++){ const v = Math.max(0, Math.min(255, a[j]+amt*(a[j]-c2[j]))); dd[i] = dd[i+1] = dd[i+2] = v; }
 }
 // Foto auf eine gute Größe bringen (riesige Handyfotos verkleinern, winzige vergrößern), ggf. zuschneiden, dann Kontrast verbessern
 // Licht ausgleichen: Schatten, Lampen-Lichtfleck, Lichtabfall zum Rand hin.
@@ -4905,7 +5022,7 @@ function flattenLight(dd, W, H){
   return true;
 }
 function prepImage(img, quad){
-  const flat = lightUneven(img);
+  const flat = lightUneven(img), bm = img.sharp===false ? 99 : photoBlur(img);
   const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
   let c;
   if(!isFullQuad(quad, w0, h0)) c = warpImage(img, quad);
@@ -4915,7 +5032,7 @@ function prepImage(img, quad){
     const g0 = ctx2d(c, true); g0.imageSmoothingQuality = "high";
     g0.fillStyle = "#fff"; g0.fillRect(0, 0, c.width, c.height);
     g0.drawImage(img, 0, 0, c.width, c.height);
-    c.up = sc;
+    c.up = sc; c.rel = sc*Math.min(1, 2600/long);
   }
   const g = ctx2d(c, true);
   // Graustufen + Kontrast strecken (hellstes Papier → weiß, dunkelste Schrift → schwarz)
@@ -4928,20 +5045,45 @@ function prepImage(img, quad){
   acc = 0; while(hi>lo+1 && (acc += hist[hi]) < n*.05) hi--;
   const span = Math.max(60, hi-lo);
   for(let i=0;i<dd.length;i+=4){ const v = Math.max(0, Math.min(255, (dd[i]-lo)*255/span)); dd[i] = dd[i+1] = dd[i+2] = v; }
+  // unscharfes Foto: nachschärfen – je unschärfer, desto kräftiger (scharfe Fotos bleiben, wie sie sind; im Test 20 → 30 von 34 Bedeutungen richtig)
+  const SH = window.OCR_SHARP===undefined ? {} : window.OCR_SHARP;
+  if(SH && bm < (SH.t || BLUR_SHARP)){ const rel = c.rel || 1; sharpenGray(dd, c.width, c.height, Math.max(1, Math.round((SH.r||2)*rel)), SH.a || Math.min(3.5, Math.max(1.5, 1.5+(40-bm)*.1))); }
   g.putImageData(id, 0, 0);
-  c.flat = false;     // ist schon ausgeglichen
+  c.flat = false; c.sharp = false; c.bm = bm;     // ist schon ausgeglichen und geschärft
   return c;
 }
 
 /* ---------- Zuschneide-Fenster ---------- */
 let CROP = null;
-function cropDialog(im, i, n){
+function cropDialog(im, i, n, opt){
   return new Promise(res=>{
-    CROP = {img:im.src, im, res, drag:-1, done:[], i, n};
+    CROP = {img:im.src, im, res, drag:-1, done:[], i, n, opt:opt||{}};
     cropReset();
-    show("crop", true); document.body.style.overflow = "hidden";
-    requestAnimationFrame(()=>{ cropLayout(); const b = $("cropGo"); try{ b.focus({preventScroll:true}); }catch(e){} });
+    cropAuto();
+    show("crop", true); document.body.style.overflow = "hidden"; show("cropWarn", false);
+    requestAnimationFrame(()=>{ cropLayout(); const b = $("cropGo"); try{ b.focus({preventScroll:true}); }catch(e){} setTimeout(cropCheck, 80); });
   });
+}
+// Foto gleich prüfen: unscharf oder verwackelt? Dann sofort sagen (statt erst nach dem Lesen) und ein neues Foto anbieten
+function cropCheck(){
+  if(!CROP || CROP.checked) return;
+  CROP.checked = true;
+  const m = photoBlur(CROP.img); if(m >= BLUR_SHARP) return;
+  const bad = m < BLUR_BAD;
+  $("cropWarnT").textContent = bad
+    ? "📷 Das Foto ist sehr unscharf oder verwackelt – so kann die Schrift kaum gelesen werden. Mach am besten ein neues Foto: Handy ruhig halten, nicht zu nah ran und kurz auf die Schrift tippen, damit sie scharf wird."
+    : "📷 Das Foto ist etwas unscharf. Die App schärft es beim Lesen nach – noch besser klappt es mit einem scharfen Foto (Handy ruhig halten, kurz auf die Schrift tippen).";
+  $("cropWarn").classList.toggle("bad", bad); show("cropWarn", true); cropLayout();
+}
+$("cropWarnOk").onclick = ()=>{ show("cropWarn", false); cropLayout(); sfx("tap"); };
+$("cropRetake").onclick = ()=>{ if(CROP) $("photoRetake").click(); };
+$("photoRetake").onchange = e=>{ const f = e.target.files && e.target.files[0]; e.target.value = ""; if(f && CROP){ sfx("tap"); cropClose({retake:f}); } };
+// Text-Scanner: das Blatt gleich einrahmen (der Rahmen lässt sich wie immer verschieben)
+function cropAuto(){
+  if(!CROP || !CROP.opt.page || window.OCR_NOPAGE) return;
+  const q = findPage(CROP.img), h = document.querySelector("#crop .crophint");
+  if(q){ CROP.pts = q; CROP.auto = true; if(h && CROP.opt.hintAuto){ if(CROP.opt.hint0==null) CROP.opt.hint0 = h.textContent; h.textContent = CROP.opt.hintAuto; } }
+  else if(h && CROP.opt.hint0!=null) h.textContent = CROP.opt.hint0;
 }
 function cropReset(){
   const W = CROP.img.width, H = CROP.img.height;
@@ -4951,7 +5093,8 @@ function cropReset(){
 function cropTitle(){
   $("cropN").textContent = [CROP.n>1 ? "Foto "+(CROP.i+1)+" von "+CROP.n : "", CROP.done.length ? "Bereich "+(CROP.done.length+1) : ""].filter(Boolean).join(" · ");
   const rest = CROP.n-CROP.i-1, b = $("cropRest");
-  b.hidden = rest<1; b.textContent = rest===1 ? "Weiter ✓ – das letzte Foto ohne Rahmen lesen" : "Weiter ✓ – die übrigen "+rest+" Fotos ohne Rahmen lesen";
+  const how = CROP.opt.page ? " gleich lesen" : " ohne Rahmen lesen";
+  b.hidden = rest<1; b.textContent = rest===1 ? "Weiter ✓ – das letzte Foto"+how : "Weiter ✓ – die übrigen "+rest+" Fotos"+how;
 }
 function cropClose(val){
   if(!CROP) return;
@@ -5011,7 +5154,7 @@ document.querySelectorAll("#cropStage .ch").forEach((h,i)=>{
     CROP.pts[i] = [Math.max(0, Math.min(CROP.W, p[0]+st[0]*CROP.W*.01)), Math.max(0, Math.min(CROP.H, p[1]+st[1]*CROP.H*.01))]; cropDraw();
   });
 });
-$("cropFull").onclick = ()=>{ if(!CROP) return; CROP.pts = [[0,0],[CROP.W,0],[CROP.W,CROP.H],[0,CROP.H]]; cropDraw(); sfx("tap"); };
+$("cropFull").onclick = ()=>{ if(!CROP) return; CROP.pts = [[0,0],[CROP.W,0],[CROP.W,CROP.H],[0,CROP.H]]; CROP.auto = false; cropDraw(); sfx("tap"); };
 $("cropCancel").onclick = ()=>cropClose(null);
 function cropFinish(rest){
   if(!CROP) return;
@@ -5035,7 +5178,7 @@ $("photoMore").onchange = e=>{
 $("cropRot").onclick = ()=>{
   if(!CROP) return;
   const old = CROP.img; CROP.img = rotCanvas(old, 90); freeCanvas(old); CROP.im.src = CROP.img; CROP.im.rots = arr(CROP.im.rots).concat(90); CROP.done = [];
-  cropReset(); cropLayout(); sfx("tap");
+  cropReset(); cropAuto(); cropLayout(); sfx("tap");
 };
 $("cropAdd").onclick = ()=>{
   if(!CROP) return;
@@ -6431,6 +6574,7 @@ async function runOCR(files){
       st.textContent = "Wähle den Bereich mit den Vokabeln aus …";
       const im = await loadImg(files[i], probe);
       const quads = await cropDialog(im, i, files.length);
+      if(quads && quads.retake){ freeCanvas(im.src); files[i] = quads.retake; i--; continue; }     // „Neues Foto“: dieses Foto ersetzen
       if(!quads){ freeCanvas(im.src); jobs.forEach(j=>j.src && freeCanvas(j.src)); st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto wählen."; return; }
       const mine = [].concat(...quads.map(q=>split(im.src, q, i)));
       // mehrere Fotos: nicht alle gleichzeitig im Speicher halten (iPhone) – beim Lesen wird das Foto noch einmal geöffnet
@@ -6467,7 +6611,7 @@ async function runOCR(files){
         const img2 = rotCanvas(img, 180), r2 = await worker.recognize(img2, {rotateAuto:window.OCR_ROT!==false});
         if(readQuality(r2.data) > readQuality(r.data)+.1){ freeCanvas(img); img = img2; r = r2; } else freeCanvas(img2);
       }
-      const q = {rq:readQuality(r.data), h:textHeight(r.data, img.up), up:img.up||1};
+      const q = {rq:readQuality(r.data), h:textHeight(r.data, img.up), up:img.up||1, bm:img.bm};
       QS.push(q); if(window.OCR_QDBG) window.OCR_QDBG.push(q);
       const adv = ocrAdvice(QS, 0); $("ocrWarn").textContent = adv; show("ocrWarn", !!adv);
       if(lang==="en") await Promise.race([loadDe(), new Promise(r=>setTimeout(r, 4000))]);     // für die Umlaut-Prüfung
@@ -12613,7 +12757,8 @@ function uSrcRow(box, key, ocr, hint, ph){
     ta.focus(); toast("📋", "Einfügen", "Halte den Finger im Textfeld gedrückt und tippe auf „Einsetzen“.");
   };
   pb.onclick = ()=>{ if(ocrBusy){ toast("⏳", "Einen Moment", "Gerade wird schon ein Foto gelesen."); return; } fi.value = ""; fi.click(); };
-  fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(f) scPhoto(f, {ta, st, prev, pim, ph:pb, ocr, hint, noHist:true}); };
+  fi.multiple = true;
+  fi.onchange = ()=>{ const f = [...(fi.files||[])]; if(f.length) scPhoto(f, {ta, st, prev, pim, ph:pb, ocr, hint, noHist:true}); };
   return {ta, st};
 }
 
@@ -13046,6 +13191,181 @@ function scJunk(l){
 function scClean(t){
   return String(t||"").replace(/\r/g, "").split("\n").filter(l=>!scJunk(l)).join("\n").replace(/(\p{L})[-‐¬]\s*\n\s*(\p{Ll})/gu, "$1$2")
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "¶").replace(/\n/g, " ").replace(/¶/g, "\n\n").replace(/ +\n/g, "\n").trim();
+}
+// ---------- Text aus dem Foto zusammensetzen: Wörter mit ihrer Lage → saubere Zeilen und Absätze ----------
+// deutsche Wörter erkennen (Überschriften, Einleitungen, Fußnoten im Lateinbuch); mehrdeutige wie „die“, „in“, „an“, „es“, „des“, „bis“, „ob“, „da“ fehlen absichtlich
+const SC_DE = new Set(("der das und ist ein eine einen einem einer eines mit von zu zum zur den dem sich auf für auch im nicht wird werden wurde wurden sind "+
+  "seine seinen seiner seinem ihre ihren ihrer gegen nach über bei aus wie oder als dass daß sie er wir hat haben hatte ich du ihr uns euch mir dir ihm ihn ihnen "+
+  "sein war waren kann können muss müssen soll will hier dort jetzt unter vor durch ohne noch nur schon sehr aber dann denn wenn man kein keine diese dieser dieses "+
+  "welche welcher wer wo was am vom beim ins zwischen während um also doch immer").split(" "));
+function scLang(ws, look){
+  let n = 0, G = 0, L = 0;
+  ws.forEach(w=>{
+    const x = String(w).toLowerCase().replace(/[^\p{L}]/gu, ""); if(x.length<2) return; n++;
+    if(SC_DE.has(x) || /[äöüßwkz]|sch|ck|tz|pf/.test(x) || /(ung|lich|heit|keit|isch)$/.test(x)) G++;
+    else if(look && look(x).by.length) L++;
+  });
+  return {n, G, L};
+}
+const scDeu = s=>s.n>0 && (s.G>=2 ? s.L < s.n*.5 : s.G===1 && s.L <= s.n*.25);
+const SC_HY = /\p{L}[-‐‑¬=~]$/u;   // Trennstrich am Zeilenende (auch falsch gelesen als „=“ oder „~“)
+// Bereich der sicher gelesenen Wörter (mind. 8) → {x0, y0, x1, y1, h, n}
+function scRegion(data){
+  const g = arr(data && data.words).filter(w=>w && w.bbox && w.confidence>=85 && (String(w.text||"").match(/\p{L}/gu)||[]).length>=3);
+  if(g.length<8) return null;
+  const pc = (a, q)=>{ a.sort((x, y)=>x-y); return a[Math.round((a.length-1)*q)]; };
+  return {x0:pc(g.map(w=>w.bbox.x0), .01), x1:pc(g.map(w=>w.bbox.x1), .99), y0:pc(g.map(w=>w.bbox.y0), .01), y1:pc(g.map(w=>w.bbox.y1), .99), h:median(g.map(w=>w.bbox.y1-w.bbox.y0)), n:g.length};
+}
+// data: Ergebnis der Texterkennung; lat: lateinischer Text → deutsche Überschriften, Einleitungen und Fußnoten weglassen
+function scText(data, lat, stat){
+  const look = lat ? scLooker() : null, src = [];
+  arr(data && data.blocks).forEach((b, bi)=>arr(b.paragraphs).forEach(p=>arr(p.lines).forEach(l=>src.push({l, b:bi}))));
+  if(!src.length) arr(data && data.lines).forEach(l=>src.push({l, b:0}));
+  let L = src.map(({l, b})=>({b, ws:arr(l.words).filter(w=>w && w.bbox && String(w.text||"").trim())
+    .map(w=>({t:String(w.text).trim(), x0:w.bbox.x0, x1:w.bbox.x1, y0:w.bbox.y0, y1:w.bbox.y1, c:w.confidence==null ? 90 : w.confidence}))})).filter(r=>r.ws.length);
+  if(!L.length) return scClean((data && data.text) || "");
+  const nL = w=>(w.t.match(/\p{L}/gu)||[]).length;
+  // Bereich des eigentlichen Textes = wo sicher gelesene Wörter stehen; „Wörter“ weit außerhalb (Muster der Tischplatte, Nachbarseite) weg
+  const good = L.flatMap(r=>r.ws.filter(w=>w.c>=85 && nL(w)>=3));
+  const h = median((good.length>=8 ? good : L.flatMap(r=>r.ws.filter(w=>nL(w)>=3))).map(w=>w.y1-w.y0)) || 20;
+  if(good.length>=8){
+    const pc = (a, q)=>{ a.sort((x, y)=>x-y); return a[Math.round((a.length-1)*q)]; };
+    const X0 = pc(good.map(w=>w.x0), .01)-1.5*h, X1 = pc(good.map(w=>w.x1), .99)+1.5*h, Y0 = pc(good.map(w=>w.y0), .01)-1.2*h, Y1 = pc(good.map(w=>w.y1), .99)+1.2*h;
+    L.forEach(r=>{ r.ws = r.ws.filter(w=>w.x1>X0 && w.x0<X1 && w.y1>Y0 && w.y0<Y1); });
+    L = L.filter(r=>r.ws.length);
+    if(!L.length) return "";
+  }
+  // Zeilennummern und Schnipsel vom Nachbartext am Rand: kurz, weit weg vom Text und außerhalb der Textkante
+  const tok = w=>w.t.length<=4 && nL(w)<=2;
+  const lefts = [], rights = [];
+  L.forEach(r=>{
+    const ws = r.ws, n = ws.length; if(n<3) return;
+    lefts.push(tok(ws[0]) && ws[1].x0-ws[0].x1>h ? ws[1].x0 : ws[0].x0);
+    rights.push(tok(ws[n-1]) && ws[n-1].x0-ws[n-2].x1>h ? ws[n-2].x1 : ws[n-1].x1);
+  });
+  rights.sort((a, b)=>a-b);
+  const bl = lefts.length ? median(lefts) : -1e9, brm = rights.length ? rights[Math.floor(rights.length*.9)] : 1e9;
+  L.forEach(r=>{
+    let ws = r.ws, k = 0;
+    // links: alles Kurze vor der Textkante weg, wenn der Rest an der Kante anfängt („5“, „^ —“ vor „manitate“)
+    while(k<3 && k<ws.length-1 && tok(ws[k]) && ws[k].x1<bl-.3*h) k++;
+    if(k && ws[k].x0>=bl-.6*h) ws = ws.slice(k);
+    for(k=0; k<2 && ws.length>1 && tok(ws[ws.length-1]) && ws[ws.length-1].x0-ws[ws.length-2].x1>h && ws[ws.length-1].x0>brm+.3*h; k++) ws = ws.slice(0, -1);
+    if(ws.length===1 && tok(ws[0]) && (ws[0].x1<bl-.3*h || ws[0].x0>brm+.3*h)) ws = [];
+    // frei stehende Zeichen mitten in der Zeile („^“, „|“, „°“); im Lateintext Fußnotenzeichen am Wort („Garumna¹“)
+    ws = ws.filter(w=>!/^[|^~°*#_<>{}\\]+$/.test(w.t));
+    if(lat) ws.forEach(w=>{ w.t = w.t.replace(/^(\p{L}{2,})[¹²³⁴⁵⁶⁷⁸⁹⁰°*]+(\p{P}*)$/u, "$1$2").replace(/^(\p{Ll}{2,})[1-9](\p{P}*)$/u, "$1$2"); });
+    r.ws = ws;
+  });
+  L = L.filter(r=>r.ws.length);
+  if(!L.length) return "";
+  // Randspalte (Vokabelangaben neben dem Text) oder zweite Spalte: Zeilen an großen Lücken teilen;
+  // was rechts vom Haupttext steht, kommt danach (von oben nach unten), was links davon steht, davor
+  const segs = r=>{ const out = [[r.ws[0]]]; for(let k=1; k<r.ws.length; k++){ if(r.ws[k].x0-r.ws[k-1].x1 > 2.2*h) out.push([]); out[out.length-1].push(r.ws[k]); } return out; };
+  const ends = L.filter(r=>r.ws.length>=4).map(r=>{ const g = segs(r)[0]; return g[g.length-1].x1; }).sort((a, b)=>a-b);
+  const mR = ends.length ? ends[Math.floor(ends.length*.75)] : 1e9;
+  const pre = [], main = [], post = [];
+  L.forEach(r=>{
+    const sg = segs(r), m = [];
+    sg.forEach(ws=>{
+      if(ws[0].x0 > mR-h && sg.length+main.length>1) post.push({b:1e6, ws});
+      else if(ws[ws.length-1].x1 < bl-h) pre.push({b:-1, ws});
+      else m.push(...ws);
+    });
+    if(m.length) main.push({b:r.b, ws:m});
+  });
+  const byY = (a, b)=>a.ws[0].y0-b.ws[0].y0;
+  L = pre.sort(byY).concat(main, post.sort(byY));
+  // Schriftgröße je Zeile (Wörter ohne Ober-/Unterlängen sind niedriger) und Zeilenabstand
+  const wsz = w=>{ const t = w.t.replace(/[^\p{L}]/gu, ""); if(t.length<2) return 0; const a = /[bdfhklt\p{Lu}]/u.test(t), d = /[gjpqy]/.test(t); return (w.y1-w.y0)/(a && d ? 1 : a || d ? .78 : .56); };
+  L.forEach(r=>{
+    r.t = r.ws.map(w=>w.t).join(" "); r.x0 = r.ws[0].x0; r.x1 = r.ws[r.ws.length-1].x1;
+    r.y0 = Math.min(...r.ws.map(w=>w.y0)); r.y1 = Math.max(...r.ws.map(w=>w.y1));
+    r.sz = median(r.ws.map(wsz).filter(Boolean));
+  });
+  const bsz = median(L.flatMap(r=>r.ws.map(wsz).filter(Boolean))) || h;
+  const pit = []; for(let k=1; k<L.length; k++){ const d = L[k].y0-L[k-1].y0; if(d>.3*h && d<4*h) pit.push(d); }
+  const P = median(pit) || 1.6*h, side = b=>b<0 || b>=1e6;
+  // Lücke vor einer Zeile: deutlich größerer Abstand, Sprung nach oben (neue Spalte) oder Wechsel zwischen Haupttext und Randspalte
+  L.forEach((r, k)=>{ const q = L[k-1]; r.gap = k>0 && (r.y0-q.y0 > 1.45*P || r.y0<q.y0-.5*h || r.b!==q.b && (side(r.b) || side(q.b) || r.y0-q.y0 > 1.2*P)); });
+  const wide = L.filter(r=>r.b>=0 && r.b<1e6 && r.ws.length>=6).map(r=>r.x1);
+  const lowc = new Set(); L.forEach(r=>r.ws.forEach(w=>{ if(w.c<70 && nL(w)>=3) lowc.add(w.t.toLowerCase().replace(/[^\p{L}]/gu, "")); }));
+  // Schmutzzeilen und Zeilen aus lauter unsicher gelesenen Zeichen weg
+  let keep = L.filter(r=>!scJunk(r.t) && r.ws.reduce((n, w)=>n+w.c, 0)/r.ws.length >= 30);
+  if(lat && keep.length>1){
+    const lg = r=>r.lg || (r.lg = scLang(r.ws.map(w=>w.t), look)), deu = r=>scDeu(lg(r)), small = r=>r.sz>0 && r.sz<bsz*.85;
+    const mark = r=>/^([!?'"*°†‡]|[¹²³⁴⁵⁶⁷⁸⁹]+|\d{1,2}\)?)$/u.test(r.ws[0].t) && r.ws.length>1;
+    const gloss = r=>/^[^\p{L}]{0,4}\p{L}[\p{L} .,'’()-]{0,40}?\s?([:=—–»«~]|\s-)\s*\S/u.test(r.t);   // „triclinium: Speisezimmer“, „abutere = abuteris“
+    const conf = r=>r.ws.reduce((n, w)=>n+w.c, 0)/r.ws.length;
+    let i = 0, j = keep.length-1;
+    // oben: Lektionsüberschrift, deutsche Einleitung, kleiner gedruckter Vorspann
+    while(i<j){ const r = keep[i]; if(HEAD_RE.test(r.t.replace(/^[^\p{L}]+/u, "")) || deu(r) || conf(r)<55 || small(r) && (lg(r).L < lg(r).n*.6 || gloss(r))) i++; else break; }
+    // unten: Seitenzahl, Fußnoten („¹ Garumna: die Garonne“), deutsche Erklärungen
+    while(j>i){ const r = keep[j]; if(deu(r) || conf(r)<60 || /^[\divxlc.\s–-]{1,8}$/i.test(r.t) || (mark(r) || small(r)) && (gloss(r) || deu(r) || mark(r) && small(r))) j--; else break; }
+    const mid = keep.slice(i, j+1).filter(r=>{ const s = lg(r); return !(s.G>=2 && s.L < s.n*.3) && !(conf(r)<40 && s.L < s.n*.5); });
+    // nur kürzen, wenn danach noch der größte Teil übrig bleibt (sonst war es wohl doch ein deutscher Text)
+    const wc = a=>a.reduce((n, r)=>n+r.ws.length, 0);
+    if(wc(mid) >= wc(keep)*.4){ if(stat) stat.cut = (stat.cut||0)+keep.length-mid.length; keep = mid; }
+  }
+  if(!keep.length) return "";
+  // Verse (Gedichte): viele Zeilen enden deutlich vor der rechten Kante der Seite (Einleitung, Fußnoten), ohne dass dort ein Satz endet,
+  // und keine Zeile ist getrennt → Zeilen behalten
+  const xs = keep.map(r=>r.x1).sort((a, b)=>a-b), br = xs[Math.floor(xs.length*.9)] || brm;
+  const isEnd = t=>/[.!?:;»“"]$/.test(t), E = Math.max(br, ...wide), x0m = Math.min(...keep.map(r=>r.x0));
+  const shortL = keep.filter((r, k)=>k<keep.length-1 && r.x1 < E-Math.max(5*h, .15*(E-x0m)));
+  const verse = keep.length>=4 && !keep.some(r=>SC_HY.test(r.t)) && shortL.filter(r=>!isEnd(r.t)).length >= Math.max(2, keep.length*.3);
+  // Blocksatz: fast alle Zeilen reichen bis zum rechten Rand → eine kurze Zeile mit Satzende schließt einen Absatz
+  const just = keep.length>=3 && keep.filter((r, k)=>k<keep.length-1 && r.x1 >= br-h).length >= (keep.length-1)*.7;
+  let out = "";
+  keep.forEach((r, k)=>{
+    if(!k){ out = r.t; return; }
+    const p = keep[k-1];
+    if(SC_HY.test(p.t) && /^\p{Ll}/u.test(r.t)){ out = out.slice(0, -1)+r.t; return; }
+    if(lat && window.LEXIKON){
+      const a = p.ws[p.ws.length-1].t, b = r.ws[0].t;
+      if(/^\p{L}{2,}$/u.test(a) && /^\p{Ll}{2,}/u.test(b)){ const bc = b.match(/^\p{L}+/u)[0];
+        if(!look(a).by.length && !look(bc).by.length && look(a+bc).by.length){ out += r.t; return; } }
+    }
+    // neuer Absatz: Lücke, eingerückte Zeile, kurze Zeile im Blocksatz oder neuer Sprecher im Dialog („Quintus: …“)
+    const par = r.gap || !verse && isEnd(p.t) && (r.x0 > bl+.8*h || p.x1 < br-3*h && just || /^\p{Lu}\p{Ll}+( \p{Lu}\p{Ll}+)?:/u.test(r.t))
+      || p.sz>0 && r.sz>0 && (p.sz > r.sz*1.22 || r.sz > p.sz*1.22);   // Überschrift (größere oder kleinere Schrift)
+    out += (par ? "\n\n" : verse ? "\n" : " ")+r.t;
+  });
+  // erst jetzt (nach dem Zusammenfügen getrennter Wörter) einzelne Lesefehler verbessern
+  if(lat) out = out.replace(/\S+/g, t=>scFixTok(t, look));
+  if(lat && window.LEXIKON) out = out.replace(/\p{L}{6,}/gu, w=>scSplit(w, look, lowc) || w);
+  return out.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
+}
+// ein Wort aus dem Foto verbessern: Akzente und Ligaturen weg, typische Lesefehler (rn↔m, l↔i, 1↔l …), wenn genau ein bekanntes Wort dabei herauskommt
+function scFixTok(t, look){
+  t = t.replace(/[ﬁﬂﬀﬃﬄ]/g, c=>({"ﬁ":"fi", "ﬂ":"fl", "ﬀ":"ff", "ﬃ":"ffi", "ﬄ":"ffl"})[c]).replace(/[áàâéèêíìîóòôúùû]/g, c=>c.normalize("NFD")[0]);
+  if(!window.LEXIKON || !look) return t;
+  const m = t.match(/^([^\p{L}\d]*)([\p{L}\d]+)([^\p{L}\d]*)$/u); if(!m) return t;
+  const core = m[2]; if(core.length<3 || /^\d+$/.test(core) || look(core.replace(/\d/g, "")).by.length && !/\d/.test(core)) return t;
+  const up = /^\p{Lu}\p{Ll}/u.test(core), w = core.toLowerCase(), hits = new Set();
+  const tryV = v=>{ if(v!==w && /^\p{L}+$/u.test(v) && look(v).by.length) hits.add(v); };
+  if(/\d/.test(w)){ [["1", "l"], ["1", "i"], ["0", "o"], ["5", "s"]].forEach(([a, b])=>tryV(w.split(a).join(b))); }
+  else if(!up || /^\p{Lu}\p{Ll}*\p{Lu}/u.test(core)){
+    // Großgeschriebenes (Namen) nur, wenn mitten im Wort ein falscher Großbuchstabe steht („fiIius“)
+    (w.length>=4 ? SC_OCR : [["l", "i"], ["i", "l"]]).forEach(([a, b])=>{ for(let i = w.indexOf(a); i>=0; i = w.indexOf(a, i+1)) tryV(w.slice(0, i)+b+w.slice(i+a.length)); });
+  }
+  if(hits.size!==1) return t;
+  const v = [...hits][0];
+  return m[1]+(/^\p{Lu}/u.test(core) ? v[0].toUpperCase()+v.slice(1) : v)+m[3];
+}
+const SC_PRE = /^(prae|praeter|pro|per|ad|ab|abs|de|ex|in|con|com|sub|ob|re|red|trans|inter|intro|circum|super|post|ante|contra|dis|sed|sus|subter)$/;
+// zusammengeklebte Wörter („posteaomnes“) trennen, wenn es genau eine Trennung in zwei bekannte Wörter gibt
+function scSplit(w, look, lowc){
+  if(look(w).by.length) return null;
+  const lo = w.toLowerCase(), cut = [];
+  // kurze Teile (3 Buchstaben) nur, wenn ein Teil des Wortes unsicher gelesen wurde – sonst würden echte Wörter, die im Wörterbuch fehlen, zerlegt
+  const weak = lowc && [...lowc].some(x=>x.length>=3 && lo.includes(x));
+  for(let i=2; i<=lo.length-2; i++){
+    const a = lo.slice(0, i), b = lo.slice(i);
+    // Vorsilben nie abtrennen: „praecedunt“ ist ein Wort, auch wenn es im Wörterbuch fehlt
+    if((weak ? a.length>=3 && b.length>=2 : a.length>=4 && b.length>=4) && !SC_PRE.test(a) && look(a).by.length && look(b).by.length) cut.push(i);
+  }
+  return cut.length===1 ? w.slice(0, cut[0])+" "+w.slice(cut[0]) : null;
 }
 const scWords = t=>String(t).match(/\p{L}+/gu)||[];
 function scLooker(){ const cache = new Map(); return w=>{ const k = scK(w); if(!cache.has(k)) cache.set(k, scLook(w)); return cache.get(k); }; }
@@ -13924,41 +14244,77 @@ function trScan(body){
     ta.focus(); toast("📋", "Einfügen", "Halte den Finger im Textfeld gedrückt und tippe auf „Einsetzen“.");
   };
   ph.onclick = ()=>{ if(ocrBusy){ toast("⏳", "Einen Moment", "Gerade wird schon ein Foto gelesen."); return; } fi.value = ""; fi.click(); };
-  fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(f) scPhoto(f, {ta, st, prev, pim, ph}); };
+  fi.multiple = true;
+  fi.onchange = ()=>{ const f = [...(fi.files||[])]; if(f.length) scPhoto(f, {ta, st, prev, pim, ph}); };
   mark(); hDraw();
   if(SCAN.view && ta.value.trim()) run(SCAN.view);
 }
 // Foto lesen: Rahmen ziehen (wie beim Vokabel-Import), dann Texterkennung für Latein
-async function scPhoto(file, U){
+async function scPhoto(files, U){
   if(ocrBusy) return;
+  files = (Array.isArray(files) ? files : [files]).filter(Boolean).slice(0, 12);
+  if(!files.length) return;
   ocrBusy = true; U.ph.disabled = true;
   const cT = $("cropT"), cH = document.querySelector("#crop .crophint"), t0 = cT.textContent, h0 = cH ? cH.innerHTML : "", more = $("cropMore"), m0 = more.hidden;
   cT.textContent = "Rahmen um den Text ziehen";
   if(cH) cH.textContent = (U.hint || "Zieh die 4 Punkte an die Ecken des lateinischen Textes – oder tippe gleich auf „Weiter“, dann wird das ganze Foto gelesen.")+" Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“.";
   more.hidden = true; OCR_FILES = null;
   let im = null, w = null;
+  const n = files.length, of = i=>n>1 ? " (Foto "+(i+1)+" von "+n+")" : "";
   try{
-    U.st.textContent = "Öffne das Foto …";
-    const workerP = ocrWorker({ocr:U.ocr || "lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = "Lese den Text … "+Math.round(m.progress*100)+" %"; });
+    const lat = (U.ocr || "lat")==="lat", lexP = lat ? lexLoad().catch(()=>{}) : null;
+    let lbl = "Lese den Text";
+    const workerP = ocrWorker({ocr:U.ocr || "lat"}, m=>{ if(m.status==="recognizing text") U.st.textContent = lbl+" … "+Math.round(m.progress*100)+" %"; });
     workerP.catch(()=>{});
-    im = await loadImg(file, null);
-    U.st.textContent = "Wähle den Bereich mit dem Text aus …";
-    const quads = await cropDialog(im, 0, 1);
-    if(!quads){ U.st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto machen."; return; }
-    U.st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
-    w = await workerP;
-    const parts = [];
-    for(let i=0; i<quads.length; i++){
-      const img = prepImage(im.src, quads[i]);
-      try{ U.pim.src = img.toDataURL("image/jpeg", .55); U.prev.hidden = false; }catch(e){}
-      const r = await w.recognize(img, {rotateAuto:true});
-      parts.push(String((r.data && r.data.text) || ""));
-      freeCanvas(img);
+    const copt = {page:true, hintAuto:"✨ Die App hat das Blatt schon eingerahmt – passt der Rahmen, tippe auf „Weiter“. Sonst zieh die 4 Punkte an die Ecken des lateinischen Textes. Steht der Text auf zwei Seiten: erst eine einrahmen, dann „＋ Bereich“."};
+    const parts = [], st = {cut:0};
+    let rest = false, stopped = false;
+    for(let fi=0; fi<n; fi++){
+      U.st.textContent = "Öffne das Foto …"+of(fi);
+      im = await loadImg(files[fi], null);
+      let quads;
+      if(rest){ const q = findPage(im.src); quads = [q || [[0, 0], [im.src.width, 0], [im.src.width, im.src.height], [0, im.src.height]]]; }
+      else{
+        U.st.textContent = "Wähle den Bereich mit dem Text aus …"+of(fi);
+        quads = await cropDialog(im, fi, n, copt);
+        while(quads && quads.retake){ freeCanvas(im.src); im = null; U.st.textContent = "Öffne das Foto …"+of(fi); im = await loadImg(quads.retake, null); quads = await cropDialog(im, fi, n, copt); }
+        if(!quads){ stopped = true; break; }
+        if(quads.rest) rest = true;
+      }
+      U.st.textContent = "Lade Texterkennung … (beim ersten Mal dauert das etwas)";
+      w = await workerP;
+      lbl = "Lese den Text"+of(fi);
+      for(let i=0; i<quads.length; i++){
+        im.src.flat = true;   // Licht immer ausgleichen: dunklere Ecken verschlucken sonst Wörter am Rand
+        const img = prepImage(im.src, quads[i]);
+        try{ U.pim.src = img.toDataURL("image/jpeg", .55); U.prev.hidden = false; }catch(e){}
+        let r = await w.recognize(img, {rotateAuto:true});
+        // Text nur in einem kleinen Teil des Bildes (Seite auf gemustertem Tisch, kein Rahmen): nur diesen Teil nochmal lesen –
+        // ohne das Muster drumherum erkennt die Texterkennung Zeilen und Spalten viel besser
+        const R = scRegion(r.data);
+        if(R && (R.x1-R.x0)*(R.y1-R.y0) < .55*img.width*img.height){
+          const m = 3*R.h, x0 = Math.max(0, Math.round(R.x0-m)), y0 = Math.max(0, Math.round(R.y0-m)), x1 = Math.min(img.width, Math.round(R.x1+m)), y1 = Math.min(img.height, Math.round(R.y1+m));
+          const c = document.createElement("canvas"); c.width = x1-x0; c.height = y1-y0; ctx2d(c).drawImage(img, x0, y0, x1-x0, y1-y0, 0, 0, x1-x0, y1-y0);
+          lbl = "Lese den Text genauer"+of(fi);
+          try{ const r2 = await w.recognize(c, {rotateAuto:true}), R2 = scRegion(r2.data); if(R2 && R2.n >= R.n*.95) r = r2; }catch(e){}
+          freeCanvas(c);
+        }
+        if(Array.isArray(window.SC_DBG)) window.SC_DBG.push({W:img.width, H:img.height, pars:arr(r.data && r.data.paragraphs).map(p=>arr(p.lines).map(l=>({b:l.bbox, ws:arr(l.words).map(w=>[w.text, Math.round(w.confidence), w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1])})))});
+        if(lexP) await Promise.race([lexP, new Promise(ok=>setTimeout(ok, 8000))]);
+        let t = ""; try{ t = scText(r.data, lat, st); }catch(e){ t = scClean((r.data && r.data.text) || ""); }
+        parts.push(t);
+        freeCanvas(img);
+      }
+      freeCanvas(im.src); im = null;
     }
-    const t = scClean(parts.join("\n\n"));
+    const t = parts.filter(x=>x.trim()).join("\n\n");
+    if(stopped && !parts.length){ U.st.textContent = "Abgebrochen. Du kannst jederzeit ein neues Foto machen."; return; }
     if(!scWords(t).length){ U.st.textContent = "⚠️ Auf dem Foto wurde kein Text gefunden. Versuche es mit mehr Licht und gerade von oben."; return; }
     U.ta.value = (U.ta.value.trim() ? U.ta.value.trim()+"\n\n" : "")+t; U.ta.oninput(); if(!U.noHist) scHistAdd(U.ta.value);
-    U.st.textContent = "✓ Text gelesen. Prüfe ihn kurz – Fotos werden nicht immer ganz genau gelesen – und tippe dann auf einen der Knöpfe.";
+    const nw = scWords(t).length;
+    U.st.textContent = "✓ "+nw+(nw===1 ? " Wort" : " Wörter")+" gelesen"+(stopped ? " (die restlichen Fotos hast du abgebrochen)" : "")+"."
+      +(st.cut ? " Überschrift, deutsche Erklärungen und Fußnoten habe ich weggelassen." : "")
+      +" Prüfe den Text kurz – Fotos werden nicht immer ganz genau gelesen – und tippe dann auf einen der Knöpfe.";
     sfx("ok"); gSee(U.ta);
   }catch(e){
     U.st.textContent = "⚠️ "+((e && e.message) || "Das Foto konnte nicht gelesen werden.");
