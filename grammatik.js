@@ -49,7 +49,9 @@ var LAT = (()=>{
   // unregelmäßige Präsens-Systeme (vollständige Formen; Präfix wird vorangestellt)
   const IRR = {
     ire:{ "ind.praes.act":"eō īs it īmus ītis eunt", "ind.impf.act":"ībam ībās ībat ībāmus ībātis ībant", "ind.fut.act":"ībō ībis ībit ībimus ībitis ībunt",
-          "konj.praes.act":"eam eās eat eāmus eātis eant", "konj.impf.act":"īrem īrēs īret īrēmus īrētis īrent", imp:"ī īte", inf:"īre", ppa:"iēns euntis", ger:"eundī" },
+          "konj.praes.act":"eam eās eat eāmus eātis eant", "konj.impf.act":"īrem īrēs īret īrēmus īrētis īrent", imp:"ī īte", inf:"īre", ppa:"iēns euntis", ger:"eundī",
+          "ind.praes.pass":"eor īris ītur īmur īminī euntur", "ind.impf.pass":"ībar ībāris ībātur ībāmur ībāminī ībantur", "ind.fut.pass":"ībor īberis ībitur ībimur ībiminī ībuntur",
+          "konj.praes.pass":"ear eāris eātur eāmur eāminī eantur", "konj.impf.pass":"īrer īrēris īrētur īrēmur īrēminī īrentur", infp:"īrī", gerv:"eundus" },
     ferre:{ "ind.praes.act":"ferō fers fert ferimus fertis ferunt", "ind.impf.act":"ferēbam ferēbās ferēbat ferēbāmus ferēbātis ferēbant", "ind.fut.act":"feram ferēs feret ferēmus ferētis ferent",
           "konj.praes.act":"feram ferās ferat ferāmus ferātis ferant", "konj.impf.act":"ferrem ferrēs ferret ferrēmus ferrētis ferrent",
           "ind.praes.pass":"feror ferris fertur ferimur feriminī feruntur", "ind.impf.pass":"ferēbar ferēbāris ferēbātur ferēbāmur ferēbāminī ferēbantur", "ind.fut.pass":"ferar ferēris ferētur ferēmur ferēminī ferentur",
@@ -74,6 +76,7 @@ var LAT = (()=>{
   // ohne (persönliches) Passiv – das Trainingsprogramm fragt dort kein Passiv ab
   const INTRANS0 = ["esse","posse","ire","venire","accidere","cadere","currere","stare","sedere","manere","iacere","dormire","ambulare","properare","festinare","vivere","parere","placere","nocere","studere","crescere","surgere","cedere","incedere","procedere","discedere","accedere","succedere","evenire","pervenire","convenire","advenire","invenire_","valere","florere","patere","latere","tacere","silere","errare","habitare","laborare","pugnare","navigare","clamare","cenare","exspectare_","fugere_","ruere","contendere","pergere","redire","exire","abire","adire_","inire_","perire","transire_","subire_","interire","prodire","fieri","velle","nolle","malle","egere","carere","abundare","constare","consistere","resistere","pertinere","pendere","dolere","gaudere","audere","solere","fidere","confidere","diffidere","durare","vigilare","militare","regnare","triumphare","oboedire","servire","dominari","prodesse","adesse","abesse","deesse","interesse","praeesse","obesse","superesse","subesse","inesse","nubere","occidere_","desinere","quiescere","senescere","pallere","tremere","timere_","sedere","dormire","esurire","sitire"];
   const INTRANS = new Set(INTRANS0.map(w=>plain(w)));
+  const TRANS_IRE = new Set(["ad","in","praeter","trans","sub","ob","circum"]);     // adīre, inīre … haben ein Passiv (aditur)
 
   // Infinitiv/1. Sg./Perfekt/Supinum aus der Vokabel (Wendungen mit mehreren Wörtern werden nicht gebildet)
   function parseVerb(parts, extra){
@@ -116,7 +119,9 @@ var LAT = (()=>{
     // Perfektstamm / PPP
     let perf = "", ppp = "";
     const pfw = pf.split(/\s+/);
+    let semi = false;
     if(dep || irr==="fieri"){ if(pfw[0] && /us$/.test(plain(pfw[0]))) ppp = cut(pfw[0], 2); }
+    else if(pfw[0] && /us$/.test(plain(pfw[0])) && plain(pfw[1]||"")==="sum"){ semi = true; ppp = cut(pfw[0], 2); }   // gaudēre, gāvīsus sum
     else {
       if(pfw[0] && /i$/.test(plain(pfw[0]))) perf = cut(pfw[0], 1);
       if(sup && /um$/.test(plain(sup))) ppp = cut(sup, 2);
@@ -126,7 +131,11 @@ var LAT = (()=>{
     }
     if(irr==="esse" && !perf && !pre) perf = "fu";
     const lex = {pos:"verb", fw:extra.fw, inf, p1, cls, base, dep, irr, pre, pre1, perf, ppp};
-    lex.noPass = dep || ["esse","posse","ire","velle","nolle","malle","fieri"].includes(irr) || INTRANS.has(plain(inf)) || (irr==="ire");
+    if(semi) lex.semi = true;
+    // facere (auch calefacere, patefacere) hat im Präsensstamm kein eigenes Passiv: fīō, fierī
+    if(cls==="m" && /facere$/.test(pi)) lex.fio = cut(inf, 6);
+    const ireT = irr==="ire" && TRANS_IRE.has(plain(pre));
+    lex.noPass = dep || semi || ["esse","posse","velle","nolle","malle","fieri"].includes(irr) || irr==="ire" && !ireT || INTRANS.has(plain(inf));
     return lex;
   }
   function verbForms(x){
@@ -158,13 +167,18 @@ var LAT = (()=>{
       if(x.dep){ const [a, c] = sp(T.impd); add("imp.2s", b+a); add("imp.2p", b+c); add("inf.praes.act", b+T.infp); }
       else {
         const [a, c] = sp(T.imp), pi = plain(x.inf);
-        const short = /(dic|duc)ere$/.test(pi) || pi==="facere";                           // dīc!, dūc!, fac! (auch addūc!)
+        const short = /(dic|duc)ere$/.test(pi) || /facere$/.test(pi);                      // dīc!, dūc!, fac! (auch addūc!, calefac!)
         add("imp.2s", short ? b : b+a); add("imp.2p", b+c);
         add("inf.praes.act", b+T.inf); if(!x.noPass) add("inf.praes.pass", b+T.infp);
       }
       const [n, g] = sp(T.ppa); add("ppa", b+n, [b+g]);
       add("ger", b+T.ger);
       if(!x.noPass || x.dep) add("gerv", b+T.gerv);
+      if(x.fio!=null && !x.noPass){      // Passiv von facere: fīō, fīēbam, fīam … fierī
+        const Fi = IRR.fieri;
+        ["ind.praes", "ind.impf", "ind.fut", "konj.praes", "konj.impf"].forEach(k=>fill(k+".pass", Fi[k+".act"], x.fio));
+        add("inf.praes.pass", x.fio+"fierī");
+      }
     }
     // Perfektstamm (aktiv)
     if(x.perf && !x.dep){
@@ -178,7 +192,7 @@ var LAT = (()=>{
     }
     // PPP: Passiv-Perfekt bzw. Deponens-Perfekt, PFA
     if(x.ppp){
-      const S = x.ppp, voice = (x.dep || x.irr==="fieri") ? "act" : "pass";
+      const S = x.ppp, voice = (x.dep || x.semi || x.irr==="fieri") ? "act" : "pass";
       if(voice==="act" || !x.noPass){
         Object.entries(PASSPF).forEach(([k, src])=>sp(ESSE[src]).forEach((e, i)=>{
           const pl = i>=3, m = S+(pl ? "ī" : "us"), f = S+(pl ? "ae" : "a"), n = S+(pl ? "a" : "um");
@@ -205,12 +219,15 @@ var LAT = (()=>{
     ki: {s:"- is ī em e", p:"ēs ium ibus ēs ibus"},
     kn: {s:"- is ī - e", p:"a um ibus a ibus"},
     kni:{s:"- is ī - ī", p:"ia ium ibus ia ibus"},
+    knm:{s:"- is ī - e", p:"a ium ibus a ibus"},
     u:  {s:"us ūs uī um ū", p:"ūs uum ibus ūs ibus"},
     un: {s:"ū ūs ū ū ū", p:"ua uum ibus ua ibus"},
     e:  {s:"ēs eī eī em ē", p:"ēs ērum ēbus ēs ēbus"},
     ev: {s:"ēs ēī ēī em ē", p:"ēs ērum ēbus ēs ēbus"}
   };
-  const DEKL_NAME = {a:"a-Deklination", o:"o-Deklination", oer:"o-Deklination", on:"o-Deklination", k:"3. Deklination", ki:"3. Deklination (i-Stamm)", kn:"3. Deklination", kni:"3. Deklination (i-Stamm)", u:"u-Deklination", un:"u-Deklination", e:"e-Deklination", ev:"e-Deklination"};
+  const DEKL_NAME = {a:"a-Deklination", o:"o-Deklination", oer:"o-Deklination", on:"o-Deklination", k:"3. Deklination", ki:"3. Deklination (i-Stamm)", kn:"3. Deklination", knm:"3. Deklination", kni:"3. Deklination (i-Stamm)", u:"u-Deklination", un:"u-Deklination", e:"e-Deklination", ev:"e-Deklination"};
+  const PURE_I = new Set(["turris","puppis","sitis","securis","febris","tussis","tiberis","neapolis"]);   // Akk. -im, Abl. -ī
+  const ISTEM_X = new Set(["mus","nix","lis","fraus","dos","mas","glis","faux"]);                         // Gen. Pl. -ium trotz einem Konsonanten
   const UM_PL = new Set(["pater","mater","frater","canis","iuuenis","senex","panis","accipiter","uates","sedes"]);   // trotz Regel -um
   const IRR_N = {
     deus:{s:["deus","deī","deō","deum","deō"], p:["dī","deōrum","dīs","deōs","dīs"], alt:{"nom.p":["deī","diī"], "dat.p":["deīs","diīs"], "abl.p":["deīs","diīs"]}, vok:"deus", g:"m", d:"o-Deklination (unregelmäßig)"},
@@ -241,9 +258,10 @@ var LAT = (()=>{
     }
     if(ge.endsWith("us") && (n.endsWith("us") || n.endsWith("u"))){ if(gen.normalize("NFC").endsWith("ūs") || ge===n || n.endsWith("u")) return n.endsWith("u") ? "un" : "u"; }
     if(ge.endsWith("is")){
-      if(g==="n") return /(e|al|ar)$/.test(n) && sylls(nom)<=sylls(gen) ? "kni" : "kn";
       const st = ge.slice(0, -2);
+      if(g==="n") return /(e|al|ar)$/.test(n) && sylls(nom)<=sylls(gen) ? "kni" : /[^aeiou][^aeiou]$/.test(st) ? "knm" : "kn";   // os, ossis → ossium
       if(UM_PL.has(n)) return "k";
+      if(ISTEM_X.has(n)) return "ki";
       if(/(is|es)$/.test(n) && sylls(nom)===sylls(gen)) return "ki";                    // gleichsilbig: cīvis, nūbēs
       if(/[^aeiou][^aeiourl]$/.test(st) && !/(qu|gu)$/.test(st)) return "ki";            // zwei Konsonanten: urbs, mōns, nox
       return "k";
@@ -252,9 +270,10 @@ var LAT = (()=>{
   }
   function parseNoun(parts, g, pl, extra){
     const nom = parts[0], gen = parts[1];
-    if(!nom || !gen || /\s/.test(nom) || /\s/.test(gen)) return null;
+    if(!nom || /\s/.test(nom)) return null;
     const key = plain(nom);
-    if(IRR_N[key]) return {pos:"noun", fw:extra.fw, nom, gen, g:g||IRR_N[key].g, irrN:key, pl:false, dekl:IRR_N[key].d};
+    if(IRR_N[key]) return {pos:"noun", fw:extra.fw, nom, gen:gen||IRR_N[key].s[1], g:g||IRR_N[key].g, irrN:key, pl:false, dekl:IRR_N[key].d};   // auch „vīs f.“
+    if(!gen || /\s/.test(gen)) return null;
     const cls = nounCls(nom, gen, g, pl); if(!cls) return null;
     let stem;
     if(pl){ const ge = plain(gen); const k = ge.endsWith("ium") ? 3 : ge.endsWith("uum") ? 3 : ge.endsWith("arum")||ge.endsWith("orum")||ge.endsWith("erum") ? 4 : 2; stem = cut(gen, k); }
@@ -264,7 +283,7 @@ var LAT = (()=>{
     else if(cls==="un") stem = cut(nom, 1);
     else if(cls==="e"||cls==="ev") stem = cut(gen, 2);
     else stem = cut(gen, 2);
-    if(!g){ g = cls==="a"||cls==="e"||cls==="ev" ? "f" : cls==="on"||cls==="kn"||cls==="kni"||cls==="un" ? "n" : cls==="o"||cls==="oer"||cls==="u" ? "m" : ""; }
+    if(!g){ g = cls==="a"||cls==="e"||cls==="ev" ? "f" : cls==="on"||cls==="kn"||cls==="knm"||cls==="kni"||cls==="un" ? "n" : cls==="o"||cls==="oer"||cls==="u" ? "m" : ""; }
     if(!g) return null;
     return {pos:"noun", fw:extra.fw, nom, gen, g, cls, stem, pl, dekl:DEKL_NAME[cls]};
   }
@@ -278,8 +297,9 @@ var LAT = (()=>{
       return F;
     }
     const D = DEKL[x.cls], s = sp(D.s), p = sp(D.p), st = x.stem;
-    if(!x.pl) C.forEach((c, i)=>{ F[c+".s"] = [s[i]==="-" ? (c==="akk" && /^(kn|kni)$/.test(x.cls) ? x.nom : x.nom) : st+s[i]]; });
-    if(!x.pl && /^(kn|kni)$/.test(x.cls)) F["akk.s"] = [x.nom];
+    if(!x.pl) C.forEach((c, i)=>{ F[c+".s"] = [s[i]==="-" ? x.nom : st+s[i]]; });
+    if(!x.pl && /^(kn|knm|kni)$/.test(x.cls)) F["akk.s"] = [x.nom];
+    if(!x.pl && x.cls==="ki" && PURE_I.has(plain(x.nom))){ F["akk.s"] = [st+"im"]; F["abl.s"] = [st+"ī"]; }   // turrim, turrī
     C.forEach((c, i)=>{ F[c+".p"] = [st+p[i]]; });
     if(x.pl){ F["nom.p"] = [x.nom]; F["gen.p"] = [x.gen]; }
     if(!x.pl){
@@ -329,12 +349,12 @@ var LAT = (()=>{
       if(!x.pron) compare(F, x, st, er ? x.m : "");
       return F;
     }
-    const st = x.stem, cons = x.cons;
+    const st = x.stem, cons = x.cons, pm = plain(x.m);
     const nomS = {m:x.m, f:x.typ==="3e" ? x.m : x.f, n:x.typ==="3e" ? x.m : x.n};
     G3.forEach(g=>{
       set("nom.s."+g, nomS[g]); set("gen.s."+g, st+"is"); set("dat.s."+g, st+"ī");
-      set("akk.s."+g, g==="n" ? nomS.n : st+"em"); set("abl.s."+g, st+(cons ? "e" : "ī"));
-      set("nom.p."+g, g==="n" ? st+(cons ? "a" : "ia") : st+"ēs"); set("gen.p."+g, st+(cons ? "um" : "ium"));
+      set("akk.s."+g, g==="n" ? nomS.n : st+"em"); set("abl.s."+g, st+(cons && pm!=="memor" ? "e" : "ī"));   // memor: memorī
+      set("nom.p."+g, g==="n" ? st+(cons ? "a" : "ia") : st+"ēs"); set("gen.p."+g, st+(cons || pm==="celer" ? "um" : "ium"));   // celer: celerum
       set("dat.p."+g, st+"ibus"); set("akk.p."+g, g==="n" ? st+(cons ? "a" : "ia") : st+"ēs", g==="n" ? [] : [st+"īs"]); set("abl.p."+g, st+"ibus");
     });
     G3.forEach(g=>{ set("vok.s."+g, nomS[g]); set("vok.p."+g, F["nom.p."+g][0]); });
@@ -343,14 +363,29 @@ var LAT = (()=>{
   }
   // Steigerung und Adverb (nur Nominativ m/f/n)
   const IRR_CMP = {bonus:["melior","melius","optimus","bene"], malus:["peior","peius","pessimus","male"], magnus:["maior","maius","maximus","magnopere"],
-                   parvus:["minor","minus","minimus","paulum"], multus:["–","plūs","plūrimus","multum"], facilis:["facilior","facilius","facillimus","facile"]};
+                   paruus:["minor","minus","minimus","paulum"], multus:["–","plūs","plūrimus","multum"], facilis:["facilior","facilius","facillimus","facile"],
+                   difficilis:["difficilior","difficilius","difficillimus","difficulter"], uetus:["vetustior","vetustius","veterrimus",""],
+                   diues:["dīvitior","dīvitius","dīvitissimus",""], pauper:["pauperior","pauperius","pauperrimus",""]};
+  // ohne Steigerung (Ordnungszahlen, Superlative, Stoffadjektive …); Wert = Adverb oder ""
+  const NO_CMP = {omnis:"", cunctus:"", medius:"", ceterus:"cēterum", primus:"prīmum", secundus:"", tertius:"", quartus:"", quintus:"", sextus:"", septimus:"",
+                  octauus:"", nonus:"", decimus:"", summus:"", infimus:"", imus:"", supremus:"", extremus:"", ultimus:"", proximus:"", postremus:"", optimus:"",
+                  pessimus:"", maximus:"", minimus:"", plurimus:"", aureus:"", argenteus:"", ferreus:"", ligneus:"", aeneus:"", marmoreus:"", princeps:"",
+                  particeps:"", compos:"", superstes:"", memor:"memoriter", uiuus:"", mortuus:"", romanus:"Rōmānē", graecus:"Graecē", latinus:"Latīnē"};
+  const ADV_X = {audax:"audācter"};
   const ILLIMUS = /^(facilis|difficilis|similis|dissimilis|humilis|gracilis)$/;
   function compare(F, x, st, erM){
     const pm = plain(x.m), I = IRR_CMP[pm];
+    if(pm in NO_CMP){ if(NO_CMP[pm]) F["adv"] = [NO_CMP[pm]]; return; }
+    const raw = String(x.m).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    if(!I && x.typ==="ao" && /[eiu]us$/.test(raw) && !/[qg]uus$/.test(raw)){        // idōneus → magis idōneus, maximē idōneus
+      F["komp"] = ["magis "+x.m, "magis "+st+"um"]; F["sup"] = ["maximē "+x.m, "maximē "+st+"a", "maximē "+st+"um"]; F["adv"] = [st+"ē"];
+      return;
+    }
     const sup = I ? I[2] : erM ? erM+"rimus" : ILLIMUS.test(pm) ? cut(x.m, 2)+"limus" : st+"issimus";
     if(!I || I[0]!=="–") F["komp"] = [I ? I[0] : st+"ior", I ? I[1] : st+"ius"]; else F["komp"] = [I[1]];
     F["sup"] = [sup, cut(sup, 2)+"a", cut(sup, 2)+"um"];
-    F["adv"] = [I ? I[3] : x.typ==="ao" ? st+"ē" : /nt$/.test(plain(st)) ? st+"er" : st+"iter"];
+    const adv = I ? I[3] : ADV_X[pm] || (x.typ==="ao" ? st+"ē" : /nt$/.test(plain(st)) ? st+"er" : st+"iter");
+    if(adv) F["adv"] = [adv];
   }
 
   /* ---------- Abkürzungen: „amīcus, -ī“, „vocāre, -ō, -āvī, -ātum“, „pulcher, -chra, -chrum“ ---------- */
@@ -480,7 +515,8 @@ var EN_IRR = [
 ["forecast","forecast","forecast","vorhersagen"],["foresee","foresaw","foreseen","vorhersehen"],["grind","ground","ground","mahlen"],["lean","leant/leaned","leant/leaned","(sich) lehnen"],
 ["misunderstand","misunderstood","misunderstood","missverstehen"],["overtake","overtook","overtaken","überholen"],["prove","proved","proved/proven","beweisen"],["rewrite","rewrote","rewritten","umschreiben"],
 ["sew","sewed","sewn/sewed","nähen"],["shrink","shrank","shrunk","schrumpfen"],["speed","sped","sped","rasen"],["spin","spun","spun","(sich) drehen, spinnen"],
-["swell","swelled","swollen/swelled","anschwellen"],["tread","trod","trodden","treten"],["undertake","undertook","undertaken","unternehmen"],["wake up","woke up","woken up","aufwachen"]
+["swell","swelled","swollen/swelled","anschwellen"],["tread","trod","trodden","treten"],["undertake","undertook","undertaken","unternehmen"],["wake up","woke up","woken up","aufwachen"],
+["dive","dived/dove","dived","tauchen, springen"],["breed","bred","bred","züchten"],["shed","shed","shed","vergießen, abwerfen"],["sow","sowed","sown/sowed","säen"],["rid","rid","rid","befreien (get rid of: loswerden)"],["mow","mowed","mown/mowed","mähen"],["strive","strove","striven","streben"],["forsake","forsook","forsaken","im Stich lassen"]
 ];
 
 /* ================= Englisch: Zeitformen bilden ================= */

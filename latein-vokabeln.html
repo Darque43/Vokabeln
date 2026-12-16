@@ -199,7 +199,7 @@ details[open] summary::before{transform:rotate(90deg)}
 .pills span{font-size:.76rem;color:var(--mute);background:var(--card);padding:5px 11px;border-radius:99px;border:1px solid var(--line)}
 .thead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .thead .prog{flex:1;height:10px;margin:0}
-#tquit{background:none;padding:6px 8px;color:var(--mute);font-size:1.05rem;line-height:1}
+#tquit{background:none;padding:6px 8px;min-width:40px;min-height:40px;margin:-6px 0 -6px -8px;color:var(--mute);font-size:1.05rem;line-height:1}
 #tquit:hover{color:var(--ink)}
 .tscore{font:600 .95rem var(--disp);color:var(--acc);min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
 .tmeta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute);margin:0 2px 10px;min-height:1.3em}
@@ -315,8 +315,8 @@ details[open] summary::before{transform:rotate(90deg)}
 .mini{display:block;height:5px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
 .mini em{display:block;height:100%;background:var(--ok);border-radius:99px}
 .mini em.g{background:var(--ok)}.mini em.m{background:var(--acc)}.mini em.b{background:var(--bad)}
-.acts{display:flex;flex-direction:column;gap:2px}
-.acts button{background:none;padding:5px 8px;font-size:.8rem;color:var(--mute)}
+.acts{display:flex;flex-direction:column;gap:0}
+.acts button{background:none;padding:8px 10px;min-height:33px;font-size:.8rem;color:var(--mute)}
 .acts button:hover{color:var(--ink)}
 #medit{margin-top:6px}
 #medit textarea{min-height:170px}
@@ -1109,6 +1109,8 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 #planBox:empty{display:none}
 .planadd{display:block;width:100%;background:none;border:1px dashed var(--line);border-radius:16px;padding:11px 14px;color:var(--mute);font-size:.86rem;margin:0 0 14px;text-align:center}
 .planadd:hover{color:var(--ink);border-color:var(--mute)}
+.planadd small{font-size:inherit;opacity:.75}
+@media (max-width:380px){.planadd small{display:none}}
 .plan.panel{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
 .plan .ph b{font-family:var(--disp);font-size:1.02rem}
 .plan .ph span{color:var(--acc);font-size:.84rem;font-weight:600;white-space:nowrap}
@@ -1280,7 +1282,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .uhd h3{font-size:1.05rem}
 .uhd small{color:var(--mute);font-size:.8rem}
 .ugrp{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.ulink{background:none;border:0;padding:4px 2px;color:var(--acc);font:600 .82rem var(--disp);text-transform:none;letter-spacing:0;cursor:pointer}
+.ulink{background:none;border:0;padding:8px 4px;margin:-4px -2px;color:var(--acc);font:600 .82rem var(--disp);text-transform:none;letter-spacing:0;cursor:pointer}
 .utops .lchip{white-space:normal;text-align:left;line-height:1.3}
 .umodes{margin-top:10px}
 .utop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -1970,6 +1972,10 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .iczoom input{flex:1;min-width:0}
 .icprow{display:flex;gap:8px;margin-top:8px}
 .icprow .icsub{flex:1;margin-top:0}
+.bkwhen{margin:8px 0 0}
+.bkwhen:empty{display:none}
+.bkwhen.bkold{color:var(--bad);font-weight:600}
+@media (max-width:360px){.seg{gap:2px;padding:3px}.seg button{padding-left:3px;padding-right:3px;font-size:.84rem;min-width:0}#pSet .seg button{font-size:.8rem;padding-left:2px;padding-right:2px}.seg.useg button{font-size:.76rem;padding-left:1px;padding-right:1px;gap:3px}#layout{gap:2px}#layout button{gap:1px;padding-left:1px;padding-right:1px;font-size:.74rem}#layout i.lyf,#layout i.lyd{padding:3px 3px;font-size:.6rem}}
 </style>
 </head>
 <body>
@@ -2428,7 +2434,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 28 (viel besseres Scannen: Text-Scanner mit automatischem Seitenrahmen und sauberem Text ohne Überschriften, Fußnoten und Zeilennummern, mehrere Fotos auf einmal, Gedichte mit Verszeilen; unscharfe Fotos werden erkannt und nachgeschärft)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 29 (fairere Antwort-Prüfung im Test, bessere falsche Antworten bei Multiple Choice, genauere lateinische Formen und Übersetzungen, sicheres Backup mit Erinnerung, größere Knöpfe auf kleinen iPhones)</p>
     </div>
   </div>
 </section>
@@ -2516,6 +2522,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="ph"><b>Sichern &amp; Gerät wechseln</b></div>
     <p class="small" style="margin-top:0">Alles wird nur in diesem Browser gespeichert. Mit einem Backup nimmst du Lektionen, Punkte, Münzen und deinen Avatar auf ein anderes Gerät mit.</p>
     <div class="two"><button id="bkOut">💾 Backup speichern</button><button id="bkIn">📂 Backup laden</button></div>
+    <p class="small bkwhen" id="bkWhen"></p>
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
   </div>
   <div class="panel" id="appPanel">
@@ -3142,7 +3149,20 @@ function avatarSVG(a, mood){
 /* ================= Hilfsfunktionen ================= */
 const $ = id => document.getElementById(id);
 const show = (id,v)=>{ $(id).hidden = !v; };
-function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+let storeWarned = false;
+function store(k, v){
+  try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }
+  catch(e){
+    if(v===undefined) return null;
+    // Speicher voll: angefangenen Foto-Import (lässt sich neu machen) wegwerfen und nochmal versuchen
+    try{ if(k!=="vok_ocrpart" && localStorage.getItem("vok_ocrpart")!==null){ localStorage.removeItem("vok_ocrpart"); localStorage.setItem(k, v); return; } }catch(e2){}
+    if(!storeWarned && !/^vok_(bgimg|icimg|ocrpart)$/.test(k)){
+      storeWarned = true;
+      setTimeout(()=>{ try{ toast("⚠️", "Der Speicher ist voll", "Etwas konnte nicht gespeichert werden. Mach ein Backup (Vokabeln → Sichern) und entferne z. B. das Hintergrundbild (Profil → Design)."); }catch(e3){} }, 0);
+    }
+    return null;
+  }
+}
 function load(k, def){ const v = store(k); if(v===null || v===undefined) return def; try{ const x = JSON.parse(v); return x===null ? def : x; }catch(e){ return def; } }
 function save(k, v){ store(k, JSON.stringify(v)); }
 const arr = v=>Array.isArray(v) ? v : [];
@@ -3751,7 +3771,7 @@ function tab(v){
   if(v==="t"){ show("tsetup",true); show("tplay",false); show("tresult",false); }
   if(v==="h") hsView(hsCur);
   if(v==="s"){ renderShop(); pView(pvCur); renderMusic(); }
-  if(v==="v") renderLessons();
+  if(v==="v"){ renderLessons(); bkInfo(); }
   if(v==="l") renderPlan();
   if(v==="g") renderGram();
   if(v==="u") renderUeb();
@@ -4006,13 +4026,17 @@ function parseFw(s){
   const parts = t.split(",").map(x=>x.trim()).filter(Boolean);
   return {head:parts[0]||"", forms:parts.slice(1), gender:g, rest:fwParts(s).rest};
 }
+// Abstand zweier Wörter; zwei vertauschte Buchstaben („dien“ statt „dein“) zählen als ein Fehler
 function lev(a,b){
   const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
-  let p = Array.from({length:n+1},(_,j)=>j);
+  let q = null, p = Array.from({length:n+1},(_,j)=>j);
   for(let i=1;i<=m;i++){
     const c = [i];
-    for(let j=1;j<=n;j++) c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1] ? 0 : 1));
-    p = c;
+    for(let j=1;j<=n;j++){
+      c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1] ? 0 : 1));
+      if(q && i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) c[j] = Math.min(c[j], q[j-2]+1);
+    }
+    q = p; p = c;
   }
   return p[n];
 }
@@ -4086,12 +4110,27 @@ const deEq = (a, b)=>a===b || sq(a)===sq(b);
 // „König“ ist kein Tippfehler von „Königin“ (und umgekehrt)
 const fem = (a, b)=>[a, a.replace(/e$/, "")].some(x=>b===x+"in" || b===x+"innen");
 const deClose = (u, m)=>!fem(u, m) && !fem(m, u) && (close(u, m) || close(sq(u), sq(m)));
+// Kein Tippfehler, wenn die Eingabe selbst ein anderes echtes Wort ist: „nichts“ statt „nicht“, „mein“ statt „dein“,
+// „noch“ statt „nach“, „dūcere“ statt „dīcere“, „swum“ statt „swim“ – das ist eine Verwechslung, kein Vertipper.
+const DE_REAL = new Set(["nicht","nichts","mein","dein","sein","kein","seit","wieder","wider","hier","vier","oben","eben","immer","nimmer","nach","noch","doch","auch","denn","dann","wenn","wann","dort","fort","sehr","mehr","weil","viel","ihnen","ihren","ihrer","sie","wie","nie","bald","halb","fast","fest","laut","leise","oft","links","rechts"]);
+let realC = {k:""};
+function realWords(){
+  const L = langLessons(), k = lang+"|"+L.length+"|"+L.reduce((a, l)=>a+l.text.length, 0);
+  if(realC.k!==k){
+    const es = L.flatMap(l=>parse(l.text)), fw = new Set(es.map(headK).map(sq));
+    if(lang==="en" && typeof EN_IRR!=="undefined") EN_IRR.forEach(v=>v.slice(0, 3).forEach(x=>x.split("/").forEach(y=>fw.add(sq(kFw(y))))));
+    realC = {k, de:new Set(es.flatMap(e=>[...deKeys(e.de)])), fw, en:lang==="en" && typeof EN_IRR!=="undefined"};
+  }
+  else if(lang==="en" && !realC.en && typeof EN_IRR!=="undefined"){ realC.k = ""; return realWords(); }
+  return realC;
+}
+const realDe = u=>DE_REAL.has(u) || realWords().de.has(sq(u));
 function deMatch(U, G, used, typoOk){
   for(let k=0;k<G.length;k++){
     if(used.has(k)) continue;
     for(const [u] of U) for(const [m, r] of G[k].v){
       if(deEq(u, m)) return {k, typo:false, red:r};
-      if(typoOk && deClose(u, m)) return {k, typo:true, red:r};
+      if(typoOk && deClose(u, m) && !realDe(u)) return {k, typo:true, red:r};
     }
   }
   return null;
@@ -4128,7 +4167,7 @@ function gradeDe(c, v){
   });
   if(!n){
     const whole = normDe(String(v).replace(/[()]/g," ")), full = normDe(String(c.de).replace(/[()]/g," "));
-    if(whole && full && (deEq(whole, full) || deClose(whole, full))){ n = G.length||1; typo = typo || !deEq(whole, full); }
+    if(whole && full && (deEq(whole, full) || deClose(whole, full) && !realDe(whole))){ n = G.length||1; typo = typo || !deEq(whole, full); }
   }
   return {n:Math.min(n, G.length||1), total:G.length||1, typo, red};
 }
@@ -4136,6 +4175,7 @@ function gradeFw(v, targets){
   const u = kFw(v), ts = targets.map(kFw).filter(Boolean);
   if(!u) return {ok:false, typo:false};
   if(ts.some(t=>deEq(u, t))) return {ok:true, typo:false};
+  if(realWords().fw.has(sq(u))) return {ok:false, typo:false};
   const ok = ts.some(t=>close(u, t) || close(sq(u), sq(t)));
   return {ok, typo:ok};
 }
@@ -4346,10 +4386,31 @@ function ask(){
   });
   stagger(o, true);
 }
+// Wortart grob schätzen: falsche Antworten sollen von derselben Art sein (Verben zu Verben, Nomen zu Nomen),
+// sonst kann man sie schon an der Form ausschließen
+const WCL = new Map();
+function wcls(c){
+  const id = lang+"|"+c.fw+"|"+c.de; if(WCL.has(id)) return WCL.get(id);
+  let k = "x";
+  const P = parseFw(c.fw), d = (deSegs(c.de)[0]||"").replace(/\([^)]*\)/g, " ").trim();
+  const f = P.forms.map(x=>nFw(x));
+  if(lang==="la" && P.gender) k = "n";
+  else if(lang==="la" && (f.length>=2 && /a$/.test(f[0]) && /um$/.test(f[1]) || f.length===1 && /^(?:-?e|\S+e)$/.test(f[0]) && /is$/.test(nFw(P.head)) || f.length>=2 && /is$/.test(f[0]) && /e$/.test(f[1]))) k = "a";
+  else if(lang==="en" && /^\s*\(?to\)?\s/i.test(c.fw)) k = "v";
+  else if(/^(der|die|das|ein|eine)\s/i.test(d) || /^\p{Lu}/u.test(d)) k = "n";
+  else {
+    const w = d.replace(/\b(?:sich|jmdn|jmdm|jmds|jmd|etw|jemanden|jemandem|jemand|etwas)\b\.?/gi, " ").trim().split(/\s+/).pop()||"";
+    if(/^[a-zäöüß]+(?:en|ern|eln)$/.test(w)) k = "v";
+  }
+  if(WCL.size>5000) WCL.clear();
+  WCL.set(id, k); return k;
+}
+// gemischt, aber dieselbe Wortart zuerst
+const sameClsFirst = (c, list, get)=>{ const wc = wcls(c); return shuffle(list).sort((a, b)=>(wcls(get(a))!==wc)-(wcls(get(b))!==wc)); };
 // Falsche Antworten für Multiple Choice: kein gleiches Wort und keine gleiche Bedeutung (sonst gäbe es zwei richtige)
 function mcOthers(i){
   const c = cards[i], ans = x=>T.fd ? cards[x].de : fwShow(cards[x].fw), seen = new Set([ans(i)]), out = [];
-  for(const k of shuffle(cards.map((_, k)=>k))){
+  for(const k of sameClsFirst(c, cards.map((_, k)=>k), k=>cards[k])){
     if(out.length>=3) break;
     if(k===i) continue;
     const a = ans(k); if(seen.has(a) || confusable(c, cards[k])) continue;
@@ -4401,7 +4462,8 @@ function formOk(typed, stored){
   const u = nFw(typed), t = nFw(stored);
   if(!u || !t) return {ok:false};
   if(u===t) return {ok:true};
-  if(close(u,t)) return {ok:true, typo:true};
+  // Vertipper nur außerhalb der Endung: „amīcī“ statt „amīcō“ oder „laudāvī“ statt „laudāvit“ ist eine andere Form
+  if(close(u,t) && (t.length<5 || u.slice(-2)===t.slice(-2))) return {ok:true, typo:true};
   if(t.length<=4 && u.length>t.length && u.endsWith(t)) return {ok:true};   // ganze Form statt Endung
   if(u.length<=4 && t.length>u.length && t.endsWith(u)) return {ok:true};   // Endung statt ganzer Form
   return {ok:false};
@@ -7909,9 +7971,9 @@ function icBackup(){
   const name = "vokabeln-backup-"+today()+".json", blob = new Blob([JSON.stringify(d)], {type:"application/json"});
   try{
     const f = new File([blob], name, {type:"application/json"});
-    if(navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:"Vokabeln-Backup"}).then(()=>toast("💾", "Backup gesichert", "")).catch(()=>{}); return; }
+    if(navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:"Vokabeln-Backup"}).then(()=>{ bkDone(); toast("💾", "Backup gesichert", ""); }).catch(()=>{}); return; }
   }catch(e){}
-  $("bkOut").click();
+  bkDownload(d);
 }
 const icLink = ()=>icLinkUrl || location.origin+location.pathname+"#icon="+b64u(JSON.stringify({...ICON, img:undefined}));
 async function icCopy(btn){
@@ -8175,13 +8237,37 @@ function bkData(){
   try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.startsWith("vok_")) data.keys[k] = localStorage.getItem(k); } }catch(e){}
   return Object.keys(data.keys).length ? data : null;
 }
-$("bkOut").onclick = ()=>{
-  const data = bkData();
-  if(!data){ alert("Es gibt noch nichts zu sichern (oder der Browser erlaubt keinen Speicher)."); return; }
+function bkDone(){ store("vok_bkdate", today()); bkInfo(); }
+function bkDownload(data){
   const a = E("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
   a.download = "vokabeln-backup-"+today()+".json"; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  toast("💾","Backup gespeichert","Die Datei liegt in deinen Downloads.");
+  bkDone(); toast("💾","Backup gespeichert","Die Datei liegt in deinen Downloads.");
+}
+// Wie lange ist das letzte Backup her? (steht unter „Sichern & Gerät wechseln“)
+function bkInfo(){
+  const el = $("bkWhen"); if(!el) return;
+  const d = store("vok_bkdate"), n = d ? Math.round((new Date(today())-new Date(d))/864e5) : -1;
+  const words = lessons.reduce((a, l)=>a+parse(l.text).length, 0);
+  el.textContent = !d ? (words ? "Du hast noch kein Backup gemacht." : "") : "Letztes Backup: "+(n<=0 ? "heute" : n===1 ? "gestern" : "vor "+n+" Tagen")+" ("+dde(d)+").";
+  el.classList.toggle("bkold", !!words && (!d || n>30));
+}
+$("bkOut").onclick = ()=>{
+  const data = bkData();
+  if(!data){ alert("Es gibt noch nichts zu sichern (oder der Browser erlaubt keinen Speicher)."); return; }
+  // Auf dem Handy (vor allem iPhone) übers Teilen-Menü „In Dateien sichern“ – ein Download öffnet dort sonst nur die Datei
+  const touch = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+  if(touch){
+    try{
+      const f = new File([JSON.stringify(data)], "vokabeln-backup-"+today()+".json", {type:"application/json"});
+      if(navigator.canShare && navigator.canShare({files:[f]})){
+        navigator.share({files:[f], title:"Vokabeln-Backup"}).then(()=>{ bkDone(); toast("💾", "Backup gesichert", "Bewahre die Datei gut auf, z. B. in „Dateien“ oder in der Cloud."); })
+          .catch(e=>{ if(!e || e.name!=="AbortError") bkDownload(data); });
+        return;
+      }
+    }catch(e){}
+  }
+  bkDownload(data);
 };
 $("bkIn").onclick = ()=>$("bkFile").click();
 $("bkFile").onchange = async e=>{
@@ -8190,10 +8276,16 @@ $("bkFile").onchange = async e=>{
     const data = JSON.parse(await f.text());
     if(!data || data.app!=="vokabeln" || !data.keys || typeof data.keys!=="object") throw new Error("Das ist keine Vokabel-Backup-Datei.");
     if(!confirm("Backup vom "+dde(String(data.date||"").slice(0,10))+" laden? Alle Daten auf diesem Gerät werden dadurch ersetzt.")) return;
-    const old = [];
-    for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.startsWith("vok_")) old.push(k); }
-    old.forEach(k=>localStorage.removeItem(k));
-    Object.entries(data.keys).forEach(([k,v])=>{ if(k.startsWith("vok_") && typeof v==="string") localStorage.setItem(k, v); });
+    // erst alles Alte merken – klappt das Schreiben nicht (Speicher voll), kommt es zurück und nichts geht verloren
+    const old = {};
+    for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.startsWith("vok_")) old[k] = localStorage.getItem(k); }
+    try{
+      Object.keys(old).forEach(k=>localStorage.removeItem(k));
+      Object.entries(data.keys).forEach(([k,v])=>{ if(k.startsWith("vok_") && typeof v==="string") localStorage.setItem(k, v); });
+    }catch(err2){
+      try{ Object.keys(data.keys).forEach(k=>{ if(k.startsWith("vok_")) localStorage.removeItem(k); }); Object.entries(old).forEach(([k,v])=>localStorage.setItem(k, v)); }catch(e3){}
+      throw new Error("Auf diesem Gerät ist nicht genug Speicher frei. Deine bisherigen Daten sind noch da.");
+    }
     location.reload();
   }catch(err){ alert("Das Backup konnte nicht geladen werden: "+err.message); }
 };
@@ -9205,7 +9297,7 @@ function gmPick(mode, n, ok){
 // falsche Antworten, die wirklich falsch sind (keine gleiche Bedeutung, kein gleiches Wort)
 function gmWrong(c, n, key){
   const out = [], seen = new Set([key(c)]);
-  for(const x of shuffle(cards.filter(x=>x!==c && !confusable(c, x)))){
+  for(const x of sameClsFirst(c, cards.filter(x=>x!==c && !confusable(c, x)), x=>x)){
     const k = key(x); if(seen.has(k) || out.some(y=>confusable(x, y))) continue;
     seen.add(k); out.push(x); if(out.length===n) break;
   }
@@ -10363,7 +10455,7 @@ function init(){
 }
 /* ================= Grammatik ================= */
 // Inhalte (Kapitel, Formen-Bildung, Verblisten) stehen in grammatik.js und werden erst beim Öffnen geladen.
-const GRAM_SRC = "grammatik.js?v=2";
+const GRAM_SRC = "grammatik.js?v=3";
 let gView = "home", gCur = null, gQz = null, gTool = null, gTr = null, gSearchT = "";
 let GPROG = load("vok_gram", {});
 const saveG = ()=>save("vok_gram", GPROG);
@@ -11157,7 +11249,7 @@ function gParadigm(out, L){
   out.innerHTML = "";
   const F = L.F, x = L.x, box = E("div", "gtab");
   box.appendChild(E("h3", "", L.c.fw));
-  const sub = [L.c.de, x.dekl || (x.cls ? LAT.CONJ[x.cls] : x.irr ? "unregelmäßiges Verb" : "")].filter(Boolean).join(" · ");
+  const sub = [L.c.de, x.dekl || (x.cls ? LAT.CONJ[x.cls]+(x.semi ? " (Semideponens: Perfekt mit Passivformen, aber aktiver Bedeutung)" : x.dep ? " (Deponens: Passivformen, aktive Bedeutung)" : "") : x.irr ? "unregelmäßiges Verb" : "")].filter(Boolean).join(" · ");
   if(sub) box.appendChild(E("p", "gsub", sub));
   const tbl = (head, rows)=>{
     const w = E("div", "gtw"), t = E("table", "gt"), tr = E("tr");
@@ -11173,7 +11265,7 @@ function gParadigm(out, L){
     tbl(["", "Singular", "Plural"], CS.map(([c, n])=>[n, g(c+".s"), g(c+".p")]));
   } else if(x.pos==="adj" || x.pos==="pron"){
     ["s", "p"].forEach(n=>{ box.appendChild(E("h3", "", n==="s" ? "Singular" : "Plural")); tbl(["", "m", "f", "n"], CS.map(([c, nm])=>[nm, g1(c+"."+n+".m"), g1(c+"."+n+".f"), g1(c+"."+n+".n")])); });
-    if(F.komp){ box.appendChild(E("h3", "", "Steigerung")); tbl(["", ""], [["Komparativ", g("komp")], ["Superlativ", g("sup")], ["Adverb", g("adv")]]); }
+    if(F.komp || F.adv){ box.appendChild(E("h3", "", F.komp ? "Steigerung" : "Adverb")); tbl(["", ""], [["Komparativ", F.komp && g("komp")], ["Superlativ", F.sup && g("sup")], ["Adverb", F.adv && g("adv")]].filter(r=>r[1])); }
   } else if(x.pos==="verb"){
     const PS = [["1s","1. Sg."],["2s","2. Sg."],["3s","3. Sg."],["1p","1. Pl."],["2p","2. Pl."],["3p","3. Pl."]];
     const grid = (title, mood, voice, tenses)=>{
@@ -11415,8 +11507,8 @@ function renderPlan(){
   // Eine Woche nach dem Termin verschwindet eine Klassenarbeit von selbst.
   const keep = xs.filter(x=>daysTo(x.date)>=-7); if(keep.length!==xs.length){ xs = keep; saveExams(xs); }
   if(!xs.length){
-    const b = E("button", "planadd", "📅 Klassenarbeit eintragen – Termin und was du können musst");
-    b.onclick = exNew;
+    const b = E("button", "planadd", "📅 Klassenarbeit eintragen"); b.appendChild(E("small", "", " · Termin und Stoff"));
+    b.setAttribute("aria-label", "Klassenarbeit eintragen: Termin und was du können musst"); b.onclick = exNew;
     box.appendChild(b); return;
   }
   xs.sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : 0);
@@ -11689,7 +11781,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("fsheet").hi
 
 /* ---------- Sätze & Texte: Übungen zur angekreuzten Grammatik (Latein) + KI-Aufgaben ---------- */
 // Der Satz-Generator (saetze.js) wird erst hier geladen; er braucht LAT aus grammatik.js.
-const SATZ_SRC = "saetze.js?v=3";
+const SATZ_SRC = "saetze.js?v=4";
 function satzLoad(){
   return gramLoad().then(()=>lazyScript(SATZ_SRC, ()=>!!window.SATZ)).then(()=>{
     // deutsche Wörterliste (falls schon geladen) hilft beim Beugen unbekannter deutscher Wörter
@@ -13035,7 +13127,7 @@ let SC = null;
 const SCAN = {text:String(load("vok_scan", "")||""), view:null, once:true};
 // Komparativ selbst deklinieren (LAT kennt nur die Grundform fortior/fortius)
 function scKomp(add, E, m, n){
-  if(!m || !n) return;
+  if(!m || !n || /\s/.test(m)) return;     // „magis idōneus“: keine eigenen Formen
   [[m, "nom.s.m"], [m, "nom.s.f"], [n, "nom.s.n"], [n, "akk.s.n"], [m+"is", "gen.s"], [m+"i", "dat.s"], [m+"em", "akk.s.m"], [m+"em", "akk.s.f"], [m+"e", "abl.s"],
    [m+"es", "nom.p.m"], [m+"es", "nom.p.f"], [m+"es", "akk.p.m"], [m+"es", "akk.p.f"], [m+"a", "nom.p.n"], [m+"a", "akk.p.n"], [m+"um", "gen.p"], [m+"ibus", "dat.p"], [m+"ibus", "abl.p"]]
     .forEach(([f, k])=>add(f, E, "K|"+k));
