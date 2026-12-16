@@ -1750,11 +1750,211 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .duscore b.w{color:var(--acc)}
 .dure{color:var(--acc);font-weight:600;animation:okPop .5s}
 .dugone{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--badbg);color:var(--bad);font-size:.86rem;text-align:center}
+
+/* Version 27: eigenes App-Icon */
+.icrow{display:flex;gap:14px;align-items:center}
+.icrow img{width:64px;height:64px;flex:none;border-radius:22.5%;box-shadow:0 6px 16px rgba(0,0,0,.25);background:var(--card2)}
+.icrow p{margin:0 0 10px}
+.icstick{position:sticky;top:60px;z-index:1;background:var(--bg);display:flex;gap:14px;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.icbig{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:92px}
+.icbig img{width:84px;height:84px;border-radius:22.5%;box-shadow:0 8px 20px rgba(0,0,0,.3);background:var(--card2)}
+.icbig span{font-size:.78rem;color:var(--mute);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icbig img.pop{animation:icpop .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes icpop{0%{transform:scale(.84) rotate(-4deg)}100%{transform:none}}
+.icphone{flex:1;min-width:0;border-radius:18px;padding:10px 6px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 2px;background:linear-gradient(160deg,#5b7bd5,#8e5bd5 55%,#d56b9b)}
+.icapp{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.icapp i{width:100%;max-width:42px;aspect-ratio:1;border-radius:22.5%;display:grid;place-items:center;font-style:normal;font-size:clamp(14px,5vw,21px);overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.icapp img{width:100%;height:100%;display:block}
+.icapp small{font-size:8.5px;line-height:1.2;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:-apple-system,system-ui,sans-serif}
+.icapp.me i{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 3px 10px rgba(0,0,0,.3)}
+.icchips{display:flex;flex-wrap:wrap;gap:8px}
+.icchips button{padding:8px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:.86rem;font-weight:600}
+.icchips button.on{background:var(--soft);color:var(--acc);border-color:var(--acc)}
+.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:12px}
+.icgrid button{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:1.45rem;display:grid;place-items:center;padding:0}
+.icgrid button.on{border-color:var(--acc);background:var(--soft);box-shadow:0 0 0 1px var(--acc)}
+.icgrid.sym button{padding:4px}
+.icgrid.sym svg{width:100%;height:100%;border-radius:22.5%;display:block}
+.icin{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:.85rem;color:var(--mute)}
+.icin input{flex:1;min-width:0}
+.icsub{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--card2);font-weight:600;font-size:.9rem}
+#icMotOpt:empty{display:none}
+#icMotOpt{margin-top:10px}
+#icMotOpt .small{margin:4px 2px}
+.ichow .ok{font:700 1.2rem var(--disp);text-align:center;margin:8px 0 6px}
+.ichow ol{margin:12px 0;padding-left:24px;display:grid;gap:14px;font-size:.93rem;line-height:1.45}
+.ichow li button{display:block}
+.icdone{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px}
+.icdone img{width:96px;height:96px;border-radius:22.5%;box-shadow:0 10px 26px rgba(0,0,0,.32);animation:icpop .5s cubic-bezier(.3,1.6,.5,1)}
+.icdone b{font-size:.85rem;color:var(--mute);font-weight:500}
+.iclink{width:100%;margin-top:8px;font-size:.75rem}
+.howmode .icstick{display:none}
+.wbk{position:relative;margin-top:2px;font-size:.88rem}
+/* Version 27: Design-Vorlagen & Stil */
+:root[data-font=sfr]{--body:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;--disp:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif}
+:root[data-font=roman]{--disp:"Cinzel",Georgia,serif}
+:root[data-font=mono]{--body:"Courier Prime","Courier New",ui-monospace,monospace;--disp:"Courier Prime","Courier New",ui-monospace,monospace}
+:root[data-font=pixel]{--body:"Pixelify Sans",ui-monospace,monospace;--disp:"Pixelify Sans",ui-monospace,monospace}
+.dglow{position:fixed;inset:-10%;z-index:0;pointer-events:none;display:none;opacity:.22}
+:root[data-lit="1"] .dglow{opacity:.14}
+:root[data-glow=top] .dglow{display:block;background:radial-gradient(70% 38% at 50% 8%,var(--acc),transparent 72%)}
+:root[data-glow=grad] .dglow{display:block;background:linear-gradient(165deg,var(--acc),transparent 42%,transparent 62%,var(--k2))}
+:root[data-glow=aurora] .dglow{display:block;background:radial-gradient(38% 30% at 22% 18%,var(--k1),transparent 72%),radial-gradient(36% 30% at 84% 34%,var(--k2),transparent 72%),radial-gradient(40% 32% at 26% 86%,var(--k3),transparent 72%),radial-gradient(34% 28% at 80% 80%,var(--acc),transparent 72%);animation:aurora 26s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,2%) scale(1.08) rotate(3deg)}100%{transform:translate(2%,-2%) scale(1.04) rotate(-2deg)}}
+.calm .dglow{animation:none!important}
+@media (prefers-reduced-motion:reduce){.dglow{animation:none!important}}
+:where(:root[data-surf=glass]) :is(.panel,.tile,.mode,.lrow,.item,.badge,.cat,.gtool,.gitem,.exrow,.trow,.gfr,.spres,.wisrow,.lmgrid button,.opt){background:color-mix(in srgb,var(--card) 58%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+:where(:root[data-surf=outline]) :is(.panel,.tile,.mode,.lrow,.item,.badge,.cat,.gtool,.gitem,.exrow,.trow,.gfr,.spres,.wisrow,.lmgrid button,.opt){background:transparent;border-color:color-mix(in srgb,var(--ink) 20%,transparent)}
+:where(:root[data-surf=float]) :is(.panel,.tile,.mode,.lrow,.item,.badge,.cat,.gtool,.gitem,.exrow,.trow,.gfr,.spres,.wisrow,.lmgrid button,.opt){border-color:transparent;box-shadow:0 8px 22px -8px rgba(0,0,0,.55)}
+:where(:root[data-surf=float][data-lit="1"]) :is(.panel,.tile,.mode,.lrow,.item,.badge,.cat,.gtool,.gitem,.exrow,.trow,.gfr,.spres,.wisrow,.lmgrid button,.opt){box-shadow:0 8px 24px -10px rgba(20,30,60,.22),0 1px 3px rgba(20,30,60,.06)}
+:where(:root[data-surf=neon]) :is(.panel,.tile,.mode,.lrow,.item,.badge,.cat,.gtool,.gitem,.exrow,.trow,.gfr,.spres,.wisrow,.lmgrid button,.opt){border-color:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 16px -6px var(--acc),inset 0 0 12px -8px var(--acc)}
+:where(:root[data-btn=pill]) :is(.primary,.two button,.seg,.seg button,.lchip,.okbtn){border-radius:99px}
+:where(:root[data-btn=grad]) .primary{background-image:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc),var(--k2) 60%));box-shadow:0 8px 18px -8px var(--acc)}
+:where(:root[data-btn=3d]) :is(.primary,.two button){box-shadow:0 4px 0 color-mix(in srgb,var(--acc),#000 40%);margin-bottom:4px}
+:where(:root[data-btn=3d]) .two button:not(.primary){box-shadow:0 4px 0 var(--line)}
+:where(:root[data-btn=3d]) :is(.primary,.two button):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc),#000 40%)}
+:where(:root[data-btn=3d]) .two button:not(.primary):active:not(:disabled){box-shadow:0 1px 0 var(--line)}
+:root[data-nav=float] .nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:470px;margin:0 auto;padding:5px 6px;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 12px 30px -8px rgba(0,0,0,.5)}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){:root[data-nav=float] .nav{background:color-mix(in srgb,var(--card) 78%,transparent)}}
+:root[data-nav=float][data-lit="1"] .nav{box-shadow:0 12px 30px -10px rgba(20,30,60,.3)}
+:root[data-nav=float] .buybar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+:root[data-nav=float] .mpfab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+:root[data-nav=float] .mplayer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+:root[data-nav=float] .uhelp.ufix{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+:root[data-nav=icons] .nav button{font-size:0;gap:0;padding:4px 0}
+:root[data-nav=icons] .nav svg{width:24px;height:24px;padding:7px 10px}
+.dpres{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dpres::-webkit-scrollbar{display:none}
+.dpre{position:relative;flex:0 0 auto;scroll-snap-align:start}
+.dpre>button{display:flex;flex-direction:column;align-items:center;gap:6px;width:88px;padding:0;background:none;color:var(--ink);font-size:.74rem;font-weight:600;line-height:1.2;text-align:center}
+.dpre>button>span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpre .dx{position:absolute;top:-6px;right:-4px;width:24px;height:24px;padding:0;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:.7rem;color:var(--mute);z-index:2}
+.dpv{position:relative;display:block;width:84px;height:112px;border-radius:16px;overflow:hidden;border:2px solid var(--line);transition:transform .2s,border-color .2s;isolation:isolate}
+.dpre>button:active .dpv{transform:scale(.95)}
+.dpre.on .dpv{border-color:var(--acc);box-shadow:0 0 0 2px var(--soft)}
+.dpre.on>button>span{color:var(--acc)}
+.dpv i{position:absolute;display:block;font-style:normal}
+.dpv .g{inset:0}
+.dpv .c{left:8px;right:8px;top:14px;height:46px;border-radius:9px;border:1px solid;display:grid;place-items:center;font:700 1.15rem/1 var(--disp)}
+.dpv .b{left:14px;right:14px;top:68px;height:13px;border-radius:5px}
+.dpv .n{left:0;right:0;bottom:0;height:14px;border-top:1px solid}
+.dpv .n.fl{left:8px;right:8px;bottom:5px;height:11px;border:1px solid;border-radius:6px}
+.dpv .ck{right:5px;top:4px;width:16px;height:16px;border-radius:50%;display:none;place-items:center;font:800 .6rem/1 var(--body)}
+.dpre.on .dpv .ck{display:grid}
+.dpnew .dpv{display:grid;place-items:center;border-style:dashed;background:var(--card);color:var(--mute);font-size:1.6rem}
+.dopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:8px}
+.dopt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px 7px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:.7rem;font-weight:600;color:var(--mute);min-width:0}
+.dopt.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.dmini{position:relative;width:100%;height:40px;border-radius:9px;overflow:hidden;background:var(--bg);isolation:isolate}
+.dmini.blob::before,.dmini.blob::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;opacity:.9}
+.dmini.blob::before{left:4px;top:3px;background:var(--acc)}
+.dmini.blob::after{right:3px;bottom:2px;background:var(--k2)}
+.dmini .mc{position:absolute;inset:9px 7px;border-radius:7px;border:1px solid var(--line);background:var(--card);z-index:1}
+.dmini.s-glass .mc{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dmini.s-outline .mc{background:transparent;border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.dmini.s-float .mc{border-color:transparent;box-shadow:0 5px 10px -3px rgba(0,0,0,.5)}
+.dmini.s-neon .mc{border-color:var(--acc);box-shadow:0 0 9px -2px var(--acc)}
+.dmini .mb{position:absolute;left:9px;right:9px;top:12px;height:15px;border-radius:5px;background:var(--acc)}
+.dmini.b-pill .mb{border-radius:99px}
+.dmini.b-grad .mb{background-image:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc),var(--k2) 60%))}
+.dmini.b-3d .mb{top:10px;box-shadow:0 3px 0 color-mix(in srgb,var(--acc),#000 40%)}
+.dmini .mg{position:absolute;inset:0;opacity:.5}
+.dmini.g-top .mg{background:radial-gradient(90% 70% at 50% 0,var(--acc),transparent 75%)}
+.dmini.g-grad .mg{background:linear-gradient(165deg,var(--acc),transparent 45%,transparent 60%,var(--k2))}
+.dmini.g-aurora .mg{background:radial-gradient(50% 50% at 20% 20%,var(--k1),transparent 72%),radial-gradient(50% 50% at 85% 40%,var(--k2),transparent 72%),radial-gradient(50% 50% at 30% 95%,var(--k3),transparent 72%),radial-gradient(45% 45% at 85% 90%,var(--acc),transparent 72%)}
+.dmini.g-none .mg{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px);opacity:.6}
+.lookpv{display:flex;justify-content:center;margin:6px 0 10px}
+.lookpv .dpv{width:126px;height:168px;border-radius:22px;transform-origin:top}
+.lookpv .dpv .c{top:22px;height:68px;left:12px;right:12px;font-size:1.6rem;border-radius:13px}
+.lookpv .dpv .b{top:102px;height:19px;left:20px;right:20px;border-radius:7px}
+.lookpv .dpv .n{height:20px}
+.lookpv .dpv .n.fl{height:16px;bottom:8px;left:12px;right:12px}
+.looktags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
+.looktags span{font-size:.76rem;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* Version 27: neue Kosmetik (Tipp-Effekt, Balken, Serien-Symbol) */
+#tapfx{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+#tapfx i{position:absolute;left:0;top:0;display:block;font-style:normal;pointer-events:none;will-change:transform,opacity}
+#tapfx .tr{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid var(--acc)}
+#tapfx .trb{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:conic-gradient(#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#b983ff,#ff6b6b);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+#tapfx .td{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--acc)}
+#tapfx .tq{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:1px}
+#tapfx .tl{width:2.5px;height:10px;margin:-5px 0 0 -1.25px;border-radius:2px;background:var(--acc)}
+#tapfx .te{font-size:15px;line-height:1;width:16px;height:16px;margin:-8px 0 0 -8px;text-align:center}
+#tapfx .tb{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1.5px solid var(--k1);background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.75),transparent 50%)}
+.barprev{display:block;width:66px;height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:13px 0}
+.barprev i{display:block;height:100%;width:68%;border-radius:99px;background:var(--acc)}
+:is(:root[data-bar=stripes] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=stripes]) i{background-color:var(--acc);background-image:linear-gradient(-45deg,rgba(255,255,255,.3) 25%,transparent 25% 50%,rgba(255,255,255,.3) 50% 75%,transparent 75%);background-size:16px 16px;animation:barSl .9s linear infinite}
+@keyframes barSl{to{background-position:16px 0}}
+:is(:root[data-bar=shine] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=shine]) i{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%) var(--acc);background-size:250% 100%;animation:barSh 2.4s ease-in-out infinite}
+@keyframes barSh{from{background-position:120% 0}to{background-position:-120% 0}}
+:is(:root[data-bar=ocean] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=ocean]) i{background:linear-gradient(90deg,#0284c7,#22d3ee,#34d399)}
+:is(:root[data-bar=candy] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=candy]) i{background-color:#ef4444;background-image:linear-gradient(-45deg,rgba(255,255,255,.9) 25%,transparent 25% 50%,rgba(255,255,255,.9) 50% 75%,transparent 75%);background-size:14px 14px;animation:barSl2 1.2s linear infinite}
+@keyframes barSl2{to{background-position:14px 0}}
+:is(:root[data-bar=pixel] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=pixel]) i{border-radius:0;background:var(--acc);-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px)}
+:is(:root[data-bar=pixel] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=pixel]){border-radius:3px}
+:is(:root[data-bar=neon] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=neon]) i{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 45%,#fff),var(--acc) 60%);box-shadow:inset 0 0 5px rgba(255,255,255,.6)}
+:is(:root[data-bar=neon] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=neon]){box-shadow:0 0 12px -2px var(--acc),0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+:is(:root[data-bar=lava] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=lava]) i{background:linear-gradient(90deg,#f59e0b,#ef4444,#f97316,#b91c1c,#f59e0b);background-size:200% 100%;animation:barMv 3s linear infinite}
+@keyframes barMv{to{background-position:-200% 0}}
+:is(:root[data-bar=rainbow] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=rainbow]) i{background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#b983ff,#ff6b6b);background-size:200% 100%;animation:barMv 3.5s linear infinite}
+:is(:root[data-bar=stars] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=stars]) i{background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/9px 7px,radial-gradient(circle,rgba(255,255,255,.7) 0 .8px,transparent 1.3px) 4px 3px/13px 9px,linear-gradient(90deg,#6d28d9,#2563eb,#7c3aed);animation:barSt 6s linear infinite}
+@keyframes barSt{to{background-position:-90px 0,-130px 0,0 0}}
+:is(:root[data-bar=gold] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=gold]) i{background:linear-gradient(90deg,#a16207,#facc15,#fff7c2,#facc15,#a16207);background-size:200% 100%;animation:barMv 2.6s linear infinite}
+:is(:root[data-bar=frost] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=frost]) i{background:linear-gradient(90deg,#7dd3fc,#e0f2fe,#38bdf8,#f0f9ff,#7dd3fc);background-size:200% 100%;animation:barMv 4s linear infinite;box-shadow:inset 0 0 4px rgba(255,255,255,.9)}
+:is(:root[data-bar=aurora] :is(.gbar,.prog,.plvbar,.wisbar),.barprev[data-bar=aurora]) i{background:linear-gradient(90deg,#22d3ee,#a78bfa,#34d399,#f0abfc,#22d3ee);background-size:300% 100%;animation:barMv 5s linear infinite}
+.chip:not(.cold) .ce.fl[data-s=blue],.stkprev[data-s=blue]{filter:hue-rotate(185deg) saturate(1.6)}
+.chip:not(.cold) .ce.fl[data-s=violet],.stkprev[data-s=violet]{filter:hue-rotate(245deg) saturate(1.4)}
+/* Version 27: Events */
+.evcard{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 14px 14px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--e1),var(--e2));box-shadow:0 10px 24px -12px var(--e1)}
+.evcard>*{position:relative;z-index:1}
+.evcard .ee{font-size:2.1rem;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.evcard .et{min-width:0}
+.evcard b{display:block;font:700 1.05rem var(--disp)}
+.evcard small{display:block;font-size:.78rem;opacity:.92;line-height:1.3}
+.evcard .eg{margin-left:auto;flex:none;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.24);font-weight:700;font-size:.82rem;white-space:nowrap}
+.evcard::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;background:radial-gradient(circle,#fff 0 1.2px,transparent 1.7px) 0 0/22px 22px,radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.5px) 11px 7px/17px 19px;animation:evSnow 6s linear infinite}
+.evcard[data-ev=halloween]::after{background:radial-gradient(circle,#fde68a 0 1px,transparent 1.5px) 0 0/19px 23px;animation:none;opacity:.35}
+.evcard[data-ev=easter]::after,.evcard[data-ev=summer]::after{animation:none;opacity:.25}
+@keyframes evSnow{to{background-position:0 22px,11px 26px}}
+#evTop{margin:2px 0 10px}
+.evinfo{margin:0 2px 10px}
+.advent{padding:14px 12px 12px;border-radius:18px;background:radial-gradient(circle,rgba(255,255,255,.5) 0 1px,transparent 1.5px) 0 0/26px 24px,linear-gradient(160deg,#166534,#0b3b22);color:#fff;border:1px solid rgba(255,255,255,.12);margin-bottom:4px}
+.advent h4{margin:0 0 2px 2px;font:700 1.02rem var(--disp)}
+.advent p{margin:0 0 10px 2px;font-size:.8rem;opacity:.88;line-height:1.35}
+.adgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.adoor{position:relative;aspect-ratio:1;padding:0;border-radius:10px;font:800 1rem/1 var(--disp);color:#7c2d12;background:linear-gradient(160deg,#fde68a,#f59e0b);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);display:grid;place-items:center;min-width:0}
+.adoor:nth-child(3n){background:linear-gradient(160deg,#fecaca,#dc2626);color:#fff}
+.adoor:nth-child(4n+1){background:linear-gradient(160deg,#bbf7d0,#16a34a);color:#053d22}
+.adoor.lock{opacity:.42;filter:saturate(.55)}
+.adoor.today{animation:adPulse 1.5s ease-in-out infinite;box-shadow:0 0 0 2px #fff,0 0 16px #fde68a}
+@keyframes adPulse{50%{transform:scale(1.08)}}
+.adoor.open{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;font-size:1.15rem}
+.adoor.open small{position:absolute;top:3px;left:5px;font-size:.56rem;opacity:.75;font-weight:700}
+.adoor.pop{animation:adOpen .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes adOpen{0%{transform:perspective(220px) rotateY(0)}45%{transform:perspective(220px) rotateY(-85deg)}100%{transform:none}}
+.evcat{font-size:.64rem;color:var(--mute);line-height:1.1}
+.atag.evtag{color:#0369a1;background:rgba(56,189,248,.16)}
+:root[data-mode=dark] .atag.evtag{color:#7dd3fc}
+.nav button{position:relative}
+.ndot{position:absolute;top:3px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--bg);pointer-events:none;animation:ndotP 2s ease-in-out infinite}
+@keyframes ndotP{50%{transform:scale(1.25)}}
+.avframe[data-f=xmas]::before{background:repeating-conic-gradient(#ef4444 0 7deg,#14532d 7deg 15deg,#facc15 15deg 22deg,#14532d 22deg 30deg,#22c55e 30deg 37deg,#14532d 37deg 45deg,#3b82f6 45deg 52deg,#14532d 52deg 60deg);box-shadow:0 0 14px rgba(250,204,21,.55);animation:xblink 1.3s steps(2) infinite}
+@keyframes xblink{50%{filter:brightness(1.45) saturate(1.3) hue-rotate(40deg)}}
+:is(.pban,.banprev)[data-b=winter]{background:radial-gradient(120% 45% at 25% 108%,#fff 58%,transparent 59%),radial-gradient(110% 40% at 85% 112%,#e0f2fe 58%,transparent 59%),radial-gradient(circle,#fff 0 1.3px,transparent 1.8px) 0 0/18px 16px,linear-gradient(180deg,#1e3a8a,#3b82f6 60%,#bae6fd)}
+.bg-xlights{background:radial-gradient(90% 26% at 50% 0,rgba(250,204,21,.13),transparent 75%)}
+.xgar{position:absolute;left:0;right:0;top:100%;height:34px;pointer-events:none;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34' preserveAspectRatio='none'%3E%3Cpath d='M0 2Q12.5 22 25 2Q37.5 22 50 2Q62.5 22 75 2Q87.5 22 100 2' stroke='%23295c3c' stroke-width='1.6' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top/100% 34px no-repeat}
+.xgar i{position:absolute;width:8px;height:12px;margin-left:-4px;border-radius:50% 50% 45% 45%;background:currentColor;box-shadow:0 0 9px 1px currentColor;animation:xbulb 1.6s ease-in-out infinite alternate}
+.xgar i::before{content:"";position:absolute;left:1.5px;top:-3px;width:5px;height:4px;border-radius:1px;background:#295c3c}
+@keyframes xbulb{from{opacity:.4;box-shadow:0 0 2px currentColor}to{opacity:1}}
+.bprev.bg-xlights{background:radial-gradient(circle at 20% 30%,#ef4444 0 3px,transparent 4px),radial-gradient(circle at 50% 45%,#facc15 0 3px,transparent 4px),radial-gradient(circle at 80% 30%,#22c55e 0 3px,transparent 4px),#0f172a}
 </style>
 </head>
 <body>
+<div class="dglow" id="dGlow" aria-hidden="true"></div>
 <div class="bgimg" id="bgimg" aria-hidden="true" hidden></div>
 <div class="bgfx" id="bgfx" aria-hidden="true"></div>
+<div id="tapfx" aria-hidden="true"></div>
 <main>
 <header class="top">
   <button class="ring" id="lvlRing" aria-label="Dein Avatar"><span class="av" id="avTop"></span><span class="lvb" id="lvlNum">1</span></button>
@@ -2080,6 +2280,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="catgrid" id="catGrid" role="group" aria-label="Kategorien"></div>
     <div id="catView" hidden>
       <div class="ihead"><button id="catBack" aria-label="Zurück zu allen Kategorien">‹ Alle</button><b id="catTitle"></b><span id="catCount"></span></div>
+      <div id="evTop" hidden></div>
       <div class="seg" id="ifilt"><button data-v="all">Alle</button><button data-v="own">Meine</button><button data-v="buy">Kaufbar</button></div>
       <div class="items" id="items"></div>
       <p class="small" id="itemsEmpty" hidden></p>
@@ -2098,6 +2299,15 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     </details>
   </div>
   <div id="pDesign" hidden>
+    <div class="panel icpanel">
+      <div class="ph"><b>📱 App-Icon</b><span>neu · kostenlos</span></div>
+      <div class="icrow"><img id="icMini" src="icon-180.png" alt="Dein App-Icon"><div><p class="small">Gestalte dein eigenes Icon für den Home-Bildschirm – mit deinem Avatar, einem Emoji, Buchstaben oder Symbolen.</p><button class="primary" id="icOpen">Icon gestalten</button></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><b>✨ Design-Vorlagen</b><span>ein Tipp – alles neu</span></div>
+      <div class="dpres" id="dPres"></div>
+      <div class="two" style="margin-top:8px"><button id="dRand">🎲 Zufall</button><button id="dShare">🔗 Design teilen</button></div>
+    </div>
     <div class="panel">
       <div class="ph"><b>Hintergrund</b><span>kostenlos</span></div>
       <div class="swatches" id="dBg"></div>
@@ -2115,6 +2325,17 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="seg" id="dSize"><button data-v="s">Klein</button><button data-v="m">Normal</button><button data-v="l">Groß</button><button data-v="xl">Riesig</button></div>
       <div class="lbl">Ecken</div>
       <div class="seg" id="dCorner"><button data-v="round">Rund</button><button data-v="sharp">Eckig</button></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><b>🪄 Stil</b><span>neu</span></div>
+      <div class="lbl" style="margin-top:2px">Karten</div>
+      <div class="dopts" id="dSurf"></div>
+      <div class="lbl">Knöpfe</div>
+      <div class="dopts" id="dsBtn"></div>
+      <div class="lbl">Licht im Hintergrund</div>
+      <div class="dopts" id="dGlowO"></div>
+      <div class="lbl">Leiste unten</div>
+      <div class="seg" id="dNav"><button data-v="std">Klassisch</button><button data-v="float">Schwebend</button><button data-v="icons">Nur Symbole</button></div>
     </div>
     <p class="small">Noch mehr zum Gestalten (Karten-Designs, bewegte Hintergründe, Namenseffekte, Konfetti) gibt es im Shop.</p>
     <div class="panel">
@@ -2185,7 +2406,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 26.1 (Englisch-Fotos besser, Prestige ab Level 50, Truhen, neue Lernarten, Online-Duell, Mehr lernen)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 27 (eigenes App-Icon, Design-Vorlagen & Stil, Tipp-Effekte, Balken, Serien-Symbol, Winterzauber mit Adventskalender)</p>
     </div>
   </div>
 </section>
@@ -2315,6 +2536,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <input type="text" id="wName" maxlength="20" placeholder="Dein Name" autocomplete="off" aria-label="Dein Name">
     <button class="primary" id="wOk">Los geht's</button>
     <button class="ghost" id="wSkip" style="position:relative;margin-top:6px">Später</button>
+    <button class="ghost wbk" id="wBk">📂 Ich habe ein Backup</button>
   </div>
 </div>
 
@@ -2343,6 +2565,42 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 </div>
 <button class="mpfab" id="mpFab" hidden aria-label="Musik-Player öffnen"><span class="eq" id="mpEq"><i></i><i></i><i></i></span><span id="mpFabT">🎵</span></button>
 
+<div class="fsheet" id="lookSheet" hidden role="dialog" aria-modal="true" aria-label="Design übernehmen"><div class="fsbox" id="lookBox">
+  <div class="fshd"><b>🎨 Ein Design für dich</b><button id="lookClose" aria-label="Schließen">✕</button></div>
+  <div class="lookpv" id="lookPv"></div>
+  <div class="looktags" id="lookTags"></div>
+  <p class="small" style="text-align:center" id="lookTxt"></p>
+  <div class="two"><button id="lookNo">Nein danke</button><button class="primary" id="lookYes">Übernehmen</button></div>
+</div></div>
+<div class="fsheet" id="icSheet" hidden role="dialog" aria-modal="true" aria-label="App-Icon gestalten"><div class="fsbox" id="icBox">
+  <div class="fshd"><b>📱 Dein App-Icon</b><button id="icClose" aria-label="Schließen">✕</button></div>
+  <div class="icstick">
+    <div class="icbig"><img id="icPrev" alt="Vorschau deines App-Icons"><span id="icPrevN">Vokabeln</span></div>
+    <div class="icphone" id="icPhone" aria-hidden="true"></div>
+  </div>
+  <div id="icEdit">
+    <div class="lbl">Motiv</div>
+    <div class="icchips" id="icMot" role="group" aria-label="Motiv"></div>
+    <div id="icMotOpt"></div>
+    <div class="lbl">Größe</div>
+    <div class="seg" id="icSize"><button data-v="s" type="button">Klein</button><button data-v="m" type="button">Mittel</button><button data-v="l" type="button">Groß</button></div>
+    <div class="lbl">Hintergrund</div>
+    <div class="swatches" id="icBg"></div>
+    <label class="cpick">Eigene Farbe<input type="color" id="icBgC" value="#3f66bf"></label>
+    <div class="lbl">Muster</div>
+    <div class="icchips" id="icPat" role="group" aria-label="Muster"></div>
+    <div class="lbl">Extras</div>
+    <label class="tgl"><span>✨ Glanz</span><input type="checkbox" id="icGloss"><i></i></label>
+    <label class="tgl"><span>⬜ Rahmen</span><input type="checkbox" id="icRing"><i></i></label>
+    <label class="tgl"><span>🌑 Schatten</span><input type="checkbox" id="icShadow"><i></i></label>
+    <label class="fld">Name unter dem Icon<input type="text" id="icName" maxlength="14" autocomplete="off" placeholder="Vokabeln"></label>
+    <p class="small">Auf dem iPhone passen etwa 12 Zeichen unter ein Icon.</p>
+    <div class="two"><button id="icRand" type="button">🎲 Zufall</button><button id="icStd" type="button">↺ Standard</button></div>
+    <button class="primary wide" id="icUse" type="button">✓ Als App-Icon verwenden</button>
+    <button class="ghost" id="icSave" type="button" style="width:100%;margin-top:10px;padding-left:0">🖼️ Als Bild sichern</button>
+  </div>
+  <div id="icHow" class="ichow" hidden></div>
+</div></div>
 <div class="fsheet" id="fsheet" hidden role="dialog" aria-modal="true" aria-label="Formen"><div class="fsbox" id="fsBox"><div class="fshd"><b>📖 Formen</b><button id="fsClose" aria-label="Schließen">✕</button></div><div id="fsBody"></div></div></div>
 <div class="lvup" id="lvup" hidden role="dialog" aria-modal="true" aria-labelledby="lvupN">
   <div class="lvbox">
@@ -2529,6 +2787,92 @@ const AVATAR_CATS = ["color","eyes","mouth","hat","extra","bg"];
   Object.assign(AURA, {snow:["❄️"], laurel:["🌿","🍃"], gems:["💎"], coins:["🪙"], platin:["💠","✨"], comets:["☄️"]});
   Object.assign(SOUND_ICON, {lyra:"🎶", fanfare:"🎺"});
 })();
+// Version 27: Tipp-Effekt, Fortschrittsbalken, Serien-Symbol
+(function(){
+  SHOP.tap = {t:"Tipp-Effekt", items:[
+    {id:"none",n:"Keiner",p:0},{id:"ring",n:"Welle",p:60},{id:"dots",n:"Konfetti-Punkte",p:90},{id:"sparks",n:"Funken",p:110},
+    {id:"hearts",n:"Herzchen",p:120},{id:"stars",n:"Sternchen",p:120},{id:"bubbles",n:"Blasen",p:130},{id:"petals",n:"Blüten",p:140},
+    {id:"pixel",n:"Pixel",p:150},{id:"laurel",n:"Lorbeer",p:160},{id:"rainbow",n:"Regenbogen-Ring",p:220,anim:true},
+    {id:"fire",n:"Feuer",p:260,lv:8},{id:"magic",n:"Magie",p:320,lv:12},{id:"coins",n:"Goldregen",p:0,pr:2},{id:"galaxy",n:"Galaxie",p:0,pr:6}]};
+  SHOP.bar = {t:"Fortschrittsbalken", items:[
+    {id:"std",n:"Standard",p:0},{id:"stripes",n:"Streifen",p:100,anim:true},{id:"shine",n:"Glanz",p:120,anim:true},{id:"ocean",n:"Ozean",p:140},
+    {id:"candy",n:"Zuckerstange",p:160,anim:true},{id:"pixel",n:"Pixel",p:160},{id:"neon",n:"Neon",p:200},{id:"lava",n:"Lava",p:220,anim:true},
+    {id:"rainbow",n:"Regenbogen",p:260,anim:true},{id:"stars",n:"Sternenstaub",p:300,lv:8,anim:true},{id:"gold",n:"Kaisergold",p:0,pr:2,anim:true},{id:"aurora",n:"Polarlicht",p:0,pr:5,anim:true}]};
+  SHOP.streak = {t:"Serien-Symbol", items:[
+    {id:"fire",n:"Flamme",p:0},{id:"bolt",n:"Blitz",p:100},{id:"star",n:"Stern",p:100},{id:"blue",n:"Blaue Flamme",p:120},{id:"heart",n:"Brennendes Herz",p:140},
+    {id:"sun",n:"Sonne",p:140},{id:"violet",n:"Lila Flamme",p:150},{id:"rocket",n:"Rakete",p:160},{id:"rainbow",n:"Regenbogen",p:180},
+    {id:"comet",n:"Komet",p:220,lv:6},{id:"volcano",n:"Vulkan",p:260,lv:8},{id:"dragon",n:"Drache",p:400,lv:12},{id:"crown",n:"Krone",p:0,pr:3},{id:"gem",n:"Diamant",p:0,pr:7}]};
+  AV_DEF.tap = "none"; AV_DEF.bar = "std"; AV_DEF.streak = "fire";
+})();
+const STREAK_E = {fire:"🔥", blue:"🔥", violet:"🔥", bolt:"⚡", star:"🌟", heart:"❤️‍🔥", rocket:"🚀", sun:"☀️", rainbow:"🌈", comet:"☄️", volcano:"🌋", dragon:"🐉", crown:"👑", gem:"💎"};
+const TAP_ICON = {none:"–", ring:"◎", dots:"🎊", sparks:"✴️", hearts:"💕", stars:"⭐", bubbles:"🫧", petals:"🌸", pixel:"👾", laurel:"🌿", rainbow:"🌈", fire:"🔥", magic:"🪄", coins:"🪙", galaxy:"🌌"};
+// Version 27: Saison-Events – Sachen gibt es nur in einem Zeitfenster (danach behältst du, was du hast)
+function easterDay(y){
+  const a = y%19, b = Math.floor(y/100), c = y%100, d = Math.floor(b/4), e = b%4, f = Math.floor((b+8)/25), g = Math.floor((b-f+1)/3);
+  const h = (19*a+b-d-g+15)%30, i = Math.floor(c/4), k = c%4, l = (32+2*e+2*i-h-k)%7, m = Math.floor((a+11*h+22*l)/451);
+  const mo = Math.floor((h+l-7*m+114)/31), da = (h+l-7*m+114)%31+1;
+  return new Date(y, mo-1, da);
+}
+const EVENTS = [
+  {id:"winter", n:"Winterzauber", e:"❄️", c:["#1d4ed8","#38bdf8"], win:y=>[new Date(y,11,1), new Date(y+1,0,6)]},
+  {id:"halloween", n:"Gruselnacht", e:"🎃", c:["#4c1d95","#f97316"], win:y=>[new Date(y,9,15), new Date(y,10,2)]},
+  {id:"easter", n:"Osterzeit", e:"🐣", c:["#16a34a","#f472b6"], win:y=>{ const o = easterDay(y); return [new Date(y, o.getMonth(), o.getDate()-14), new Date(y, o.getMonth(), o.getDate()+7)]; }},
+  {id:"summer", n:"Sommerferien", e:"🏖️", c:["#0284c7","#f59e0b"], win:y=>[new Date(y,6,1), new Date(y,7,31)]}
+];
+function evToday(){ let t = new Date(); try{ if(window.__evDate) t = new Date(window.__evDate); }catch(e){} return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function evFind(){
+  const t = evToday(), y = t.getFullYear();
+  for(const ev of EVENTS) for(const yy of [y, y-1]){ const [a, b] = ev.win(yy); if(t>=a && t<=b) return {...ev, from:a, to:b, key:ev.id+"-"+yy, y:yy}; }
+  return null;
+}
+let EV = evFind();
+const evOn = id=>!!EV && EV.id===id;
+const vis = (cat, it)=>!it.ev || evOn(it.ev) || OWN.has(cat+":"+it.id);
+(function(){
+  const add = (cat, ev, list)=>SHOP[cat].items.push(...list.map(x=>({...x, ev})));
+  add("hat", "winter", [{id:"santa",n:"Weihnachtsmütze",p:160},{id:"antlers",n:"Rentiergeweih",p:180},{id:"earmuffs",n:"Ohrenschützer",p:120}]);
+  add("extra", "winter", [{id:"candycane",n:"Zuckerstange",p:100}]);
+  add("pet", "winter", [{id:"snowman",n:"Schneemann",p:250},{id:"reindeer",n:"Rentier",p:220},{id:"polar",n:"Eisbär",p:260}]);
+  add("color", "winter", [{id:"frost",n:"Frost",v:"#cdeffd",g:["#ffffff","#bde7ff","#8ccff5"],shine:true,p:200}]);
+  add("appbg", "winter", [{id:"xlights",n:"Lichterkette",p:320,anim:true}]);
+  add("confetti", "winter", [{id:"xmas",n:"Weihnachten",p:150}]);
+  add("streak", "winter", [{id:"snowflake",n:"Schneeflocke",p:120}]);
+  add("banner", "winter", [{id:"winter",n:"Winterwald",p:180}]);
+  add("title", "winter", [{id:"wichtel",n:"Weihnachtswichtel",p:120},{id:"schneekoenig",n:"Schneekönig",p:250,lv:6}]);
+  // nur im Adventskalender (gift = Türchen)
+  add("title", "winter", [{id:"nikolaus",n:"Nikolaus-Liebling",p:100,gift:6}]);
+  add("tap", "winter", [{id:"snow",n:"Schneeflocken",p:150,gift:13}]);
+  add("bar", "winter", [{id:"frost",n:"Frost",p:200,gift:20,anim:true}]);
+  add("frame", "winter", [{id:"xmas",n:"Lichterkette",p:300,gift:24,anim:true}]);
+  add("hat", "halloween", [{id:"witch",n:"Hexenhut",p:200}]);
+  add("pet", "halloween", [{id:"ghost",n:"Gespenst",p:200},{id:"bat",n:"Fledermaus",p:180}]);
+  add("confetti", "halloween", [{id:"spooky",n:"Grusel",p:150}]);
+  add("streak", "halloween", [{id:"pumpkin",n:"Kürbis",p:120}]);
+  add("tap", "halloween", [{id:"bats",n:"Fledermäuse",p:140}]);
+  add("title", "halloween", [{id:"geister",n:"Geisterjäger",p:150}]);
+  add("pet", "easter", [{id:"chick",n:"Küken",p:180}]);
+  add("confetti", "easter", [{id:"easter",n:"Ostern",p:150}]);
+  add("streak", "easter", [{id:"egg",n:"Osterei",p:120}]);
+  add("tap", "easter", [{id:"eggs",n:"Ostereier",p:140}]);
+  add("title", "easter", [{id:"osterhase",n:"Osterhasen-Helfer",p:150}]);
+  add("pet", "summer", [{id:"crab",n:"Krabbe",p:160},{id:"dolphin",n:"Delfin",p:240}]);
+  add("confetti", "summer", [{id:"summer",n:"Sommer",p:150}]);
+  add("streak", "summer", [{id:"palm",n:"Palme",p:120}]);
+  add("tap", "summer", [{id:"waves",n:"Wasserspritzer",p:140}]);
+  add("title", "summer", [{id:"wasserratte",n:"Wasserratte",p:150}]);
+})();
+Object.assign(PET, {snowman:"⛄", reindeer:"🦌", polar:"🐻‍❄️", ghost:"👻", bat:"🦇", chick:"🐣", crab:"🦀", dolphin:"🐬"});
+Object.assign(STREAK_E, {snowflake:"❄️", pumpkin:"🎃", egg:"🥚", palm:"🌴"});
+Object.assign(TAP_ICON, {snow:"❄️", bats:"🦇", eggs:"🥚", waves:"💧"});
+const HAT27 = {
+  santa:()=>`<path d="M26 32Q27 9 51 7Q69 6 79 18Q85 25 86 35L79 35Q77 26 72 21Q73 27 74 32Z" fill="#d62839"/><path d="M33 15Q45 9 56 10" stroke="#fff" stroke-width="2" opacity=".25" fill="none" stroke-linecap="round"/><rect x="23" y="27" width="54" height="10" rx="5" fill="#fff" stroke="#dfe3e8"/><circle cx="84" cy="37" r="6" fill="#fff" stroke="#dfe3e8"/>`,
+  antlers:()=>`<g stroke="#8b5a2b" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M38 27L31 7M33.5 14L24 10M32 10L36 2"/><path d="M62 27L69 7M66.5 14L76 10M68 10L64 2"/></g><ellipse cx="28" cy="31" rx="6" ry="3.6" fill="#a0714f" transform="rotate(-25 28 31)"/><ellipse cx="72" cy="31" rx="6" ry="3.6" fill="#a0714f" transform="rotate(25 72 31)"/>`,
+  earmuffs:()=>`<path d="M23 46Q22 13 50 12Q78 13 77 46" stroke="#5c677d" stroke-width="3.6" fill="none" stroke-linecap="round"/><g fill="#ff8fab" stroke="#fff" stroke-width="2.4" stroke-dasharray="2.2 1.6"><circle cx="21" cy="49" r="8.5"/><circle cx="79" cy="49" r="8.5"/></g><circle cx="19" cy="47" r="2.4" fill="#fff" opacity=".6"/><circle cx="77" cy="47" r="2.4" fill="#fff" opacity=".6"/>`,
+  witch:()=>`<path d="M33 29L52 0L58 11L66 9L60 15L68 29Z" fill="#3c1361"/><ellipse cx="50" cy="30" rx="31" ry="5.5" fill="#2a0b45"/><rect x="34" y="22.5" width="33" height="5.5" fill="#f77f00"/><rect x="47" y="22" width="7" height="6.5" rx="1" fill="none" stroke="#ffd166" stroke-width="1.4"/>`
+};
+const EXTRA27 = {
+  candycane:()=>`<path d="M83 93V64Q83 56 89 56Q95 56 95 63" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M83 93V64Q83 56 89 56Q95 56 95 63" stroke="#e63946" stroke-width="5" fill="none" stroke-dasharray="3 3.2"/>`
+};
 // Kranz aus Blättern (Lorbeer, Oliven, Gold)
 function wreath(cA, cB, cS, berry){
   let s = "";
@@ -2618,6 +2962,7 @@ function flower(cx, cy, sc, col){
   return s+`<circle cx="${cx}" cy="${cy}" r="${(3.2*sc).toFixed(1)}" fill="#ffd23f"/>`;
 }
 function hatSVG(k, col){
+  if(HAT27[k]) return HAT27[k](col);
   switch(k){
     case "cap": return `<path d="M26 33Q26 12 50 12Q74 12 74 33Z" fill="#e63946"/><path d="M68 30Q86 28 91 34Q80 37.5 66 35Z" fill="#b5172a"/><circle cx="50" cy="12.5" r="2.6" fill="#b5172a"/>`;
     case "beanie": return `<path d="M25 35Q25 9 50 9Q75 9 75 35Z" fill="#4361ee"/><rect x="23" y="29" width="54" height="9" rx="4.5" fill="#3a0ca3"/><circle cx="50" cy="8" r="5.5" fill="#f72585"/>`;
@@ -2669,6 +3014,7 @@ function extraBackSVG(k){
   return "";
 }
 function extraSVG(k){
+  if(EXTRA27[k]) return EXTRA27[k]();
   switch(k){
     case "bowtie": return `<path d="M50 81L38.5 75V87ZM50 81L61.5 75V87Z" fill="#e63946"/><circle cx="50" cy="81" r="3.2" fill="#b5172a"/>`;
     case "tie": return `<path d="M46.5 71.5h7l-1.6 3.4 3.3 13.6-5.2 5.5-5.2-5.5 3.3-13.6z" fill="#3a86ff" stroke="#265fb8" stroke-width=".8"/>`;
@@ -6468,7 +6814,7 @@ function showWelcome(edit){
   $("wTxt").textContent = edit ? "Dein Name steht oben, bei deinem Avatar und in der Bestenliste." : "Wie heißt du? Dein Name steht oben, bei deinem Avatar und in der Bestenliste.";
   $("wName").value = pName();
   $("wAv").innerHTML = avatarSVG(AV, {eyes:"happy", mouth:"grin"});
-  $("wSkip").textContent = edit ? "Abbrechen" : "Später";
+  $("wSkip").textContent = edit ? "Abbrechen" : "Später"; show("wBk", !edit);
   show("welcome", true); avReactEl($("wAv"), "jump");
   setTimeout(()=>{ try{ $("wName").focus(); }catch(e){} }, 120);
 }
@@ -6497,13 +6843,32 @@ function itemPreview(cat, id){
   if(cat==="frame"){ const f = E("span","avframe mini"); f.dataset.f = id; const a = E("span","av"); a.innerHTML = avatarSVG(AV); f.appendChild(a); return f; }
   if(cat==="sound") return E("span","fprev", SOUND_ICON[id] || "🔔");
   if(cat==="hit") return E("span","fprev", HIT_ICON[id] || "💥");
+  if(cat==="tap") return E("span","fprev", TAP_ICON[id] || "👆");
+  if(cat==="bar"){ const x = E("span","barprev"); x.dataset.bar = id; x.appendChild(E("i")); return x; }
+  if(cat==="streak"){ const x = E("span","fprev stkprev", STREAK_E[id] || "🔥"); x.dataset.s = id; return x; }
   if(cat==="banner"){ const x = E("span","banprev"); x.dataset.b = id; return x; }
   if(cat==="aura") return E("span","fprev"+(AURA[id] ? " petp" : ""), AURA[id] ? AURA[id].slice(0,2).join("") : "–");
   if(cat==="title"){ const x = E("span","tprev"); x.appendChild(E("span","", id==="none" ? title(myLvl().lv) : itemOf("title", id).n)); return x; }
   return E("span","fprev", CONF_ICON[id] || "🎉");
 }
 let bgfxCur = null;
+function renderXgar(on){
+  const top = document.querySelector(".top"); if(!top) return;
+  let g = top.querySelector(".xgar");
+  if(!on){ if(g) g.remove(); return; }
+  if(g) return;
+  g = E("div", "xgar"); g.setAttribute("aria-hidden", "true");
+  const cols = ["#ef4444","#facc15","#22c55e","#3b82f6","#f472b6"];
+  for(let i=0;i<16;i++){
+    const x = (i+.5)/16, u = (x*4)%1, b = E("i");   // 4 Bögen: y = 2+20·4u(1-u)·… wie im SVG
+    b.style.left = (x*100)+"%"; b.style.top = (2+40*u*(1-u))+"px"; b.style.color = cols[i%5];
+    b.style.animationDelay = (-Math.random()*1.6)+"s"; b.style.animationDuration = (1.1+Math.random()*1.2)+"s";
+    g.appendChild(b);
+  }
+  top.appendChild(g);
+}
 function renderBgfx(id){
+  renderXgar(id==="xlights" && !RM);
   if(id===bgfxCur) return; bgfxCur = id;
   const fx = $("bgfx"); fx.className = "bgfx"+(id && id!=="none" ? " bg-"+id : ""); fx.innerHTML = "";
   const n = {bubbles:14, stars:46, snow:42, hearts:12, confetti:30, leaves:12, fireflies:16, rain:50, balloons:10, sakura:14, letters:22, shooting:5, embers:26, lanterns:9, nebula:40}[id];
@@ -6547,6 +6912,8 @@ function applyCosmetics(cfg){
   curSound = cfg.sound || "classic";
   renderAura(cfg.aura);
   const pb = document.querySelector(".pban"); if(pb) pb.dataset.b = cfg.banner || "standard";
+  R.dataset.bar = cfg.bar || "std";
+  const se = document.querySelector("#stkChip .ce"); if(se){ se.textContent = STREAK_E[cfg.streak] || "🔥"; se.dataset.s = cfg.streak || "fire"; }
 }
 function renderShop(){
   const L = myLvl(), TL = topLv(), PR = presRank(), cfg = previewCfg();
@@ -6560,15 +6927,16 @@ function renderShop(){
   $("pLvTxt").textContent = "Noch "+fmt(L.need-L.cur)+" Punkte bis Level "+(L.lv+1);
   $("coinBig").textContent = fmtK(XP.coins); $("pPts").textContent = fmtK(XP.total);
   $("pBdg").textContent = XP.badges.length+"/"+BADGES.length;
-  const paid = Object.entries(SHOP).flatMap(([k,c])=>c.items.filter(it=>it.p || it.pr).map(it=>[k, it]));
+  const paid = Object.entries(SHOP).flatMap(([k,c])=>c.items.filter(it=>(it.p || it.pr) && vis(k, it)).map(it=>[k, it]));
   $("pCol").textContent = paid.filter(([k, it])=>it.pr ? PR>=it.pr : OWN.has(k+":"+it.id)).length+"/"+paid.length;
   show("catGrid", shopView==="cats"); show("catView", shopView==="items");
   if(shopView==="cats"){
     const grid = $("catGrid"); grid.innerHTML = "";
+    if(EV) grid.appendChild(evCard());
     Object.keys(SHOP).forEach(k=>{
-      const its = SHOP[k].items, buyable = its.filter(it=>it.p || it.pr);
+      const its = SHOP[k].items.filter(it=>vis(k, it)), buyable = its.filter(it=>it.p || it.pr);
       const got = buyable.filter(it=>owned(k, it.id)).length;
-      const afford = buyable.filter(it=>!owned(k, it.id) && !it.pr && it.p<=XP.coins && !(it.lv && TL<it.lv)).length;
+      const afford = buyable.filter(it=>!owned(k, it.id) && !it.pr && !it.gift && it.p<=XP.coins && !(it.lv && TL<it.lv)).length;
       const b = E("button","cat"+(buyable.length && got===buyable.length ? " done" : ""));
       b.appendChild(E("span","ci", CAT_ICON[k] || "🛍️"));
       b.appendChild(E("b","", SHOP[k].t));
@@ -6581,41 +6949,48 @@ function renderShop(){
     });
     renderBuybar(); return;
   }
-  const its = SHOP[shopCat].items, buyable = its.filter(it=>it.p || it.pr);
-  $("catTitle").textContent = (CAT_ICON[shopCat] || "")+" "+SHOP[shopCat].t;
-  $("catCount").textContent = buyable.filter(it=>owned(shopCat, it.id)).length+" / "+buyable.length+" gesammelt";
+  if(shopCat==="event" && !EV){ shopView = "cats"; renderShop(); return; }
+  const evv = shopCat==="event";
+  const pairs = evv ? evItems() : SHOP[shopCat].items.filter(it=>vis(shopCat, it)).map(it=>[shopCat, it]), buyable = pairs.filter(([c, it])=>it.p || it.pr);
+  $("catTitle").textContent = evv ? EV.e+" "+EV.n : (CAT_ICON[shopCat] || "")+" "+SHOP[shopCat].t;
+  $("catCount").textContent = buyable.filter(([c, it])=>owned(c, it.id)).length+" / "+buyable.length+" gesammelt";
+  renderEvTop(evv);
   $("ifilt").querySelectorAll("button").forEach(b=>{ const on = b.dataset.v===shopFilt; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   const box = $("items"); box.innerHTML = ""; stagger(box, false);
-  const list = its.filter(it=>{
-    const has = owned(shopCat, it.id);
+  const list = pairs.filter(([c, it])=>{
+    const has = owned(c, it.id);
     if(shopFilt==="own") return has;
-    if(shopFilt==="buy") return !has && !it.pr && it.p<=XP.coins && !(it.lv && TL<it.lv);
+    if(shopFilt==="buy") return !has && !it.pr && !it.gift && it.p<=XP.coins && !(it.lv && TL<it.lv);
     return true;
   });
   show("itemsEmpty", !list.length);
   $("itemsEmpty").textContent = shopFilt==="buy" ? "Gerade kannst du dir hier nichts Neues leisten – sammle weiter Münzen! 🪙" : "Hier hast du noch nichts.";
-  list.forEach(it=>{
-    const cat = shopCat, has = owned(cat, it.id), on = AV[cat]===it.id;
-    const plock = !has && it.pr, locked = !has && (plock || (it.lv && TL<it.lv)), pv = preview && preview.cat===cat && preview.id===it.id;
+  list.forEach(([cat, it])=>{
+    const has = owned(cat, it.id), on = AV[cat]===it.id;
+    const plock = !has && it.pr, glock = !has && it.gift, locked = !has && (plock || glock || (it.lv && TL<it.lv)), pv = preview && preview.cat===cat && preview.id===it.id;
     const b = E("button","item"+(on ? " on" : "")+(has ? " own" : "")+(locked ? " lock" : "")+(pv ? " prev" : "")+(it.pr ? " pres" : ""));
     b.appendChild(itemPreview(cat, it.id));
     b.appendChild(E("b","",it.n));
-    if(it.pr){ const t = E("span","atag ptag"); t.innerHTML = presEmblem(it.pr); t.appendChild(document.createTextNode("Prestige "+roman(it.pr))); b.appendChild(t); }
+    if(evv) b.appendChild(E("span","evcat",SHOP[cat].t));
+    if(it.gift) b.appendChild(E("span","atag evtag","🎁 Kalender"));
+    else if(it.ev && !evv){ const ev = EVENTS.find(x=>x.id===it.ev); b.appendChild(E("span","atag evtag",(ev ? ev.e : "✦")+" Event")); }
+    else if(it.pr){ const t = E("span","atag ptag"); t.innerHTML = presEmblem(it.pr); t.appendChild(document.createTextNode("Prestige "+roman(it.pr))); b.appendChild(t); }
     else if(it.anim) b.appendChild(E("span","atag","✦ bewegt"));
     const pr = E("span","pr");
     if(on) pr.textContent = "Angelegt ✓";
     else if(has) pr.textContent = "Gehört dir";
     else if(plock) pr.textContent = "🔒 Prestige "+roman(it.pr);
+    else if(glock) pr.textContent = "🎁 Türchen "+it.gift;
     else if(locked) pr.textContent = "🔒 ab Level "+it.lv;
     else { pr.appendChild(E("i","coin")); pr.appendChild(document.createTextNode(fmt(it.p))); }
     b.appendChild(pr);
-    b.setAttribute("aria-label", SHOP[cat].t+" "+it.n+": "+(on ? "angelegt" : has ? "gehört dir" : plock ? "nur mit Prestige "+roman(it.pr) : locked ? "ab Level "+it.lv : it.p+" Münzen"));
+    b.setAttribute("aria-label", SHOP[cat].t+" "+it.n+": "+(on ? "angelegt" : has ? "gehört dir" : plock ? "nur mit Prestige "+roman(it.pr) : glock ? "im Adventskalender, Türchen "+it.gift : locked ? "ab Level "+it.lv : it.p+" Münzen"));
     b.onclick = ()=>pickItem(cat, it);
     box.appendChild(b);
   });
   renderBuybar();
 }
-const CAT_ICON = {color:"🎨", eyes:"👀", mouth:"👄", hat:"🎩", extra:"🧣", bg:"🏞️", pet:"🐾", frame:"⭕", aura:"✨", title:"🏷️", name:"✍️", card:"🃏", appbg:"🌌", confetti:"🎉", sound:"🔔", hit:"💥", banner:"🎏"};
+const CAT_ICON = {color:"🎨", eyes:"👀", mouth:"👄", hat:"🎩", extra:"🧣", bg:"🏞️", pet:"🐾", frame:"⭕", aura:"✨", title:"🏷️", name:"✍️", card:"🃏", appbg:"🌌", confetti:"🎉", sound:"🔔", hit:"💥", banner:"🎏", tap:"👆", bar:"📊", streak:"🔥"};
 function openCat(k){
   shopCat = k; shopView = "items"; shopFilt = "all"; clearPreview(); renderShop(); stagger($("items"), true); sfx("tap");
   const r = $("catView").getBoundingClientRect(), top = document.querySelector(".top").getBoundingClientRect().bottom;
@@ -6628,14 +7003,18 @@ $("catBack").onclick = ()=>{
 };
 $("ifilt").querySelectorAll("button").forEach(b=>b.onclick = ()=>{ shopFilt = b.dataset.v; clearPreview(); renderShop(); stagger($("items"), true); sfx("tap"); });
 function pickItem(cat, it){
-  if(owned(cat, it.id)){ clearPreview(); equip(cat, it.id); renderShop(); avReact("jump"); sfx(cat==="sound" ? "level" : "tap"); if(cat==="confetti") confetti(it.id, true); if(cat==="hit") hitFx(null, null, it.id); return; }
+  if(owned(cat, it.id)){ clearPreview(); equip(cat, it.id); renderShop(); avReact("jump"); sfx(cat==="sound" ? "level" : "tap"); if(cat==="confetti") confetti(it.id, true); if(cat==="hit") hitFx(null, null, it.id); if(cat==="tap") tapDemo(it.id); if(cat==="streak") sparkle($("stkChip"), 6); return; }
   if(it.pr){ toast("👑", it.n+" gibt es nur mit "+presName(it.pr), "Ab Level "+PRES_LV+" kannst du bei „Erfolge“ Prestige aufsteigen."); return; }
+  if(it.gift){ toast("🎁", it.n+" gibt es im Adventskalender", "Hinter Türchen "+it.gift+" – öffne es beim Winterzauber oben im Shop."); return; }
+  if(it.ev && !evOn(it.ev)){ toast("⏳", it.n+" gibt es nur beim Event", "Das Event ist gerade vorbei – es kommt wieder!"); return; }
   if(it.lv && topLv()<it.lv){ toast("🔒", it.n+" gibt es ab Level "+it.lv, "Sammle weiter Punkte!"); return; }
   preview = {cat, id:it.id};
   applyCosmetics(previewCfg());
   renderShop(); avReact("jump"); sfx("tap");
   if(cat==="confetti") confetti(it.id, true);
   if(cat==="hit") hitFx(null, null, it.id);
+  if(cat==="tap") tapDemo(it.id);
+  if(cat==="streak") sparkle($("stkChip"), 6);
   if(cat==="sound") sfx("level");
 }
 function clearPreview(){ if(preview){ preview = null; applyCosmetics(AV); } }
@@ -6657,7 +7036,7 @@ $("bbCancel").onclick = ()=>{ clearPreview(); renderShop(); };
 $("bbBuy").onclick = ()=>{
   if(!preview) return;
   const {cat, id} = preview, it = itemOf(cat, id);
-  if(!it || owned(cat, id) || XP.coins<it.p) return;
+  if(!it || owned(cat, id) || XP.coins<it.p || it.gift || (it.ev && !evOn(it.ev))) return;
   XP.coins -= it.p; XP.bought = (XP.bought||0)+1;
   OWN.add(cat+":"+id); save("vok_own", [...OWN]);
   preview = null; equip(cat, id); saveXP();
@@ -6682,22 +7061,24 @@ function pView(v){
 $("pv").querySelectorAll("button").forEach(b=>b.onclick = ()=>{ if(b.dataset.v!==pvCur){ pView(b.dataset.v); sfx("tap"); if(b.dataset.v==="shop") renderShop(); } });
 
 /* ================= Design (kostenlos) ================= */
-const DES_DEF = {bg:"auto", acc:"auto", font:"std", size:"m", corners:"round"};
+const DES_DEF = {bg:"auto", acc:"auto", font:"std", size:"m", corners:"round", surf:"flat", btn:"std", nav:"std", glow:"none"};
 let DES = Object.assign({}, DES_DEF, objOr(load("vok_design", {})));
 const BGS = [
   {id:"auto", n:"Auto", sw:"linear-gradient(135deg,#f3f4f6 50%,#0d1014 50%)"}, {id:"light", n:"Hell", sw:"#f3f4f6"}, {id:"dark", n:"Dunkel", sw:"#0d1014"},
   {id:"#0b1026", n:"Mitternacht"}, {id:"#0f2418", n:"Wald"}, {id:"#08202e", n:"Tiefsee"}, {id:"#22102a", n:"Pflaume"}, {id:"#2a1a14", n:"Espresso"}, {id:"#1b1f24", n:"Schiefer"},
-  {id:"#f7f1e3", n:"Creme"}, {id:"#e8f3ff", n:"Himmel"}, {id:"#ffeef2", n:"Rosé"}, {id:"#e6f8ee", n:"Minze"}, {id:"#efe9ff", n:"Flieder"}
+  {id:"#f7f1e3", n:"Creme"}, {id:"#e8f3ff", n:"Himmel"}, {id:"#ffeef2", n:"Rosé"}, {id:"#e6f8ee", n:"Minze"}, {id:"#efe9ff", n:"Flieder"},
+  {id:"#000000", n:"OLED-Schwarz"}, {id:"#1f3a2e", n:"Tafel"}, {id:"#2a1430", n:"Abendrot"}, {id:"#fff6e5", n:"Vanille"}, {id:"#ffffff", n:"Weiß"}
 ];
-const ACCS = [{id:"auto", n:"Je Sprache", sw:"conic-gradient(#e3ae52 0 50%,#6ea8ff 0)"}, "#e3ae52","#6ea8ff","#3ccf8e","#3cc6d6","#f472b6","#a78bfa","#fb923c","#f87171","#facc15"];
-const FONTS = {std:{n:"Standard"}, round:{n:"Rund", q:"Nunito:wght@400;600;700;800"}, comic:{n:"Comic", q:"Comic+Neue:wght@400;700"}, hand:{n:"Handschrift", q:"Patrick+Hand"}, serif:{n:"Klassisch"}};
-const FONT_CSS = {std:"var(--disp)", round:'"Nunito"', comic:'"Comic Neue","Comic Sans MS"', hand:'"Patrick Hand"', serif:'"Libre Caslon Text",Georgia'};
+const ACCS = [{id:"auto", n:"Je Sprache", sw:"conic-gradient(#e3ae52 0 50%,#6ea8ff 0)"}, "#e3ae52","#6ea8ff","#3ccf8e","#3cc6d6","#f472b6","#a78bfa","#fb923c","#f87171","#facc15","#e11d48","#84cc16","#94a3b8"];
+const FONTS = {std:{n:"Standard"}, round:{n:"Rund", q:"Nunito:wght@400;600;700;800"}, comic:{n:"Comic", q:"Comic+Neue:wght@400;700"}, hand:{n:"Handschrift", q:"Patrick+Hand"}, serif:{n:"Klassisch"}, sfr:{n:"SF Rund", q:"Nunito:wght@400;600;700;800"}, roman:{n:"Römisch", q:"Cinzel:wght@500;700"}, mono:{n:"Schreibmaschine", q:"Courier+Prime:wght@400;700"}, pixel:{n:"Pixel", q:"Pixelify+Sans:wght@400;600"}};
+const FONT_CSS = {std:"var(--disp)", round:'"Nunito"', comic:'"Comic Neue","Comic Sans MS"', hand:'"Patrick Hand"', serif:'"Libre Caslon Text",Georgia', sfr:'ui-rounded,"SF Pro Rounded","Nunito"', roman:'"Cinzel",Georgia', mono:'"Courier Prime","Courier New",monospace', pixel:'"Pixelify Sans",monospace'};
 const hexRgb = h=>{ h = String(h).replace("#",""); if(h.length===3) h = h.split("").map(c=>c+c).join(""); const n = parseInt(h,16)||0; return [n>>16&255, n>>8&255, n&255]; };
 const rgbHex = a=>"#"+a.map(x=>Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2,"0")).join("");
 const mixHex = (a,b,t)=>{ const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v,i)=>v+(y[i]-v)*t)); };
 const lumHex = h=>{ const c = hexRgb(h).map(v=>{ v /= 255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 function loadFont(k){
-  const f = FONTS[k]; if(!f || !f.q || document.getElementById("font-"+k)) return;
+  const f = FONTS[k]; if(k==="sfr") k = "round";
+  if(!f || !f.q || document.getElementById("font-"+k)) return;
   const l = E("link"); l.id = "font-"+k; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family="+f.q+"&display=swap"; document.head.appendChild(l);
 }
 function effLight(){ const m = document.documentElement.dataset.mode; return m ? m==="light" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches); }
@@ -6714,15 +7095,14 @@ function applyDesign(){
     else { st.setProperty("--card", mixHex(DES.bg,"#ffffff",.06)); st.setProperty("--card2", mixHex(DES.bg,"#ffffff",.11)); st.setProperty("--line", mixHex(DES.bg,"#ffffff",.14)); }
   }
   if(/^#[0-9a-f]{6}$/i.test(DES.acc)){
-    const light = effLight(); let a = DES.acc, i = 0;
-    if(light) while(lumHex(a)>.18 && i++<14) a = mixHex(a, "#000000", .1);
-    else while(lumHex(a)<.28 && i++<14) a = mixHex(a, "#ffffff", .14);
+    const light = effLight(), a = accFix(DES.acc, light);
     const [r,g,b] = hexRgb(a);
     st.setProperty("--acc", a); st.setProperty("--accInk", lumHex(a)>.4 ? "#141414" : "#ffffff");
     st.setProperty("--soft", "rgba("+r+","+g+","+b+","+(light ? .11 : .16)+")");
   }
   R.dataset.font = DES.font; loadFont(DES.font);
   R.dataset.size = DES.size; R.dataset.corners = DES.corners;
+  R.dataset.surf = DES.surf; R.dataset.btn = DES.btn; R.dataset.nav = DES.nav; R.dataset.glow = DES.glow; R.dataset.lit = effLight() ? "1" : "0";
   const bg = getComputedStyle(R).getPropertyValue("--bg").trim() || "#0d1014";
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content", bg));
 }
@@ -6748,13 +7128,709 @@ function renderDesign(){
     b.appendChild(aa); b.appendChild(E("small","",FONTS[k].n)); b.onclick = ()=>setDes("font", k); fb.appendChild(b);
   });
   [["dSize","size"],["dCorner","corners"]].forEach(([id,k])=>$(id).querySelectorAll("button").forEach(b=>{ const on = b.dataset.v===DES[k]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.onclick = ()=>setDes(k, b.dataset.v); }));
+  renderPresets(); renderStyle();
 }
 $("dBgC").oninput = e=>{ DES.bg = e.target.value; save("vok_design", DES); applyDesign(); };
 $("dBgC").onchange = ()=>renderDesign();
 $("dAccC").oninput = e=>{ DES.acc = e.target.value; save("vok_design", DES); applyDesign(); };
 $("dAccC").onchange = ()=>renderDesign();
-$("dReset").onclick = ()=>{ DES = {...DES_DEF}; save("vok_design", DES); applyDesign(); renderDesign(); toast("🎨","Design zurückgesetzt",""); };
-try{ matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyDesign); }catch(e){}
+$("dReset").onclick = e=>useDes({...DES_DEF}, e, "Design zurückgesetzt");
+try{ matchMedia("(prefers-color-scheme: light)").addEventListener("change", ()=>{ applyDesign(); if(pvCur==="design") renderDesign(); }); }catch(e){}
+
+/* ================= Version 27: Design-Vorlagen, Stil, teilen ================= */
+const SURFS = [{id:"flat", n:"Flach"}, {id:"glass", n:"Glas"}, {id:"outline", n:"Umriss"}, {id:"float", n:"Schwebend"}, {id:"neon", n:"Neon"}];
+const BTNS = [{id:"std", n:"Normal"}, {id:"pill", n:"Pille"}, {id:"grad", n:"Verlauf"}, {id:"3d", n:"3D"}];
+const GLOWS = [{id:"none", n:"Aus"}, {id:"top", n:"Schein"}, {id:"grad", n:"Verlauf"}, {id:"aurora", n:"Polarlicht"}];
+const NAVS = ["std", "float", "icons"];
+const DES_PRE = [
+  {id:"std", e:"🎓", n:"Standard", d:{}},
+  {id:"rom", e:"🏛️", n:"Rom", d:{bg:"#1c1410", acc:"#e3ae52", font:"roman", corners:"sharp", surf:"outline", glow:"top"}},
+  {id:"ozean", e:"🌊", n:"Ozean", d:{bg:"#08202e", acc:"#3cc6d6", font:"round", surf:"glass", btn:"pill", nav:"float", glow:"aurora"}},
+  {id:"neon", e:"⚡", n:"Neon", d:{bg:"#07070d", acc:"#f472b6", surf:"neon", btn:"grad", nav:"float", glow:"grad"}},
+  {id:"galaxie", e:"🌌", n:"Galaxie", d:{bg:"#0b1026", acc:"#a78bfa", font:"sfr", surf:"glass", btn:"grad", nav:"float", glow:"aurora"}},
+  {id:"wald", e:"🌲", n:"Wald", d:{bg:"#0f2418", acc:"#3ccf8e", font:"round", btn:"pill", glow:"top"}},
+  {id:"bonbon", e:"🍬", n:"Bonbon", d:{bg:"#ffeef2", acc:"#f472b6", font:"round", surf:"float", btn:"pill", nav:"float", glow:"aurora"}},
+  {id:"abend", e:"🌅", n:"Abendrot", d:{bg:"#2a1430", acc:"#fb923c", surf:"glass", btn:"grad", nav:"float", glow:"grad"}},
+  {id:"tafel", e:"🧑‍🏫", n:"Schultafel", d:{bg:"#1f3a2e", acc:"#facc15", font:"hand", corners:"sharp", surf:"outline"}},
+  {id:"papier", e:"📜", n:"Papier", d:{bg:"#f7f1e3", acc:"#e3ae52", font:"serif", surf:"float"}},
+  {id:"sommer", e:"☀️", n:"Sommer", d:{bg:"#e8f3ff", acc:"#fb923c", font:"round", surf:"float", btn:"pill", nav:"float", glow:"top"}},
+  {id:"pixel", e:"👾", n:"Pixel", d:{bg:"#1b1f24", acc:"#3ccf8e", font:"pixel", corners:"sharp", btn:"3d", nav:"icons"}},
+  {id:"retro", e:"📻", n:"Retro", d:{bg:"#fff6e5", acc:"#f87171", font:"mono", corners:"sharp", surf:"outline", btn:"3d"}},
+  {id:"oled", e:"🖤", n:"OLED", d:{bg:"#000000", acc:"#6ea8ff", font:"sfr", surf:"outline", btn:"pill", nav:"icons"}}
+];
+const DES_KEYS = ["bg","acc","font","size","corners","surf","btn","nav","glow"];
+const DES_LOOK = ["bg","acc","font","corners","surf","btn","nav","glow"];   // was eine Vorlage festlegt (Schriftgröße bleibt)
+const isHex = v=>/^#[0-9a-f]{6}$/i.test(v);
+function desSan(o){
+  o = objOr(o); const d = {...DES_DEF}, has = (l, v)=>l.some(x=>x.id===v);
+  if(o.bg==="auto" || o.bg==="light" || o.bg==="dark" || isHex(o.bg)) d.bg = String(o.bg).toLowerCase();
+  if(o.acc==="auto" || isHex(o.acc)) d.acc = String(o.acc).toLowerCase();
+  if(FONTS[o.font]) d.font = o.font;
+  if(["s","m","l","xl"].includes(o.size)) d.size = o.size;
+  if(o.corners==="round" || o.corners==="sharp") d.corners = o.corners;
+  if(has(SURFS, o.surf)) d.surf = o.surf;
+  if(has(BTNS, o.btn)) d.btn = o.btn;
+  if(NAVS.includes(o.nav)) d.nav = o.nav;
+  if(has(GLOWS, o.glow)) d.glow = o.glow;
+  return d;
+}
+DES = desSan(DES);
+const preDes = p=>({...DES_DEF, ...p.d, size:DES.size});
+const sameLook = (a, b)=>DES_LOOK.every(k=>a[k]===b[k]);
+let MYDES = (Array.isArray(load("vok_mydes", [])) ? load("vok_mydes", []) : []).slice(0, 8).map(x=>({n:String(objOr(x).n||"Mein Design").slice(0, 20), d:desSan(objOr(x).d)}));
+function sysLight(){ return !!(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches); }
+function accFix(a, light){ let i = 0; if(light) while(lumHex(a)>.18 && i++<14) a = mixHex(a, "#000000", .1); else while(lumHex(a)<.28 && i++<14) a = mixHex(a, "#ffffff", .14); return a; }
+function desCols(d){
+  let light, bg, card, line;
+  if(isHex(d.bg)){
+    bg = d.bg; light = lumHex(bg) > .35;
+    card = light ? mixHex(bg, "#ffffff", .72) : mixHex(bg, "#ffffff", .06); line = light ? mixHex(bg, "#000000", .1) : mixHex(bg, "#ffffff", .14);
+  } else {
+    light = d.bg==="auto" ? sysLight() : d.bg==="light";
+    bg = light ? "#f3f4f6" : "#0d1014"; card = light ? "#ffffff" : "#161b21"; line = light ? "#e1e4e9" : "#262e36";
+  }
+  const en = document.documentElement.dataset.lang==="en";
+  const acc = isHex(d.acc) ? accFix(d.acc, light) : light ? (en ? "#2563eb" : "#b45309") : (en ? "#6ea8ff" : "#e3ae52");
+  return {light, bg, card, line, acc, accInk: lumHex(acc)>.4 ? "#141414" : "#ffffff", ink: light ? "#14181d" : "#eef1f4", k2: light ? "#7c3aed" : "#b794f6", k1: light ? "#2563eb" : "#6ea8ff", k3: light ? "#0f766e" : "#3cc4b4"};
+}
+// Mini-Handy als Vorschau einer Vorlage
+function desPv(d){
+  const c = desCols(d), pv = E("span", "dpv"), sh = d.corners==="sharp";
+  pv.style.background = c.bg;
+  const g = E("i", "g");
+  if(d.glow==="top") g.style.background = "radial-gradient(90% 45% at 50% 0,"+c.acc+",transparent 75%)";
+  if(d.glow==="grad") g.style.background = "linear-gradient(165deg,"+c.acc+",transparent 45%,transparent 60%,"+c.k2+")";
+  if(d.glow==="aurora") g.style.background = "radial-gradient(50% 35% at 20% 18%,"+c.k1+",transparent 72%),radial-gradient(50% 35% at 85% 40%,"+c.k2+",transparent 72%),radial-gradient(55% 35% at 30% 92%,"+c.k3+",transparent 72%)";
+  g.style.opacity = c.light ? ".3" : ".45";
+  const cd = E("i", "c", "Aa"), bt = E("i", "b"), nv = E("i", "n"+(d.nav==="float" ? " fl" : "")), ck = E("i", "ck", "✓");
+  cd.style.fontFamily = FONT_CSS[d.font] || "inherit"; cd.style.color = c.ink; cd.style.borderColor = c.line; cd.style.background = c.card;
+  if(d.surf==="glass"){ cd.style.background = c.card+"99"; cd.style.backdropFilter = cd.style.webkitBackdropFilter = "blur(6px)"; }
+  if(d.surf==="outline"){ cd.style.background = "transparent"; cd.style.borderColor = c.ink+"40"; }
+  if(d.surf==="float"){ cd.style.borderColor = "transparent"; cd.style.boxShadow = "0 6px 12px -4px rgba(0,0,0,"+(c.light ? ".25" : ".7")+")"; }
+  if(d.surf==="neon"){ cd.style.borderColor = c.acc; cd.style.boxShadow = "0 0 10px -2px "+c.acc; }
+  bt.style.background = d.btn==="grad" ? "linear-gradient(135deg,"+c.acc+","+mixHex(c.acc, c.k2, .6)+")" : c.acc;
+  if(d.btn==="3d") bt.style.boxShadow = "0 3px 0 "+mixHex(c.acc, "#000000", .4);
+  if(d.btn==="pill") bt.style.borderRadius = "99px";
+  if(sh){ cd.style.borderRadius = "3px"; if(d.btn!=="pill") bt.style.borderRadius = "2px"; }
+  nv.style.background = d.nav==="float" ? c.card : c.bg; nv.style.borderColor = c.line;
+  ck.style.background = c.acc; ck.style.color = c.accInk;
+  [g, cd, bt, nv, ck].forEach(x=>pv.appendChild(x));
+  return pv;
+}
+// sanfter Kreis-Übergang beim Wechsel (wenn der Browser das kann)
+function desMorph(fn, ev){
+  if(RM || !document.startViewTransition){ fn(); return; }
+  const x = ev && ev.clientX ? ev.clientX : innerWidth/2, y = ev && ev.clientY ? ev.clientY : innerHeight/2;
+  const r = Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y));
+  try{
+    const t = document.startViewTransition(fn);
+    t.ready.then(()=>document.documentElement.animate({clipPath:["circle(0px at "+x+"px "+y+"px)", "circle("+r+"px at "+x+"px "+y+"px)"]}, {duration:560, easing:"cubic-bezier(.3,.8,.3,1)", pseudoElement:"::view-transition-new(root)"})).catch(()=>{});
+  }catch(e){ fn(); }
+}
+function useDes(d, ev, msg){
+  desMorph(()=>{ DES = desSan(d); save("vok_design", DES); applyDesign(); renderDesign(); }, ev);
+  sfx("tap"); buzz(12);
+  if(msg) toast("🎨", msg, "");
+}
+function renderPresets(){
+  const box = $("dPres"); if(!box) return;
+  box.innerHTML = "";
+  const add = (d, name, emo, del)=>{
+    const w = E("div", "dpre"+(sameLook(d, DES) ? " on" : "")), b = E("button");
+    b.type = "button"; b.setAttribute("aria-label", "Vorlage "+name);
+    b.appendChild(desPv(d)); b.appendChild(E("span", "", (emo ? emo+" " : "")+name));
+    b.onclick = e=>useDes(d, e, "Design „"+name+"“");
+    w.appendChild(b);
+    if(del){ const x = E("button", "dx", "✕"); x.type = "button"; x.setAttribute("aria-label", name+" löschen"); x.onclick = del; w.appendChild(x); }
+    box.appendChild(w);
+  };
+  DES_PRE.forEach(p=>add(preDes(p), p.n, p.e));
+  MYDES.forEach((m, i)=>add({...m.d, size:DES.size}, m.n, "⭐", ()=>{ MYDES.splice(i, 1); save("vok_mydes", MYDES); renderPresets(); toast("🗑️", "„"+m.n+"“ gelöscht", ""); }));
+  const w = E("div", "dpre dpnew"), b = E("button"); b.type = "button";
+  const pv = E("span", "dpv", "＋"); b.appendChild(pv); b.appendChild(E("span", "", "Meins speichern"));
+  b.onclick = ()=>{
+    if(MYDES.some(m=>sameLook(m.d, DES)) || DES_PRE.some(p=>sameLook(preDes(p), DES))){ toast("⭐", "Dieses Design gibt es schon", "Ändere erst Farben oder Stil."); return; }
+    if(MYDES.length>=8){ toast("⭐", "Höchstens 8 eigene Designs", "Lösche zuerst eins mit ✕."); return; }
+    let n = 1; while(MYDES.some(m=>m.n==="Mein Design "+n)) n++;
+    MYDES.push({n:"Mein Design "+n, d:{...DES}}); save("vok_mydes", MYDES); renderPresets();
+    toast("⭐", "Gespeichert als „Mein Design "+n+"“", "Du findest es bei den Vorlagen."); sfx("coin"); buzz(15);
+    requestAnimationFrame(()=>{ const all = box.querySelectorAll(".dpre"); const el = all[all.length-2]; if(el){ el.scrollIntoView({behavior:RM ? "auto" : "smooth", block:"nearest", inline:"center"}); anim(el, "enter"); } });
+  };
+  w.appendChild(b); box.appendChild(w);
+}
+function renderStyle(){
+  const mk = (id, list, key, cls)=>{
+    const box = $(id); if(!box) return; box.innerHTML = "";
+    list.forEach(o=>{
+      const b = E("button", "dopt"+(DES[key]===o.id ? " on" : "")), m = E("span", "dmini "+cls+"-"+o.id+(key==="surf" ? " blob" : ""));
+      b.type = "button"; b.setAttribute("aria-pressed", DES[key]===o.id ? "true" : "false");
+      m.appendChild(E("i", key==="surf" ? "mc" : key==="btn" ? "mb" : "mg"));
+      b.appendChild(m); b.appendChild(E("span", "", o.n));
+      b.onclick = e=>{ if(DES[key]===o.id) return; useDes({...DES, [key]:o.id}, key==="glow" ? e : null); };
+      box.appendChild(b);
+    });
+  };
+  mk("dSurf", SURFS, "surf", "s"); mk("dsBtn", BTNS, "btn", "b"); mk("dGlowO", GLOWS, "glow", "g");
+  $("dNav").querySelectorAll("button").forEach(b=>{ const on = b.dataset.v===DES.nav; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.onclick = ()=>setDes("nav", b.dataset.v); });
+}
+function desRand(ev){
+  const pick = l=>l[Math.floor(Math.random()*l.length)];
+  const bgs = BGS.map(b=>b.id).filter(isHex), accs = ACCS.filter(isHex);
+  let d;
+  do d = {...DES, bg:pick(bgs), acc:pick(accs), font:pick(Object.keys(FONTS)), corners:Math.random()<.25 ? "sharp" : "round", surf:pick(SURFS).id, btn:pick(BTNS).id, nav:pick(NAVS), glow:pick(GLOWS).id};
+  while(sameLook(d, DES));
+  useDes(d, ev); sparkle($("dRand"), 8);
+}
+function desLink(){ const o = {}; DES_LOOK.forEach(k=>{ if(DES[k]!==DES_DEF[k]) o[k] = DES[k]; }); return location.origin+location.pathname+"#look="+b64u(JSON.stringify(o)); }
+async function desShare(btn){
+  const url = desLink();
+  if(navigator.share){ try{ await navigator.share({title:"Mein Vokabeln-Design", text:"Probier mal mein Design aus 🎨", url}); return; }catch(e){ if(e && e.name==="AbortError") return; } }
+  let ok = false;
+  try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
+  if(!ok){
+    let i = btn.parentNode.parentNode.querySelector("input.iclink");
+    if(!i){ i = E("input", "iclink"); i.readOnly = true; btn.parentNode.after(i); }
+    i.value = url; i.focus(); i.select(); try{ ok = document.execCommand("copy"); }catch(e){}
+  }
+  toast(ok ? "🔗" : "📋", ok ? "Design-Link kopiert" : "Link markiert", ok ? "Schick ihn deinen Freunden." : "Lange drücken → Kopieren."); buzz(15);
+}
+const LOOK_N = {surf:SURFS, btn:BTNS, glow:GLOWS};
+function lookOpen(d){
+  const pv = $("lookPv"); pv.innerHTML = ""; pv.appendChild(desPv(d));
+  const tg = $("lookTags"); tg.innerHTML = "";
+  const t = [];
+  const pre = DES_PRE.find(p=>sameLook(preDes(p), d)); if(pre) t.push(pre.e+" "+pre.n);
+  t.push("Schrift: "+(FONTS[d.font] ? FONTS[d.font].n : "Standard"));
+  ["surf","btn","glow"].forEach(k=>{ const o = LOOK_N[k].find(x=>x.id===d[k]); if(o && d[k]!==DES_DEF[k]) t.push({surf:"Karten", btn:"Knöpfe", glow:"Licht"}[k]+": "+o.n); });
+  if(d.nav!=="std") t.push("Leiste: "+(d.nav==="float" ? "Schwebend" : "Nur Symbole"));
+  t.forEach(x=>tg.appendChild(E("span", "", x)));
+  const own = !DES_PRE.some(p=>sameLook(preDes(p), DES)) && !MYDES.some(m=>sameLook(m.d, DES));
+  $("lookTxt").textContent = "Jemand hat dir sein Design geschickt. Willst du es ausprobieren?"+(own ? " Dein jetziges Design wird vorher bei den Vorlagen gespeichert – so kommst du jederzeit zurück." : " Dein jetziges Design findest du jederzeit bei den Vorlagen wieder.");
+  show("lookSheet", true); anim($("lookBox"), "enter");
+  $("lookYes").onclick = e=>{
+    show("lookSheet", false);
+    if(own && !sameLook(d, DES)){ MYDES.push({n:"Vorher", d:{...DES}}); if(MYDES.length>8) MYDES.shift(); save("vok_mydes", MYDES); }
+    useDes({...d, size:DES.size}, e, "Design übernommen"); confetti();
+  };
+}
+$("lookNo").onclick = $("lookClose").onclick = ()=>show("lookSheet", false);
+$("lookSheet").addEventListener("click", e=>{ if(e.target===$("lookSheet")) show("lookSheet", false); });
+function lookInit(){
+  const m = location.hash.match(/^#look=([A-Za-z0-9_-]{0,2000})$/);
+  if(!m) return;
+  let d = null;
+  try{ d = desSan(JSON.parse(b64uDec(m[1]) || "{}")); }catch(e){}
+  try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+  if(d) setTimeout(()=>{ show("welcome", false); lookOpen(d); }, 700);
+}
+$("dRand").onclick = e=>desRand(e);
+$("dShare").onclick = e=>desShare(e.currentTarget);
+
+/* ================= Version 27: eigenes App-Icon ================= */
+// Das Icon wird als Bild (Canvas) gezeichnet und als „apple-touch-icon“ gesetzt: Safari nimmt es beim „Zum Home-Bildschirm“.
+const IC_DEF = {m:"classic", bg:"classic", bgc:"#3f66bf", pat:"none", gloss:true, ring:false, shadow:true, size:"m", emoji:"🦉", text:"Vok", font:"round", sym:"laurel", name:"Vokabeln"};
+const IC_BGS = {
+  classic:{n:"Klassisch", c:["#4a72cc","#1a2554"], r:1}, night:{n:"Mitternacht", c:["#2b3a66","#0b1026"]}, sky:{n:"Himmel", c:["#8fd0ff","#2f7fe0"]},
+  teal:{n:"Lagune", c:["#6be6d6","#0d8585"]}, mint:{n:"Minze", c:["#c2f7da","#43c088"]}, forest:{n:"Wald", c:["#6cc07a","#1d5a37"]},
+  sun:{n:"Sonne", c:["#ffe589","#ffae1f"]}, orange:{n:"Orange", c:["#ffbe7a","#f05a24"]}, red:{n:"Kirsche", c:["#ff8585","#c41d3b"]},
+  pink:{n:"Rosa", c:["#ffc0da","#ff5c9d"]}, violet:{n:"Lila", c:["#cdb4ff","#6b3fd8"]}, black:{n:"Schwarz", c:["#3b4049","#0a0c10"]},
+  white:{n:"Weiß", c:["#ffffff","#e4e8ef"]}, parchment:{n:"Pergament", c:["#fdf6e1","#e2c78f"]},
+  sunset:{n:"Abendrot", c:["#ffd194","#ff6f61","#b24592"]}, ocean:{n:"Ozean", c:["#7fe0f5","#1e6fd9","#16307a"]}, candy:{n:"Zuckerwatte", c:["#ffc3e6","#c3d9ff"]},
+  aurora:{n:"Polarlicht", c:["#3ee8a0","#2bb5d8","#5a3fc0"]}, fire:{n:"Feuer", c:["#ffc15e","#ff512f","#c2185b"]}, galaxy:{n:"Galaxie", c:["#8e54e9","#4776e6","#1b0b45"], stars:1},
+  rainbow:{n:"Regenbogen", c:["#ff6b6b","#ffd93d","#6bcb77","#4d96ff","#b983ff"]}, gold:{n:"Gold", c:["#fff3c4","#f2c14e","#b07d12"], shine:1}, silver:{n:"Silber", c:["#ffffff","#cfd8dc","#8a9ba6"], shine:1},
+  acc:{n:"Akzentfarbe der App"}, avbg:{n:"Wie beim Avatar"}, custom:{n:"Eigene Farbe"}
+};
+const IC_PATS = {none:"Keins", dots:"Punkte", stripes:"Streifen", rays:"Strahlen", stars:"Sterne", grid:"Karo", waves:"Wellen", hearts:"Herzen"};
+const IC_MOTS = [["classic","🎓 Klassisch"], ["avatar","😊 Mein Avatar"], ["emoji","🦉 Emoji"], ["text","Aa Buchstaben"], ["sym","⭐ Symbol"]];
+const IC_EMOJI = ["🦉","📚","🎓","🧠","⭐","🔥","🚀","🦄","🐱","🐶","🦊","🐼","🐸","🦁","🐉","👑","🏛️","⚡","💎","🌈","🍕","⚽","🎮","🇬🇧"];
+const IC_SYMS = {laurel:"Lorbeerkranz", cap:"Doktorhut", book:"Buch", star:"Stern", bolt:"Blitz", heart:"Herz", crown:"Krone", temple:"Tempel", uk:"England"};
+const IC_FONT = {std:["700",'"Outfit",system-ui,sans-serif'], round:["800",'"Nunito",system-ui,sans-serif'], comic:["700",'"Comic Neue","Comic Sans MS",sans-serif'], hand:["400",'"Patrick Hand",cursive'], serif:["700",'"Libre Caslon Text",Georgia,serif'], sfr:["800",'ui-rounded,"Nunito",system-ui,sans-serif'], roman:["700",'"Cinzel",Georgia,serif'], mono:["700",'"Courier Prime","Courier New",monospace'], pixel:["600",'"Pixelify Sans",monospace']};
+const icIsIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+const icStandalone = ()=>!!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone===true);
+const icAvNow = ()=>{ const a = {}; AVATAR_CATS.forEach(k=>{ a[k] = AV[k]; }); return a; };
+const icAv = cfg=>cfg.av || icAvNow();
+const b64u = s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uDec = s=>decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")+"===".slice((s.length+3)%4))));
+function icSan(o){
+  o = objOr(o); const c = {...IC_DEF};
+  if(IC_MOTS.some(m=>m[0]===o.m)) c.m = o.m;
+  if(IC_BGS[o.bg]) c.bg = o.bg;
+  if(/^#[0-9a-f]{6}$/i.test(o.bgc||"")) c.bgc = o.bgc;
+  if(IC_PATS[o.pat]) c.pat = o.pat;
+  ["gloss","ring","shadow"].forEach(k=>{ if(typeof o[k]==="boolean") c[k] = o[k]; });
+  if(["s","m","l"].includes(o.size)) c.size = o.size;
+  if(typeof o.emoji==="string" && o.emoji.trim()) c.emoji = [...o.emoji.trim()].slice(0, 8).join("");
+  if(typeof o.text==="string") c.text = [...o.text.trim()].slice(0, 4).join("");
+  if(FONTS[o.font] && IC_FONT[o.font]) c.font = o.font;
+  if(IC_SYMS[o.sym]) c.sym = o.sym;
+  if(typeof o.name==="string") c.name = o.name.replace(/[<>]/g, "").trim().slice(0, 14) || IC_DEF.name;
+  if(o.av && typeof o.av==="object"){ c.av = {}; AVATAR_CATS.forEach(k=>{ if(itemOf(k, o.av[k])) c.av[k] = o.av[k]; }); }
+  if(c.bg==="avbg" && c.m!=="avatar") c.bg = "classic";
+  return c;
+}
+let ICON = icSan(load("vok_icon", {})), icUrl = "";
+function icCols(cfg){
+  if(cfg.bg==="custom"){ const c = /^#[0-9a-f]{6}$/i.test(cfg.bgc||"") ? cfg.bgc : IC_DEF.bgc; return [mixHex(c, "#ffffff", .22), c, mixHex(c, "#000000", .3)]; }
+  if(cfg.bg==="acc"){
+    let c = ""; try{ c = getComputedStyle(document.documentElement).getPropertyValue("--acc").trim(); }catch(e){}
+    if(!/^#[0-9a-f]{6}$/i.test(c)) c = "#e3ae52";
+    return [mixHex(c, "#ffffff", .2), mixHex(c, "#000000", .28)];
+  }
+  if(cfg.bg==="avbg"){ const it = itemOf("bg", icAv(cfg).bg); return [it && it.v ? it.v : "#9fb4d8"]; }
+  return (IC_BGS[cfg.bg] || IC_BGS.classic).c;
+}
+const icInk = cfg=>{ const cs = icCols(cfg), l = cs.reduce((a, c)=>a+lumHex(c), 0)/cs.length; return l>.45 ? "#1f2430" : "#ffffff"; };
+// Muster über dem Hintergrund (auf hellen Farben dunkel, sonst weiß)
+function icPat(id, ink){
+  const c = ink==="#ffffff" ? "#ffffff" : "#1f2430", o = ink==="#ffffff" ? 1 : .6;
+  let s = "";
+  switch(id){
+    case "dots": for(let r=0; r<8; r++) for(let x=(r%2 ? 12.5 : 6.25); x<100; x+=12.5) s += `<circle cx="${x}" cy="${6.25+r*12.5}" r="2"/>`; return `<g fill="${c}" opacity="${(.17*o).toFixed(2)}">${s}</g>`;
+    case "stripes": for(let i=-100; i<=200; i+=16) s += `<path d="M${i} -5L${i-105} 100"/>`; return `<g stroke="${c}" stroke-width="5.5" opacity="${(.12*o).toFixed(2)}">${s}</g>`;
+    case "rays": for(let i=0; i<18; i+=2){ const a1 = i*Math.PI/9, a2 = (i+1)*Math.PI/9; s += `<path d="M50 50L${(50+95*Math.cos(a1)).toFixed(1)} ${(50+95*Math.sin(a1)).toFixed(1)}L${(50+95*Math.cos(a2)).toFixed(1)} ${(50+95*Math.sin(a2)).toFixed(1)}Z"/>`; } return `<g fill="${c}" opacity="${(.13*o).toFixed(2)}">${s}</g>`;
+    case "stars": [[12,14,3],[84,10,2.2],[92,40,2.6],[8,48,2.2],[20,86,2.8],[78,88,2.4],[50,6,1.8],[94,72,1.8],[36,94,1.6],[62,94,2]].forEach(([x,y,r])=>{ const q = r*.3; s += `<path d="M${x} ${y-r}L${x+q} ${y-q}L${x+r} ${y}L${x+q} ${y+q}L${x} ${y+r}L${x-q} ${y+q}L${x-r} ${y}L${x-q} ${y-q}Z"/>`; }); return `<g fill="${c}" opacity="${(.7*o).toFixed(2)}">${s}</g>`;
+    case "grid": for(let i=12.5; i<100; i+=12.5) s += `<path d="M${i} 0V100M0 ${i}H100"/>`; return `<g stroke="${c}" stroke-width=".9" opacity="${(.16*o).toFixed(2)}">${s}</g>`;
+    case "waves": [14,32,50,68,86].forEach(y=>{ s += `<path d="M-6 ${y}Q6 ${y-6} 18 ${y}T42 ${y}T66 ${y}T90 ${y}T114 ${y}"/>`; }); return `<g stroke="${c}" stroke-width="2.6" fill="none" opacity="${(.16*o).toFixed(2)}">${s}</g>`;
+    case "hearts": for(let r=0; r<5; r++) for(let x=(r%2 ? 20 : 0); x<=100; x+=40){ const y = r*24; s += `<path d="M${x} ${y+5}L${x-5.1} ${y}A3.1 3.1 0 0 1 ${x} ${y-4.4}A3.1 3.1 0 0 1 ${x+5.1} ${y}Z"/>`; } return `<g fill="${c}" opacity="${(.17*o).toFixed(2)}">${s}</g>`;
+  }
+  return "";
+}
+function icSymSVG(k, ink, cs, p){
+  const dk = cs[cs.length-1];
+  switch(k){
+    case "laurel": return icWreath()+`<text x="50" y="54" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="12" letter-spacing=".6" fill="${ink}">SPQR</text>`;
+    case "cap": return `<g transform="translate(-10 24) scale(1.2)">${hatSVG("grad")}</g>`;
+    case "book": {
+      let s = `<path d="M18 74V79C29 77 41 78 50 83C59 78 71 77 82 79V74" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.4"/><path d="M50 30C41 24 29 23 18 25V73C29 71 41 72 50 78C59 72 71 71 82 73V25C71 23 59 24 50 30Z" fill="#fff"/>`;
+      [37,45,53,61].forEach(y=>{ s += `<path d="M25 ${y}Q35 ${y-1.6} 44 ${y+1.2}M56 ${y+1.2}Q65 ${y-1.6} 75 ${y}" stroke="${dk}" stroke-opacity=".45" stroke-width="2" fill="none" stroke-linecap="round"/>`; });
+      return s+`<path d="M50 30V78" stroke="${dk}" stroke-opacity=".6" stroke-width="2"/>`;
+    }
+    case "star": return `<polygon points="${starPts(50,53,33,14)}" fill="#ffd23f" stroke="#e8a400" stroke-width="2.4" stroke-linejoin="round"/><path d="M40 40Q43 34 48 32" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>`;
+    case "bolt": return `<path d="M57 12L27 56H48L41 88L74 41H53Z" fill="#ffd23f" stroke="#e39a00" stroke-width="2.4" stroke-linejoin="round"/>`;
+    case "heart": return `<path d="M50 83L17 51A19.5 19.5 0 0 1 50 24A19.5 19.5 0 0 1 83 51Z" fill="#ff4d6d" stroke="#d81b47" stroke-width="2" stroke-linejoin="round"/><path d="M27 43Q30 34 39 31" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".55"/>`;
+    case "crown": return `<path d="M18 70L14 32L33 48L50 22L67 48L86 32L82 70Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="31" r="3.6" fill="#ffd23f" stroke="#d99a00" stroke-width="1.6"/><circle cx="50" cy="21" r="3.6" fill="#ffd23f" stroke="#d99a00" stroke-width="1.6"/><circle cx="86" cy="31" r="3.6" fill="#ffd23f" stroke="#d99a00" stroke-width="1.6"/><rect x="17" y="70" width="66" height="10" rx="3" fill="#f2b705" stroke="#d99a00" stroke-width="2"/><circle cx="50" cy="57" r="5" fill="#e63950"/><circle cx="31" cy="61" r="3.5" fill="#3a86ff"/><circle cx="69" cy="61" r="3.5" fill="#2ec4b6"/>`;
+    case "temple": return `<g fill="${ink}"><path d="M14 38L50 17L86 38Z"/><rect x="16" y="40" width="68" height="5" rx="1"/>`+[21,34,47,60,73].map(x=>`<rect x="${x}" y="48" width="6" height="27" rx="1.5"/>`).join("")+`<rect x="14" y="77" width="72" height="5" rx="1"/><rect x="10" y="84" width="80" height="5" rx="1"/></g>`;
+    case "uk": return `<clipPath id="${p}k"><rect x="12" y="27" width="76" height="46" rx="6"/></clipPath><g clip-path="url(#${p}k)"><rect x="12" y="27" width="76" height="46" fill="#012169"/><path d="M12 27L88 73M88 27L12 73" stroke="#fff" stroke-width="9"/><path d="M12 27L88 73M88 27L12 73" stroke="#c8102e" stroke-width="3"/><path d="M50 27V73M12 50H88" stroke="#fff" stroke-width="14"/><path d="M50 27V73M12 50H88" stroke="#c8102e" stroke-width="8"/></g><rect x="12" y="27" width="76" height="46" rx="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`;
+  }
+  return "";
+}
+// Lorbeerkranz: zwei Zweige, die unten zusammenkommen und sich links und rechts nach oben biegen
+function icWreath(){
+  let s = "", stem = "";
+  [-1, 1].forEach(side=>{
+    const pts = [];
+    for(let i=0; i<8; i++){
+      const t = i/7, a = (side<0 ? 112+128*t : 68-128*t)*Math.PI/180, x = 50+31*Math.cos(a), y = 52+31*Math.sin(a);
+      const tan = Math.atan2(side<0 ? Math.cos(a) : -Math.cos(a), side<0 ? -Math.sin(a) : Math.sin(a))*180/Math.PI, rx = 7-2.4*t;
+      pts.push(x.toFixed(1)+" "+y.toFixed(1));
+      [[-1,"#e2aa2f"],[1,"#f6d36b"]].forEach(([o, col])=>{
+        const nx = Math.cos(a)*o*3.4, ny = Math.sin(a)*o*3.4, cx = (x+nx).toFixed(1), cy = (y+ny).toFixed(1);
+        s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${(rx*.42).toFixed(1)}" transform="rotate(${Math.round(tan+o*side*28)} ${cx} ${cy})" fill="${col}" stroke="#9c6b12" stroke-width=".7"/>`;
+      });
+    }
+    stem += `<polyline points="${pts.join(" ")}" fill="none" stroke="#b98420" stroke-width="1.8" stroke-linecap="round"/>`;
+  });
+  return stem+s+`<circle cx="50" cy="83" r="2.6" fill="#c2402f"/>`;
+}
+const IC_K = {s:.72, m:.86, l:1};
+// Hintergrund, Muster und gezeichnete Motive (Avatar, Symbole)
+function icBaseSVG(cfg, S, p){
+  p = p || "ic";
+  const cs = icCols(cfg), ink = icInk(cfg), B = IC_BGS[cfg.bg] || {}, k = IC_K[cfg.size] || .86;
+  let d = "", s = "";
+  const av = cfg.bg==="avbg" ? bgSVG(icAv(cfg).bg, p+"a") : "";
+  if(av) s += av;
+  else {
+    const stops = cs.map((c, i)=>`<stop offset="${cs.length>1 ? (i/(cs.length-1)).toFixed(2) : 0}" stop-color="${c}"/>`).join("");
+    d += B.r ? `<radialGradient id="${p}g" cx=".3" cy=".2" r="1">${stops}</radialGradient>` : `<linearGradient id="${p}g" x1="0" y1="0" x2=".55" y2="1">${stops}</linearGradient>`;
+    s += `<rect width="100" height="100" fill="url(#${p}g)"/>`;
+    if(B.stars) s += [[14,18,1.1],[80,14,1.4],[88,46,.9],[10,60,1.2],[24,88,.9],[70,86,1.1],[52,8,.8],[92,78,.8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/>`).join("");
+  }
+  s += icPat(cfg.pat, ink);
+  let mo = "";
+  if(cfg.m==="classic" || cfg.m==="avatar"){
+    const a = cfg.m==="classic" ? {color:"sun", eyes:"happy", mouth:"smile", hat:"grad", extra:"none"} : icAv(cfg);
+    const w = 100*k, x = (100-w)/2, y = (100-w)/2+w*.03;
+    mo = avatarSVG(Object.assign({}, a, {bg:"__none"})).replace("<svg ", `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}" `);
+  } else if(cfg.m==="sym") mo = `<g transform="translate(50 50) scale(${(k*1.06).toFixed(3)}) translate(-50 -50)">${icSymSVG(cfg.sym, ink, cs, p)}</g>`;
+  if(mo && cfg.shadow){ d += `<filter id="${p}s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2.2" stdDeviation="2" flood-color="#000" flood-opacity=".3"/></filter>`; mo = `<g filter="url(#${p}s)">${mo}</g>`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${S}" height="${S}">`+(d ? `<defs>${d}</defs>` : "")+s+mo+`</svg>`;
+}
+// Glanz, Rahmen, Schimmer (über allem)
+function icTopSVG(cfg, S){
+  let s = "";
+  if((IC_BGS[cfg.bg] || {}).shine) s += `<path d="M-10 64L64 -10H80L-10 80Z" fill="#fff" opacity=".22"/>`;
+  if(cfg.gloss) s += `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M0 0H100V40Q50 54 0 40Z" fill="url(#tg)"/>`;
+  if(cfg.ring) s += `<rect x="5.5" y="5.5" width="89" height="89" rx="18" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.6"/>`;
+  return s ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${S}" height="${S}">${s}</svg>` : "";
+}
+const icDraw = (g, svg, S)=>new Promise(res=>{
+  const im = new Image(); let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
+  im.onload = ()=>{ try{ g.drawImage(im, 0, 0, S, S); }catch(e){} fin(); }; im.onerror = fin; setTimeout(fin, 3000);
+  im.src = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+});
+async function icText(g, cfg, S){
+  const emo = cfg.m==="emoji", t = emo ? (cfg.emoji || IC_DEF.emoji) : (cfg.text || IC_DEF.text), k = IC_K[cfg.size] || .86;
+  let wt = "400", fam = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  if(!emo){
+    const f = IC_FONT[cfg.font] || IC_FONT.std; wt = f[0]; fam = f[1];
+    loadFont(cfg.font);
+    try{ if(document.fonts && document.fonts.load) await Promise.race([document.fonts.load(wt+" 40px "+fam, t), new Promise(r=>setTimeout(r, 1500))]); }catch(e){}
+  }
+  const n = [...t].length;
+  let px = S*k*(emo ? .64 : n<=1 ? .7 : n===2 ? .56 : n===3 ? .44 : .36);
+  g.font = wt+" "+px+"px "+fam;
+  const w = g.measureText(t).width, max = S*.82*k;
+  if(w>max){ px *= max/w; g.font = wt+" "+px+"px "+fam; }
+  const m = g.measureText(t), asc = m.actualBoundingBoxAscent || px*.72, desc = m.actualBoundingBoxDescent || px*.1;
+  g.save(); g.textAlign = "center"; g.textBaseline = "alphabetic";
+  if(cfg.shadow){ g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = S*.035; g.shadowOffsetY = S*.02; }
+  g.fillStyle = icInk(cfg);
+  g.fillText(t, S/2, S/2+(asc-desc)/2);
+  g.restore();
+}
+async function icRender(cfg, S){
+  const c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d");
+  await icDraw(g, icBaseSVG(cfg, S), S);
+  if(cfg.m==="emoji" || cfg.m==="text") await icText(g, cfg, S);
+  const top = icTopSVG(cfg, S); if(top) await icDraw(g, top, S);
+  return c;
+}
+// Icon in die Seite setzen: Safari liest es beim „Zum Home-Bildschirm“, der Browser-Tab zeigt es sofort
+function icLinkEl(rel, href){
+  const old = document.querySelector('link[rel="'+rel+'"]'), l = document.createElement("link");
+  l.rel = rel; l.href = href; if(rel==="icon") l.type = "image/png"; else l.setAttribute("sizes", "180x180");
+  if(old) old.replaceWith(l); else document.head.appendChild(l);
+}
+async function applyIcon(){
+  const custom = !!store("vok_icon"), tm = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if(!custom){ icUrl = ""; icLinkEl("apple-touch-icon", "icon-180.png"); icLinkEl("icon", "icon-192.png"); if(tm) tm.setAttribute("content", "Vokabeln"); return; }
+  try{ const c = await icRender(ICON, 180); icUrl = c.toDataURL("image/png"); icLinkEl("apple-touch-icon", icUrl); icLinkEl("icon", icUrl); }catch(e){}
+  if(tm) tm.setAttribute("content", ICON.name || "Vokabeln");
+}
+function renderIcMini(){ const m = $("icMini"); if(m) m.src = icUrl || "icon-180.png"; }
+
+/* ---------- Icon-Studio ---------- */
+let icCfg = {...IC_DEF}, icSeq = 0, icBlob = null, icBT = 0;
+function icPhoneBuild(){
+  const ph = $("icPhone"); if(ph.childElementCount) return;
+  [["#1c1c1e","📷","Kamera"],["#34c759","💬","Nachrichten"],["linear-gradient(#fb5c74,#e8213b)","🎵","Musik"],["#ffffff","🗺️","Karten"],
+   ["linear-gradient(#62c6ff,#1e7fe0)","🌤️","Wetter"],null,["#ff9500","📚","Bücher"],["#ffffff","📝","Notizen"]].forEach(a=>{
+    const d = E("div", "icapp"+(a ? "" : " me")), i = E("i");
+    if(a){ i.style.background = a[0]; i.textContent = a[1]; d.appendChild(i); d.appendChild(E("small", "", a[2])); }
+    else { const im = E("img"); im.id = "icPhoneImg"; im.alt = ""; i.appendChild(im); d.appendChild(i); const n = E("small"); n.id = "icPhoneN"; d.appendChild(n); }
+    ph.appendChild(d);
+  });
+}
+function icNames(){ const n = (icCfg.name||"").trim() || "Vokabeln"; $("icPrevN").textContent = n; const p = $("icPhoneN"); if(p) p.textContent = n; }
+async function icUpd(){
+  const my = ++icSeq, c = await icRender(icCfg, 180); if(my!==icSeq) return;
+  const u = c.toDataURL("image/png"), big = $("icPrev");
+  big.src = u; const pi = $("icPhoneImg"); if(pi) pi.src = u; icNames();
+  if(!RM){ big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
+  // großes Bild für „Als Bild sichern“ schon vorbereiten (Teilen muss direkt nach dem Tippen passieren)
+  icBlob = null; clearTimeout(icBT);
+  icBT = setTimeout(async ()=>{ const c2 = await icRender(icCfg, 1024); if(my!==icSeq) return; c2.toBlob(b=>{ if(my===icSeq) icBlob = b; }, "image/png"); }, 450);
+}
+function icSet(k, v){
+  icCfg[k] = v;
+  if(k==="m"){ if(v==="avatar") icCfg.av = icAvNow(); else if(icCfg.bg==="avbg") icCfg.bg = "classic"; }
+  icUI(); icUpd(); sfx("tap");
+}
+function icUI(){
+  const c = icCfg, mk = (box, list, key)=>{
+    box.innerHTML = "";
+    list.forEach(([k, n])=>{ const b = E("button", c[key]===k ? "on" : "", n); b.type = "button"; b.setAttribute("aria-pressed", c[key]===k ? "true" : "false"); b.onclick = ()=>icSet(key, k); box.appendChild(b); });
+  };
+  mk($("icMot"), IC_MOTS, "m");
+  const o = $("icMotOpt"); o.innerHTML = "";
+  if(c.m==="classic") o.appendChild(E("p", "small", "Das Original-Icon der App."));
+  if(c.m==="avatar"){
+    o.appendChild(E("p", "small", "Dein Avatar aus dem Shop – mit allem, was er gerade trägt."));
+    const b = E("button", "icsub", "🔄 Aktuellen Avatar übernehmen"); b.type = "button"; b.onclick = ()=>{ c.av = icAvNow(); icUpd(); sfx("tap"); }; o.appendChild(b);
+  }
+  if(c.m==="emoji"){
+    const gr = E("div", "icgrid");
+    IC_EMOJI.forEach(e=>{ const b = E("button", c.emoji===e ? "on" : "", e); b.type = "button"; b.setAttribute("aria-label", "Emoji "+e); b.onclick = ()=>icSet("emoji", e); gr.appendChild(b); });
+    o.appendChild(gr);
+    const row = E("label", "icin"), inp = E("input"); row.appendChild(E("span", "", "Eigenes Emoji"));
+    inp.type = "text"; inp.maxLength = 16; inp.placeholder = "z. B. 🐢"; inp.autocomplete = "off"; inp.value = IC_EMOJI.includes(c.emoji) ? "" : c.emoji;
+    inp.oninput = ()=>{ const v = [...inp.value.trim()].slice(0, 8).join(""); if(!v) return; c.emoji = v; gr.querySelectorAll(".on").forEach(b=>b.classList.remove("on")); icUpd(); };
+    row.appendChild(inp); o.appendChild(row);
+  }
+  if(c.m==="text"){
+    const row = E("label", "icin"), inp = E("input"); row.appendChild(E("span", "", "Text (bis 4 Zeichen)"));
+    inp.type = "text"; inp.maxLength = 4; inp.autocomplete = "off"; inp.value = c.text;
+    inp.oninput = ()=>{ c.text = [...inp.value.trim()].slice(0, 4).join(""); icUpd(); };
+    row.appendChild(inp); o.appendChild(row);
+    const fb = E("div", "fonts"); fb.style.marginTop = "12px";
+    Object.keys(FONTS).filter(k=>IC_FONT[k]).forEach(k=>{
+      loadFont(k);
+      const b = E("button", c.font===k ? "on" : ""), aa = E("b", "", "Aa"); b.type = "button"; aa.style.fontFamily = FONT_CSS[k];
+      b.appendChild(aa); b.appendChild(E("small", "", FONTS[k].n)); b.onclick = ()=>icSet("font", k); fb.appendChild(b);
+    });
+    o.appendChild(fb);
+  }
+  if(c.m==="sym"){
+    const gr = E("div", "icgrid sym");
+    Object.entries(IC_SYMS).forEach(([k, n], i)=>{
+      const b = E("button", c.sym===k ? "on" : ""); b.type = "button"; b.title = n; b.setAttribute("aria-label", n);
+      b.innerHTML = icBaseSVG({...c, m:"sym", sym:k, size:"m", pat:"none", shadow:false}, 40, "sy"+i);
+      b.onclick = ()=>icSet("sym", k); gr.appendChild(b);
+    });
+    o.appendChild(gr);
+  }
+  $("icSize").querySelectorAll("button").forEach(b=>{ const on = b.dataset.v===c.size; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.onclick = ()=>icSet("size", b.dataset.v); });
+  const sw = $("icBg"); sw.innerHTML = "";
+  Object.entries(IC_BGS).forEach(([k, B])=>{
+    if((k==="avbg" && c.m!=="avatar") || (k==="custom" && c.bg!=="custom")) return;
+    const b = E("button", "sw2"+(c.bg===k ? " on" : "")); b.type = "button"; b.title = B.n; b.setAttribute("aria-label", "Hintergrund: "+B.n);
+    if(k==="avbg"){ b.style.background = "var(--card2)"; b.appendChild(E("small", "", "🏞️")); }
+    else { const cs = icCols({...c, bg:k}); b.style.background = cs.length>1 ? "linear-gradient(135deg,"+cs.join(",")+")" : cs[0]; }
+    b.onclick = ()=>icSet("bg", k); sw.appendChild(b);
+  });
+  $("icBgC").value = c.bgc || IC_DEF.bgc;
+  mk($("icPat"), Object.entries(IC_PATS), "pat");
+  $("icGloss").checked = !!c.gloss; $("icRing").checked = !!c.ring; $("icShadow").checked = !!c.shadow;
+  $("icName").value = c.name || "";
+}
+function icRand(){
+  const pick = a=>a[Math.floor(Math.random()*a.length)];
+  const c = {...icCfg, m:pick(["avatar","emoji","emoji","sym","sym","text","classic"]), bg:pick(Object.keys(IC_BGS).filter(k=>!["acc","avbg","custom"].includes(k))),
+    pat:Math.random()<.45 ? "none" : pick(Object.keys(IC_PATS).slice(1)), gloss:Math.random()<.6, ring:Math.random()<.25, size:pick(["m","m","l"])};
+  if(c.m==="emoji") c.emoji = pick(IC_EMOJI);
+  if(c.m==="sym") c.sym = pick(Object.keys(IC_SYMS));
+  if(c.m==="text"){ c.font = pick(Object.keys(IC_FONT)); c.text = pick(["Vok", "Lat", "Eng", "ABC", "Lern", (pName() || "Ich").slice(0, 2)]); }
+  if(c.m==="avatar") c.av = icAvNow();
+  icCfg = c; icUI(); icUpd(); sfx("tap");
+}
+function icOpen(how){
+  icCfg = icSan(ICON); icPhoneBuild();
+  show("icEdit", !how); show("icHow", !!how); $("icBox").classList.toggle("howmode", !!how);
+  icUI(); icUpd(); if(how) icHow(how);
+  show("icSheet", true); $("icBox").scrollTop = 0; sfx("tap");
+}
+function icClose(){ show("icSheet", false); icSeq++; }
+// Backup als Datei übers Teilen-Menü („In Dateien sichern“) – sonst wie gewohnt herunterladen
+function icBackup(){
+  const d = bkData(); if(!d){ toast("💾", "Noch nichts zu sichern", ""); return; }
+  const name = "vokabeln-backup-"+today()+".json", blob = new Blob([JSON.stringify(d)], {type:"application/json"});
+  try{
+    const f = new File([blob], name, {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:"Vokabeln-Backup"}).then(()=>toast("💾", "Backup gesichert", "")).catch(()=>{}); return; }
+  }catch(e){}
+  $("bkOut").click();
+}
+const icLink = ()=>location.origin+location.pathname+"#icon="+b64u(JSON.stringify(ICON));
+async function icCopy(btn){
+  const url = icLink(); let ok = false;
+  try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
+  if(!ok){
+    let i = btn.parentNode.querySelector("input.iclink");
+    if(!i){ i = E("input", "iclink"); i.readOnly = true; btn.after(i); }
+    i.value = url; i.focus(); i.select(); try{ ok = document.execCommand("copy"); }catch(e){}
+  }
+  toast(ok ? "🔗" : "📋", ok ? "Link kopiert" : "Link markiert", ok ? "Jetzt Safari öffnen und oben einfügen." : "Lange drücken → Kopieren.");
+  buzz(15);
+}
+function icHow(mode){
+  const box = $("icHow"); box.innerHTML = "";
+  const big = E("div", "icdone"), im = E("img"); im.alt = ""; im.src = icUrl || "icon-180.png"; big.appendChild(im); big.appendChild(E("b", "", ICON.name || "Vokabeln")); box.appendChild(big);
+  box.appendChild(E("p", "ok", mode==="link" ? "Dein Icon ist angekommen! 🎉" : "Dein Icon ist gespeichert! 🎉"));
+  const ol = E("ol"), step = (txt, btn, fn)=>{ const li = E("li"); li.appendChild(E("span", "", txt)); if(btn){ const b = E("button", "icsub", btn); b.type = "button"; b.onclick = ()=>fn(b); li.appendChild(b); } ol.appendChild(li); };
+  if(icIsIOS && icStandalone()){
+    box.appendChild(E("p", "small", "Das iPhone erlaubt Apps nicht, ihr Icon selbst zu ändern. Darum kommt die App einmal neu auf den Home-Bildschirm – deine Vokabeln, Punkte und deinen Avatar nimmst du mit einem Backup mit:"));
+    step("Sichere deine Daten. Wähle im Menü „In Dateien sichern“.", "💾 Backup sichern", icBackup);
+    step("Kopiere den Icon-Link. Öffne Safari, tippe oben in die Adresszeile, füge den Link ein und öffne ihn.", "🔗 Link kopieren", icCopy);
+    step("In Safari: unten auf Teilen ⬆️ tippen → „Zum Home-Bildschirm“ → „Hinzufügen“. Jetzt siehst du dein neues Icon!");
+    step("Öffne die neue App und tippe beim Start auf „📂 Ich habe ein Backup“. Erst wenn alles da ist: die alte App lange drücken → „App entfernen“.");
+  } else if(icIsIOS){
+    step("Tippe unten in Safari auf Teilen ⬆️ (das Viereck mit dem Pfeil).");
+    step("Scrolle etwas nach unten und tippe auf „Zum Home-Bildschirm“.");
+    step("Der Name „"+(ICON.name || "Vokabeln")+"“ steht schon da – tippe auf „Hinzufügen“. Fertig! 🎉");
+    box.appendChild(ol);
+    box.appendChild(E("p", "small", "Hast du die App schon auf dem Home-Bildschirm? Dann ist das eine zweite App mit eigenem Speicher. Deine Vokabeln holst du per Backup: in der alten App unter „Vokabeln“ → „Backup speichern“, in der neuen beim Start „📂 Ich habe ein Backup“. Danach kannst du die alte App löschen."));
+  } else {
+    box.appendChild(E("p", "small", "Im Browser-Tab siehst du dein Icon schon. Auf einem iPhone oder iPad kommt es beim „Zum Home-Bildschirm“ in Safari mit. Android-Handys und Computer nehmen beim Installieren leider immer das normale Icon – das kann eine Web-App dort nicht ändern. Mit „Als Bild sichern“ hast du dein Icon trotzdem."));
+  }
+  if(ol.childElementCount && !ol.parentNode) box.appendChild(ol);
+  const two = E("div", "two"), back = E("button", "", "‹ Weiter gestalten"), fin = E("button", "primary", "Fertig");
+  back.type = fin.type = "button";
+  back.onclick = ()=>{ show("icHow", false); show("icEdit", true); $("icBox").classList.remove("howmode"); $("icBox").scrollTop = 0; sfx("tap"); };
+  fin.onclick = ()=>{ icClose(); sfx("tap"); };
+  two.appendChild(back); two.appendChild(fin); box.appendChild(two);
+}
+function icShareBlob(b, late){
+  const f = new File([b], "app-icon.png", {type:"image/png"});
+  try{ if(!late && navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f], title:"Mein App-Icon"}).catch(e=>{ if(!e || e.name!=="AbortError") icDl(b); }); return; } }catch(e){}
+  icDl(b);
+}
+function icDl(b){
+  const a = E("a"); a.href = URL.createObjectURL(b); a.download = "app-icon.png"; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("🖼️", "Icon gespeichert", "Du findest es in deinen Downloads.");
+}
+$("icOpen").onclick = ()=>icOpen();
+$("icClose").onclick = ()=>{ icClose(); sfx("tap"); };
+$("icSheet").onclick = e=>{ if(e.target===$("icSheet")) icClose(); };
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("icSheet").hidden) icClose(); });
+$("icBgC").oninput = e=>{ icCfg.bgc = e.target.value; icCfg.bg = "custom"; icUpd(); };
+$("icBgC").onchange = ()=>icUI();
+[["icGloss","gloss"],["icRing","ring"],["icShadow","shadow"]].forEach(([id, k])=>{ $(id).onchange = e=>{ icCfg[k] = e.target.checked; icUpd(); sfx("tap"); }; });
+$("icName").oninput = e=>{ icCfg.name = e.target.value.replace(/[<>]/g, "").slice(0, 14); icNames(); };
+$("icRand").onclick = icRand;
+$("icStd").onclick = ()=>{ icCfg = {...IC_DEF}; icUI(); icUpd(); sfx("tap"); };
+$("icSave").onclick = ()=>{ if(icBlob) icShareBlob(icBlob); else icRender(icCfg, 1024).then(c=>c.toBlob(b=>{ if(b) icShareBlob(b, true); }, "image/png")); };
+$("icUse").onclick = async ()=>{
+  const c = icSan(icCfg), def = JSON.stringify({...c, av:undefined})===JSON.stringify(icSan({}));
+  ICON = c;
+  if(def){ try{ localStorage.removeItem("vok_icon"); }catch(e){} } else save("vok_icon", ICON);
+  await applyIcon(); renderIcMini();
+  show("icEdit", false); show("icHow", true); $("icBox").classList.add("howmode"); icHow("set"); $("icBox").scrollTop = 0;
+  sfx("level"); buzz(20); confetti(null, true);
+};
+$("wBk").onclick = ()=>{ store("vok_welcomed", "1"); show("welcome", false); $("bkFile").click(); };
+// Icon-Link geöffnet (z. B. aus der installierten App in Safari kopiert): Icon übernehmen und erklären, wie es weitergeht
+function icInit(){
+  let fromLink = false;
+  const m = location.hash.match(/^#icon=([A-Za-z0-9_-]{4,4000})$/);
+  if(m){
+    try{ ICON = icSan(JSON.parse(b64uDec(m[1]))); save("vok_icon", ICON); fromLink = true; }catch(e){}
+    try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
+  }
+  applyIcon().then(renderIcMini);
+  if(fromLink) setTimeout(()=>{ show("welcome", false); icOpen("link"); }, 900);
+}
+
+/* ================= Version 27: Tipp-Effekt ================= */
+const TAPFX = {
+  ring:{ring:1}, rainbow:{ring:2},
+  dots:{n:6, dots:["#ff6b6b","#ffd93d","#6bcb77","#4d96ff","#b983ff"]},
+  sparks:{n:7, line:1},
+  hearts:{n:3, emo:["💖","💕","💗"], up:1}, stars:{n:4, emo:["⭐","✨"]}, bubbles:{n:4, bub:1, up:1},
+  petals:{n:4, emo:["🌸","💮"], grav:1}, pixel:{n:7, sq:1, dots:["#3ccf8e","#6ea8ff","#ffd93d","#f472b6"], grav:1}, laurel:{n:4, emo:["🌿","🍃"], grav:1},
+  fire:{n:4, emo:["🔥"], up:1}, magic:{n:5, emo:["✨","⭐","💫"], ring:1}, coins:{n:4, emo:["🪙"], grav:1},
+  galaxy:{n:7, dots:["#a78bfa","#6ea8ff","#ffffff","#f0abfc"], ring:3}
+};
+let tapLast = 0;
+function tapFx(x, y, k){
+  const S = TAPFX[k]; if(!S || RM || !document.body.animate) return;
+  const box = $("tapfx"); if(!box || box.childElementCount>48) return;
+  const T = (dx, dy, sc, r)=>"translate("+(x+dx)+"px,"+(y+dy)+"px) scale("+sc+")"+(r ? " rotate("+r+"deg)" : "");
+  const mk = (cls, txt)=>{ const el = E("i", cls, txt || ""); el.style.transform = T(0, 0, .3); box.appendChild(el); return el; };
+  const fin = (el, an)=>{ an.onfinish = ()=>el.remove(); setTimeout(()=>el.remove(), 1600); };
+  if(S.ring){
+    const el = mk(S.ring===2 ? "trb" : "tr");
+    if(S.ring===3) el.style.borderColor = "#a78bfa";
+    fin(el, el.animate([{transform:T(0, 0, .2), opacity:.9}, {transform:T(0, 0, 1.25), opacity:0}], {duration:480, easing:"cubic-bezier(.2,.8,.3,1)"}));
+  }
+  for(let i=0;i<(S.n || 0);i++){
+    const a = Math.random()*Math.PI*2, r = 18+Math.random()*22, rot = Math.round(Math.random()*80-40);
+    const el = mk(S.emo ? "te" : S.bub ? "tb" : S.sq ? "tq" : S.line ? "tl" : "td", S.emo ? S.emo[i%S.emo.length] : "");
+    if(S.dots) el.style.background = S.dots[i%S.dots.length];
+    const dx = Math.cos(a)*r, dy = Math.sin(a)*r; let fr;
+    if(S.line){ const deg = Math.round(a*180/Math.PI+90); fr = [{transform:T(0, 0, .4, deg), opacity:1}, {transform:T(dx*1.2, dy*1.2, 1, deg), opacity:0}]; }
+    else if(S.up) fr = [{transform:T(0, 0, .4, rot), opacity:1}, {transform:T(dx*.6, -20-Math.random()*26, 1, rot), opacity:0}];
+    else if(S.grav) fr = [{transform:T(0, 0, .4, rot), opacity:1}, {transform:T(dx*.7, -14-Math.random()*14, 1, rot), opacity:1, offset:.4}, {transform:T(dx, 26+Math.random()*16, .8, rot*2), opacity:0}];
+    else fr = [{transform:T(0, 0, .3, rot), opacity:1}, {transform:T(dx, dy, 1, rot), opacity:0}];
+    fin(el, el.animate(fr, {duration:(S.grav ? 720 : 520)+Math.random()*200, easing:S.grav ? "ease-in" : "cubic-bezier(.15,.8,.3,1)"}));
+  }
+}
+function tapDemo(k){
+  const p = lastPt && Date.now()-lastPt.t<3000 ? lastPt : {x:innerWidth/2, y:innerHeight*.45};
+  [0, 260, 520].forEach((d, i)=>setTimeout(()=>tapFx(p.x+(i ? (i===1 ? -36 : 36) : 0), p.y-(i ? 22 : 0), k), d));
+}
+document.addEventListener("pointerdown", e=>{
+  if(RM || !e.isPrimary) return;
+  const k = (preview ? previewCfg() : AV).tap; if(!k || k==="none") return;
+  const now = Date.now(); if(now-tapLast<70) return; tapLast = now;
+  tapFx(e.clientX, e.clientY, k);
+}, {passive:true, capture:true});
+
+/* ================= Version 27: Events & Adventskalender ================= */
+Object.assign(CONF, {xmas:["🎄","🎁","⭐","❄️","🔔"], spooky:["🎃","👻","🦇","🍬","🕷️"], easter:["🥚","🐣","🌷","🐰"], summer:["🌴","🍉","🌞","🍦","🏖️"]});
+Object.assign(CONF_ICON, {xmas:"🎄", spooky:"🎃", easter:"🥚", summer:"🌴"});
+Object.assign(BG_ICON, {xlights:"💡"});
+Object.assign(TAPFX, {snow:{n:5, emo:["❄️","❅"], grav:1}, bats:{n:3, emo:["🦇"], up:1}, eggs:{n:3, emo:["🥚","🌷"], grav:1}, waves:{n:7, dots:["#38bdf8","#7dd3fc","#e0f2fe","#0ea5e9"], grav:1}});
+let EVS = objOr(load("vok_event", {}));
+const evState = ()=>{ if(!EV) return {doors:[], seen:0}; const s = EVS[EV.key] = objOr(EVS[EV.key]); s.doors = arr(s.doors).filter(d=>d>=1 && d<=24); return s; };
+const evSave = ()=>save("vok_event", EVS);
+const evItems = ()=>EV ? Object.entries(SHOP).flatMap(([cat, C])=>C.items.filter(it=>it.ev===EV.id).map(it=>[cat, it])) : [];
+const evDate = d=>d.toLocaleDateString("de-DE", {day:"numeric", month:"long"});
+const evLeft = ()=>EV ? Math.round((EV.to-evToday())/864e5)+1 : 0;
+// Adventskalender (nur Winterzauber): Türchen 1–24, verpasste darf man nachholen
+const AD_ORDER = [7,15,1,20,11,4,23,9,18,2,13,6,21,16,3,24,10,5,14,19,8,22,12,17];
+function adMax(){
+  if(!evOn("winter")) return 0;
+  const t = evToday();
+  if(t.getFullYear()===EV.y && t.getMonth()===11) return Math.min(24, t.getDate());
+  return 24;
+}
+const adGift = d=>evItems().find(([c, it])=>it.gift===d) || null;
+const adOpenable = ()=>{ const m = adMax(), st = evState(); let n = 0; for(let d=1; d<=m; d++) if(!st.doors.includes(d)) n++; return n; };
+function evDot(){
+  const t = $("tabS"); if(!t) return;
+  let dot = t.querySelector(".ndot"); const on = adOpenable()>0;
+  if(on && !dot){ dot = E("span", "ndot"); t.appendChild(dot); }
+  if(!on && dot) dot.remove();
+}
+function renderAdvent(box){
+  const st = evState(), max = adMax(), t = evToday(), today = t.getMonth()===11 ? t.getDate() : 0;
+  const w = E("div", "advent");
+  w.appendChild(E("h4", "", "🎄 Adventskalender"));
+  const left = adOpenable();
+  w.appendChild(E("p", "", left ? (left===1 ? "Ein Türchen wartet auf dich! " : left+" Türchen warten auf dich! ")+"Verpasste Türchen kannst du nachholen." : max>=24 ? "Alle Türchen sind offen – frohe Weihnachten! 🎅" : "Heute schon geöffnet – morgen wartet das nächste Türchen."));
+  const g = E("div", "adgrid");
+  AD_ORDER.forEach(d=>{
+    const open = st.doors.includes(d), can = d<=max && !open, gift = adGift(d);
+    const b = E("button", "adoor"+(open ? " open" : can ? "" : " lock")+(can && d===today ? " today" : ""));
+    b.type = "button";
+    if(open){ b.appendChild(E("small", "", String(d))); b.appendChild(document.createTextNode(gift ? "🎁" : "🪙")); }
+    else b.textContent = String(d);
+    b.setAttribute("aria-label", "Türchen "+d+(open ? ", schon offen" : can ? ", öffnen" : ", noch zu"));
+    b.onclick = ()=>adOpen(d, b);
+    g.appendChild(b);
+  });
+  w.appendChild(g); box.appendChild(w);
+}
+function adOpen(d, btn){
+  const st = evState();
+  if(st.doors.includes(d)){ const gift = adGift(d); toast(gift ? "🎁" : "🪙", "Türchen "+d+" ist schon offen", gift ? gift[1].n+" gehört dir." : "Die Münzen hast du schon."); return; }
+  if(d>adMax()){ toast("🔒", "Noch "+(d-adMax())+(d-adMax()===1 ? " Tag" : " Tage")+" warten", "Türchen "+d+" öffnet am "+d+". Dezember."); buzz(10); return; }
+  st.doors.push(d); evSave();
+  const gift = adGift(d);
+  let sub;
+  if(gift && !owned(gift[0], gift[1].id)){ OWN.add(gift[0]+":"+gift[1].id); save("vok_own", [...OWN]); sub = SHOP[gift[0]].t+": „"+gift[1].n+"“ – gibt es nur hier!"; }
+  else { const c = 25+d*2+(gift ? 40 : 0); gainCoins(c, true); saveXP(); sub = "+"+c+" Münzen"; }
+  anim(btn, "pop"); sfx("open"); buzz([20, 40, 30]);
+  setTimeout(()=>{ toast(gift ? "🎁" : "🪙", "Türchen "+d+" geöffnet!", sub); confetti("xmas", true); renderTop(); renderShop(); evDot(); if(gift) checkBadges(true); }, RM ? 0 : 520);
+}
+function renderEvTop(on){
+  const box = $("evTop"); box.innerHTML = ""; show("evTop", !!on);
+  if(!on) return;
+  const info = E("p", "small evinfo", "Diese Sachen gibt es nur bis "+evDate(EV.to)+" (noch "+evLeft()+(evLeft()===1 ? " Tag" : " Tage")+"). Was du kaufst, behältst du für immer.");
+  box.appendChild(info);
+  if(EV.id==="winter") renderAdvent(box);
+}
+function evCard(){
+  const its = evItems(), buy = its.filter(([c, it])=>it.p || it.pr), got = buy.filter(([c, it])=>owned(c, it.id)).length;
+  const b = E("button", "evcard"); b.type = "button"; b.dataset.ev = EV.id;
+  b.style.setProperty("--e1", EV.c[0]); b.style.setProperty("--e2", EV.c[1]);
+  b.appendChild(E("span", "ee", EV.e));
+  const tx = E("span", "et"); tx.appendChild(E("b", "", EV.n)); tx.appendChild(E("small", "", "Event · nur bis "+evDate(EV.to)+" · "+got+"/"+buy.length+" gesammelt")); b.appendChild(tx);
+  const doors = adOpenable();
+  b.appendChild(E("span", "eg", doors ? "🎁 "+doors : "Ansehen ›"));
+  b.setAttribute("aria-label", EV.n+": Event-Sachen ansehen"+(doors ? ", "+doors+" Türchen offen" : ""));
+  b.onclick = ()=>openCat("event");
+  return b;
+}
+function evInit(){
+  evDot();
+  if(!EV) return;
+  const st = evState();
+  if(!st.seen){ st.seen = 1; evSave(); setTimeout(()=>toast(EV.e, EV.n+" ist da!", "Neue Sachen im Shop"+(EV.id==="winter" ? " und ein Adventskalender" : "")+" – nur bis "+evDate(EV.to)+"."), 2200); }
+}
 
 /* ================= Mehr Bewegung ================= */
 document.addEventListener("pointerdown", e=>{
@@ -6791,10 +7867,14 @@ async function shareLesson(l){
   try{ await navigator.clipboard.writeText(txt); toast("📋","Lektion kopiert","Schick sie z. B. per Chat. Übernehmen: „Vokabeln teilen“ → „Text einfügen“."); }
   catch(e){ openEdit(l); toast("📋","Kopieren ging nicht","Markiere den Text im Feld und kopiere ihn selbst."); }
 }
-$("bkOut").onclick = ()=>{
+function bkData(){
   const data = {app:"vokabeln", v:2, date:new Date().toISOString(), keys:{}};
   try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.startsWith("vok_")) data.keys[k] = localStorage.getItem(k); } }catch(e){}
-  if(!Object.keys(data.keys).length){ alert("Es gibt noch nichts zu sichern (oder der Browser erlaubt keinen Speicher)."); return; }
+  return Object.keys(data.keys).length ? data : null;
+}
+$("bkOut").onclick = ()=>{
+  const data = bkData();
+  if(!data){ alert("Es gibt noch nichts zu sichern (oder der Browser erlaubt keinen Speicher)."); return; }
   const a = E("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
   a.download = "vokabeln-backup-"+today()+".json"; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -8710,7 +9790,7 @@ function chestRoll(c){
   const out = {coins:Math.round((60+c.lv*6)*mul/5)*5, item:null};
   if(k!=="wood" || Math.random()<.35){
     const max = 150+c.lv*10+(k==="gold" ? 300 : 0), tl = topLv(), pool = [];
-    Object.entries(SHOP).forEach(([cat, C])=>C.items.forEach(it=>{ if(it.p>0 && !it.pr && it.p<=max && !(it.lv && tl<it.lv) && !OWN.has(cat+":"+it.id)) pool.push({cat, it}); }));
+    Object.entries(SHOP).forEach(([cat, C])=>C.items.forEach(it=>{ if(it.p>0 && !it.pr && !it.gift && (!it.ev || evOn(it.ev)) && it.p<=max && !(it.lv && tl<it.lv) && !OWN.has(cat+":"+it.id)) pool.push({cat, it}); }));
     if(pool.length){ pool.sort((a, b)=>b.it.p-a.it.p); const top = pool.slice(0, Math.max(6, Math.ceil(pool.length/2))); out.item = top[Math.floor(Math.random()*top.length)]; }
     else out.coins += 100;
   }
@@ -8976,6 +10056,7 @@ function init(){
   if(refund) setTimeout(()=>toast("🎨","Farben sind jetzt gratis!","Du bekommst "+fmt(refund)+" Münzen für deine App-Designs zurück."), 900);
   if(v26gift) setTimeout(()=>toast("🎁","Neu: Schatztruhen & Prestige!","Alle 5 Level gibt es jetzt eine Truhe – deine erste wartet im Profil."), 1300);
   if(!pName() && !store("vok_welcomed")) setTimeout(()=>showWelcome(false), coinWelcome ? 1600 : 500);
+  icInit(); lookInit(); evInit();
 }
 /* ================= Grammatik ================= */
 // Inhalte (Kapitel, Formen-Bildung, Verblisten) stehen in grammatik.js und werden erst beim Öffnen geladen.
