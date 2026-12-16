@@ -2185,7 +2185,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 09.12.2026 · Version 26 (Prestige ab Level 50, Truhen, neue Lernarten, Online-Duell, Mehr lernen)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 26.1 (Englisch-Fotos besser, Prestige ab Level 50, Truhen, neue Lernarten, Online-Duell, Mehr lernen)</p>
     </div>
   </div>
 </section>
@@ -5214,7 +5214,23 @@ function bandRows(all, nc, H, cv, rules){
   });
   // passt das Muster? (pro Bereich zwischen zwei Linien höchstens 2 Zeilen in der ersten Spalte)
   if(median(rows.map(r=>r.n0).filter(n=>n>0))>2) return null;
-  return rows.filter(r=>r.lines.some(ls=>ls.length)).map(r=>({cols:r.lines.map(ls=>ls.join(" ")), lines:r.lines, conf:r.conf, ly:r.ly, lh:H, text:r.lines.flat().join(" "), band:true, b:r.b}));
+  // Englisch: eine helle Trennlinie wurde nicht erkannt → zwei Vokabeln stehen in einem doppelt hohen Bereich.
+  // Stehen die zwei Zeilen der ersten Spalte so weit auseinander wie zwei Bereiche (nicht wie eine umbrochene Zeile), wird geteilt.
+  const split = lang==="en" ? rows.flatMap(r=>{
+    const b = r.b, ly0 = r.ly[0]||[];
+    if(!(b>0 && b<rules.length) || ly0.length!==2) return [r];
+    const bh = rules[b].ym-rules[b-1].ym, d = ly0[1]-ly0[0], mid = (ly0[0]+ly0[1])/2, l0 = r.lines[0][0]||"";
+    if(window.OCR_SPLITDBG) window.OCR_SPLITDBG.push({b, bh:Math.round(bh), bandH:Math.round(bandH), H:Math.round(H), d:Math.round(d), lines:r.lines});
+    if(bh < bandH*1.6 || d < bandH*.75 || d < H*1.6 || /[,\/(&+\-]$|\b(or|and)$/i.test(l0.trim())) return [r];
+    const half = up=>{
+      const pick = ys=>ys.map((y, i)=>(y<mid)===up ? i : -1).filter(i=>i>=0);
+      const ix = r.ly.map(pick);
+      return {lines:r.lines.map((ls, k)=>ix[k].map(i=>ls[i])), conf:r.conf.map((cs, k)=>ix[k].map(i=>cs[i])), ly:r.ly.map((ys, k)=>ix[k].map(i=>ys[i])), b, mid, half:up ? 0 : 1};
+    };
+    const A = half(true), B = half(false), ok = h=>h.lines[0].length && h.lines.slice(1).some(ls=>ls.length);
+    return ok(A) && ok(B) ? [A, B] : [r];
+  }) : rows;
+  return split.filter(r=>r.lines.some(ls=>ls.length)).map(r=>({cols:r.lines.map(ls=>ls.join(" ")), lines:r.lines, conf:r.conf, ly:r.ly, lh:H, text:r.lines.flat().join(" "), band:true, b:r.b, mid:r.mid, half:r.half}));
 }
 // Tesseract dreht schräge Bilder intern gerade (rotateAuto) und liefert die Wortpositionen dann für das gedrehte Bild.
 // Hier werden sie auf unser Bild zurückgerechnet; die Drehrichtung wird geprüft: Die Kästen müssen auf schwarzer Schrift liegen.
@@ -5337,6 +5353,7 @@ function bandEdges(M, r, x){
   const R = M.rules, n = R.length, f = i=>R[i].f(x), H = M.H || 20, ly = (r.ly||[]).flat().filter(v=>isFinite(v));
   const top = r.b>0 ? f(r.b-1) : f(0)+Math.min(-M.bandH, ly.length ? Math.min(...ly)-H*.8 : -M.bandH);
   const bot = r.b<n ? f(r.b) : f(n-1)+Math.max(M.bandH, ly.length ? Math.max(...ly)+H*.8 : M.bandH);
+  if(r.mid!=null && r.b>0 && r.b<n){ const m = f(r.b)+r.mid; return r.half ? [m, bot] : [top, m]; }   // geteilter Bereich (nur Englisch)
   return [top, bot];
 }
 // eine Tabellenzelle vergrößert einzeln lesen → Wörter (mit Kästen im vergrößerten Bild) oder null
@@ -5449,6 +5466,106 @@ async function extendCells(rows, img, worker){
   return n;
 }
 // Wörter mit Position → Zeilen → Spalten (z. B. Grundform | Formen | Deutsch | Notizen)
+// Englisch: Lautschrift ([ˈbɒrəʊ] oder /ˈbɒrəʊ/) gehört nicht zur Vokabel – egal ob sie neben dem Wort
+// oder in einer eigenen Zeile darunter steht. Tesseract liest sie als „['borau]“, „[1'naf]“, „/'dz3:ni/“ …
+const IPA_SIGN = w=>{
+  const t = String(w||"");
+  if(/[ˈˌːəʊɪʌɒɔæθðʃʒŋɜɑ]/.test(t)) return true;                    // echte Lautschrift-Zeichen
+  if(/\p{L}:(?!in(?:nen)?\b)\p{L}/u.test(t)) return true;             // „bo:t“, „a:fta“ – Doppelpunkt im Wort gibt es im Englischen nicht (aber „Nachbar:in“)
+  if(/^[^\p{Lu}]*[aeiou3]:[\],;.\/]*$/u.test(t) && t.length<=9) return true;      // „ru:“, „6ru:“
+  if(/\d['’]\p{Ll}|\p{Ll}\d\p{Ll}/u.test(t)) return true;               // „1'naf“, „dz3ni“ (aber nicht „1st“, „10er“)
+  if(/^['’‘ˈ*>]\p{Ll}{2,}/u.test(t)) return true;                       // Betonungszeichen vorne: „'borau“, „*bprau“
+  return false;
+};
+// Englisch: Bei „deu+eng“ liest Tesseract deutsche Wörter manchmal mit dem englischen Modell – dann fehlen die Umlaut-Punkte
+// („schon“ statt „schön“, „wahlen“ statt „wählen“). Stehen über dem a/o/u (oder i) wirklich zwei kleine Punkte im Bild
+// und gibt es das Wort mit Umlaut im Wörterbuch, wird es korrigiert. Latein ist davon nicht betroffen.
+const UML = {a:"ä", o:"ö", u:"ü", i:"ü"};
+function umlDots(g, W, IH, s, xt, xh){
+  // Bereich über der x-Höhe, genau über dem Buchstaben – dort dürfen nur zwei kleine, getrennte Punkte stehen
+  const w = s.x1-s.x0, x0 = Math.max(0, Math.round(s.x0-w*.15)), x1 = Math.min(W-1, Math.round(s.x1+w*.15));
+  const y0 = Math.max(0, Math.round(xt-xh*.95)), y1 = Math.min(IH-1, Math.round(xt-Math.max(1, xh*.06)));
+  if(x1-x0<2 || y1-y0<2) return false;
+  const RW = x1-x0+1, RH = y1-y0+1, dk = new Uint8Array(RW*RH);
+  let px; try{ px = g.getImageData(x0, y0, RW, RH).data; }catch(e){ return false; }      // nur den kleinen Bereich lesen (spart Speicher auf dem Handy)
+  for(let i=0; i<RW*RH; i++) dk[i] = px[i*4] < 128 ? 1 : 0;
+  const seen = new Uint8Array(RW*RH), comps = [];
+  for(let i=0; i<dk.length; i++){
+    if(!dk[i] || seen[i]) continue;
+    const st = [i]; seen[i] = 1; let n = 0, ax = Infinity, bx = -1, ay = Infinity, by = -1, edge = false;
+    while(st.length){
+      const j = st.pop(), x = j%RW, y = (j-x)/RW; n++;
+      if(x<ax) ax = x; if(x>bx) bx = x; if(y<ay) ay = y; if(y>by) by = y;
+      if(x===0 || x===RW-1 || y===0) edge = true;
+      for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X = x+dx, Y = y+dy; if(X<0 || Y<0 || X>=RW || Y>=RH) continue; const k = Y*RW+X; if(dk[k] && !seen[k]){ seen[k] = 1; st.push(k); } }
+    }
+    if(by<RH-1) comps.push({n, ax, bx, ay, by, edge, cx:(ax+bx)/2, cy:(ay+by)/2});   // reicht bis unten = Oberkante des Buchstabens, Oberlänge vom Nachbarn
+  }
+  const dots = comps.filter(c=>c.n>=1 && !c.edge && c.bx-c.ax <= xh*.45 && c.by-c.ay <= xh*.45);
+  if(dots.length!==2 || comps.some(c=>!dots.includes(c) && c.n>1)) return false;   // genau zwei Punkte, sonst nichts (kein Bogen vom f, kein Arm vom V)
+  const [p, q] = dots.sort((a, b)=>a.cx-b.cx);
+  return q.ax-p.bx >= 1 && Math.abs(p.cy-q.cy) <= xh*.25 && q.cx-p.cx <= w*1.1 && Math.abs(p.n-q.n) <= Math.max(2, Math.max(p.n, q.n)*.6);
+}
+function enUmlauts(ws, cv){
+  if(lang!=="en" || !DE || !cv || window.OCR_UML===false) return;
+  let g = null; const W = cv.width, IH = cv.height;
+  ws.forEach(w=>{
+    const S = w.sym; if(!S) return; delete w.sym;
+    if(!/[aoui]/.test(w.t) || S.s.map(q=>q.t).join("")!==w.t) return;
+    const dx = w.x0-S.ox, dy = w.y0-S.oy, sy = S.s.map(q=>({t:q.t, x0:q.x0+dx, x1:q.x1+dx, y0:q.y0+dy, y1:q.y1+dy}));
+    const xs = sy.filter(q=>/^[cemnrsvwxz]$/.test(q.t));        // Buchstaben ohne Ober-/Unterlänge und ohne Punkt → x-Höhe
+    if(!xs.length) return;
+    const xt = median(xs.map(q=>q.y0)), xh = median(xs.map(q=>q.y1-q.y0));
+    if(!(xh>=5)) return;
+    const cand = sy.map((q, i)=>UML[q.t] ? i : -1).filter(i=>i>=0);
+    if(!cand.length || cand.length>4) return;
+    if(!g) try{ g = cv.getContext("2d", {willReadFrequently:true}); }catch(e){ return; }
+    const hit = cand.filter(i=>umlDots(g, W, IH, sy[i], xt, xh));
+    if(!hit.length) return;
+    const t = sy.map((q, i)=>hit.includes(i) ? UML[q.t] : q.t).join("");
+    const runs = s=>s.match(/\p{L}+/gu)||[], a = runs(w.t), b = runs(t);
+    if(a.length!==b.length || !b.every((r, i)=>r===a[i] || deKnown(r))) return;      // nur, wenn es das Wort mit Umlaut gibt
+    if(window.OCR_UMLDBG) window.OCR_UMLDBG.push(w.t+" → "+t);
+    w.t = t;
+  });
+}
+function dropIPA(ws){
+  ws = arr(ws).filter(w=>w && w.bbox);
+  if(!ws.length) return ws;
+  const H = median(ws.map(w=>w.bbox.y1-w.bbox.y0)) || 20, T = w=>String(w.text||"").trim();
+  const closes = (t, g)=>g==="[" ? /\][,.;:]*$/.test(t) : /.\/[,.;:]*$/.test(t);
+  // in Zeilen aufteilen (beim spaltenweisen Lesen kommen alle Wörter einer Spalte auf einmal)
+  const yc = w=>(w.bbox.y0+w.bbox.y1)/2, lines = [];
+  [...ws].sort((a, b)=>yc(a)-yc(b)).forEach(w=>{ const L = lines[lines.length-1]; if(L && Math.abs(yc(w)-L.y) < H*.55){ L.ws.push(w); L.y += (yc(w)-L.y)/L.ws.length; } else lines.push({y:yc(w), ws:[w]}); });
+  const out = [];
+  lines.forEach(L=>{
+    const lw = L.ws.sort((a, b)=>a.bbox.x0-b.bbox.x0), keep = []; let grp = null, gone = 0;
+    lw.forEach((w, i)=>{
+      const t = T(w), p = lw[i-1];
+      if(grp && p && w.bbox.x0-p.bbox.x1 > H*1.6) grp = null;            // große Lücke: nächste Spalte, Klammer war nicht zu
+      if(!grp){
+        if(/^\[/.test(t)){ gone++; if(!closes(t.slice(1), "[")) grp = "["; return; }
+        if(/^\/\S/.test(t) && (closes(t.slice(1), "/") || lw.slice(i+1, i+6).some(v=>closes(T(v), "/")))){ gone++; if(!closes(t.slice(1), "/")) grp = "/"; return; }
+        // einzelner „/“ direkt am nächsten Wort („/ luk 'a:fta/“ = /lʊk ˈɑːftə/) – aber nicht „a / an“
+        const nx = lw[i+1];
+        if(t==="/" && nx && nx.bbox.x0-w.bbox.x1 < H*.3 && lw.slice(i+1, i+6).some(v=>closes(T(v), "/") && (IPA_SIGN(T(v)) || /[:'’ˈˌ]/.test(T(v))))){ gone++; grp = "/"; return; }
+      } else { gone++; if(closes(t, grp)) grp = null; return; }
+      // Klammer-Ende ohne Anfang („'a:fta]“): weg – und ein kurzes Lautschrift-Stück direkt davor („luk“) auch
+      const end = /\][,.;:]*$/.test(t) && !/\[/.test(t), endS = /\p{L}\/[,.;:]*$/u.test(t) && IPA_SIGN(t);
+      if(end || endS || IPA_SIGN(t)){
+        gone++;
+        const q = keep[keep.length-1], qq = keep[keep.length-2];
+        if((end || endS) && q && qq && w.bbox.x0-q.bbox.x1 < H*2 && /^\p{Ll}{1,4}$/u.test(T(q)) && /[.,)]$/.test(T(qq))){ keep.pop(); gone++; }
+        return;
+      }
+      keep.push(w);
+    });
+    // Zeile, die fast nur aus Lautschrift besteht (Lautschrift unter dem Wort): ganz weg – auch Reste wie „bai“ oder „Jok“
+    if(gone && gone >= keep.length && keep.every(w=>(T(w).match(/\p{L}/gu)||[]).length<=6)) return;
+    out.push(...keep);
+  });
+  return out;
+}
 function extractRows(data, want, cv, extra){
   const okWord = w=>{
     if(!w || !w.bbox || !w.text) return false;
@@ -5463,11 +5580,16 @@ function extractRows(data, want, cv, extra){
     if(c<45 && lt.length>=2 && !/[aeiouyäöüāēīōūáéíóúàèìòù]/i.test(lt)) return false;  // unsichere „Wörter“ ohne Vokal
     return n>0 && !(n<=2 && c<80) && !(n<=4 && c<40);
   };
-  const toWords = ws=>arr(ws).map(w=>Object.assign({}, w, {text:String(w.text||"").replace(/[—–_\-]{2,}/g, "")})).filter(okWord).map(w=>({t:w.text.trim(), c:w.confidence, x0:w.bbox.x0, x1:w.bbox.x1, y0:w.bbox.y0, y1:w.bbox.y1}));
+  const toWords = ws=>(lang==="en" && window.OCR_IPA!==false ? dropIPA(ws) : arr(ws)).map(w=>Object.assign({}, w, {text:String(w.text||"").replace(/[—–_\-]{2,}/g, "")})).filter(okWord).map(w=>{
+    const o = {t:w.text.trim(), c:w.confidence, x0:w.bbox.x0, x1:w.bbox.x1, y0:w.bbox.y0, y1:w.bbox.y1};
+    if(lang==="en" && Array.isArray(w.symbols) && w.symbols.length) o.sym = {ox:w.bbox.x0, oy:w.bbox.y0, s:w.symbols.map(q=>({t:String(q.text||""), x0:q.bbox.x0, y0:q.bbox.y0, x1:q.bbox.x1, y1:q.bbox.y1}))};
+    return o;
+  });
   const lines = arr(data.lines).map(l=>toWords(l.words)).filter(ws=>ws.length);
   let all = lines.flat(); if(!all.length) return [];
   const H = median(all.map(w=>w.y1-w.y0)) || 20;
   if(cv && data.rotateRadians) unrotateWords(all, data.rotateRadians, cv);
+  if(lang==="en") enUmlauts(all, cv);
   // Trennlinien vorhanden? Dann nur den Bereich der Tabelle verwenden (Überschriften, Wiederholungswörter, Bilder darüber/darunter stören sonst die Spalten)
   let rules = null, inTable = null;
   if(cv){
@@ -5541,7 +5663,7 @@ function extractRows(data, want, cv, extra){
   if(Array.isArray(extra) && extra.length===S.length){
     const score = ws=>ws.reduce((a,w)=>{ const n = (w.t.match(/\p{L}/gu)||[]).length; return a+(n>=2 && w.c>=50 ? n*w.c/100 : 0); }, 0);
     extra.forEach((ws,k)=>{
-      let e = toWords(ws); if(inTable) e = e.filter(inTable);
+      let e = toWords(ws); if(lang==="en") enUmlauts(e, cv); if(inTable) e = e.filter(inTable);
       e.forEach(w=>{ w.col = k; });
       if(window.OCR_MERGE==="union") all = all.concat(e);
       else {
@@ -5576,6 +5698,11 @@ function cleanFw(s){
     s = s.normalize("NFD").replace(/([aeiouyAEIOUY])[\u0300-\u036f]+/g, "$1\u0304").normalize("NFC"); // Längenstriche werden oft als ä, ó, à … gelesen
     s = s.replace(/(^|[\s,])[I1l|](?=$|[\s,.])/g, "$1i");          // "servus, I m." → "servus, i m."
     s = s.replace(/(^|[^\p{L}])(\p{Lu}{3,})(?=$|[^\p{L}])/gu, (m, a, w)=>a+w.toLowerCase());     // "VOCŌ" → "vocō"
+  }
+  if(lang==="en"){   // übrig gebliebene Lautschrift entfernen: „borrow [ˈbɒrəʊ]“, „/ˈbɒrəʊ/“
+    s = s.replace(/\s*\[[^\]]*(\]|$)/g, " ").replace(/(^|\s)\/[^\/\s][^\/]*\/(?=[\s,;]|$)/g, " ").replace(/[\[\]]/g, " ");
+    s = s.split(/\s+/).filter((x, i)=>i===0 || !IPA_SIGN(x)).join(" ");
+    s = cleanPart(s);
   }
   return s;
 }
@@ -5743,7 +5870,10 @@ function buildEntries(raw, roles, swap){
     if(lang==="la" && LA && window.OCR_LEAD!==false){     // Störfetzen vor dem Wort („Ecc redīre, redeō“): kein Latein, dahinter ein echtes Wort
       const m = e.fw.match(/^(\p{Lu}\p{Ll}{1,3})\s+(?=(\p{Ll}{3,})[\s,])/u);
       if(m && laKnown(m[1])===false && laKnown(m[2])===true) e.fw = e.fw.slice(m[0].length);
-    } });
+    }
+    // Englisch: „to open = Öffnen“ – nach „to …“ ist ein einzelnes Wort auf -n ein Verb, also klein (wenn es das Wort auch klein gibt; „Angst haben“ bleibt)
+    if(lang==="en" && DE && /^\(?to\)?\s/i.test(e.fw)) e.de = e.de.replace(/^(\p{Lu})(\p{Ll}{2,}n)(?=$|[,;])/u, (m, a, b)=>DE.both.has((a+b).toLowerCase()) ? a.toLowerCase()+b : m);
+  });
   return mergeDupes(out.filter(e=>e.fw || e.de));
 }
 // Dieselbe Vokabel auf mehreren Fotos (Seite zweimal fotografiert, Fotos überlappen): nur einmal behalten und
@@ -5977,6 +6107,7 @@ async function runOCR(files){
       const q = {rq:readQuality(r.data), h:textHeight(r.data, img.up), up:img.up||1};
       QS.push(q); if(window.OCR_QDBG) window.OCR_QDBG.push(q);
       const adv = ocrAdvice(QS, 0); $("ocrWarn").textContent = adv; show("ocrWarn", !!adv);
+      if(lang==="en") await Promise.race([loadDe(), new Promise(r=>setTimeout(r, 4000))]);     // für die Umlaut-Prüfung
       let rows = extractRows(r.data, LAY_COLS[lay], img);
       // Tabelle mit Trennlinien erkannt: jede Spalte nochmal einzeln lesen (Tesseract verliert bei Tabellen sonst gern ganze Zeilen)
       if(rows.meta && rows.meta.band && rows.meta.bounds.length>2 && window.OCR_STRIPS!==false){
