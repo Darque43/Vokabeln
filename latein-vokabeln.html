@@ -1948,6 +1948,22 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .xgar i::before{content:"";position:absolute;left:1.5px;top:-3px;width:5px;height:4px;border-radius:1px;background:#295c3c}
 @keyframes xbulb{from{opacity:.4;box-shadow:0 0 2px currentColor}to{opacity:1}}
 .bprev.bg-xlights{background:radial-gradient(circle at 20% 30%,#ef4444 0 3px,transparent 4px),radial-gradient(circle at 50% 45%,#facc15 0 3px,transparent 4px),radial-gradient(circle at 80% 30%,#22c55e 0 3px,transparent 4px),#0f172a}
+/* Version 27: eigenes Bild als App-Icon */
+.icpick{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin-top:4px;padding:20px 12px;border:2px dashed var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-weight:600}
+.icpick>span{font-size:2rem;line-height:1.1}
+.icpick small{color:var(--mute);font-weight:500;font-size:.78rem}
+.iccrop{position:relative;width:min(240px,100%);aspect-ratio:1;margin:10px auto 6px;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;background:repeating-conic-gradient(#cfd4dc 0 25%,#f4f5f7 0 50%) 0 0/16px 16px;user-select:none;-webkit-user-select:none}
+.iccrop:active{cursor:grabbing}
+.iccrop canvas{display:block;width:100%;height:100%}
+.iccrop i{position:absolute;inset:0;border-radius:22.5%;box-shadow:0 0 0 999px rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.9);pointer-events:none}
+.iccrop[data-s=circle] i{border-radius:50%}
+.iccrop[data-s=round] i{border-radius:22%}
+.iccrop[data-s=free] i{inset:0;border-radius:0;box-shadow:none;border-style:dashed;border-color:rgba(0,0,0,.35)}
+.ichint{text-align:center;font-size:.76rem;color:var(--mute);margin:0 0 8px}
+.iczoom{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--mute);margin:2px 0 4px}
+.iczoom input{flex:1;min-width:0}
+.icprow{display:flex;gap:8px;margin-top:8px}
+.icprow .icsub{flex:1;margin-top:0}
 </style>
 </head>
 <body>
@@ -2301,7 +2317,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
   <div id="pDesign" hidden>
     <div class="panel icpanel">
       <div class="ph"><b>📱 App-Icon</b><span>neu · kostenlos</span></div>
-      <div class="icrow"><img id="icMini" src="icon-180.png" alt="Dein App-Icon"><div><p class="small">Gestalte dein eigenes Icon für den Home-Bildschirm – mit deinem Avatar, einem Emoji, Buchstaben oder Symbolen.</p><button class="primary" id="icOpen">Icon gestalten</button></div></div>
+      <div class="icrow"><img id="icMini" src="icon-180.png" alt="Dein App-Icon"><div><p class="small">Gestalte dein eigenes Icon für den Home-Bildschirm – mit deinem Avatar, einem Emoji, Buchstaben, Symbolen oder einem eigenen Bild.</p><button class="primary" id="icOpen">Icon gestalten</button></div></div>
     </div>
     <div class="panel">
       <div class="ph"><b>✨ Design-Vorlagen</b><span>ein Tipp – alles neu</span></div>
@@ -2406,7 +2422,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 27 (eigenes App-Icon, Design-Vorlagen & Stil, Tipp-Effekte, Balken, Serien-Symbol, Winterzauber mit Adventskalender)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 27.1 (eigenes App-Icon – jetzt auch mit eigenem Bild, Design-Vorlagen & Stil, Tipp-Effekte, Balken, Serien-Symbol, Winterzauber mit Adventskalender)</p>
     </div>
   </div>
 </section>
@@ -2582,6 +2598,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
     <div class="lbl">Motiv</div>
     <div class="icchips" id="icMot" role="group" aria-label="Motiv"></div>
     <div id="icMotOpt"></div>
+    <input type="file" id="icFile" accept="image/*" hidden>
     <div class="lbl">Größe</div>
     <div class="seg" id="icSize"><button data-v="s" type="button">Klein</button><button data-v="m" type="button">Mittel</button><button data-v="l" type="button">Groß</button></div>
     <div class="lbl">Hintergrund</div>
@@ -7328,7 +7345,7 @@ $("dShare").onclick = e=>desShare(e.currentTarget);
 
 /* ================= Version 27: eigenes App-Icon ================= */
 // Das Icon wird als Bild (Canvas) gezeichnet und als „apple-touch-icon“ gesetzt: Safari nimmt es beim „Zum Home-Bildschirm“.
-const IC_DEF = {m:"classic", bg:"classic", bgc:"#3f66bf", pat:"none", gloss:true, ring:false, shadow:true, size:"m", emoji:"🦉", text:"Vok", font:"round", sym:"laurel", name:"Vokabeln"};
+const IC_DEF = {m:"classic", bg:"classic", bgc:"#3f66bf", pat:"none", gloss:true, ring:false, shadow:true, size:"m", emoji:"🦉", text:"Vok", font:"round", sym:"laurel", name:"Vokabeln", ps:"full", iz:1, ix:.5, iy:.5};
 const IC_BGS = {
   classic:{n:"Klassisch", c:["#4a72cc","#1a2554"], r:1}, night:{n:"Mitternacht", c:["#2b3a66","#0b1026"]}, sky:{n:"Himmel", c:["#8fd0ff","#2f7fe0"]},
   teal:{n:"Lagune", c:["#6be6d6","#0d8585"]}, mint:{n:"Minze", c:["#c2f7da","#43c088"]}, forest:{n:"Wald", c:["#6cc07a","#1d5a37"]},
@@ -7341,7 +7358,8 @@ const IC_BGS = {
   acc:{n:"Akzentfarbe der App"}, avbg:{n:"Wie beim Avatar"}, custom:{n:"Eigene Farbe"}
 };
 const IC_PATS = {none:"Keins", dots:"Punkte", stripes:"Streifen", rays:"Strahlen", stars:"Sterne", grid:"Karo", waves:"Wellen", hearts:"Herzen"};
-const IC_MOTS = [["classic","🎓 Klassisch"], ["avatar","😊 Mein Avatar"], ["emoji","🦉 Emoji"], ["text","Aa Buchstaben"], ["sym","⭐ Symbol"]];
+const IC_MOTS = [["classic","🎓 Klassisch"], ["avatar","😊 Mein Avatar"], ["emoji","🦉 Emoji"], ["text","Aa Buchstaben"], ["sym","⭐ Symbol"], ["photo","📷 Eigenes Bild"]];
+const IC_PS = [["full","⬛ Ganzes Icon"], ["circle","⚪ Kreis"], ["round","▢ Abgerundet"], ["free","✂️ Ohne Rahmen"]];
 const IC_EMOJI = ["🦉","📚","🎓","🧠","⭐","🔥","🚀","🦄","🐱","🐶","🦊","🐼","🐸","🦁","🐉","👑","🏛️","⚡","💎","🌈","🍕","⚽","🎮","🇬🇧"];
 const IC_SYMS = {laurel:"Lorbeerkranz", cap:"Doktorhut", book:"Buch", star:"Stern", bolt:"Blitz", heart:"Herz", crown:"Krone", temple:"Tempel", uk:"England"};
 const IC_FONT = {std:["700",'"Outfit",system-ui,sans-serif'], round:["800",'"Nunito",system-ui,sans-serif'], comic:["700",'"Comic Neue","Comic Sans MS",sans-serif'], hand:["400",'"Patrick Hand",cursive'], serif:["700",'"Libre Caslon Text",Georgia,serif'], sfr:["800",'ui-rounded,"Nunito",system-ui,sans-serif'], roman:["700",'"Cinzel",Georgia,serif'], mono:["700",'"Courier Prime","Courier New",monospace'], pixel:["600",'"Pixelify Sans",monospace']};
@@ -7365,10 +7383,15 @@ function icSan(o){
   if(IC_SYMS[o.sym]) c.sym = o.sym;
   if(typeof o.name==="string") c.name = o.name.replace(/[<>]/g, "").trim().slice(0, 14) || IC_DEF.name;
   if(o.av && typeof o.av==="object"){ c.av = {}; AVATAR_CATS.forEach(k=>{ if(itemOf(k, o.av[k])) c.av[k] = o.av[k]; }); }
+  if(IC_PS.some(x=>x[0]===o.ps)) c.ps = o.ps;
+  const num = (v, a, b, d)=>typeof v==="number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+  c.iz = num(o.iz, 1, 6, 1); c.ix = num(o.ix, 0, 1, .5); c.iy = num(o.iy, 0, 1, .5);
+  if(typeof o.img==="string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.img)) c.img = o.img;
   if(c.bg==="avbg" && c.m!=="avatar") c.bg = "classic";
   return c;
 }
-let ICON = icSan(load("vok_icon", {})), icUrl = "";
+let ICON = icSan(load("vok_icon", {})), icUrl = "", icLinkUrl = "";
+if(ICON.m==="photo"){ const im = store("vok_icimg"); if(im && /^data:image\//.test(im)) ICON.img = im; else ICON.m = "classic"; }
 function icCols(cfg){
   if(cfg.bg==="custom"){ const c = /^#[0-9a-f]{6}$/i.test(cfg.bgc||"") ? cfg.bgc : IC_DEF.bgc; return [mixHex(c, "#ffffff", .22), c, mixHex(c, "#000000", .3)]; }
   if(cfg.bg==="acc"){
@@ -7489,10 +7512,45 @@ async function icText(g, cfg, S){
   g.fillText(t, S/2, S/2+(asc-desc)/2);
   g.restore();
 }
+// eigenes Bild: Bild laden (gemerkt), Ausschnitt berechnen, in der gewählten Form zeichnen
+const icImgs = new Map();
+function icImgLoad(src){
+  if(!src) return Promise.resolve(null);
+  if(icImgs.has(src)) return icImgs.get(src);
+  const pr = new Promise(res=>{ const im = new Image(); im.onload = ()=>res(im); im.onerror = ()=>res(null); im.src = src; });
+  if(icImgs.size>4) icImgs.clear();
+  icImgs.set(src, pr); return pr;
+}
+function icCropRect(im, cfg){
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, sd = Math.min(w, h)/(cfg.iz || 1);
+  const cx = Math.min(w-sd/2, Math.max(sd/2, (cfg.ix==null ? .5 : cfg.ix)*w)), cy = Math.min(h-sd/2, Math.max(sd/2, (cfg.iy==null ? .5 : cfg.iy)*h));
+  return {sx:cx-sd/2, sy:cy-sd/2, sd, w, h};
+}
+function icShape(g, x, y, w, ps){
+  g.beginPath();
+  if(ps==="circle"){ g.arc(x+w/2, y+w/2, w/2, 0, Math.PI*2); }
+  else { const r = w*.22; g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+w, r); g.arcTo(x+w, y+w, x, y+w, r); g.arcTo(x, y+w, x, y, r); g.arcTo(x, y, x+w, y, r); }
+  g.closePath();
+}
+async function icPhotoDraw(g, cfg, S){
+  const im = await icImgLoad(cfg.img); if(!im) return false;
+  const r = icCropRect(im, cfg), ps = cfg.ps || "full", k = IC_K[cfg.size] || .86;
+  g.save();
+  if(ps==="full"){ g.drawImage(im, r.sx, r.sy, r.sd, r.sd, 0, 0, S, S); g.restore(); return true; }
+  const w = S*k*(ps==="free" ? 1 : .9), x = (S-w)/2, y = (S-w)/2;
+  if(cfg.shadow){ g.shadowColor = "rgba(0,0,0,.32)"; g.shadowBlur = S*.04; g.shadowOffsetY = S*.02; }
+  if(ps==="free"){ g.drawImage(im, r.sx, r.sy, r.sd, r.sd, x, y, w, w); g.restore(); return true; }
+  const bw = w*.04; g.fillStyle = "#ffffff"; icShape(g, x-bw, y-bw, w+bw*2, ps); g.fill();
+  g.shadowColor = "transparent"; icShape(g, x, y, w, ps); g.clip();
+  g.drawImage(im, r.sx, r.sy, r.sd, r.sd, x, y, w, w);
+  g.restore(); return true;
+}
 async function icRender(cfg, S){
   const c = document.createElement("canvas"); c.width = c.height = S;
   const g = c.getContext("2d");
+  if(cfg.m==="photo" && !cfg.img) cfg = {...cfg, m:"emoji", emoji:"📷"};
   await icDraw(g, icBaseSVG(cfg, S), S);
+  if(cfg.m==="photo") await icPhotoDraw(g, cfg, S);
   if(cfg.m==="emoji" || cfg.m==="text") await icText(g, cfg, S);
   const top = icTopSVG(cfg, S); if(top) await icDraw(g, top, S);
   return c;
@@ -7508,6 +7566,20 @@ async function applyIcon(){
   if(!custom){ icUrl = ""; icLinkEl("apple-touch-icon", "icon-180.png"); icLinkEl("icon", "icon-192.png"); if(tm) tm.setAttribute("content", "Vokabeln"); return; }
   try{ const c = await icRender(ICON, 180); icUrl = c.toDataURL("image/png"); icLinkEl("apple-touch-icon", icUrl); icLinkEl("icon", icUrl); }catch(e){}
   if(tm) tm.setAttribute("content", ICON.name || "Vokabeln");
+  icLinkUrl = await icMakeLink();
+}
+// Link mit allen Einstellungen; beim eigenen Bild kommt ein kleiner fertiger Ausschnitt mit (passt in einen Link)
+async function icMakeLink(){
+  const o = {...ICON}; delete o.img; let tail = "";
+  if(ICON.m==="photo" && ICON.img){
+    try{
+      const im = await icImgLoad(ICON.img), r = icCropRect(im, ICON), c = document.createElement("canvas"), png = ICON.ps==="free";
+      c.width = c.height = 168; c.getContext("2d").drawImage(im, r.sx, r.sy, r.sd, r.sd, 0, 0, 168, 168);
+      const d = c.toDataURL(png ? "image/png" : "image/jpeg", .82).split(",")[1];
+      tail = "&img="+d.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); o.iz = 1; o.ix = o.iy = .5;
+    }catch(e){ tail = ""; o.m = "classic"; }
+  }
+  return location.origin+location.pathname+"#icon="+b64u(JSON.stringify(o))+tail;
 }
 function renderIcMini(){ const m = $("icMini"); if(m) m.src = icUrl || "icon-180.png"; }
 
@@ -7537,6 +7609,7 @@ function icSet(k, v){
   icCfg[k] = v;
   if(k==="m"){ if(v==="avatar") icCfg.av = icAvNow(); else if(icCfg.bg==="avbg") icCfg.bg = "classic"; }
   icUI(); icUpd(); sfx("tap");
+  if(k==="m" && v==="photo" && !icCfg.img) $("icFile").click();
 }
 function icUI(){
   const c = icCfg, mk = (box, list, key)=>{
@@ -7572,6 +7645,7 @@ function icUI(){
     });
     o.appendChild(fb);
   }
+  if(c.m==="photo") icPhotoUI(o);
   if(c.m==="sym"){
     const gr = E("div", "icgrid sym");
     Object.entries(IC_SYMS).forEach(([k, n], i)=>{
@@ -7595,9 +7669,82 @@ function icUI(){
   $("icGloss").checked = !!c.gloss; $("icRing").checked = !!c.ring; $("icShadow").checked = !!c.shadow;
   $("icName").value = c.name || "";
 }
+function icPhotoUI(o){
+  const c = icCfg;
+  if(!c.img){
+    const b = E("button", "icpick"); b.type = "button";
+    b.appendChild(E("span", "", "📷")); b.appendChild(document.createTextNode("Bild oder Datei wählen"));
+    b.appendChild(E("small", "", "Foto, Screenshot, Logo, Zeichnung … Das Bild bleibt auf deinem Gerät."));
+    b.onclick = ()=>$("icFile").click(); o.appendChild(b); return;
+  }
+  const box = E("div", "iccrop"), cv = E("canvas"), fr = E("i");
+  box.dataset.s = c.ps; box.setAttribute("aria-label", "Bildausschnitt: ziehen zum Verschieben");
+  box.appendChild(cv); box.appendChild(fr); o.appendChild(box);
+  o.appendChild(E("p", "ichint", "Mit dem Finger verschieben · mit zwei Fingern oder dem Regler zoomen"));
+  const zr = E("label", "iczoom"), z = E("input"); zr.appendChild(E("span", "", "🔍 Zoom"));
+  z.type = "range"; z.min = "100"; z.max = "600"; z.step = "5"; z.value = String(Math.round(c.iz*100)); z.setAttribute("aria-label", "Zoom");
+  zr.appendChild(z); o.appendChild(zr);
+  const sh = E("div", "icchips"); sh.style.marginTop = "10px";
+  IC_PS.forEach(([k, n])=>{ const b = E("button", c.ps===k ? "on" : "", n); b.type = "button"; b.setAttribute("aria-pressed", c.ps===k ? "true" : "false"); b.onclick = ()=>icSet("ps", k); sh.appendChild(b); });
+  o.appendChild(sh);
+  const row = E("div", "icprow"), nb = E("button", "icsub", "🔄 Anderes Bild"), ct = E("button", "icsub", "⊙ Mittig");
+  nb.type = ct.type = "button"; nb.onclick = ()=>$("icFile").click();
+  ct.onclick = ()=>{ c.iz = 1; c.ix = c.iy = .5; z.value = "100"; draw(); icUpd(); sfx("tap"); };
+  row.appendChild(nb); row.appendChild(ct); o.appendChild(row);
+  let im = null, raf = 0, upT = 0;
+  const draw = ()=>{
+    if(!im) return; const W = Math.round((box.clientWidth || 240)*Math.min(2, window.devicePixelRatio || 1));
+    if(cv.width!==W){ cv.width = cv.height = W; }
+    const g = cv.getContext("2d"), r = icCropRect(im, c); g.clearRect(0, 0, W, W); g.drawImage(im, r.sx, r.sy, r.sd, r.sd, 0, 0, W, W);
+  };
+  const later = ()=>{ cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); clearTimeout(upT); upT = setTimeout(icUpd, 140); };
+  const clampC = ()=>{ if(!im) return; const r = icCropRect(im, c); c.ix = (r.sx+r.sd/2)/r.w; c.iy = (r.sy+r.sd/2)/r.h; };
+  icImgLoad(c.img).then(x=>{ im = x; draw(); });
+  z.oninput = ()=>{ c.iz = +z.value/100; clampC(); later(); };
+  const pts = new Map(); let st = null;
+  const snap = ()=>{ const a = [...pts.values()]; st = {ix:c.ix, iy:c.iy, iz:c.iz, a:a.map(p=>({...p})), d:a.length>1 ? Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y) : 0}; };
+  box.onpointerdown = e=>{ try{ box.setPointerCapture(e.pointerId); }catch(er){} pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); snap(); e.preventDefault(); };
+  box.onpointermove = e=>{
+    if(!pts.has(e.pointerId) || !im || !st) return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const a = [...pts.values()], B = box.clientWidth || 240, w = im.naturalWidth, h = im.naturalHeight;
+    if(a.length>1 && st.d>0){ c.iz = Math.min(6, Math.max(1, st.iz*Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y)/st.d)); z.value = String(Math.round(c.iz*100)); }
+    const sd = Math.min(w, h)/c.iz, mx = (a.reduce((s, p)=>s+p.x, 0)/a.length)-(st.a.reduce((s, p)=>s+p.x, 0)/st.a.length), my = (a.reduce((s, p)=>s+p.y, 0)/a.length)-(st.a.reduce((s, p)=>s+p.y, 0)/st.a.length);
+    c.ix = st.ix-mx*sd/B/w; c.iy = st.iy-my*sd/B/h; clampC(); later();
+  };
+  const up = e=>{ pts.delete(e.pointerId); snap(); if(!pts.size){ st = null; } };
+  box.onpointerup = box.onpointercancel = up;
+  box.addEventListener("wheel", e=>{ e.preventDefault(); c.iz = Math.min(6, Math.max(1, c.iz*(e.deltaY<0 ? 1.08 : 1/1.08))); z.value = String(Math.round(c.iz*100)); clampC(); later(); }, {passive:false});
+}
+// Bild verkleinern (Fotos als JPEG, Bilder mit Transparenz als PNG), damit es gut gespeichert werden kann
+function icReadImg(file){
+  return new Promise((res, rej)=>{
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = ()=>{
+      const alpha = /png|webp|gif|svg/i.test(file.type || ""), max = alpha ? 512 : 900;
+      const sc = Math.min(1, max/Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth*sc)); c.height = Math.max(1, Math.round(img.naturalHeight*sc));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let d = alpha ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .86);
+      if(d.length>900000){ const c2 = document.createElement("canvas"), s2 = 384/Math.max(c.width, c.height); c2.width = Math.round(c.width*s2); c2.height = Math.round(c.height*s2); c2.getContext("2d").drawImage(c, 0, 0, c2.width, c2.height); d = alpha ? c2.toDataURL("image/png") : c2.toDataURL("image/jpeg", .82); }
+      res(d);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("Das Bild konnte nicht geöffnet werden.")); };
+    img.src = url;
+  });
+}
+$("icFile").onchange = async e=>{
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{
+    const d = await icReadImg(f);
+    icCfg.img = d; icCfg.m = "photo"; icCfg.iz = 1; icCfg.ix = icCfg.iy = .5;
+    if(/^data:image\/png/.test(d) && icCfg.ps==="full") icCfg.ps = "free";
+    icUI(); icUpd(); sfx("badge"); buzz(15);
+  }catch(err){ toast("⚠️", "Das ging nicht", err.message || "Probier ein anderes Bild."); }
+};
 function icRand(){
   const pick = a=>a[Math.floor(Math.random()*a.length)];
-  const c = {...icCfg, m:pick(["avatar","emoji","emoji","sym","sym","text","classic"]), bg:pick(Object.keys(IC_BGS).filter(k=>!["acc","avbg","custom"].includes(k))),
+  const c = {...icCfg, m:pick(["avatar","emoji","emoji","sym","sym","text","classic"].concat(icCfg.img ? ["photo","photo"] : [])), bg:pick(Object.keys(IC_BGS).filter(k=>!["acc","avbg","custom"].includes(k))),
     pat:Math.random()<.45 ? "none" : pick(Object.keys(IC_PATS).slice(1)), gloss:Math.random()<.6, ring:Math.random()<.25, size:pick(["m","m","l"])};
   if(c.m==="emoji") c.emoji = pick(IC_EMOJI);
   if(c.m==="sym") c.sym = pick(Object.keys(IC_SYMS));
@@ -7622,7 +7769,7 @@ function icBackup(){
   }catch(e){}
   $("bkOut").click();
 }
-const icLink = ()=>location.origin+location.pathname+"#icon="+b64u(JSON.stringify(ICON));
+const icLink = ()=>icLinkUrl || location.origin+location.pathname+"#icon="+b64u(JSON.stringify({...ICON, img:undefined}));
 async function icCopy(btn){
   const url = icLink(); let ok = false;
   try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
@@ -7683,9 +7830,14 @@ $("icRand").onclick = icRand;
 $("icStd").onclick = ()=>{ icCfg = {...IC_DEF}; icUI(); icUpd(); sfx("tap"); };
 $("icSave").onclick = ()=>{ if(icBlob) icShareBlob(icBlob); else icRender(icCfg, 1024).then(c=>c.toBlob(b=>{ if(b) icShareBlob(b, true); }, "image/png")); };
 $("icUse").onclick = async ()=>{
-  const c = icSan(icCfg), def = JSON.stringify({...c, av:undefined})===JSON.stringify(icSan({}));
+  const c = icSan(icCfg), def = JSON.stringify({...c, av:undefined, img:undefined})===JSON.stringify(icSan({}));
+  if(c.m==="photo" && !c.img){ toast("📷", "Wähle zuerst ein Bild", "Tippe auf „Bild oder Datei wählen“."); return; }
+  if(c.m==="photo"){
+    store("vok_icimg", c.img);
+    if(store("vok_icimg")!==c.img){ toast("⚠️", "Das Bild ist zu groß", "Probier ein kleineres Bild oder einen Screenshot davon."); return; }
+  } else { try{ localStorage.removeItem("vok_icimg"); }catch(e){} }
   ICON = c;
-  if(def){ try{ localStorage.removeItem("vok_icon"); }catch(e){} } else save("vok_icon", ICON);
+  if(def){ try{ localStorage.removeItem("vok_icon"); }catch(e){} } else save("vok_icon", {...ICON, img:undefined});
   await applyIcon(); renderIcMini();
   show("icEdit", false); show("icHow", true); $("icBox").classList.add("howmode"); icHow("set"); $("icBox").scrollTop = 0;
   sfx("level"); buzz(20); confetti(null, true);
@@ -7694,9 +7846,16 @@ $("wBk").onclick = ()=>{ store("vok_welcomed", "1"); show("welcome", false); $("
 // Icon-Link geöffnet (z. B. aus der installierten App in Safari kopiert): Icon übernehmen und erklären, wie es weitergeht
 function icInit(){
   let fromLink = false;
-  const m = location.hash.match(/^#icon=([A-Za-z0-9_-]{4,4000})$/);
+  const m = location.hash.match(/^#icon=([A-Za-z0-9_-]{4,4000})(?:&img=([A-Za-z0-9_-]{20,400000}))?$/);
   if(m){
-    try{ ICON = icSan(JSON.parse(b64uDec(m[1]))); save("vok_icon", ICON); fromLink = true; }catch(e){}
+    try{
+      const o = JSON.parse(b64uDec(m[1]));
+      if(m[2]){ const b = m[2].replace(/-/g, "+").replace(/_/g, "/"); o.img = "data:image/"+(b.startsWith("iVBOR") ? "png" : "jpeg")+";base64,"+b+"===".slice((b.length+3)%4); }
+      ICON = icSan(o);
+      if(ICON.m==="photo" && !ICON.img) ICON.m = "classic";
+      if(ICON.img) store("vok_icimg", ICON.img);
+      save("vok_icon", {...ICON, img:undefined}); fromLink = true;
+    }catch(e){}
     try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){}
   }
   applyIcon().then(renderIcMini);
