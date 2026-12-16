@@ -729,7 +729,7 @@ var SATZ = (function(){
   const pu = w=>({w, p:true});
   const nf = (e, kas, num)=>{ const a = e.F[kas+"."+num] || (kas==="vok" ? e.F["nom."+num] : null); return a && a[0] ? a[0] : null; };
   function comp(a, kas, num, g){
-    const k = a.F.komp; if(!k) return null;
+    const k = a.F.komp; if(!k || /\s/.test(k[0])) return null;
     const st = k[0].replace(/or$/, "ōr"), n = g==="n";
     const S = {nom:n ? k[1] : k[0], gen:st+"is", dat:st+"ī", akk:n ? k[1] : st+"em", abl:st+"e"};
     const P = {nom:st+(n ? "a" : "ēs"), gen:st+"um", dat:st+"ibus", akk:st+(n ? "a" : "ēs"), abl:st+"ibus"};
@@ -1193,9 +1193,26 @@ var SATZ = (function(){
     return mk(C, {note:"KNG-Kongruenz: "+af(a, "nom", "s", "m")+" passt sich in Kasus, Numerus und Genus an „"+h.e.lem+"“ an"});
   };
   const ADV_NO = new Set(["magnus","paruus","romanus","nouus","altus","latus","longus","antiquus","ingens","liber","diues","pauper","clarus","nobilis","grauis","facilis","malus"]);
+  // Adverb und Verb müssen zusammenpassen (nicht „fürchtete weise“, „schwieg schnell“)
+  const ADV_V_NO = new Set(["timere","metuere","uereri","tacere","habere","tenere","iacere","dormire","manere","sedere","stare","uidere","conspicere","cernere",
+    "audire","scire","nescire","credere","putare","arbitrari","esse","posse","placere","displicere","dolere","amare","mirari","spectare","exspectare","inuenire",
+    "accipere","habitare","uiuere","cupere","debere","sequi","fugere","quaerere","petere","relinquere","tradere","dare","mittere","nocere","capere","parere","obsequi"]);
+  const ADV_V_OK = {miser:["uiuere"], bonus:["uiuere","dormire","habitare"], liber:["uiuere"], laetus:["uiuere","exspectare","accipere"], fortis:["sedere","stare","manere"]};
+  const ADV_V_ONLY = {iustus:["punire","regere","iudicare","diuidere","respondere","agere","laudare","imperare","docere","monere"],
+    crudelis:["punire","interficere","necare","uulnerare","regere","agere","pugnare","oppugnare","uerberare","tractare","occidere"],
+    superbus:["respondere","dicere","loqui","ambulare","ridere","agere","clamare","uocare","salutare","intrare","ingredi"],
+    iratus:["respondere","dicere","loqui","clamare","punire","uocare","rogare","monere","discedere","abire","exire"],
+    sapiens:["respondere","dicere","loqui","cogitare","regere","docere","monere","agere","iudicare","consulere","scribere","rogare","laborare"],
+    miser:["uiuere","perire","mori","interire","flere","lacrimare"],
+    laetus:["cantare","ridere","ludere","ambulare","salutare","respondere","conuenire","uenire","currere","laborare","uiuere","accipere","exspectare","saltare",
+      "clamare","intrare","redire","narrare","dicere","loqui","cenare","bibere","nauigare","properare","discedere","abire"],
+    fortis:["pugnare","defendere","resistere","superare","uincere","oppugnare","sustinere","ferre","seruare","adiuuare","laborare","stare","manere","ire",
+      "procedere","progredi","intrare","ingredi","mori","perire","respondere","dicere","loqui","agere","tolerare","pati","expugnare","capere","nauigare"],
+    liber:["uiuere","loqui","dicere","agere","respondere","cogitare","ambulare","currere","scribere"]};
+  const advFits = (a, v)=>{ const k = pl(a.lem), w = pl(v.lem); if(ADV_V_ONLY[k]) return ADV_V_ONLY[k].includes(w); return !ADV_V_NO.has(w) || (ADV_V_OK[k]||[]).includes(w); };
   G.adv = ()=>{
     const a = need(pick("a", a=>a.manner && a.F.adv && a.F.adv[0] && !ADV_NO.has(pl(a.lem))));
-    const C = basic({t:tense(["praes","perf","impf"]), vpred:v=>/^(i|w|m)$/.test(v.fr.k) || v.fr.objs.length===1 && /[PG]/.test(v.fr.objs[0].cls), place:0.4});
+    const C = basic({t:tense(["praes","perf","impf"]), vpred:v=>(/^(i|w|m)$/.test(v.fr.k) || v.fr.objs.length===1 && /[PG]/.test(v.fr.objs[0].cls)) && advFits(a, v), place:0.4});
     if(!/[PG]/.test(C.s.e.name ? "P" : C.s.e.cls || "P")) throw RETRY;
     C.adv.push({la:a.F.adv[0], de:a.manner, an:"Adverb (von "+a.lem+")", f:true, m:true});
     return mk(C, {note:"Adverb: "+a.F.adv[0]+" (von "+a.lem+") sagt, wie etwas geschieht"});
@@ -1206,13 +1223,13 @@ var SATZ = (function(){
     if(k==="attr"){
       const C = basic({t:tense(["praes","perf","impf"]), vpred:v=>v.fr.objs.length===1 && v.fr.objs[0].la==="akk", place:0});
       const o = C.o[0].np; if(o.e.t==="pr" || o.e.name) throw RETRY;
-      const a = need(pick("a", a=>!a.guess && !a.nokomp && a.F.sup && aFits(a, o.e)));
+      const a = need(pick("a", a=>!a.guess && !a.nokomp && a.F.sup && !/\s/.test(a.F.sup[0]) && aFits(a, o.e)));
       o.adjs = [{e:a, deg:"sup"}]; o.fa = true; o.indef = ch(0.5) && numOf(o)==="s" && !(o.e.d.weak && /e$/.test(o.e.d.w));
       return mk(C, {note:"Superlativ als Attribut: „sehr …“ (Elativ) oder „der …ste“"});
     }
     const s = need(subjNP("PGLT", {name:0.5}));
     const pers = /[PG]/.test(ncls(s.e));
-    const a = need(pick("a", a=>!a.guess && !a.nokomp && a.F.komp && aFits(a, s.e)));
+    const a = need(pick("a", a=>!a.guess && !a.nokomp && a.F.komp && !/\s/.test(a.F.komp[0]) && aFits(a, s.e)));
     const C = {v:esse, t:tense(["praes","impf"]), s, o:[], pp:[], adv:[], pred:{a, deg:k, f:true}};
     if(k==="komp"){
       C.pred.than = need(nounNP(pers ? "PG" : s.e.cls, {num:numOf(s), name:pers ? 0.5 : 0, filter:n=>aFits(a, n)}));
@@ -1435,8 +1452,10 @@ var SATZ = (function(){
     const m = need(pickV(v=>v.fr.aci && (!PERF.has(t) || hasF(v, "ind.perf.act.3s"))));
     const rel = R(["gz","gz","vz","nz"]);
     const s = need(subjNP("PG", {name:0.5}));
-    const self = !/^(uidere|audire|sentire)$/.test(pl(m.lem)) && ch(0.3);
-    const I = inner(rel, {pass:rel==="nz" ? false : undefined, s:self ? {e:PRO["3"], num:numOf(s), ref:s, refl:true} : null});
+    const self0 = !/^(uidere|audire|sentire)$/.test(pl(m.lem)) && ch(0.3);
+    const I = inner(rel, {pass:rel==="nz" ? false : undefined, s:self0 ? {e:PRO["3"], num:numOf(s), ref:s, refl:true} : null});
+    const self = !!(self0 && I.s && I.s.refl);      // im Passiv wird das Objekt zum Subjekt – dann gibt es kein sē
+    if(self && /^(mori|perire|interire)$/.test(pl(I.v.lem))) need(null);      // nicht: „freut sich, dass er gestorben ist“
     const C = {v:m, t, s, o:[], pp:[], adv:[], fv:false};
     const at = [];
     laNP(I.s, "akk", at); at.forEach(x=>{ if(!x.p) x.f = x.f || false; });
@@ -1467,7 +1486,14 @@ var SATZ = (function(){
     else dc = deClause({v:mv, dv:DEU.verb("sollen"), t:"praes", s:I.s, o:[], pp:[], adv:[], inf, iperf:rel==="vz"});
     if(k==="dicitur") dc.t = "praes";
     const S = {toks:fin(out, "."), dc, end:".", kq:"NcI", note:"NcI: "+(k==="videtur" ? "vidētur = „scheint zu …“" : "dīcitur = „soll …“ / „man sagt, dass …“")+" – das Subjekt steht im Nominativ"};
-    if(k==="dicitur"){ const d = deDass(Object.assign({}, I), rel, t==="impf"); S.alt = [DEU.tidy("man "+(t==="impf" ? "sagte" : "sagt")+", dass "+DEU.clause(d, {kind:"sub"}), ".")]; }
+    if(k==="dicitur"){
+      const d = deDass(Object.assign({}, I), rel, t==="impf"), man = DEU.tidy("man "+(t==="impf" ? "sagte" : "sagt")+", dass "+DEU.clause(d, {kind:"sub"}), ".");
+      if(t==="impf"){     // dīcēbātur: Vergangenheit → „Man sagte, dass …“ (nicht „soll“)
+        const alt = deClause({v:mv, dv:DEU.verb("sollen"), t:"impf", s:I.s, o:[], pp:[], adv:[], inf, iperf:rel==="vz"});
+        S.de = man; S.alt = [DEU.sentence(alt, ".")];
+        S.note = "NcI: dīcēbātur = „man sagte, dass …“ (auch: „… sollte …“) – das Subjekt steht im Nominativ";
+      } else S.alt = [man];
+    }
     return S;
   };
   // Partizipien
@@ -1554,11 +1580,14 @@ var SATZ = (function(){
     dc.pre = {conj:key==="ppp" ? "nachdem" : "während", c:deClause(sc)};
     return {toks:fin(out, "."), dc, end:".", kq:"Ablativus absolutus", note:"Abl. abs.: Nomen + Partizip im Ablativ, nicht mit dem Satz verbunden → eigener Nebensatz; "+(key==="ppp" ? "PPP = vorzeitig, passiv → „nachdem … worden …“" : "PPA = gleichzeitig → „während …“")};
   };
+  // „durch das …“: nur sinnvolle Paare („hilft durch das Arbeiten“, nicht „verwundet durch das Leben“)
+  const GER_ABL = new Set(["arbeiten","kämpfen","singen","lernen","lesen","schreiben","sprechen","laufen","spielen","helfen","jagen","siegen"]);
+  const GER_MAIN = new Set(["adiuuare","iuuare","superare","uincere","delectare","seruare","defendere","docere","monere","terrere","mouere","adiuuare","laudare","exercere","sustinere","alere"]);
   const GER_OK = new Set(["arbeiten","kämpfen","singen","schlafen","spazieren","lernen","lesen","schreiben","segeln","trinken","sprechen","schreien","laufen","leben","essen","spielen","lachen","reisen","wandern","schwimmen","jagen","helfen","siegen"]);
   function gerForms(v){ const g = need(v.F.ger && v.F.ger[0]); const st = g.replace(/ī$/, ""); return {gen:g, akk:st+"um", abl:st+"ō", dat:st+"ō"}; }
   G.ger = ()=>{
     const k = R(["ad","causa","abl","tempus"]);
-    const iv = need(pickV(v=>plainV(v) && GER_OK.has(v.d.inf) && hasF(v, "ger") && !(v.d && v.d.refl)));
+    const iv = need(pickV(v=>plainV(v) && GER_OK.has(v.d.inf) && (k!=="abl" || GER_ABL.has(v.d.inf)) && hasF(v, "ger") && !(v.d && v.d.refl)));
     const gf = gerForms(iv), nom = DEU.nominal(iv.d);
     const gt = (kas)=>tk(gf[kas], iv, null, {f:true, an:"Gerundium, "+LAT.label(kas+".s").replace(" Singular", ""), gerk:kas});
     if(k==="tempus"){
@@ -1567,7 +1596,7 @@ var SATZ = (function(){
       const out = [tk(nf(n, "nom", "s"), n, "nom.s"), gt("gen"), tk("est", esse, "ind.praes.act.3s")];
       return {toks:fin(out, "."), de:DEU.tidy("es ist Zeit "+DEU.zuInf(iv.d), "."), end:".", note:"Gerundium im Genitiv: tempus "+gf.gen+" = „Zeit zu …“"};
     }
-    const C = basic({t:tense(["praes","perf","impf"]), vpred:v=>v!==iv && (k==="abl" ? v.fr.objs.length===1 && /[PG]/.test(v.fr.objs[0].cls) && v.fr.objs[0].la==="akk" : v.fr.k==="m"), place:0.9});
+    const C = basic({t:tense(["praes","perf","impf"]), vpred:v=>v!==iv && (k==="abl" ? v.fr.objs.length===1 && /[PG]/.test(v.fr.objs[0].cls) && v.fr.objs[0].la==="akk" && GER_MAIN.has(pl(v.lem)) : v.fr.k==="m"), place:0.9});
     if(k==="ad"){ C.post = [tk("ad", null, null, {lem:"ad", de:"zu", an:"Präposition mit Akkusativ"}), gt("akk")]; C.dtail = ["zum "+nom]; return mk(C, {note:"ad + Gerundium (Akkusativ) = „zum …“ (Zweck)"}); }
     if(k==="causa"){ C.post = [gt("gen"), tk("causā", null, null, {lem:"causā", de:"wegen, um … willen", an:"nachgestellte Präposition mit Genitiv"})]; const S = mk(C, {note:"Gerundium im Genitiv + causā = „um zu …“"}); S.dc.post = [{zu:"um "+DEU.zuInf(iv.d)}]; return S; }
     C.pre = [gt("abl")];
@@ -1629,14 +1658,15 @@ var SATZ = (function(){
     S1.lead = [tk(conj[0], null, null, {lem:conj[0], de:conj[1], an:"Subjunktion (mit Indikativ)", f:true})];
     S1.fv = true;
     const out = [];
-    const sub = []; laClause(S1, sub);
     const first = k!=="quod" || ch(0.4);
+    // gleiches Subjekt: im Lateinischen nur einmal nennen, im Deutschen zuerst das Nomen, danach „er/sie“
+    const sub = []; laClause(Object.assign({}, S1, same && !first ? {drop:true} : {}), sub);
     if(first){ out.push(...sub, pu(",")); if(same) C.drop = true; laClause(C, out); }
     else { laClause(C, out); out.push(pu(","), ...sub); }
-    const d1 = Object.assign({}, S1);
+    const d1 = Object.assign({}, S1, same && !first ? {s:proNP("3", numOf(S1.s), S1.s)} : {});
     if(k==="postquam" || k==="ubi") d1.dt = "plqpf";
     if(k==="dum") d1.dt = past ? "impf" : "praes";
-    const dc = deClause(Object.assign({}, C, same ? {s:proNP("3", numOf(S1.s), S1.s)} : {}));
+    const dc = deClause(Object.assign({}, C, same && first ? {s:proNP("3", numOf(S1.s), S1.s)} : {}));
     if(first) dc.pre = {conj:conj[1], c:deClause(d1)}; else dc.post = [{conj:conj[1], c:deClause(d1)}];
     if(k==="quamquam") dc.advs.push("trotzdem");
     return {toks:fin(out, "."), dc, end:".", note:conj[0]+" + Indikativ = „"+conj[1]+"“"+(k==="postquam" ? " – postquam + Perfekt wird mit Plusquamperfekt übersetzt" : k==="dum" ? " – dum + Präsens bleibt im Lateinischen auch in der Vergangenheit" : "")};
