@@ -1,7 +1,7 @@
 // Offline-Unterstützung: Die App lädt immer zuerst die neueste Version aus dem Netz
 // und greift nur ohne Internet auf die gespeicherte Kopie zurück.
-const CACHE = "vokabeln-v19";
-const CORE = ["./latein-vokabeln.html", "./grammatik.js", "./saetze.js", "./lexikon.js", "./sachthemen.js", "./wissen.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CACHE = "vokabeln-v20";
+const CORE = ["./latein-vokabeln.html", "./grammatik.js", "./saetze.js", "./lexikon.js", "./sachthemen.js", "./wissen.js", "./mathe.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e=>{
   // cache:"reload" holt die Dateien wirklich frisch vom Server (nicht aus dem Browser-Zwischenspeicher)

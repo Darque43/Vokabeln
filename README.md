@@ -1,6 +1,31 @@
 # Vokabeln
 
-Vokabeltrainer für **Latein** und **Englisch** mit Grammatik-Teil. Die App ist eine einzige HTML-Datei (`latein-vokabeln.html`); die Grammatik steht in `grammatik.js` und wird erst geladen, wenn man den Bereich „Grammatik“ öffnet. Der Satz-Generator (`saetze.js`) und die Sachthemen (`sachthemen.js`) werden erst im Bereich „Übersetzen“ geladen, das Wörterbuch für den Text-Scanner (`lexikon.js`) erst beim Scanner. `grammatik.js`, `saetze.js` und `lexikon.js` werden aus dem Ordner `quellen/` gebaut (`bash quellen/build.sh`, Erklärung in `quellen/README.md`); `sachthemen.js` wird direkt bearbeitet. Einfach im Browser öffnen – alles wird lokal im Browser gespeichert.
+Vokabeltrainer für **Latein** und **Englisch** mit Grammatik-Teil – und seit Version 30 auch zum **Mathe-Lernen**. Die App ist eine einzige HTML-Datei (`latein-vokabeln.html`); die Grammatik steht in `grammatik.js` und wird erst geladen, wenn man den Bereich „Grammatik“ öffnet. Der Satz-Generator (`saetze.js`) und die Sachthemen (`sachthemen.js`) werden erst im Bereich „Übersetzen“ geladen, das Wörterbuch für den Text-Scanner (`lexikon.js`) erst beim Scanner. `grammatik.js`, `saetze.js` und `lexikon.js` werden aus dem Ordner `quellen/` gebaut (`bash quellen/build.sh`, Erklärung in `quellen/README.md`); `sachthemen.js` wird direkt bearbeitet. Einfach im Browser öffnen – alles wird lokal im Browser gespeichert. Der Mathe-Bereich steht komplett in `mathe.js` (Rechen-Engine mit Lösungswegen, Themen, Oberfläche) und wird erst geladen, wenn man oben auf „∑ Mathe“ tippt.
+
+## Mathe (seit Version 30)
+
+Oben neben Latein und Englisch gibt es **∑ Mathe**. Dann zeigt die Leiste unten vier eigene Bereiche: **Üben**, **Themen**, **Scanner** und **Werkzeuge** (dazu wie immer Erfolge und Profil). Die App merkt sich, ob du zuletzt Vokabeln oder Mathe gelernt hast.
+
+- **42 Themen von Klasse 5 bis zur Oberstufe**, jeweils mit Erklärung („So geht's“), einem durchgerechneten Beispiel und passenden Formeln:
+  - *Klasse 5–6:* Kopfrechnen, Rechenregeln, negative Zahlen, Teiler/ggT/kgV, Primzahlen, Runden, Größen & Einheiten, Brüche (kürzen, erweitern, plus/minus, mal/geteilt), Dezimalzahlen, Dreisatz, Winkel, Umfang & Fläche, Mittelwert/Median
+  - *Klasse 7–8:* Potenzen, Quadratzahlen & Wurzeln, Zehnerpotenzen, Prozent, Zinsen & Zinseszins, Terme, Klammern, binomische Formeln, Faktorisieren, lineare Gleichungen, Ungleichungen, Gleichungssysteme, lineare Funktionen, Kreis, Volumen & Oberfläche, Wahrscheinlichkeit
+  - *Klasse 9–10:* quadratische Gleichungen (p-q-Formel oder Mitternachtsformel), Bruchgleichungen, Exponentialgleichungen & Logarithmus, quadratische Funktionen, exponentielles Wachstum, Trigonometrie, Pythagoras (mit Zeichnung), Baumdiagramme
+  - *Oberstufe:* Ableitungen, Extrem- & Wendepunkte (Kurvendiskussion), Integrale
+- **Üben, wie du willst:** *Gemischt* (alle Themen deiner Klasse), *ein Thema* oder **mehrere Themen auf einmal** (in „Themen“ antippen und zusammen üben). Jede Aufgabe wird neu erzeugt, es gehen also nie die Aufgaben aus.
+  - Schwierigkeit *Leicht*, *Mittel*, *Schwer* oder **„Passt sich an“** (nach zwei richtigen wird es schwerer, nach Fehlern leichter). Pro Thema gibt es bis zu drei ⭐ – je eine, wenn du 5 Aufgaben einer Stufe richtig hast.
+  - Antworten eintippen mit Extra-Tasten (², √, Bruchstrich, π …). Die Prüfung ist fair: „0,5“, „1/2“ und „.5“ zählen gleich, bei Gleichungen ist die Reihenfolge der Lösungen egal, bei Termen zählt jede gleichwertige Schreibweise. Teilweise richtig (z. B. nur eine von zwei Lösungen)? Dann sagt die App „Fast!“.
+  - Zwei Versuche, dazu 💡 *Tipp* und *Lösung zeigen*. Nach jeder Aufgabe kannst du den **kompletten Lösungsweg** Schritt für Schritt ansehen.
+  - **Tages-Challenge** (Bonus-Punkte und Münzen), **⚡ Kopfrechen-Blitz** (60 Sekunden, Rekord wird gespeichert), **📝 Probe-Klassenarbeit** (ohne Tipps, am Ende eine Note von 1 bis 6) und **🔁 Fehler wiederholen** (falsch gelöste Aufgaben kommen nochmal dran, bis du sie richtig hast).
+- **📷 Aufgaben-Scanner:** Aufgabe fotografieren (oder eintippen) – die App löst sie mit Lösungsweg. Drei Arten:
+  - 💡 *Nur erklären:* Die App erklärt Schritt für Schritt, was zu tun ist. Die Rechnungen und das Ergebnis siehst du erst, wenn du sie antippst – gut, um selbst mitzurechnen.
+  - ✅ *Mit Lösung:* der ganze Lösungsweg mit allen Rechnungen und dem Ergebnis.
+  - ✍️ *Selbst rechnen:* Du gibst dein Ergebnis ein, die App prüft es und gibt Tipps aus dem Lösungsweg.
+  - Kann u. a. Gleichungen (linear, quadratisch, 3. und 4. Grades, mit Brüchen, Exponential-, Logarithmus-, Wurzel-, Betrags- und Winkelgleichungen), Ungleichungen, Gleichungssysteme (Einsetzungs-, Gleichsetzungs- oder Additionsverfahren, auch mit drei Unbekannten), Terme vereinfachen, binomische Formeln, Faktorisieren, Bruchrechnung (auch gemischte Zahlen, kürzen, Dezimalzahl ↔ Bruch ↔ Prozent), Prozent und Zinsen, ggT/kgV, Primfaktoren, Einheiten umrechnen, Wurzeln und Potenzen, Ableitungen, Integrale und ganze Kurvendiskussionen (auch für e-, ln- und Winkelfunktionen, die im Bogenmaß gerechnet werden). Mehrere Aufgaben auf einmal („a) … b) …“) gehen auch.
+  - Beim Foto rahmst du die Aufgabe ein. Die App erkennt hochgestellte Zahlen (x²), Malpunkte, Wurzelzeichen und Überschriften wie „Bilde die Ableitung“ oder „Löse das Gleichungssystem“ (I/II werden zu einem System zusammengefasst). Unsicher gelesene Hochzahlen werden extra nachgelesen. Textaufgaben, die die App nicht selbst rechnen kann, lassen sich mit einem Tipp an ChatGPT oder Claude zum Erklären schicken.
+  - Zu jeder Lösung: **📈 Graph zeigen** (Funktionen mit Nullstellen und Extrempunkten, Gleichungen als Schnittpunkt, Gleichungssysteme als Geraden) und **🎯 Ähnliche üben**.
+- **🧰 Werkzeuge:** 📈 *Funktionsplotter* für bis zu drei Funktionen (verschieben, mit zwei Fingern zoomen, antippen zeigt den Wert) mit Nullstellen, Hoch-, Tief- und Schnittpunkten und Wertetabelle · 📚 *Formelsammlung* mit Suche · 📏 *Einheiten-Rechner* (Länge, Fläche, Volumen, Masse, Zeit, Tempo) mit Rechenweg.
+- **Punkte & Erfolge:** Mathe-Aufgaben geben Punkte fürs Level, die Tagesziel-Serie und Münzen wie die Vokabeln (bis 400 Mathe-Punkte am Tag). Unter Erfolge gibt es Mathe-Punkte und sechs neue Abzeichen (z. B. *Kopfrechen-Ass*, *Aufgaben-Löser*, *Glatte Eins*).
+- Alles läuft im Browser ohne Internet; nur die Texterkennung für Fotos wird beim ersten Scan einmal geladen.
 
 ## Funktionen
 

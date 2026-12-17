@@ -31,6 +31,7 @@
   --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 :root[data-lang=en]{--acc:#6ea8ff;--accInk:#07101f;--soft:rgba(110,168,255,.15)}
+:root[data-subj=m]{--acc:#3cc4b4;--accInk:#04171a;--soft:rgba(60,196,180,.15)}
 @media (prefers-color-scheme:light){
   :root:not([data-mode=dark]){
     color-scheme:light;
@@ -42,6 +43,7 @@
     --shadow:0 12px 30px rgba(20,30,50,.09);
   }
   :root:not([data-mode=dark])[data-lang=en]{--acc:#2563eb;--accInk:#fff;--soft:rgba(37,99,235,.1)}
+  :root:not([data-mode=dark])[data-subj=m]{--acc:#0f766e;--accInk:#fff;--soft:rgba(15,118,110,.1)}
 }
 :root[data-mode=light]{
     color-scheme:light;
@@ -53,6 +55,7 @@
     --shadow:0 12px 30px rgba(20,30,50,.09);
 }
 :root[data-mode=light][data-lang=en]{--acc:#2563eb;--accInk:#fff;--soft:rgba(37,99,235,.1)}
+:root[data-mode=light][data-subj=m]{--acc:#0f766e;--accInk:#fff;--soft:rgba(15,118,110,.1)}
 :root[data-mode=dark]{color-scheme:dark}
 
 /* ---------- Grundlagen ---------- */
@@ -907,6 +910,10 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 .nav button:hover{color:var(--ink)}
 .nav button.on{color:var(--acc)}
 .nav button.on svg{background:var(--soft)}
+.nav .mtab{display:none}
+:root[data-subj=m] .nav .vtab{display:none}
+:root[data-subj=m] .nav .mtab{display:flex}
+:root[data-subj=m] .nav div{grid-template-columns:repeat(6,minmax(0,1fr))}
 
 /* ---------- Meldungen & Effekte ---------- */
 .toasts{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}
@@ -1997,6 +2004,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 <div id="langbar" class="seg lang" role="group" aria-label="Sprache">
   <button data-lang="la"><span class="lg">LA</span>Latein</button>
   <button data-lang="en"><span class="lg">EN</span>Englisch</button>
+  <button data-subj="m"><span class="lg">∑</span>Mathe</button>
 </div>
 <div class="goal" id="goal"><span>Tagesziel</span><div class="gbar"><i id="gfill"></i></div><b id="gtxt">0 / 50</b></div>
 <div class="qstrip" id="qstrip" hidden></div>
@@ -2434,7 +2442,7 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
       <div class="ph"><b>🗑️ Daten</b></div>
       <p class="small" style="margin-top:0">Backup, Teilen und „Als App installieren“ findest du unter „Vokabeln“.</p>
       <div class="two"><button id="resProg">Lernstand zurücksetzen</button><button id="resAll" class="danger">Alles löschen</button></div>
-      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 16.12.2026 · Version 29 (fairere Antwort-Prüfung im Test, bessere falsche Antworten bei Multiple Choice, genauere lateinische Formen und Übersetzungen, sicheres Backup mit Erinnerung, größere Knöpfe auf kleinen iPhones)</p>
+      <p class="small" id="appVer" style="text-align:center;margin:12px 0 0;opacity:.7">App-Stand: 17.12.2026 · Version 30 (Neu: Mathe lernen – 42 Themen von Klasse 5 bis Oberstufe mit Erklärungen, Aufgaben-Scanner mit Lösungsweg, Kopfrechen-Blitz, Probe-Klassenarbeit, Funktionsplotter, Formelsammlung und Einheiten-Rechner)</p>
     </div>
   </div>
 </section>
@@ -2535,16 +2543,22 @@ body[data-tab=s] :is(#langbar,#goal){display:none}
 <!-- ======== Grammatik ======== -->
 <section id="gram" hidden></section>
 <section id="ueb" hidden></section>
+<!-- ======== Mathe (Inhalt kommt aus mathe.js) ======== -->
+<section id="mathe" hidden></section>
 </main>
 
 <nav class="nav" aria-label="Bereiche"><div>
-  <button id="tabL" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h9a4 4 0 0 1 4 4v9"/></svg>Lernen</button>
-  <button id="tabU"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Übersetzen</button>
-  <button id="tabT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Test</button>
-  <button id="tabG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>Grammatik</button>
+  <button id="tabL" class="on vtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h9a4 4 0 0 1 4 4v9"/></svg>Lernen</button>
+  <button id="tabU" class="vtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Übersetzen</button>
+  <button id="tabT" class="vtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Test</button>
+  <button id="tabG" class="vtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>Grammatik</button>
+  <button id="tabMU" class="mtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Üben</button>
+  <button id="tabMT" class="mtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Themen</button>
+  <button id="tabMS" class="mtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/></svg>Scanner</button>
+  <button id="tabMW" class="mtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16c1.5-5 3.5-8 5.5-5s3.5 2 6.5-5"/></svg>Werkzeuge</button>
   <button id="tabH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8 21h8l-1-4H9z"/></svg>Erfolge</button>
   <button id="tabS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil</button>
-  <button id="tabV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6M9 11h4"/></svg>Vokabeln</button>
+  <button id="tabV" class="vtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6M9 11h4"/></svg>Vokabeln</button>
 </div></nav>
 
 <div class="buybar" id="buybar" hidden>
@@ -3198,7 +3212,7 @@ function parse(text){
 const saveKnown = ()=>save("vok_known_"+lang, [...known]);
 
 /* ================= Punkte-System ================= */
-const newXP = ()=>({total:0, days:{}, hit:[], goal:50, cards:0, tests:0, perfect:0, combo:0, bestStreak:0, langs:{la:0,en:0}, badges:[], lt:null, coins:0, coinAcc:0, coinsTotal:0, bought:0, daily:null});
+const newXP = ()=>({total:0, days:{}, hit:[], goal:50, cards:0, tests:0, perfect:0, combo:0, bestStreak:0, langs:{la:0,en:0,m:0}, badges:[], lt:null, coins:0, coinAcc:0, coinsTotal:0, bought:0, daily:null});
 function loadXP(){
   const raw = load("vok_xp", {}), x = Object.assign(newXP(), raw);
   if(typeof raw.coins!=="number"){
@@ -3206,7 +3220,7 @@ function loadXP(){
     x.coins = x.coinsTotal = Math.floor((+x.total||0)/5) + 20*arr(x.badges).length;
     coinWelcome = x.coins;
   }
-  x.langs = Object.assign({la:0,en:0}, x.langs);
+  x.langs = Object.assign({la:0,en:0,m:0}, x.langs);
   x.hit = arr(x.hit); x.badges = arr(x.badges);
   if(!x.days || typeof x.days!=="object") x.days = {};
   if(![20,50,100,200].includes(+x.goal)) x.goal = 50;
@@ -3236,7 +3250,7 @@ function gainCoins(n, raw){ n = Math.round((n||0)*(raw ? 1 : coinMul())); if(n<=
 function addXP(n){
   n = Math.round(n||0); if(n<=0) return;
   const lv0 = myLvl().lv, d = today();
-  XP.total += n; XP.days[d] = (XP.days[d]||0)+n; XP.langs[lang] = (XP.langs[lang]||0)+n;
+  XP.total += n; XP.days[d] = (XP.days[d]||0)+n; const lk = subj==="m" ? "m" : lang; XP.langs[lk] = (XP.langs[lk]||0)+n;
   XP.coinAcc = (XP.coinAcc||0)+n*coinMul(); const cc = Math.floor(XP.coinAcc/5); XP.coinAcc -= cc*5; gainCoins(cc, true);
   const hit = markHit(), lv1 = myLvl().lv;
   if(hit) gainCoins(10);
@@ -3298,7 +3312,13 @@ const BADGES = [
   {id:"rain30",  e:"🌧️", t:"Regenfänger",      d:"30 Punkte im Wörterregen",       ok:x=>(x.rainMax||0)>=30},
   {id:"sort10",  e:"🗂️", t:"Ordnungsprofi",    d:"10 von 10 Wörtern richtig sortiert", ok:x=>(x.sortPerfect||0)>=1},
   {id:"wissen1", e:"🦉", t:"Wissensdurst",     d:"Ein Quiz bei „Mehr lernen“ beendet", ok:x=>(x.wisQ||0)>=1},
-  {id:"zahlen25",e:"🔢", t:"Römischer Rechner", d:"25 römische Zahlen richtig",     ok:x=>(x.romOk||0)>=25}
+  {id:"zahlen25",e:"🔢", t:"Römischer Rechner", d:"25 römische Zahlen richtig",     ok:x=>(x.romOk||0)>=25},
+  {id:"m1",      e:"➗", t:"Mathe-Start",      d:"Erste Mathe-Aufgabe richtig",     ok:x=>(x.mOk||0)>=1},
+  {id:"m100",    e:"🧮", t:"Rechenkünstler",   d:"100 Mathe-Aufgaben richtig",      ok:x=>(x.mOk||0)>=100},
+  {id:"mblitz",  e:"⚡", t:"Kopfrechen-Ass",   d:"20 richtig im Kopfrechen-Blitz",  ok:x=>(x.mBlitz||0)>=20},
+  {id:"mscan",   e:"📷", t:"Aufgaben-Löser",   d:"10 Aufgaben mit dem Scanner gelöst", ok:x=>(x.mScan||0)>=10},
+  {id:"mstar",   e:"🌠", t:"Themen-Meister",   d:"Ein Mathe-Thema mit 3 Sternen",   ok:x=>(x.mMaster||0)>=1},
+  {id:"mnote1",  e:"🎓", t:"Glatte Eins",      d:"Probe-Klassenarbeit mit Note 1",  ok:x=>(x.mOne||0)>=1}
 ];
 function checkBadges(notify){
   let n = 0;
@@ -3761,13 +3781,17 @@ $("reset").onclick = ()=>{ if(known.size && !confirm("Alle „gewusst“-Markier
 
 /* ================= Tabs ================= */
 function tab(v){
+  // Fach passend zum Bereich: Lernen, Übersetzen, Test, Grammatik, Vokabeln = Sprachen · mu, mt, ms, mw = Mathe
+  const isM = MTABS.includes(v);
+  if(isM){ mTab = v; if(subj!=="m") setSubj("m", true); }
+  else if(VTABS.includes(v)){ vTab = v; if(subj==="m") setSubj("v", true); }
   curTab = v;
   if(v!=="s") clearPreview();
-  show("learn",v==="l"); show("test",v==="t"); show("hs",v==="h"); show("shop",v==="s"); show("vok",v==="v"); show("gram",v==="g"); show("ueb",v==="u");
+  show("learn",v==="l"); show("test",v==="t"); show("hs",v==="h"); show("shop",v==="s"); show("vok",v==="v"); show("gram",v==="g"); show("ueb",v==="u"); show("mathe", isM);
   show("lbar", v==="l"||v==="t"||v==="u"||(v==="g" && gView==="tool" && !!GTOOLS[gTool] && !!GTOOLS[gTool].vocab)); show("langbar", true); show("lmodesw", v==="l"); show("qstrip", v==="l" && !!SET.quest);
   if(v!=="t") clearInterval(qTimer);
   if(v!=="l") stopAllModes(); else showLModes(true);
-  ["L","U","T","G","H","S","V"].forEach(x=>{ const on = x.toLowerCase()===v; $("tab"+x).classList.toggle("on",on); $("tab"+x).setAttribute("aria-current", on ? "page" : "false"); });
+  ["L","U","T","G","MU","MT","MS","MW","H","S","V"].forEach(x=>{ const on = x.toLowerCase()===v; $("tab"+x).classList.toggle("on",on); $("tab"+x).setAttribute("aria-current", on ? "page" : "false"); });
   if(v==="t"){ show("tsetup",true); show("tplay",false); show("tresult",false); }
   if(v==="h") hsView(hsCur);
   if(v==="s"){ renderShop(); pView(pvCur); renderMusic(); }
@@ -3775,8 +3799,9 @@ function tab(v){
   if(v==="l") renderPlan();
   if(v==="g") renderGram();
   if(v==="u") renderUeb();
+  if(isM) renderMathe(v);
   renderDaily(); renderBuybar();
-  anim($({l:"learn", t:"test", h:"hs", s:"shop", v:"vok", g:"gram", u:"ueb"}[v]), "enter");
+  anim($(isM ? "mathe" : {l:"learn", t:"test", h:"hs", s:"shop", v:"vok", g:"gram", u:"ueb"}[v]), "enter");
   if(v==="s") stagger($(shopView==="cats" ? "catGrid" : "items"), true);
   if(v==="v") stagger($("llist"), true);
   if(pendingLv && v!=="t") setTimeout(()=>{ if(pendingLv && $("tplay").hidden) showLevelUp(pendingLv.lv0, pendingLv.lv1); }, 500);
@@ -3790,6 +3815,7 @@ $("tabV").onclick = ()=>tab("v");
 $("tabG").onclick = ()=>tab("g");
 $("tabU").onclick = ()=>tab("u");
 $("tabS").onclick = ()=>tab("s");
+["MU","MT","MS","MW"].forEach(x=>{ $("tab"+x).onclick = ()=>tab(x.toLowerCase()); });
 $("coinChip").onclick = $("lvlRing").onclick = ()=>tab("s");
 $("xpChip").onclick = $("stkChip").onclick = ()=>{ hsCur = "p"; tab("h"); };
 
@@ -3798,7 +3824,7 @@ function setLang(l, initial){
   if(!LANGS[l]) l = "la";
   lang = l; store("vok_lang", l); known = knownSets[l];
   document.documentElement.dataset.lang = l;
-  document.querySelectorAll("#langbar button").forEach(b=>{ const on = b.dataset.lang===l; b.classList.toggle("on",on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  langBtns();
   editRef = null; show("medit",false);
   troubleMode = dueMode = false; $("vsearch").value = ""; $("sres").innerHTML = "";
   RV = newRV(); show("review",false); $("rtext").value = ""; $("rStatus").textContent = "";
@@ -3806,10 +3832,40 @@ function setLang(l, initial){
   applyLabels(); renderLayout(); renderLessonSel(); rebuildCards(); restoreDraft(); ocrRecover();
   if(!initial) tab(curTab);
 }
-document.querySelectorAll("#langbar button").forEach(b=>b.onclick = ()=>{ if(b.dataset.lang!==lang) setLang(b.dataset.lang); });
+document.querySelectorAll("#langbar button").forEach(b=>b.onclick = ()=>{
+  if(b.dataset.subj){ if(subj!=="m") setSubj("m"); return; }
+  if(subj==="m"){ setSubj("v", true); curTab = vTab; if(b.dataset.lang!==lang) setLang(b.dataset.lang); else tab(vTab); return; }
+  if(b.dataset.lang!==lang) setLang(b.dataset.lang);
+});
+function langBtns(){
+  document.querySelectorAll("#langbar button").forEach(b=>{ const on = subj==="m" ? b.dataset.subj==="m" : b.dataset.lang===lang; b.classList.toggle("on",on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+}
+/* ================= Fach: Sprachen oder Mathe ================= */
+const MTABS = ["mu","mt","ms","mw"], VTABS = ["l","u","t","g","v"];
+let subj = store("vok_subj")==="m" ? "m" : "v", mTab = "mu", vTab = "l";
+function setSubj(s, quiet){
+  subj = s==="m" ? "m" : "v"; store("vok_subj", subj);
+  if(subj==="m") document.documentElement.dataset.subj = "m"; else delete document.documentElement.dataset.subj;
+  langBtns();
+  document.title = subj==="m" ? "Mathe lernen" : LANGS[lang].name+" Vokabeln lernen";
+  if(!quiet) tab(subj==="m" ? mTab : vTab);
+}
+// Mathe steckt in mathe.js (Rechen-Engine, Themen, Oberfläche) und wird erst beim ersten Öffnen geladen
+const MATHE_SRC = "mathe.js?v=1";
+const matheLoad = ()=>lazyScript(MATHE_SRC, ()=>!!(window.MATHE && window.MATHE_UI));
+function renderMathe(v){
+  if(window.MATHE_UI) return MATHE_UI.show(v);
+  const box = $("mathe"); box.innerHTML = "";
+  const ld = E("div", "gempty wisload"); ld.appendChild(E("div", "duspin")); ld.appendChild(E("p", "", "Lade Mathe …")); box.appendChild(ld);
+  matheLoad().then(()=>{ if(curTab===v) MATHE_UI.show(v); }).catch(()=>{
+    if(curTab!==v) return;
+    ld.innerHTML = ""; ld.appendChild(E("p", "", "Mathe konnte nicht geladen werden. Bist du online?"));
+    const r = E("button", "primary", "Nochmal versuchen"); r.onclick = ()=>renderMathe(curTab); ld.appendChild(r);
+  });
+}
 function applyLabels(){
   const L = LANGS[lang];
-  document.title = L.name+" Vokabeln lernen";
+  document.title = subj==="m" ? "Mathe lernen" : L.name+" Vokabeln lernen";
   $("dir").textContent = dirFw ? L.name+" → Deutsch" : "Deutsch → "+L.name;
   $("tdirF").textContent = L.name+" → Deutsch"; $("tdirD").textContent = "Deutsch → "+L.name;
   $("tTabL").textContent = L.tabLabel;
@@ -3863,7 +3919,7 @@ function renderAch(){
   $("lvS").textContent = "Noch "+fmt(L.need-L.cur)+" Punkte bis Level "+(L.lv+1);
   const s = streak(); XP.bestStreak = Math.max(XP.bestStreak||0, s);
   $("aT").textContent = fmt(XP.total); $("aS").textContent = s; $("aR").textContent = XP.bestStreak;
-  $("aL").textContent = "Latein: "+fmt(XP.langs.la)+" P · Englisch: "+fmt(XP.langs.en)+" P · "+fmt(XP.cards)+(XP.cards===1 ? " Karte" : " Karten")+" gelernt · "+fmt(XP.tests)+(XP.tests===1 ? " Test" : " Tests");
+  $("aL").textContent = "Latein: "+fmt(XP.langs.la)+" P · Englisch: "+fmt(XP.langs.en)+" P"+(XP.langs.m ? " · Mathe: "+fmt(XP.langs.m)+" P" : "")+" · "+fmt(XP.cards)+(XP.cards===1 ? " Karte" : " Karten")+" gelernt · "+fmt(XP.tests)+(XP.tests===1 ? " Test" : " Tests");
   renderWeek(); renderQuests(); renderVoc(); renderCal(); renderHard(); renderPres(); presDecor();
   $("gseg").querySelectorAll("button").forEach(b=>{
     const on = +b.dataset.v===XP.goal;
@@ -10442,14 +10498,17 @@ function init(){
   seg("tdir","dir"); seg("tcount","count"); seg("ttype","type");
   seg("tforms", "forms", foHint);
   setLang(store("vok_lang") || "la", true);
+  setSubj(subj, true);
   checkBadges(false); saveXP();
   renderTop();
-  tab(["l","t","h","s"].includes(SET.start) ? SET.start : "l");
+  tab(subj==="m" ? "mu" : ["l","t","h","s"].includes(SET.start) ? SET.start : "l");
   if(coinWelcome>0) setTimeout(()=>toast("💰","Neu: Münzen & Shop!","Du startest mit "+fmt(coinWelcome)+" Münzen. Gestalte deinen Avatar im Shop."), 700);
   setupApp(); renderQuests(); renderMusic(); applyBgImg();
   if(heartBack) setTimeout(()=>toast("🪙","+"+fmt(heartBack)+" Münzen zurück","Das Leben-System gibt es nicht mehr – deine Herz-Verbesserungen wurden erstattet."), 1100);
   if(refund) setTimeout(()=>toast("🎨","Farben sind jetzt gratis!","Du bekommst "+fmt(refund)+" Münzen für deine App-Designs zurück."), 900);
   if(v26gift) setTimeout(()=>toast("🎁","Neu: Schatztruhen & Prestige!","Alle 5 Level gibt es jetzt eine Truhe – deine erste wartet im Profil."), 1300);
+  if(!store("vok_mnew") && (XP.total>0 || pName())){ store("vok_mnew", "1"); if(subj!=="m") setTimeout(()=>{ if(subj!=="m") toast("∑","Neu: Mathe lernen!","Tippe oben auf „Mathe“: Üben, Erklärungen, Scanner für Aufgaben und mehr."); }, coinWelcome ? 2400 : 1800); }
+  else store("vok_mnew", "1");
   if(!pName() && !store("vok_welcomed")) setTimeout(()=>showWelcome(false), coinWelcome ? 1600 : 500);
   icInit(); lookInit(); evInit();
 }
