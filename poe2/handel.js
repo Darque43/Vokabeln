@@ -50,7 +50,7 @@
     /** Unikat: [nameEn, nameDe, klasse, basisEn, basisDe]. Neue Unikate haben manchmal noch keinen deutschen Namen. */
     unikat(x) { const e = englisch() || x[0] === x[1]; return adresse({ name: x[e ? 0 : 1], type: x[e ? 3 : 4], filters: typ({ rarity: { option: 'unique' } }) }, e); },
     gemme(x) { const e = englisch() || x[0] === x[1]; return adresse({ type: x[e ? 0 : 1] }, e); },
-    /** Knopf oder Textlink, der die Handelsseite in einem neuen Tab öffnet. */
-    link: (u, text, kl) => (u ? `<a class="${kl || 'knopf'}" href="${A.esc(u)}" target="_blank" rel="noopener">${text}${A.ic.extern}</a>` : ''),
+    /** Knopf oder Textlink zur Handelsseite, in einem neuen Tab. Eingebettet öffnet der Rahmen Links selbst außerhalb und erlaubt kein target. */
+    link: (u, text, kl) => (u ? `<a class="${kl || 'knopf'}" href="${A.esc(u)}"${W.top === W ? ' target="_blank"' : ''} rel="noopener">${text}${A.ic.extern}</a>` : ''),
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
