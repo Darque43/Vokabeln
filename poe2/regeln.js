@@ -249,6 +249,39 @@
   const gemacht = (it) => it.mods.reduce((n, m) => n + (m.c ? 1 : 0), 0);
   const istMal = (m) => m.i >= 0 && /^EssenceAbyss/.test(D().mods[m.i][ID]);
 
+  /* ---------------------------------------------------------------- Widerstände und Flussmittel */
+  const resSpeicher = new Map();
+  /** Stufen eines Widerstands in einem Pool, T1 zuerst (nur normale Mods). gruppe z. B. 'FireResistance'. */
+  function widerstandStufen(pool, gruppe) {
+    const k = pool + '|' + gruppe;
+    let l = resSpeicher.get(k);
+    if (!l) {
+      const c = D(), g = c.gruppen.indexOf(gruppe), p = c.pools[pool].n;
+      l = [];
+      for (let n = 0; n < p.length; n += 2) if (c.mods[p[n]][GRP].includes(g)) l.push(p[n]);
+      l.sort((x, y) => c.mods[y][LVL] - c.mods[x][LVL]);
+      resSpeicher.set(k, l);
+    }
+    return l;
+  }
+  /** Stufe (0 = beste) eines Widerstand-Mods; Mods außerhalb der normalen Stufen nach ihrem Level eingeordnet. */
+  function widerstandStufe(pool, i, gruppe) {
+    const l = widerstandStufen(pool, gruppe), n = l.indexOf(i);
+    if (n >= 0) return n;
+    const x = l.findIndex((y) => D().mods[y][LVL] <= D().mods[i][LVL]);
+    return x < 0 ? l.length - 1 : x;
+  }
+  /** Flussmittel: derselbe Mod als anderer Widerstand – gleiche Stufe von oben gezählt. -1, wenn es ihn hier nicht gibt. */
+  function umwandeln(pool, ilvl, i, auf) {
+    const c = D(), ziel = widerstandStufen(pool, auf);
+    if (!ziel.length) return -1;
+    const von = RES.find((r) => c.mods[i][GRP].includes(c.gruppen.indexOf(r)));
+    let n = Math.min(ziel.length - 1, widerstandStufe(pool, i, von));
+    while (n < ziel.length - 1 && c.mods[ziel[n]][LVL] > ilvl) n++;
+    return ziel[n];
+  }
+  const RES = ['FireResistance', 'ColdResistance', 'LightningResistance', 'ChaosResistance'];
+
   /* ---------------------------------------------------------------- Darf man das? */
   /** null, wenn die Währung benutzt werden kann, sonst der Grund auf Deutsch. */
   function geht(it, name, omen) {
@@ -289,7 +322,9 @@
       case 'vaal': return null;
       case 'fluss': {
         const c = D(), g = (n) => c.gruppen.indexOf(n);
+        if (it.r === 0) return 'Nur für magische oder seltene Gegenstände.';
         if (gruppeBelegt(it, [g(w.auf)])) return 'Diesen Widerstand hat der Gegenstand schon.';
+        if (!widerstandStufen(it.pool, w.auf).length) return 'Diesen Widerstand gibt es hier nicht.';
         return it.mods.some((m) => !m.f && m.i >= 0 && w.von.some((v) => c.mods[m.i][GRP].includes(g(v)))) ? null : 'Kein passender Widerstand drauf.';
       }
       case 'garantie': {
@@ -348,8 +383,8 @@
       case 'aug': dazu(w.min, null); break;
       case 'regal': it.r = 2; dazu(w.min, null); break;
       case 'alch':
-        aus.weg = it.mods; it.mods = []; it.r = 2;
-        for (let n = 0; n < 4; n++) dazu(w.min, null);
+        aus.weg = it.mods.filter((m) => !m.f); it.mods = it.mods.filter((m) => m.f); it.r = 2;
+        for (let n = it.mods.length; n < 4; n++) dazu(w.min, null);
         break;
       case 'exalt': dazu(w.min, z.seite); if (z.zwei) dazu(w.min, z.seite); break;
       case 'chaos': {
@@ -367,12 +402,10 @@
         break;
       case 'bruch': { const m = irgendeins(it.mods.filter((x) => !x.d), rnd); m.f = true; aus.fest = m; break; }
       case 'fluss': {
-        const g = (n) => c.gruppen.indexOf(n), l = it.mods.filter((m) => !m.f && m.i >= 0 && w.von.some((v) => c.mods[m.i][GRP].includes(g(v)))), m = irgendeins(l, rnd);
-        const stufen = (gr) => { const p = c.pools[it.pool].n, s = []; for (let n = 0; n < p.length; n += 2) if (c.mods[p[n]][GRP].includes(gr) && c.mods[p[n]][ART] === m.a) s.push(p[n]); return s.sort((x, y) => c.mods[x][LVL] - c.mods[y][LVL]); };
-        const alt = stufen(c.mods[m.i][GRP][0]), ziel = stufen(g(w.auf));
-        if (!ziel.length) return { fehler: 'Diesen Widerstand gibt es hier nicht.' };
-        const i = ziel[Math.min(ziel.length - 1, Math.round(alt.indexOf(m.i) * (ziel.length - 1) / Math.max(1, alt.length - 1)))];
-        aus.weg.push(nimmWeg(it, m)); aus.neu.push(legeDazu(it, i));
+        const g = (n) => c.gruppen.indexOf(n), l = it.mods.filter((m) => !m.f && m.i >= 0 && w.von.some((v) => c.mods[m.i][GRP].includes(g(v)))), m = irgendeins(l, rnd), i = umwandeln(it.pool, it.ilvl, m.i, w.auf);
+        if (i < 0) return { fehler: 'Diesen Widerstand gibt es hier nicht.' };
+        // Der Mod bleibt an seinem Platz: hergestellt oder entweiht bleibt er auch danach (Annahme)
+        aus.weg.push({ i: m.i, a: m.a }); m.i = i; m.u = true; delete m.v; aus.neu.push(m);
         break;
       }
       case 'garantie': {
@@ -539,6 +572,6 @@
   W.POE2R = {
     ID, ART, LVL, GRP, TAGS, FAM, NEN, NDE, TEN, TDE, WAFFEN, ZAUBERWAFFEN, RUESTUNG, SCHMUCK, ZWEIHAND, NUR_MAGISCH, ENTWEIHT_ANTEIL, LORDS, WIRKUNG, OMEN, SPANNE,
     wirkung, zufall, topf, neu, kopie, hoechst, frei, gruppeBelegt, ziehe, chancenNormal, entfernbar, niedrigste, garantierte, geht, mache, optionen, enthuelle, nurEntweiht, blutmale,
-    werte, textMitWert, familien, kurz, lordVon, maxFassungen, gebeinArt, istEssenz, istLegierung, istEmotion, istAufwerter, istWaffe, istRuestung, istSchmuck, lvlVon, basisPlatz, omenDaten, wegFuer,
+    werte, textMitWert, familien, kurz, lordVon, maxFassungen, gebeinArt, istEssenz, istLegierung, istEmotion, istAufwerter, istWaffe, istRuestung, istSchmuck, lvlVon, basisPlatz, omenDaten, wegFuer, RES, widerstandStufen, widerstandStufe, umwandeln,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

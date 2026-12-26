@@ -7,7 +7,7 @@ Umgesetzt in `../regeln.js`. Hier steht, was belegt ist, was geschätzt ist und 
 - Zwei Mods mit derselben Gruppe können nicht zusammen auf einem Gegenstand sein.
 - Ein Mod kann nur kommen, wenn sein Modlevel höchstens so hoch wie das Itemlevel ist und auf seiner Seite ein Platz frei ist.
 - Plätze: magisch 1 Präfix + 1 Suffix, selten 3 + 3, seltene Juwelen 2 + 2. Einzelne Basen ändern das (steht im impliziten Mod).
-- Fläschchen, Talismane (Charms) und Münzen werden höchstens magisch.
+- Fläschchen, Phiolen (Charms) und Münzen werden höchstens magisch.
 - Mindest-Modlevel: Transmutation/Mehrung größer 44, perfekt 70; König/Erhabenheit/Chaos größer 35, perfekt 50. Es bleiben
   alle Mods ab diesem Level **und** die höchste mögliche Stufe jeder Mod-Art.
 - Alchemie: vier zufällige Mods. Chaos: ein zufälliger Mod geht, ein zufälliger kommt. Annullierung: ein zufälliger geht.
@@ -32,7 +32,7 @@ Umgesetzt in `../regeln.js`. Hier steht, was belegt ist, was geschätzt ist und 
 - **Mod-Gewichte** gibt das Spiel nicht an. Die App benutzt die Werte von PoE2DB. Ein Vergleich mit Craft of Exile ergab: bei
   Rüstungen gleich, bei den meisten Waffen und Schmuck höchstens etwa 4 % Abstand, bei Schwertern, Äxten, Klauen, Flegeln,
   Zauberstäben, Stäben, Fallen und manchen Schilden 8–17 %.
-- Für Juwelen, Fläschchen, Talismane, Wegsteine, Tafeln und Relikte sind keine Gewichte bekannt: Dort gilt jede Stufe als gleich
+- Für Juwelen, Fläschchen, Phiolen, Wegsteine, Tafeln und Relikte sind keine Gewichte bekannt: Dort gilt jede Stufe als gleich
   wahrscheinlich (in den Daten als negative Zahl, in der App mit „geschätzt“ markiert).
 - Am Seelenbrunnen ist jeder Vorschlag mit **18 %** ein Mod, den es nur durch Entweihung gibt.
 - Mods, die erst mit einer Themen-Rune möglich sind, bekommen das mittlere Gewicht des Gegenstands.

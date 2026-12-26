@@ -29,6 +29,7 @@
     'Essence of Hysteria': 250, 'Essence of the Breach': 20, 'Greater Essence of the Body': 1, 'Greater Essence of Haste': 3, 'Greater Essence of Insulation': 3.5,
     'Greater Essence of Thawing': 3, 'Greater Essence of Grounding': 2.5, 'Greater Essence of Abrasion': 4, 'Greater Essence of Battle': 2, 'Greater Essence of Seeking': 1.5,
     'Perfect Essence of the Body': 3, 'Perfect Essence of Haste': 15, 'Perfect Essence of Battle': 12, 'Perfect Essence of Abrasion': 5, 'Perfect Essence of Seeking': 7.5,
+    'Blazing Flux': 5, 'Chilling Flux': 5, 'Crackling Flux': 5, 'Void Flux': 23,
     "Astrid's Creativity": 540,
   },
   /* Schätzwerte je Kategorie, wenn kein eigener Preis bekannt ist */
