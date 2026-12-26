@@ -114,7 +114,7 @@ progress:indeterminate { background: linear-gradient(90deg, var(--feld) 25%, var
 .wolke .wchip { min-height: 44px; }
 
 /* Gegenstand – aufgebaut wie im Spiel */
-.item { --f: var(--weiss); --k: #3a3032; background: #150f11; border: 1px solid color-mix(in srgb, var(--f) 45%, #150f11); border-radius: 6px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 16px; }
+.item { --f: var(--weiss); --k: #3a3032; background: #150f11; border: 1px solid #5a4a4e; border-color: color-mix(in srgb, var(--f) 45%, #150f11); border-radius: 6px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 16px; }
 .item > * { margin-inline: 14px; } .item > .ikopf { margin-inline: 0; }
 .r1 { --f: var(--blau); --k: #262a4d; } .r2 { --f: var(--gelb); --k: #3b341c; } .r3 { --f: var(--unikat); --k: #4a2a1a; }
 .ikopf { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--k); } .ikopf > div { min-width: 0; display: grid; gap: 3px; justify-items: start; } .ikopf h1 { font-size: 23px; color: var(--f); } .ikopf p { font-size: 15px; color: #d8cabf; } .ikopf .knopf { margin-top: 6px; border-color: color-mix(in srgb, var(--f) 55%, transparent); }
