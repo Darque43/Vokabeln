@@ -1,0 +1,601 @@
+#!/usr/bin/env python3
+"""Baut die Datendateien der App (poe2/daten/*.js) aus den freien Quellen.
+
+Aufruf:  python3 -I daten_bauen.py REPOE AFFIXSMITH POB EXILEMCP ZIEL ICONLISTE
+  REPOE       Ordner repoe-fork/poe2 (Spieldaten, Englisch und Deutsch)
+  AFFIXSMITH  Ordner thirstyfishx/affixsmith (Mod-Gewichte aus PoE2DB, CC BY-NC-SA 3.0)
+  POB         Ordner PathOfBuildingCommunity/PathOfBuilding-PoE2 (Unikate)
+  EXILEMCP    Ordner grayslawson/exile-mcp (Liste der handelbaren Gegenstaende)
+  ZIEL        poe2/daten
+  ICONLISTE   JSON-Datei, die bilder_bauen.py danach liest
+"""
+import json
+import os
+import re
+import sys
+from collections import Counter, OrderedDict, defaultdict
+from statistics import median
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+from spieltexte import Uebersetzung, ZeilenUebersetzer, lade, rein, schablone, zahl  # noqa: E402
+
+REPOE, AFFIX, POB, MCP, ZIEL, ICONLISTE = sys.argv[1:7]
+EN, DE = os.path.join(REPOE, 'data'), os.path.join(REPOE, 'data', 'German')
+
+en_kw, de_kw = lade(f'{EN}/keywords.json'), lade(f'{DE}/keywords.json')
+# [Attack] ohne Anzeige steht im Spiel fuer das Wort selbst, nicht fuer den Glossar-Titel ("Attacks").
+en = lambda t: rein(t)
+de = lambda t: rein(t)
+
+en_items, de_items = lade(f'{EN}/base_items.json'), lade(f'{DE}/base_items.json')
+en_mods, de_mods = lade(f'{EN}/mods.json'), lade(f'{DE}/mods.json')
+de_klassen, en_klassen = lade(f'{DE}/item_classes.json'), lade(f'{EN}/item_classes.json')
+cd = lade(f'{AFFIX}/data/craft-data.json')
+katalog = lade(f'{MCP}/data/live-catalog-1.0.json')['categories']
+
+nach_name = defaultdict(list)
+for pfad, it in en_items.items():
+    nach_name[it['name']].append(pfad)
+
+
+def item_pfad(name, klasse=None, bild=None):
+    """Den besten Eintrag fuer einen Namen waehlen: veroeffentlicht, richtige Klasse, gleiches Bild."""
+    kand = nach_name.get(name) or []
+    if klasse:
+        kand = [p for p in kand if en_items[p]['item_class'] == klasse] or kand
+
+    def wert(p):
+        it = en_items[p]
+        art = (it['visual_identity'].get('dds_file') or '')
+        return (it['release_state'] == 'released', bool(bild) and bild in art, -len(p))
+    return max(kand, key=wert) if kand else None
+
+
+# ---------------------------------------------------------------- Bilder
+BILDPFAD = {}  # Pfade in den Spieldaten schwanken in Gross-/Kleinschreibung
+for ordner, _, dateien in os.walk(os.path.join(EN, 'Art')):
+    for d in dateien:
+        if d.endswith('.webp'):
+            r = os.path.relpath(os.path.join(ordner, d), EN)
+            BILDPFAD.setdefault(r.lower(), r)
+
+
+class Bilder:
+    def __init__(self, name):
+        self.name, self.liste, self.idx = name, [], {}
+
+    def __call__(self, dds):
+        if not dds:
+            return -1
+        p = BILDPFAD.get(dds.replace('.dds', '.webp').lower())
+        if not p:
+            return -1
+        if p not in self.idx:
+            self.idx[p] = len(self.liste)
+            self.liste.append(p)
+        return self.idx[p]
+
+
+B = {n: Bilder(n) for n in ('basen', 'waehrung', 'unikate', 'gemmen')}
+
+
+def bild_von(pfad, sammlung):
+    return B[sammlung](en_items[pfad]['visual_identity'].get('dds_file')) if pfad else -1
+
+
+# ---------------------------------------------------------------- Mods
+KAT = [
+    # (Schluessel, Tags/Woerter) - der erste Treffer zaehlt
+    ('gemme', lambda t, x: 'gem' in t or 'level of all' in x or 'level of all' in x),
+    ('leben', lambda t, x: 'life' in t and 'defences' not in t or 'maximum life' in x and 'armour' not in x),
+    ('widerstand', lambda t, x: 'resistance' in t or 'resistance' in x),
+    ('verteidigung', lambda t, x: bool({'defences', 'armour', 'evasion', 'energy_shield', 'runic_ward', 'ward', 'block'} & t) or 'block' in x or 'ward' in x),
+    ('mana', lambda t, x: 'mana' in t),
+    ('attribut', lambda t, x: 'attribute' in t),
+    ('kreatur', lambda t, x: 'minion' in t or 'minion' in x or 'allies' in x),
+    ('tempo', lambda t, x: 'speed' in t or 'speed' in x),
+    ('krit', lambda t, x: 'critical' in t or 'critical' in x),
+    ('phys', lambda t, x: 'physical' in t),
+    ('feuer', lambda t, x: 'fire' in t),
+    ('kaelte', lambda t, x: 'cold' in t),
+    ('blitz', lambda t, x: 'lightning' in t),
+    ('chaos', lambda t, x: 'chaos' in t),
+    ('schaden', lambda t, x: 'damage' in t or 'damage' in x or 'accuracy' in x),
+]
+
+
+def kategorie(m):
+    t, x = set(m['tags']), m['x'].lower()
+    for k, f in KAT:
+        if f(t, x):
+            return k
+    return 'sonst'
+
+
+tags, gruppen, fam = {}, {}, {}
+fam_liste = []
+
+
+def nummer(d, k):
+    if k not in d:
+        d[k] = len(d)
+    return d[k]
+
+
+def de_text(mid, ersatz):
+    g = de_mods.get(mid)
+    return de(g['text']) if g and g.get('text') else ersatz
+
+
+mods_aus = []
+for m in cd['mods']:
+    dt = de_text(m['id'], None)
+    et = '\n'.join(z.strip() for z in m['x'].split('\n')).strip()
+    stat_ids = tuple(s[0] for s in m['s'])
+    fk = (m['t'], tuple(sorted(m['g'])), stat_ids)
+    if fk not in fam:
+        fam[fk] = len(fam)
+        fam_liste.append({'art': m['t'] or '', 'kat': kategorie(m), 'l': -1})
+    f = fam_liste[fam[fk]]
+    if m['l'] >= f['l']:
+        f.update(l=m['l'], en=schablone(et)[0], de=schablone(dt or et)[0], kat=kategorie(m))
+    g = de_mods.get(m['id'])
+    mods_aus.append([m['id'], m['t'] or '', m['l'], [nummer(gruppen, x) for x in m['g']], [nummer(tags, x) for x in m['tags']],
+                     fam[fk], m['n'], de(g['name']) if g else m['n'], et, dt or et])
+
+
+def glatt(s):
+    # "+#–#" und "(#-#)" sind durch die Zahlensuche schon "#"; doppelte Leerzeichen weg
+    return re.sub(r' +', ' ', s)
+
+
+# ---------------------------------------------------------------- Pools
+waehrung_idx = {}
+
+
+def gewichte(pool):
+    """Fehlende Gewichte schaetzen (negativ = geschaetzt): naechste Stufe derselben Familie, sonst Median, sonst 1000."""
+    roh = pool['normal']
+    bekannt = defaultdict(list)
+    for i, w in roh:
+        if w > 0:
+            m = cd['mods'][i]
+            bekannt[(m['t'], tuple(sorted(m['g'])), tuple(s[0] for s in m['s']))].append((m['l'], w))
+    alle = [w for _, w in roh if w > 0]
+    mitte = int(median(alle)) if alle else 1000
+    aus = []
+    for i, w in roh:
+        if w <= 0:
+            m = cd['mods'][i]
+            nah = bekannt.get((m['t'], tuple(sorted(m['g'])), tuple(s[0] for s in m['s'])))
+            w = -(min(nah, key=lambda t: abs(t[0] - m['l']))[1] if nah else mitte)
+        aus += [i, w]
+    return aus
+
+
+pools_aus = []
+for p in cd['pools']:
+    gar = []
+    for n, i in p['guaranteed']:
+        gar += [nummer(waehrung_idx, n), i]
+    q = {'n': gewichte(p), 'g': gar, 'wq': p['wq']}
+    for quelle, ziel in (('desecrated', 'd'), ('breach', 'r'), ('genesis', 'j'), ('corrupted', 'c'), ('corruptedUp', 'cu'), ('bloodmark', 'b')):
+        if p.get(quelle):
+            q[ziel] = p[quelle]
+    if p.get('unlock'):
+        q['u'] = p['unlock']
+    pools_aus.append(q)
+
+# ---------------------------------------------------------------- Basen
+ART = [('str_dex_int_armour', 'SGI'), ('str_dex_armour', 'SG'), ('str_int_armour', 'SI'), ('dex_int_armour', 'GI'), ('str_armour', 'S'), ('dex_armour', 'G'), ('int_armour', 'I')]
+schmiede = {r['r']: r for r in cd['forge'] if not r['u']}
+gem_namen = {}
+for pfad, it in en_items.items():
+    if 'Gem' in it['item_class']:
+        gem_namen[pfad] = (it['name'], de(de_items[pfad]['name']) if pfad in de_items else it['name'])
+
+
+def spanne(v):
+    if v is None:
+        return None
+    return v['max'] if isinstance(v, dict) else v
+
+
+basen_aus = []
+zustand = Counter()
+for name, b in cd['bases'].items():
+    pfad = item_pfad(name, b['k'], b['a'])
+    it, g = en_items[pfad], de_items.get(pfad)
+    zustand[it['release_state']] += 1
+    if it['release_state'] in ('unreleased',):
+        continue
+    if name.startswith('Golden ') and it['drop_level'] <= 1 and 'Demigod' in pfad:
+        continue
+    if name == 'Energy Blade':
+        continue
+    p, r = it['properties'], it.get('requirements') or {}
+    eig = OrderedDict()
+    for k, z in (('armour', 'ru'), ('evasion', 'aw'), ('energy_shield', 'es'), ('ward', 'wa'), ('block', 'bl')):
+        w = spanne(p.get(k))
+        if w:
+            eig[z] = w
+    if p.get('physical_damage_max'):
+        eig['ph'] = [p['physical_damage_min'], p['physical_damage_max']]
+    if p.get('critical_strike_chance'):
+        eig['kr'] = p['critical_strike_chance'] / 100
+    if p.get('attack_time'):
+        eig['at'] = round(1000 / p['attack_time'], 2)
+    if p.get('life_per_use'):
+        eig['le'] = p['life_per_use']
+    if p.get('mana_per_use'):
+        eig['ma'] = p['mana_per_use']
+    if p.get('charges_max'):
+        eig['la'] = [p['charges_per_use'], p['charges_max']]
+    if p.get('duration'):
+        eig['da'] = p['duration'] / 10
+    if p.get('movement_speed'):
+        eig['bt'] = p['movement_speed'] / 100
+    if r:
+        eig['an'] = [r.get('strength') or 0, r.get('dexterity') or 0, r.get('intelligence') or 0]
+    imp_en, imp_de = [], []
+    for i in it['implicits']:
+        if i in en_mods and en_mods[i].get('text'):
+            imp_en.append(en(en_mods[i]['text']))
+            imp_de.append(de(de_mods[i]['text']) if i in de_mods and de_mods[i].get('text') else en(en_mods[i]['text']))
+    if imp_de:
+        eig['id'], eig['ie'] = '\n'.join(x for x in imp_de if x), '\n'.join(x for x in imp_en if x)
+        if not eig['id']:
+            del eig['id'], eig['ie']
+    f = [gem_namen[s] for s in (it.get('skills_granted') or []) if s in gem_namen]
+    if f:
+        eig['fe'], eig['fd'] = [x[0] for x in f], [x[1] for x in f]
+    var = 1 if name.startswith('Runeforged ') else 2 if name.startswith('Runemastered ') else 0
+    if name in schmiede:
+        eig['vs'] = [schmiede[name]['b'], schmiede[name]['c']]
+    for t, k in ART:
+        if t in it['tags']:
+            eig['ar'] = k
+            break
+    stand = {'released': 0, 'unique_only': 1, 'legacy': 2}.get(it['release_state'], 0)
+    basen_aus.append([name, de(g['name']) if g else name, b['k'], r.get('level') or it['drop_level'] or b['l'], b['p'],
+                      bild_von(pfad, 'basen'), var, stand, eig])
+print('Basen', len(basen_aus), dict(zustand))
+
+klassen = {}
+for k in sorted({b[2] for b in basen_aus}):
+    d, e = de_klassen.get(k) or {}, en_klassen.get(k) or {}
+    klassen[k] = [de(d.get('name') or k), en(e.get('name') or k)]
+klassen.setdefault('Coin', ["Prosperos Münzen", "Prospero's Coins"])
+
+craft = {
+    'version': cd['gameVersion'], 'stand': cd['builtAt'][:10],
+    'tags': list(tags), 'gruppen': list(gruppen),
+    'fam': [[f['art'], f['kat'], glatt(f['de']), glatt(f['en'])] for f in fam_liste],
+    'mods': mods_aus, 'pools': pools_aus, 'gwt': list(waehrung_idx), 'klassen': klassen, 'basen': basen_aus,
+}
+
+# ---------------------------------------------------------------- Waehrung
+W_KAT = OrderedDict([
+    ('grund', 'Grundwährung'), ('omen', 'Omen'), ('essenz', 'Essenzen'), ('legierung', 'Legierungen'), ('gebein', 'Abgrund-Gebeine'),
+    ('spur', 'Schmiedespuren & Blutviolen'), ('emotion', 'Flüssige Emotionen'), ('qualitaet', 'Qualität & Katalysatoren'),
+    ('fassung', 'Fassungen'), ('verderbnis', 'Verderbnis (Vaal)'), ('fluss', 'Flussmittel'), ('verisium', 'Verisium & Runenschmieden'),
+    ('gemme', 'Ungeschnittene Gemmen'), ('schluessel', 'Schlüssel & Fragmente'), ('expedition', 'Expedition'), ('sonst', 'Sonstiges'),
+])
+GRUND = ['Orb of Transmutation', 'Greater Orb of Transmutation', 'Perfect Orb of Transmutation', 'Orb of Augmentation', 'Greater Orb of Augmentation',
+         'Perfect Orb of Augmentation', 'Regal Orb', 'Greater Regal Orb', 'Perfect Regal Orb', 'Orb of Alchemy', 'Exalted Orb', 'Greater Exalted Orb',
+         'Perfect Exalted Orb', 'Chaos Orb', 'Greater Chaos Orb', 'Perfect Chaos Orb', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Orb of Chance',
+         "Hinekora's Lock", 'Mirror of Kalandra', 'Scroll of Wisdom', 'Transmutation Shard', 'Regal Shard', 'Chance Shard']
+EXTRA = {
+    'legierung': ['Runic Alloy', 'Adaptive Alloy', 'Protective Alloy', 'Expansive Alloy', 'Swift Alloy', 'Cyclonic Alloy', 'Prismatic Alloy', 'Mystic Alloy',
+                  'Sovereign Alloy', 'Celestial Alloy', 'Transcendent Alloy', "The Runebinder's Alloy", "The Runefather's Alloy"],
+    'spur': ['Crimson Iron', 'Sanguine Iron', 'Sovereign Iron', 'Scarlet Hide', 'Incurable Hide', 'Undying Hide', 'Vermilion Gold', 'Auric Gold', 'Eternal Gold',
+             'Raw Bloodstone', 'Sanguar Resin', 'Sanguar Thread', 'Sanguar Oil', 'Bloodvial of Komaki', 'Bloodvial of Eldra', 'Bloodvial of Rithva',
+             'Bloodvial of Sevira', 'Bloodstone of Sevira', 'Mark of Silas'],
+    'essenz': ['Essence of the Sanguar', 'Bloodbound Essence'],
+    'gebein': ['Preserved Vertebrae'],
+    'verderbnis': ['Vaal Orb', "Yaomac's Orb of Sacrifice", "Kopec's Orb of Sacrifice", "Kamasa's Orb of Sacrifice", "Yugul's Orb of Sacrifice"],
+    'qualitaet': ["Blacksmith's Whetstone", "Armourer's Scrap", "Arcanist's Etcher", "Glassblower's Bauble", "Gemcutter's Prism", "Vaal Armourer's Infuser",
+                  "Vaal Blacksmith's Infuser", "Vaal Arcanist's Infuser", 'Vaal Catalysing Infuser'],
+    'fassung': ["Artificer's Orb", "Artificer's Shard", "Lesser Jeweller's Orb", "Greater Jeweller's Orb", "Perfect Jeweller's Orb"],
+    'verisium': ['Verisium', 'Exceptional Verisium', 'Liquid Verisium', 'Starlit Ore', 'Warding Starlit Ore', 'Venerable Starlit Ore', 'Revered Starlit Ore',
+                 'Veridical Starlit Ore'],
+    'fluss': [f'Thaumaturgic Flux (Level {n})' for n in range(5, 21)],
+    'expedition': ['Exotic Coinage', 'Broken Circle Artifact', 'Black Scythe Artifact', 'Order Artifact', 'Sun Artifact', "Medved's Crest of the Circle",
+                   "Vorana's Crest of the Scythe", "Uhtred's Crest of the Chalice", "Olroth's Crest of the Sun", "Aldur's Saga"],
+    'schluessel': ['Djinn Barya', 'Inscribed Ultimatum', 'Shattered Triskelion', 'The Triskelion Reforged', "Raven's Reflection", 'Sacred Bloom',
+                   'Primary Calamity Fragment', 'Secondary Calamity Fragment', 'Tertiary Calamity Fragment'],
+    'sonst': ['Lavish Wombgift', 'Ornate Wombgift', 'Banded Wombgift', 'Signet Wombgift', 'Revelatory Wombgift'],
+}
+# Laut Patchnotizen/Handelskatalog in der aktuellen Liga nicht mehr zu bekommen (Altbestaende gehen noch).
+ALT = ['Omen of Sinistral Alchemy', 'Omen of Dextral Alchemy', 'Omen of Sinistral Coronation', 'Omen of Dextral Coronation', 'Omen of Corruption',
+       'Omen of Greater Annulment', 'Omen of Answered Prayers', 'Omen of Homogenising Exaltation', 'Omen of Homogenising Coronation',
+       'Omen of Chaotic Rarity', 'Omen of Chaotic Quantity', 'Omen of Chaotic Monsters', 'Omen of Chaotic Effectiveness']
+
+
+def w_kat(n, quelle):
+    for k, l in EXTRA.items():
+        if n in l:
+            return k
+    if n in GRUND:
+        return 'grund'
+    if n.startswith('Omen of'):
+        return 'omen'
+    if 'Essence' in n:
+        return 'essenz'
+    if 'Catalyst' in n:
+        return 'qualitaet'
+    if 'Liquid' in n:
+        return 'emotion'
+    if n.startswith('Uncut'):
+        return 'gemme'
+    if 'Flux' in n:
+        return 'fluss'
+    if quelle == 'abyss' and re.search('Rib|Jawbone|Collarbone|Cranium|Vertebrae', n):
+        return 'gebein'
+    if quelle in ('incursion',):
+        return 'verderbnis'
+    if quelle in ('expedition',):
+        return 'expedition'
+    if quelle in ('fragments', 'vaultkeys'):
+        return 'schluessel'
+    return 'sonst'
+
+
+liste, gesehen = [], set()
+augment_namen = {a['n'] for a in cd['augments']}
+nur_namen = OrderedDict()
+for n in GRUND:
+    nur_namen[n] = 'currency'
+for quelle in ('ritual', 'essences', 'abyss', 'delirium', 'breach', 'currency', 'incursion', 'expedition', 'uncutgems', 'fragments', 'vaultkeys'):
+    for n in katalog[quelle]:
+        nur_namen.setdefault(n, quelle)
+for k, l in EXTRA.items():
+    for n in l:
+        nur_namen.setdefault(n, k)
+for n in ALT:
+    nur_namen.setdefault(n, 'ritual')
+fehlt = []
+for n, quelle in nur_namen.items():
+    if n in augment_namen:
+        continue
+    pfad = item_pfad(n)
+    if not pfad:
+        fehlt.append(n)
+        continue
+    it, g = en_items[pfad], de_items.get(pfad) or en_items[pfad]
+    pe, pd = it['properties'], g['properties']
+    liste.append([n, de(g['name']), w_kat(n, quelle), de(pd.get('description')), en(pe.get('description')), de(pd.get('directions')),
+                  pe.get('stack_size') or 0, bild_von(pfad, 'waehrung'), 1 if n in ALT else 0])
+print('Währung', len(liste), 'fehlt', fehlt, Counter(x[2] for x in liste))
+
+# ---------------------------------------------------------------- Runen, Seelenkerne, Idole
+en_aug, de_aug = lade(f'{EN}/augments.json'), lade(f'{DE}/augments.json')
+runen = []
+for pfad, a in en_aug.items():
+    it = en_items.get(pfad)
+    if not it or it['release_state'] == 'unreleased':
+        continue
+    n = it['name']
+    if n not in augment_namen:
+        continue
+    g = de_aug.get(pfad) or a
+    wirk = []
+    for kat, v in a['categories'].items():
+        gv = g['categories'].get(kat) or v
+        wirk.append([' / '.join(de(x) for x in gv.get('target') or [kat]), '\n'.join(de(x) for x in gv.get('stat_text') or []),
+                     '\n'.join(en(x) for x in v.get('stat_text') or [])])
+    runen.append([n, de(de_items[pfad]['name']), de(g.get('type_name') or ''), en(a.get('type_name') or ''), a.get('required_level') or 0,
+                  de(str(g.get('limit') or '')), bild_von(pfad, 'waehrung'), wirk])
+ohne = augment_namen - {r[0] for r in runen}
+print('Runen & Co', len(runen), 'ohne Eintrag', len(ohne), list(ohne)[:5], Counter(r[2] for r in runen).most_common(12))
+
+# ---------------------------------------------------------------- Unikate (Texte aus Path of Building, uebersetzt ueber Spielvorlagen)
+VORLAGEN = ['stat_descriptions.json', 'skill_stat_descriptions.json', 'gem_stat_descriptions.json', 'passive_skill_stat_descriptions.json',
+            'atlas_stat_descriptions.json', 'map_stat_descriptions.json', 'sanctum_relic_stat_descriptions.json']
+zu_deutsch = ZeilenUebersetzer(f'{EN}/stat_translations', f'{DE}/stat_translations', None, None, VORLAGEN, en_mods, de_mods)
+en_uni, de_uni = lade(f'{EN}/uniques.json'), lade(f'{DE}/uniques.json')
+uni_bild, uni_de = {}, {}
+for k, u in en_uni.items():
+    dds = u['visual_identity'].get('dds_file')
+    if u['name'] not in uni_bild or not u.get('is_alternate_art'):
+        uni_bild[u['name']] = dds
+    if k in de_uni:
+        uni_de[u['name']] = de(de_uni[k]['name'])
+
+en_name_zu_de = {}
+for pfad, it in en_items.items():
+    if pfad in de_items and it['release_state'] != 'unreleased':
+        en_name_zu_de.setdefault(it['name'], de(de_items[pfad]['name']))
+
+
+def uebersetze(z):
+    t = zu_deutsch(z)
+    if t:
+        return t
+    m = re.fullmatch(r'Grants Skill: Level (\S+) (.+)', z)
+    if m:
+        return f'Gewährt Fertigkeit: Stufe {m.group(1)} {en_name_zu_de.get(m.group(2), m.group(2))}'
+    m = re.fullmatch(r'Grants Skill: (.+)', z)
+    if m:
+        return f'Gewährt Fertigkeit: {en_name_zu_de.get(m.group(1), m.group(1))}'
+    return None
+
+
+unikate, unuebersetzt = [], Counter()
+zeilen_gesamt = 0
+uni_dir = f'{POB}/src/Data/Uniques'
+for datei in sorted(os.listdir(uni_dir)):
+    if not datei.endswith('.lua') or datei in ('fishing.lua', 'tincture.lua', 'incursionlimb.lua', 'soulcore.lua'):
+        continue
+    text = open(f'{uni_dir}/{datei}', encoding='utf-8').read()
+    for block in re.findall(r'\[\[\s*\n(.*?)\]\]', text, re.S):
+        z = [x.strip() for x in block.strip().split('\n') if x.strip()]
+        name, basis, rest = z[0], z[1], z[2:]
+        versionen = [x[9:].strip() for x in rest if x.startswith('Version:')]
+        varianten = [x[9:].strip() for x in rest if x.startswith('Variant:')]
+        aktuell = len(versionen) if versionen else 0
+        liga = next((x[8:] for x in rest if x.startswith('League:')), '')
+        quelle = next((x[8:] for x in rest if x.startswith('Source:')), '')
+        impl = next((int(x.split(':')[1]) for x in rest if x.startswith('Implicits:')), 0)
+        zeilen, var_zeilen = [], defaultdict(list)
+        for x in rest:
+            if re.match(r'(Version|Variant|League|Source|Implicits|Requires|LevelReq|Selected Variant|Has Alt Variant.*|Selected Alt Variant.*|Item Level|Quality|Sockets|Radius|Limited to|Rune|Crafted|Prefix|Suffix|Sanctified|Corrupted|Energy Shield|Armour|Evasion|Ward|Spirit|Charm Slots|Shaper Item|Unreleased)\b.*:', x) and not x.startswith('{'):
+                continue
+            wahl = re.match(r'\{version:([\d,]+)\}', x)
+            if wahl and versionen and str(aktuell) not in wahl.group(1).split(','):
+                continue
+            v = re.search(r'\{variant:([\d,]+)\}', x)
+            sauber = re.sub(r'\{[a-zA-Z_ ]+(?::[^{}]*)?\}', '', x)
+            sauber = re.sub(r'\^x?[0-9A-Fa-f]{1,6}', '', sauber).strip()
+            if not sauber or re.match(r'(Requires (Level|Class)|Historic$|Corrupted$|Mirrored$|Sanctified$)', sauber):
+                continue
+            zeilen.append((sauber, v.group(1) if v else ''))
+        if varianten and all('Pre ' in v or v == 'Current' for v in varianten):
+            letzte = str(len(varianten))
+            zeilen = [(a, '') for a, v in zeilen if not v or letzte in v.split(',')]
+            varianten = []
+        ausgabe = []
+        for n, (a, v) in enumerate(zeilen):
+            d = uebersetze(a)
+            zeilen_gesamt += 1
+            if not d:
+                unuebersetzt[a] += 1
+            ausgabe.append([d or '', a, (1 if n < impl else 0) + (2 if v else 0)])
+        pfad = item_pfad(basis)
+        klasse = en_items[pfad]['item_class'] if pfad else ''
+        dds = uni_bild.get(name)
+        unikate.append([name, uni_de.get(name, name), klasse, basis, en_name_zu_de.get(basis, basis), B['unikate'](dds), ausgabe,
+                        (en_items[pfad].get('requirements') or {}).get('level') or en_items[pfad]['drop_level'] if pfad else 0,
+                        re.sub(r'\w+\{([^}]*)\}', r'\1', quelle)])
+schon = set()
+unikate = [u for u in unikate if not (u[0] + u[3] in schon or schon.add(u[0] + u[3]))]
+print('Unikate', len(unikate), 'Zeilen', zeilen_gesamt, 'nicht übersetzt', sum(unuebersetzt.values()), 'ohne Bild', sum(1 for u in unikate if u[5] < 0),
+      'ohne dt. Namen', sum(1 for u in unikate if u[0] not in uni_de))
+
+# ---------------------------------------------------------------- Gemmen
+en_gem, de_gem = lade(f'{EN}/skill_gems.json'), lade(f'{DE}/skill_gems.json')
+en_sk, de_sk = lade(f'{EN}/skills.json'), lade(f'{DE}/skills.json')
+de_gt = {k: de(v) for k, v in lade(f'{DE}/gem_tags.json').items() if v}
+gemmen, gem_nr = [], {}
+# Die Spieldaten enthalten viele Platzhalter; echt ist, was auch Path of Building als Gemme fuehrt.
+pob_gem = open(f'{POB}/src/Data/Gems.lua', encoding='utf-8').read()
+echt = set(re.findall(r'grantedEffectId = "([^"]+)"', pob_gem))
+gem_da = set()
+for pfad, g in en_gem.items():
+    n = g['base_item']['display_name']
+    if g['base_item']['release_state'] != 'released' or not n or 'DNT' in n or n.startswith('[') or not (set(g['grants_skills']) & echt):
+        continue
+    if (n, g['gem_type']) in gem_da:
+        continue
+    gem_da.add((n, g['gem_type']))
+    d = de_gem.get(pfad) or g
+    sk = next((s for s in g['grants_skills'] if s in de_sk), None)
+    ds, es = de_sk.get(sk) or {}, en_sk.get(sk) or {}
+    akt, eakt = ds.get('active_skill') or {}, es.get('active_skill') or {}
+    besch = de(d.get('support_text') or akt.get('description') or '')
+    ebesch = en(g.get('support_text') or eakt.get('description') or '')
+    werte, stufe = [], 0
+    for ss in ds.get('stat_sets') or []:
+        pl = ss.get('per_level') or {}
+        k = '20' if '20' in pl else (max(pl, key=int) if pl else None)
+        if k:
+            stufe = max(stufe, int(k))
+        for t in list(((ss.get('static') or {}).get('stat_text') or {}).values()) + (list((pl[k].get('stat_text') or {}).values()) if k else []):
+            for z in de(t).split('\n'):
+                if z and z not in werte:
+                    werte.append(z)
+    kosten = ''
+    pl = ds.get('per_level') or {}
+    if '20' in pl and pl['20'].get('costs'):
+        kosten = ', '.join(f'{v} {k}' for k, v in pl['20']['costs'].items())
+    gem_nr[pfad] = len(gemmen)
+    art = {'active': 'f', 'spirit': 'w', 'support': 'u'}[g['gem_type']]
+    gemmen.append([n, de(d['base_item']['display_name']), art, g['color'] or '', [de_gt[t] for t in g['tags'] if t in de_gt and t not in ('grants_active_skill', 'support')],
+                   besch, ebesch, g.get('crafting_level') or 0, round((ds.get('cast_time') or 0) / 1000, 2), kosten, werte[:14], stufe,
+                   [de(x) for x in d.get('crafting_types') or []], B['gemmen'](g.get('icon_dds_file')), 1 if g.get('is_lineage') else 0, pfad])
+for g in gemmen:
+    pfad = g.pop()
+    emp = [gem_nr[p] for p in (en_gem[pfad].get('recommended_supports') or []) if p in gem_nr]
+    g.append(emp[:12])
+print('Gemmen', len(gemmen), Counter(g[2] for g in gemmen), 'ohne Bild', sum(1 for g in gemmen if g[13] < 0))
+
+# ---------------------------------------------------------------- Glossar
+glossar = []
+for k, v in de_kw.items():
+    if not v.get('term') or not v.get('definition') or 'DNT' in v['definition'] or 'DNT' in v['term']:
+        continue
+    d = v['definition'].replace('\r', '').strip()
+    e = en_kw.get(k) or v
+    glossar.append([k, de(v['term']), en(e['term']), re.sub(r'\n{3,}', '\n\n', d)])
+print('Glossar', len(glossar))
+
+# ---------------------------------------------------------------- Passive
+baum_en = lade(f'{EN}/passive_skill_trees/Default.json')['passives']
+baum_de = lade(f'{DE}/passive_skill_trees/Default.json')['passives']
+aszen_de, aszen_en = lade(f'{DE}/ascendancies.json'), lade(f'{EN}/ascendancies.json')
+STAT = ['passive_skill_stat_descriptions.json', 'stat_descriptions.json', 'skill_stat_descriptions.json', 'passive_skill_aura_stat_descriptions.json']
+ue_de = Uebersetzung(f'{DE}/stat_translations', 'German', None, STAT)
+ue_en = Uebersetzung(f'{EN}/stat_translations', 'English', None, STAT)
+rezepte = {n['n']: n['e'] for n in cd['notables']}
+passive, ohne_text = [], 0
+for h, k in baum_en.items():
+    if not (k['is_notable'] or k['is_keystone']) or not k['name'] or 'DNT' in k['name']:
+        continue
+    g = baum_de.get(h) or k
+    zd, ze = ue_de.zeilen(k['stats']), ue_en.zeilen(k['stats'])
+    if not zd:
+        ohne_text += 1
+        if not k['is_keystone']:
+            continue
+    asz = k.get('ascendancy') or ''
+    passive.append([k['name'], de(g['name']), 'k' if k['is_keystone'] else 'a' if asz else 'n', '\n'.join(zd), '\n'.join(ze), asz,
+                    rezepte.get(k['name'], []) if not asz else []])
+eindeutig = {}
+for p in passive:
+    eindeutig.setdefault((p[0], p[5], p[3]), p)
+passive = list(eindeutig.values())
+print('Passive', len(passive), Counter(p[2] for p in passive), 'ohne Text', ohne_text, 'mit Rezept', sum(1 for p in passive if p[6]), 'von', len(rezepte))
+asz_namen = {}
+for k, a in aszen_en.items():
+    g = aszen_de.get(k) or a
+    n = a.get('name') or ''
+    asz_namen[k] = [de(g.get('name') or n), en(n)]
+print(list(asz_namen.items())[:6])
+
+# ---------------------------------------------------------------- Rezepte
+werkbank = [[r['r'], r['i']] for r in cd['bench']]
+runenformen = [[r['n'], r['q'], r['l'], r['r'], 1 if r.get('quest') else 0] for r in cd['runeshapes']]
+einzig = [[r['r'], r['u'], r['b'], r['c']] for r in cd['forge'] if r['u']]
+namen = {}
+for n in {r[0] for r in werkbank} | {i[0] for r in werkbank for i in r[1]} | {r[0] for r in runenformen} | {r[0] for r in einzig} | {r[2] for r in einzig} | {c[0] for r in einzig for c in r[3]} | {c[0] for r in cd['forge'] for c in r['c']}:
+    if n in en_name_zu_de:
+        namen[n] = en_name_zu_de[n]
+print('Rezepte', len(werkbank), len(runenformen), len(einzig), 'Namen', len(namen))
+
+
+def schreibe(datei, schluessel, daten, kopf):
+    text = json.dumps(daten, ensure_ascii=False, separators=(',', ':'))
+    text = text.replace('\u2028', ' ').replace('\u2029', ' ')
+    with open(os.path.join(ZIEL, datei), 'w', encoding='utf-8') as f:
+        f.write(f'/* {kopf} */\n(globalThis.POE2D=globalThis.POE2D||{{}}).{schluessel}={text};\n')
+    print(f'{datei}: {os.path.getsize(os.path.join(ZIEL, datei)) / 1024:.0f} KB')
+
+
+CC = ('Mod-Gewichte und garantierte Mods: PoE2DB (poe2db.tw), zusammengestellt von AffixSmith, CC BY-NC-SA 3.0 - siehe poe2/LIZENZEN.md. '
+      'Spieltexte: (c) Grinding Gear Games, ueber RePoE-fork.')
+GGG = 'Spieltexte: (c) Grinding Gear Games, ueber RePoE-fork. Inoffizielles Fan-Projekt - siehe poe2/LIZENZEN.md.'
+os.makedirs(ZIEL, exist_ok=True)
+schreibe('craft.js', 'craft', craft, CC)
+schreibe('waehrung.js', 'waehrung', {'kat': W_KAT, 'liste': liste, 'runen': runen}, GGG)
+schreibe('unikate.js', 'unikate', unikate, GGG + ' Unikat-Zeilen: Path of Building (PoE2), MIT.')
+schreibe('gemmen.js', 'gemmen', gemmen, GGG)
+schreibe('glossar.js', 'glossar', glossar, GGG)
+schreibe('passive.js', 'passive', {'asz': asz_namen, 'liste': passive}, CC)
+schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenformen, 'einzig': einzig, 'namen': namen}, CC)
+with open(ICONLISTE, 'w', encoding='utf-8') as f:
+    json.dump({n: b.liste for n, b in B.items()}, f)
+print({n: len(b.liste) for n, b in B.items()})
+with open(ICONLISTE + '.unuebersetzt.txt', 'w', encoding='utf-8') as f:
+    for z, n in unuebersetzt.most_common():
+        f.write(f'{n}\t{z}\n')
