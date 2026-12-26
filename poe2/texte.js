@@ -57,6 +57,27 @@
     { k: ['Jewel'], b: /^Emerald$/, t: 'Projektilschaden und Angriffstempo', m: [['p', 'JewelProjectileDamage', 1], ['s', 'JewelAttackSpeed', 1]] },
   ];
 
+  /* ---------------------------------------------------------------- Kurze Namen für häufige Mods
+     Schlüssel: englischer Text mit # statt Zahlen. Alles andere kürzt kurzname() nach Regeln. */
+  const KURZ = {
+    '+# to maximum Life': 'Leben', '+# to maximum Mana': 'Mana', '+# to Spirit': 'Wille', '+# to maximum Energy Shield': 'Energieschild', '+# to Armour': 'Rüstung', '+# to Evasion Rating': 'Ausweichwert',
+    '#% increased maximum Life': 'Leben in %', '#% increased maximum Mana': 'Mana in %', '#% increased Spirit': 'Wille in %', '#% increased maximum Energy Shield': 'Energieschild in %', '#% increased Energy Shield': 'Energieschild in %', '#% increased Armour': 'Rüstung in %', '#% increased Evasion Rating': 'Ausweichwert in %',
+    '#% increased Armour and Evasion': 'Rüstung und Ausweichen in %', '#% increased Armour and Energy Shield': 'Rüstung und Energieschild in %', '#% increased Evasion and Energy Shield': 'Ausweichen und Energieschild in %', '#% increased Armour, Evasion and Energy Shield': 'Alle Verteidigungen in %',
+    '+#% to Fire Resistance': 'Feuerwiderstand', '+#% to Cold Resistance': 'Kältewiderstand', '+#% to Lightning Resistance': 'Blitzwiderstand', '+#% to Chaos Resistance': 'Chaoswiderstand', '+#% to all Elemental Resistances': 'Alle Elementarwiderstände',
+    '+#% to Maximum Fire Resistance': 'Maximaler Feuerwiderstand', '+#% to Maximum Cold Resistance': 'Maximaler Kältewiderstand', '+#% to Maximum Lightning Resistance': 'Maximaler Blitzwiderstand', '+#% to Maximum Chaos Resistance': 'Maximaler Chaoswiderstand', '+#% to all Maximum Elemental Resistances': 'Alle maximalen Elementarwiderstände',
+    '+# to Strength': 'Stärke', '+# to Dexterity': 'Geschick', '+# to Intelligence': 'Intelligenz', '+# to all Attributes': 'Alle Attribute', '#% reduced Attribute Requirements': 'Weniger Anforderungen',
+    '#% increased Movement Speed': 'Lauftempo', '#% increased Attack Speed': 'Angriffstempo', '#% increased Cast Speed': 'Zaubertempo', '#% increased Rarity of Items found': 'Seltenheit', '+# to Accuracy Rating': 'Treffgenauigkeit',
+    '#% increased Critical Hit Chance': 'Kritische Trefferchance', '+#% to Critical Hit Chance': 'Kritische Trefferchance', '+#% to Critical Damage Bonus': 'Kritischer Schaden', '#% increased Critical Damage Bonus': 'Kritischer Schaden', '#% increased Critical Hit Chance for Spells': 'Kritische Zaubertreffer', '#% increased Critical Spell Damage Bonus': 'Kritischer Zauberschaden', '#% increased Critical Hit Chance for Attacks': 'Kritische Angriffstreffer', '#% increased Critical Damage Bonus for Attack Damage': 'Kritischer Angriffsschaden',
+    '#% increased Physical Damage': 'Physischer Schaden in %', '#% increased Physical Damage / +# to Accuracy Rating': 'Physischer Schaden mit Treffgenauigkeit', '#% more Spell Damage': 'Zauberschaden', '#% increased Spell Damage': 'Zauberschaden', '#% more Spell Damage / +# to maximum Mana': 'Zauberschaden mit Mana', '#% increased Elemental Damage with Attacks': 'Elementarschaden mit Angriffen', '#% increased Damage with Bow Skills': 'Bogenschaden', '#% increased Projectile Speed': 'Projektiltempo',
+    'Adds # to # Physical Damage': 'Physischer Schaden', 'Adds # to # Fire Damage': 'Feuerschaden', 'Adds # to # Cold Damage': 'Kälteschaden', 'Adds # to # Lightning Damage': 'Blitzschaden', 'Adds # to # Physical Damage to Attacks': 'Physischer Schaden für Angriffe', 'Adds # to # Fire damage to Attacks': 'Feuerschaden für Angriffe', 'Adds # to # Cold damage to Attacks': 'Kälteschaden für Angriffe', 'Adds # to # Lightning damage to Attacks': 'Blitzschaden für Angriffe',
+    'Gain #% of Damage as Extra Fire Damage': 'Extra Feuerschaden', 'Gain #% of Damage as Extra Cold Damage': 'Extra Kälteschaden', 'Gain #% of Damage as Extra Lightning Damage': 'Extra Blitzschaden',
+    '+# to Level of all Spell Skills': '+Zauberstufen', '+# to Level of all Melee Skills': '+Nahkampfstufen', '+# to Level of all Projectile Skills': '+Projektilstufen', '+# to Level of all Minion Skills': '+Kreaturenstufen', '+# to Level of all Trap Skills': '+Fallenstufen', '+# to Level of all Fire Spell Skills': '+Feuerzauberstufen', '+# to Level of all Cold Spell Skills': '+Kältezauberstufen', '+# to Level of all Lightning Spell Skills': '+Blitzzauberstufen', '+# to Level of all Chaos Spell Skills': '+Chaoszauberstufen', '+# to Level of all Physical Spell Skills': '+Stufen physischer Zauber',
+    '# Life Regeneration per second': 'Lebensregeneration', '#% increased Mana Regeneration Rate': 'Manaregeneration', 'Gain # Life per enemy killed': 'Leben je Kill', 'Gain # Mana per enemy killed': 'Mana je Kill', 'Leeches #% of Physical Damage as Life': 'Lebensraub', 'Leeches #% of Physical Damage as Mana': 'Manaraub', 'Leech #% of Physical Attack Damage as Life': 'Lebensraub', 'Leech #% of Physical Attack Damage as Mana': 'Manaraub', 'Grants # Life per Enemy Hit': 'Leben je Treffer', 'Gain # Life per Enemy Hit with Attacks': 'Leben je Treffer',
+    '+# to Stun Threshold': 'Betäubungsschwelle', '#% increased Light Radius / +# to Accuracy Rating': 'Lichtradius mit Treffgenauigkeit', '#% increased Light Radius / #% increased Mana Regeneration Rate': 'Lichtradius mit Manaregeneration', '#% increased Block chance': 'Blockchance', '# to # Physical Thorns damage': 'Dornenschaden', '+#% of Armour also applies to Elemental Damage': 'Rüstung gegen Elementarschaden', 'Gain Deflection Rating equal to #% of Evasion Rating': 'Abwendungswert', '#% increased Energy Shield Recharge Rate': 'Energieschild-Aufladung',
+    'Bow Attacks have +#% Surpassing chance to fire an additional Projectile': 'Zusätzliches Projektil', '#% chance for Spell Skills to fire # additional Projectiles': 'Zusätzliche Zauberprojektile', 'Allies in your Presence deal #% increased Damage': 'Schaden der Verbündeten', 'Minions have #% increased maximum Life': 'Kreaturenleben',
+    '#% increased Charm Charges gained': 'Phiolenfüllungen', '#% increased Flask Charges gained': 'Fläschchenfüllungen',
+  };
+
   /* ---------------------------------------------------------------- Tipps zu einzelnen Währungen („Wofür?“) */
   const TIPP = {
     'Orb of Transmutation': 'Der erste Schritt fast jeder Herstellung: Aus einer weißen Basis wird eine blaue mit einem Mod.',
@@ -111,9 +132,9 @@
     [/Alloy$/, 'Ersetzt auf einem seltenen Gegenstand einen zufälligen Mod durch den garantierten. Zählt als hergestellter Mod – davon ist nur einer erlaubt.'],
     [/^Gnawed (Rib|Jawbone|Collarbone)/, 'Billiges Entweihen, aber nur bis Itemlevel 64.'], [/^Preserved (Rib|Jawbone|Collarbone|Cranium)/, 'Gibt einem seltenen Gegenstand einen verdeckten Mod. Am Seelenbrunnen wählst du einen von drei Vorschlägen – das ist wie drei Versuche mit einer Sphäre. Einmal je Gegenstand.'],
     [/^Ancient (Rib|Jawbone|Collarbone)/, 'Wie die erhaltenen Knochen, aber alle Vorschläge haben mindestens Modlevel 40.'],
-    [/^(Crimson|Sanguine|Sovereign) Iron|^(Scarlet|Incurable|Undying) Hide|^(Vermilion|Auric|Eternal) Gold|^Raw Bloodstone/, 'Markiert Mods deiner Wahl. An der Umschiedewerkbank werden sie durch neue, brüchige Mods auf derselben Seite ersetzt. Geht nur einmal je Gegenstand und nicht, wenn schon ein brüchiger Mod drauf ist.'],
+    [/^(Crimson|Sanguine|Sovereign) Iron|^(Scarlet|Incurable|Undying) Hide|^(Vermilion|Auric|Eternal) Gold|^Raw Bloodstone/, 'Markiert Mods deiner Wahl. An der Umschmiedewerkbank werden sie durch neue, brüchige Mods auf derselben Seite ersetzt. Geht nur einmal je Gegenstand und nicht, wenn schon ein brüchiger Mod drauf ist.'],
     [/^Bloodvial/, 'Ersetzt ein Suffix deiner Wahl durch ein Blutmal: einen starken, brüchigen Sonder-Mod. Eins je Gegenstand, ab Itemlevel 65.'],
-    [/^Sanguar (Resin|Thread|Oil)/, 'Wertet einen Mod deiner Wahl an der Umschiedewerkbank eine Stufe auf. Nur bis Itemlevel 35 – gut für die Kampagne.'],
+    [/^Sanguar (Resin|Thread|Oil)/, 'Wertet einen Mod deiner Wahl an der Umschmiedewerkbank eine Stufe auf. Nur bis Itemlevel 35 – gut für die Kampagne.'],
     [/Catalyst/, 'Qualität für Ringe, Amulette und Juwelen: verstärkt nur Mods der passenden Art.'],
     [/Liquid/, 'Drei davon salben ein Amulett mit einer passiven Fertigkeit (Rezepte unter „Passive“). Auf seltene Juwelen gesetzt, geben sie einen garantierten Mod.'],
     [/^Thaumaturgic Flux/, 'Hebt die Fertigkeiten, die ein Gegenstand verleiht, auf diese Stufe.'],
@@ -169,8 +190,8 @@
 <p>Brauchst du hohen Feuerwiderstand, ist also auch hoher Kälte- oder Blitzwiderstand ein Treffer. Das verdreifacht deine Chance.</p>
 <h3>Vorsicht bei mehreren Widerständen</h3>
 <p>Das Flussmittel nimmt <b>einen zufälligen</b> passenden Widerstand. Sind schon zwei drauf, kann es den falschen treffen. Hat der Gegenstand den Ziel-Widerstand schon, geht es gar nicht.</p>` },
-    { id: 'schmiedespuren', t: 'Schmiedespuren und Blutviolen', k: 'Mods an der Umschiedewerkbank ersetzen', x: `
-<p>Mit <b>Schmiedespuren</b> markierst du Mods, die weg sollen. An der Umschiedewerkbank werden sie durch neue zufällige Mods auf derselben Seite ersetzt. Die neuen sind <b>brüchig</b>, bleiben also für immer.</p>
+    { id: 'schmiedespuren', t: 'Schmiedespuren und Blutviolen', k: 'Mods an der Umschmiedewerkbank ersetzen', x: `
+<p>Mit <b>Schmiedespuren</b> markierst du Mods, die weg sollen. An der Umschmiedewerkbank werden sie durch neue zufällige Mods auf derselben Seite ersetzt. Die neuen sind <b>brüchig</b>, bleiben also für immer.</p>
 <ul><li>Waffen und Köcher: {Crimson Iron} (bis Itemlevel 64), {Sanguine Iron} (Mods ab 35), {Sovereign Iron} (ab 50)</li><li>Rüstungen und Gürtel: {Scarlet Hide}, {Incurable Hide}, {Undying Hide}</li><li>Amulette und Ringe: {Vermilion Gold}, {Auric Gold}, {Eternal Gold}</li><li>Juwelen: {Raw Bloodstone}</li></ul>
 <p>Das geht nur <b>einmal je Gegenstand</b> und nicht, wenn schon ein brüchiger Mod drauf ist. Es ist also der allerletzte Versuch: gut für Gegenstände mit ein oder zwei schlechten Mods. Der Planer rechnet Schmiedespuren nicht mit ein, im Übungs-Simulator kannst du sie ausprobieren.</p>
 <p><b>Blutviolen</b> ersetzen ein Suffix deiner Wahl durch ein Blutmal, einen besonders starken Mod. Ab Itemlevel 65, eins je Gegenstand.</p>` },
@@ -194,5 +215,5 @@
 <p>Schmiedespuren, das katalysierende Omen, Hinekoras Locke und der Verkaufswert misslungener Gegenstände.</p>` },
   ];
 
-  W.POE2T = { VORLAGEN, TIPP, tipp, ARTIKEL };
+  W.POE2T = { VORLAGEN, KURZ, TIPP, tipp, ARTIKEL };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>PoE2 Schmiede</title>
+<meta name="description" content="Path of Exile 2: Wunsch-Gegenstand wählen und den günstigsten Weg dorthin Schritt für Schritt bekommen. Dazu alle Mods, Basen, Währungen, Unikate, Gemmen und Passiven zum Nachschlagen, auf Deutsch und Englisch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a1518">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PoE2 Schmiede">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbol-192.png" type="image/png">
+<link rel="apple-touch-icon" href="symbol-180.png">
+<link rel="preload" href="schrift/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="kopf">
+  <a class="marke" href="#craften"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21h27c-.8 6-5.2 9.6-11.4 10.3V35l5.4 6H15l5.4-6v-3.7C14.2 30.6 9 27.8 7 21z" fill="currentColor"/><path d="M24 4.5 29 10l-5 5.5L19 10z" fill="var(--rune)"/></svg><span>PoE2 Schmiede</span></a>
+  <nav class="tabs" aria-label="Bereiche">
+    <a href="#craften" data-tab="craften"><i data-ic="amboss"></i><span>Craften</span></a>
+    <a href="#nachschlagen" data-tab="nachschlagen"><i data-ic="lupe"></i><span>Nachschlagen</span></a>
+    <a href="#ueben" data-tab="ueben"><i data-ic="wuerfel"></i><span>Üben</span></a>
+    <a href="#mehr" data-tab="mehr"><i data-ic="mehr"></i><span>Mehr</span></a>
+  </nav>
+</header>
+<main>
+  <p id="laedt" class="leerh">Die Schmiede wird angeheizt …</p>
+  <section id="v-craften" hidden></section>
+  <section id="v-nachschlagen" hidden></section>
+  <section id="v-ueben" hidden></section>
+  <section id="v-mehr" hidden></section>
+</main>
+<div id="meldung" role="status" aria-live="polite"></div>
+<noscript><p class="leerh">Diese App braucht JavaScript.</p></noscript>
+<script src="daten/craft.js"></script>
+<script src="daten/waehrung.js"></script>
+<script src="daten/preise.js"></script>
+<script src="regeln.js"></script>
+<script src="rechner.js"></script>
+<script src="kern.js"></script>
+<script src="texte.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="craften.js"></script>
+<script src="begleiter.js"></script>
+<script src="nachschlagen.js"></script>
+<script src="ueben.js"></script>
+<script src="mehr.js"></script>
+<script>
+  for (const i of document.querySelectorAll('[data-ic]')) i.innerHTML = APP.ic[i.dataset.ic];
+  document.getElementById('laedt').remove();
+  window.addEventListener('hashchange', APP.zeige);
+  APP.zeige();
+  // Offline-Speicher: nur auf der eigenen Seite, nicht eingebettet
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

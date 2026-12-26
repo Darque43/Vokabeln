@@ -1,0 +1,318 @@
+/* PoE2 Schmiede – Craften: Gegenstandsart, Basis und Wunsch-Mods wählen, Weg berechnen, Ergebnis zeigen.
+   Das schrittweise Begleiten steht in begleiter.js. */
+(function (W) {
+  'use strict';
+  const A = W.APP, G = W.POE2G, T = W.POE2T, { C, R, $, $$, esc, br, ic, nm, pz, geld } = A;
+
+  /* ---------------------------------------------------------------- Vorhaben: Basis + Wunsch-Mods
+     w = [{ f: Mod-Art, i: Mod der schlechtesten erlaubten Stufe }] */
+  const packe = (p) => ({ b: C.basen[p.b][0], ilvl: p.ilvl, w: p.w.map((x) => ({ id: C.mods[x.i][R.ID], art: x.f.art })), basisPreis: p.basisPreis, sperre: [...p.sperre] });
+  function entpacke(o) {
+    if (!o || !A.bNr.has(o.b)) return null;
+    const p = neuesVorhaben(A.bNr.get(o.b));
+    p.ilvl = o.ilvl || 82; p.sperre = new Set(o.sperre || []);
+    if (o.basisPreis !== undefined) p.basisPreis = o.basisPreis;
+    for (const x of o.w || []) for (const f of R.familien(C.basen[p.b][4])) { const s = f.art === x.art && f.stufen.find((y) => C.mods[y.i][R.ID] === x.id); if (s) { p.w.push({ f, i: s.i }); break; } }
+    return p;
+  }
+  const neuesVorhaben = (b) => ({ b, ilvl: 82, w: [], basisPreis: A.D.preise.basis, sperre: new Set(), plan: null, schl: '' });
+  const pool = (p) => C.basen[p.b][4];
+  const hoechst = (p, r) => R.hoechst(R.neu(p.b, p.ilvl), r || (R.NUR_MAGISCH.has(C.basen[p.b][2]) ? 1 : 2));
+  const themen = (p) => { const x = p.w.find((y) => y.f.quelle === 'rune'); return x ? x.f.themen[0] : ''; };
+  const zielVon = (x) => ({ fam: x.f.fam, art: x.f.art, min: C.mods[x.i][R.LVL], kurz: G.kurzname(x.f) });
+  const auftrag = (p, w) => ({ b: p.b, ilvl: p.ilvl, basisPreis: p.basisPreis, klick: A.einst.klick, sperre: [...p.sperre], preise: A.preise.eigene(), themen: themen(p), ziele: (w || p.w).map(zielVon) });
+  const schluessel = (p) => JSON.stringify(auftrag(p));
+
+  let P = entpacke(A.speicher.lies('bau', null));
+  let imRechner = ''; // für welches Vorhaben der Rechner gerade den Plan bereithält
+  const merke = () => A.speicher.schreib('bau', P ? packe(P) : null);
+  if (P) { const g = A.speicher.lies('plan', null); if (g && g.schl === schluessel(P)) { P.plan = g.plan; P.schl = g.schl; } }
+
+  const stufeVon = (x) => x.f.stufen.find((s) => s.i === x.i);
+  const stufenText = (x) => { const s = stufeVon(x), besser = x.f.stufen.some((y) => y.l > s.l || (y.l === s.l && y.i !== s.i)); return s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? `T${s.t}${besser ? ' oder besser' : ''}` : besser ? 'oder besser' : ''; };
+  const wunschName = (x) => `${G.kurzname(x.f)}${stufenText(x) ? ' (' + stufenText(x) + ')' : ''}`;
+
+  /** Plan im Rechner bereitstellen (nach Neuladen oder Abbruch kennt er ihn nicht mehr). */
+  async function sichere(melde) {
+    const s = schluessel(P);
+    if (imRechner === s && P.plan) return P.plan;
+    const plan = await A.rechne('plane', auftrag(P), melde);
+    imRechner = s; P.plan = plan; P.schl = s;
+    A.speicher.schreib('plan', { schl: s, plan });
+    return plan;
+  }
+
+  /* ---------------------------------------------------------------- Startseite: Gegenstandsart */
+  A.ansicht('craften', 'craften', (el) => {
+    const l = A.speicher.lies('projekte', []), lauf = A.speicher.lies('begleiter', null);
+    el.innerHTML = `<div class="spalte">
+      <h1>Was willst du craften?</h1>
+      <p class="unter">Gegenstand wählen, Wunsch-Mods antippen – dann steht hier der günstigste Weg, Schritt für Schritt.</p>
+      ${P ? `<button class="zeile kartezeile" data-tu="weiter">${A.basisBild(P.b, 52)}<span class="zt"><small>${lauf ? 'Begleitung läuft' : 'Zuletzt bearbeitet'}</small><b>${esc(G.basisName(P.b))}</b><small>${P.w.length ? P.w.map((x) => esc(G.kurzname(x.f))).join(', ') : 'noch keine Wunsch-Mods'}</small></span><i class="pf">${ic.rechts}</i></button>` : ''}
+      ${G.artKacheln()}
+      ${l.length ? `<h2>Gemerkt</h2><div class="liste">${l.map((x, n) => { const p = entpacke(x); return p ? `<div class="posten"><button class="zeile" data-tu="projekt" data-n="${n}">${A.basisBild(p.b, 44)}<span class="zt"><b>${esc(G.basisName(p.b))}</b><small>${p.w.map((y) => esc(wunschName(y))).join(', ')}</small>${x.kosten ? `<small>im Schnitt ${geld(x.kosten)}</small>` : ''}</span></button><button class="rund" data-tu="vergiss" data-n="${n}" aria-label="Löschen">${ic.weg}</button></div>` : ''; }).join('')}</div>` : ''}
+      <p class="klein">Äxte, Klauen und Flegel stehen schon in den Spieldaten, sind in Version 1.0 aber noch nicht im Spiel. Deshalb fehlen sie hier.</p>
+    </div>`;
+  });
+  A.tippt($('#v-craften'), {
+    weiter() { A.gehe(A.speicher.lies('begleiter', null) ? 'begleiter' : 'bauen'); },
+    art(z) { waehleBasis(z.dataset.k); },
+    projekt(z) { P = entpacke(A.speicher.lies('projekte', [])[+z.dataset.n]); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
+    vergiss(z) { const l = A.speicher.lies('projekte', []); l.splice(+z.dataset.n, 1); A.speicher.schreib('projekte', l); A.zeige(); },
+    // Editor
+    zurueck() { A.gehe('craften'); },
+    basis() { waehleBasis(C.basen[P.b][2]); },
+    ilvl(z) { setzeIlvl(P.ilvl + +z.dataset.d); },
+    dazu(z) { modWahl(z.dataset.a); },
+    aendern(z) { modWahl(P.w[+z.dataset.n].f.art, +z.dataset.n); },
+    weg(z) { P.w.splice(+z.dataset.n, 1); geaendert(); },
+    vorlage(z) { nimmVorlage(+z.dataset.n); },
+    leeren() { P.w = []; geaendert(); },
+    rechne() { rechneWeg(); },
+    halt() { lauf++; A.rechne.halt(); imRechner = ''; P.plan = null; zeichne(); },
+    // Ergebnis
+    begleiten() { W.POE2B.starte(); },
+    vorhanden() { W.POE2B.starte(true); },
+    ueben() { W.POE2U.starte(P.b, P.ilvl, themen(P)); },
+    merken(z) { merkeProjekt(); z.innerHTML = ic.sternvoll + 'Gemerkt'; z.disabled = true; A.meldung('Gemerkt. Du findest es auf der Startseite unter „Gemerkt“.'); },
+    ohne(z) { P.sperre.add(z.dataset.n); merke(); rechneWeg(); },
+    doch(z) { P.sperre.delete(z.dataset.n); merke(); rechneWeg(); },
+    sparen() { sparen('mods'); }, ilvlSuche() { sparen('ilvl'); },
+    uebernimm(z) { const v = vorschlaege[+z.dataset.n]; if (v.w) P.w = v.w; if (v.ilvl) P.ilvl = v.ilvl; merke(); zeichne(); rechneWeg(); },
+    waehrung(z) { W.POE2N.zeigeWaehrung(z.dataset.n); },
+    artikel(z) { W.POE2N.zeigeArtikel(z.dataset.id); },
+    preise() { A.gehe('preise'); },
+  });
+
+  function waehleBasis(k) {
+    const l = G.basenVon(k);
+    const nimm = (b) => {
+      const alt = P;
+      A.speicher.schreib('begleiter', null);
+      if (alt && C.basen[alt.b][2] === k && A.jetzt() === 'bauen') { // Basis gewechselt: Wünsche mitnehmen, soweit es sie dort gibt
+        const w = alt.w, verloren = [];
+        P = Object.assign(neuesVorhaben(b), { ilvl: alt.ilvl, basisPreis: alt.basisPreis, sperre: alt.sperre });
+        for (const x of w) { const f = R.familien(pool(P)).find((y) => y.art === x.f.art && y.en === x.f.en), s = f && (f.stufen.find((y) => y.i === x.i) || f.stufen.find((y) => y.t === stufeVon(x).t) || f.stufen[0]); if (s) P.w.push({ f, i: s.i }); else verloren.push(G.kurzname(x.f)); }
+        if (verloren.length) A.meldung(`Auf dieser Basis gibt es nicht: ${verloren.join(', ')}`);
+      } else P = neuesVorhaben(b);
+      merke();
+      A.vergissLage('bauen');
+      A.gehe('bauen');
+    };
+    if (l.length === 1) nimm(l[0]); else G.basisWahl(k, nimm, P && C.basen[P.b][2] === k ? P.b : undefined);
+  }
+
+  /* ---------------------------------------------------------------- Editor */
+  function setzeIlvl(n) {
+    P.ilvl = Math.max(1, Math.min(100, Math.round(n) || 1));
+    const zuHoch = P.w.filter((x) => C.mods[x.i][R.LVL] > P.ilvl);
+    for (const x of zuHoch) { const s = x.f.stufen.find((y) => y.l <= P.ilvl); if (s) x.i = s.i; }
+    P.w = P.w.filter((x) => C.mods[x.i][R.LVL] <= P.ilvl);
+    if (zuHoch.length) A.meldung(`Stufe angepasst: ${zuHoch.map((x) => G.kurzname(x.f)).join(', ')} braucht ein höheres Itemlevel.`);
+    geaendert();
+  }
+  function geaendert() { merke(); A.speicher.schreib('begleiter', null); zeichne(); }
+
+  const nurGemacht = (x) => ['essenz', 'legierung', 'emotion'].includes(stufeVon(x).q), nurEntweiht = (x) => ['entweiht', 'riss'].includes(stufeVon(x).q);
+  /** Warum geht dieser Mod nicht zu den anderen Wünschen dazu? */
+  function gesperrt(f, ausser) {
+    const andere = P.w.filter((_, n) => n !== ausser);
+    if (andere.some((x) => x.f.schl === f.schl)) return 'schon gewählt';
+    const g = andere.find((x) => x.f.gruppen.some((y) => f.gruppen.includes(y)));
+    if (g) return `geht nicht zusammen mit „${G.kurzname(g.f)}“`;
+    if (['essenz', 'legierung', 'emotion'].includes(f.quelle)) { const x = andere.find(nurGemacht); if (x) return `nur ein hergestellter Mod möglich – das ist schon „${G.kurzname(x.f)}“`; }
+    if (['entweiht', 'riss'].includes(f.quelle)) { const x = andere.find(nurEntweiht); if (x) return `nur ein entweihter Mod möglich – das ist schon „${G.kurzname(x.f)}“`; }
+    if (f.quelle === 'blut' && andere.some((x) => x.f.quelle === 'blut')) return 'nur ein Blutmal möglich';
+    if (f.quelle === 'rune') { const x = andere.find((y) => y.f.quelle === 'rune' && !y.f.themen.some((t) => f.themen.includes(t))); if (x) return 'braucht eine andere Themen-Rune'; }
+    return '';
+  }
+
+  function modWahl(art, nr) {
+    const jetzt = nr === undefined ? null : P.w[nr];
+    A.sheet({ titel: art === 'p' ? 'Präfix wählen' : 'Suffix wählen', bei(el, f) {
+      G.modListe(el, {
+        pool: pool(P), ilvl: P.ilvl, art, themen: themen(P), offen: jetzt ? jetzt.f.schl : '', gewaehlt: jetzt ? jetzt.i : -1,
+        vortext: '<p class="unter">Tippe einen Mod an und wähle die schlechteste Stufe, die dir noch reicht. Bessere zählen automatisch mit.</p>',
+        gesperrt: (x) => gesperrt(x, nr),
+        wahl(x, s) { const w = { f: x, i: s.i }; if (jetzt) P.w[nr] = w; else P.w.push(w); f.zu(); geaendert(); },
+      });
+    } });
+  }
+
+  const passendeVorlagen = (b) => T.VORLAGEN.map((v, n) => [v, n]).filter(([v]) => { const x = C.basen[b]; return v.k.includes(x[2]) && (!v.ar || v.ar.test(x[8].ar || '')) && (!v.b || v.b.test(x[0])); })
+    .map(([v, n]) => ({ n, v, w: v.m.map(([art, id, t]) => { const f = R.vorlagenFamilie(C.basen[b][4], art, id); if (!f) return null; const l = f.stufen.filter((s) => s.q === 'normal' && s.l <= P.ilvl); return l.length ? { f, i: l[Math.min(l.length - 1, Math.max(0, t - f.stufen.filter((s) => s.q === 'normal' && s.l > P.ilvl).length - 1))].i } : null; }) })).filter((x) => x.w.every(Boolean));
+  function nimmVorlage(n) { const v = passendeVorlagen(P.b).find((x) => x.n === n); if (v) { P.w = v.w; geaendert(); $('.leiste', $('#v-craften')).scrollIntoView({ block: 'end', behavior: 'smooth' }); } }
+
+  function wunschZeile(x, n) {
+    const s = stufeVon(x), q = s.q === 'normal' ? G.anteil(pool(P), P.ilvl, x.f, s.l, themen(P)) : 0;
+    return `<div class="wunsch"><button class="wtext" data-tu="aendern" data-n="${n}"><b class="t">${G.stufe(s)}</b><span class="zt"><span>${br(A.modText(x.i))}</span><small>${[stufenText(x), q ? pz(q) + ' je Wurf' : G.QUELLE[s.q], s.gar.length ? s.gar.map((y) => esc(nm(y))).join(', ') : ''].filter(Boolean).join(' · ')}</small></span></button><button class="rund" data-tu="weg" data-n="${n}" aria-label="${esc(G.kurzname(x.f))} entfernen">${ic.zu}</button></div>`;
+  }
+  function seiteHtml(art) {
+    const m = hoechst(P)[art], l = P.w.map((x, n) => [x, n]).filter(([x]) => x.f.art === art);
+    return `<section class="seite"><h2>${art === 'p' ? 'Präfixe' : 'Suffixe'}<small>${l.length} von ${m}</small></h2>${l.map(([x, n]) => wunschZeile(x, n)).join('')}${l.length < m ? `<button class="dazu" data-tu="dazu" data-a="${art}">${ic.plus}${art === 'p' ? 'Präfix' : 'Suffix'} wählen</button>` : ''}</section>`;
+  }
+  function editorHtml() {
+    const x = C.basen[P.b], i = G.implizit(P.b), v = passendeVorlagen(P.b), th = themen(P);
+    return `<button class="zurueck" data-tu="zurueck">${ic.links}Andere Gegenstandsart</button>
+      <article class="item ${R.NUR_MAGISCH.has(x[2]) ? 'r1' : 'r2'}">
+        <header class="ikopf"><span class="ibild">${A.basisBild(P.b, 84)}</span><div><h1>${esc(G.basisName(P.b))}</h1><p>${esc(A.danach(x[0], x[1]))}</p><button class="knopf" data-tu="basis">Andere Basis</button></div></header>
+        <p class="iwerte">${G.basisWerte(P.b).map((t) => `<span>${esc(t)}</span>`).join('')}</p>${i ? `<p class="iimp">${br(i)}</p>` : ''}
+        <div class="iform">
+          <div class="feld"><label for="f-ilvl">Itemlevel</label><span class="stepper"><button data-tu="ilvl" data-d="-1" aria-label="Itemlevel verringern">${ic.minus}</button><input id="f-ilvl" type="text" inputmode="numeric" value="${P.ilvl}"><button data-tu="ilvl" data-d="1" aria-label="Itemlevel erhöhen">${ic.plus}</button></span></div>
+          <div class="feld"><label for="f-preis">Weiße Basis kostet</label><span class="mitex"><input id="f-preis" type="text" inputmode="decimal" value="${A.nf(P.basisPreis, 2)}"><i>ex</i></span></div>
+        </div>
+        ${seiteHtml('p')}${seiteHtml('s')}
+        ${th ? `<p class="hinweis">Vor dem Craften ${G.chip(G.THEMA[th])} in eine Fassung setzen.</p>` : ''}
+      </article>
+      ${v.length ? `<details class="vorlagen"${P.w.length ? '' : ' open'}><summary>Beliebte Kombinationen${ic.runter}</summary><div class="liste">${v.map((y) => `<button class="zeile" data-tu="vorlage" data-n="${y.n}"><span class="zt"><b>${esc(y.v.t)}</b><small>${y.w.map((z) => esc(wunschName(z))).join(', ')}</small></span><i class="pf">${ic.plus}</i></button>`).join('')}</div></details>` : ''}`;
+  }
+
+  function zeichne() {
+    const el = $('#v-craften');
+    if (!P) { A.gehe('craften'); return; }
+    const frisch = P.plan && P.schl === schluessel(P);
+    el.innerHTML = `<div class="werk"><div class="editor">${editorHtml()}<div class="leiste"${frisch || !P.w.length ? ' hidden' : ''}><button class="haupt" data-tu="rechne">${P.plan ? 'Weg neu berechnen' : 'Günstigsten Weg berechnen'}</button></div></div><div id="ergebnis" aria-live="polite">${frisch ? ergebnisHtml() : P.w.length ? '' : `<p class="leerh">${P.plan ? '' : 'Wähle mindestens einen Wunsch-Mod oder eine beliebte Kombination.'}</p>`}</div></div>`;
+    $('#f-ilvl', el).addEventListener('change', (e) => setzeIlvl(parseInt(e.target.value, 10)));
+    $('#f-preis', el).addEventListener('change', (e) => { const n = A.zahl(e.target.value); if (n >= 0) P.basisPreis = n; geaendert(); });
+  }
+  A.ansicht('bauen', 'craften', zeichne);
+
+  /* ---------------------------------------------------------------- Berechnen */
+  let lauf = 0;
+  async function rechneWeg() {
+    if (!P.w.length) return;
+    if (laeuft) { A.rechne.halt(); imRechner = ''; }
+    const p = P, meins = ++lauf;
+    laeuft = true;
+    A.speicher.schreib('begleiter', null);
+    $('.leiste', $('#v-craften')).hidden = true;
+    const ziel = $('#ergebnis');
+    ziel.innerHTML = `<div class="rechnet"><p><b>Ich rechne alle Wege durch …</b></p><progress max="100" value="2" aria-label="Fortschritt"></progress><button class="knopf" data-tu="halt">Abbrechen</button></div>`;
+    ziel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    try {
+      await sichere((f) => { const b = $('progress', ziel); if (meins === lauf && b) b.value = 2 + 98 * f; });
+      if (meins !== lauf || P !== p) return;
+      if (A.jetzt() === 'bauen') { zeichne(); $('#ergebnis').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    } catch (e) {
+      if (meins !== lauf) return;
+      ziel.innerHTML = `<p class="fehler">${ic.achtung}Das hat nicht geklappt: ${esc(e.message.split('\n')[0])}</p><button class="knopf" data-tu="rechne">Noch einmal versuchen</button>`;
+    } finally { if (meins === lauf) laeuft = false; }
+  }
+  let laeuft = false;
+
+  /* ---------------------------------------------------------------- Ergebnis */
+  const punkte = (k, n) => `<span class="punkte" aria-hidden="true">${Array.from({ length: n }, (_, x) => `<i${x < k ? ' class="an"' : ''}></i>`).join('')}</span>`;
+  const etappenTitel = (g, n) => (g.schl === 'N' ? 'Weiße Basis' : `${g.art === 'M' ? 'Blau' : 'Gelb'}, ${g.k ? `${g.k} von ${n} Wunsch-Mods` : 'noch kein Wunsch-Mod'}`);
+  function folge(r) {
+    if (!r.a) return '';
+    const l = [];
+    if (r.fertig > 0.995) l.push('Damit ist er fertig.');
+    else if (r.fertig > 0.004) l.push(`${pz(r.fertig)} Chance, dass er damit fertig ist`);
+    if (r.hoch - r.fertig > 0.004) l.push(r.hoch > 0.995 ? 'Bringt sicher einen Wunsch-Mod' : `${pz(r.hoch)} Chance auf einen weiteren Wunsch-Mod`);
+    if (r.runter > 0.004) l.push(`${pz(r.runter)} Risiko, einen zu verlieren`);
+    if (!l.length && r.a.typ !== 'LICHT') l.push('Schafft Platz, bringt selbst noch keinen Wunsch-Mod');
+    return l.length ? `<p class="folge">${l.join(' · ')}</p>` : '';
+  }
+  const planFuerText = () => ({ ziele: P.plan.ziele.map((z, n) => Object.assign({}, z, { text: G.kurzname(P.w[n].f) })) });
+
+  function etappeHtml(g, plan, pt) {
+    return `<li class="etappe"><h3>${etappenTitel(g, plan.ziele.length)}${g.schl === 'N' ? '' : punkte(g.k, plan.ziele.length)}</h3>${g.regeln.map((r) => `<div class="regel">${r.wenn.length ? `<p class="wenn">Wenn ${r.wenn.map(esc).join(' <i>und</i> ')}:</p>` : g.regeln.length > 1 ? '<p class="wenn">Sonst:</p>' : ''}${G.aktionHtml(r.a, pt)}${folge(r)}</div>`).join('')}</li>`;
+  }
+  /** Der häufigste Weg als Bilderkette. */
+  function kette(plan) {
+    const l = [];
+    for (const g of plan.etappen) {
+      if (g.besuche < 0.35) continue;
+      const r = g.regeln.filter((x) => x.a).sort((x, y) => y.mal - x.mal)[0];
+      if (r && !(l.length && l[l.length - 1].w === r.a.w)) l.push(r.a);
+    }
+    return l.length > 1 ? `<div class="kette" role="img" aria-label="Hauptweg: ${esc(l.map((a) => nm(a.w)).join(', dann '))}">${l.map((a) => `<span>${A.wBild(a.w, 40)}</span>`).join(`<i>${ic.rechts}</i>`)}<i>${ic.rechts}</i><span class="ziel">${ic.ja}</span></div>` : '';
+  }
+  function streifen(pr) {
+    const ende = pr.q90 * 1.08, x = (v) => Math.min(100, 100 * v / ende).toFixed(1);
+    return `<div class="streifen" role="img" aria-label="Die Hälfte der Versuche kostet höchstens ${geld(pr.median)}, neun von zehn höchstens ${geld(pr.q90)}."><div class="bahn"><i class="kern" style="left:${x(pr.q25)}%;width:${(x(pr.q75) - x(pr.q25)).toFixed(1)}%"></i><i class="strich" style="left:${x(pr.median)}%"></i><i class="strich" style="left:${x(pr.q90)}%"></i></div>
+      <div class="marken"><span style="left:${Math.min(62, Math.max(12, x(pr.median)))}%"><b>${geld(pr.median)}</b>Hälfte der Versuche</span><span class="r"><b>${geld(pr.q90)}</b>9 von 10</span></div></div>`;
+  }
+
+  function ergebnisHtml() {
+    const plan = P.plan, max = hoechst(P);
+    if (!plan.moeglich) return `<div class="kasten"><h2>Dafür gibt es keinen Weg</h2><p>Mit den erlaubten Währungen lassen sich diese Mods nicht zusammen bekommen. Meistens liegt es daran, dass zwei Wünsche nur als hergestellter oder nur als entweihter Mod kommen – davon ist jeweils nur einer möglich.</p>${gesperrteHtml()}<p>Nimm einen Mod heraus oder wähle eine niedrigere Stufe.</p></div>`;
+    const pr = plan.probe, pt = planFuerText(), haupt = plan.etappen.filter((g) => g.besuche >= 0.04), selten = plan.etappen.filter((g) => g.besuche < 0.04), th = themen(P), klicks = Math.max(1, pr.schritte - Math.max(0, pr.basen - 1));
+    return `<section class="kasten preis"><h2>So viel kostet es im Schnitt</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
+        <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'Basis' : 'Basen'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> Währungen benutzen</span></p>
+        <p class="klein">Kostet der fertige Gegenstand im Handel weniger als ${geld(pr.mittel)}, kauf ihn lieber. Chancen und Preise sind Schätzwerte. <button class="link" data-tu="artikel" data-id="rechnung">So rechnet die App</button></p>
+        <div class="knoepfe"><button class="haupt" data-tu="begleiten">Schritt für Schritt begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button><button class="knopf" data-tu="merken">${ic.stern}Merken</button></div>
+        <button class="link" data-tu="vorhanden">Ich habe schon einen angefangenen Gegenstand</button></section>
+      <section class="kasten"><h2>So gehst du vor</h2>${kette(plan)}
+        <p class="klein">Schau nach jedem Schritt, was jetzt auf deinem Gegenstand steht, und nimm die passende Stelle. In jeder Karte gilt die erste Zeile, die zutrifft.</p>
+        <ol class="etappen">${th ? `<li class="etappe"><h3>Vorbereitung</h3><div class="regel">${G.aktionHtml({ typ: '', w: G.THEMA[th], o: [] }, pt)}<p class="folge">In eine Fassung setzen. Nur solange die Rune drin ist, kann der Wunsch-Mod erscheinen.</p></div></li>` : ''}${haupt.map((g) => etappeHtml(g, plan, pt)).join('')}</ol>
+        ${selten.length ? `<details><summary>Seltene Zwischenstände${ic.runter}</summary><ol class="etappen">${selten.map((g) => etappeHtml(g, plan, pt)).join('')}</ol></details>` : ''}
+        <p class="klein">Das ist die Kurzfassung. Für jeden einzelnen Zwischenstand sagt dir „Schritt für Schritt begleiten“ genau, was jetzt dran ist.</p></section>
+      <section class="kasten"><h2>Einkaufsliste</h2>${einkauf(plan)}</section>
+      <section class="kasten"><h2>Wo kann ich sparen?</h2><p class="klein">Die App rechnet durch, was eine niedrigere Stufe oder ein Mod weniger bringt – oder ob eine Basis mit anderem Itemlevel günstiger ist.</p><div class="knoepfe"><button class="knopf" data-tu="sparen">Mods lockern</button><button class="knopf" data-tu="ilvlSuche">Bestes Itemlevel suchen</button></div><div id="sparen"></div></section>
+      <section class="kasten"><h2>Zum Schluss</h2><ul class="wliste">${abschluss(P, max).map((t) => `<li>${t}</li>`).join('')}</ul></section>`;
+  }
+
+  const gesperrteHtml = () => (P.sperre.size ? `<p class="gesperrt">Nicht benutzt: ${[...P.sperre].map((n) => `<button class="wchip" data-tu="doch" data-n="${esc(n)}">${A.wBild(n, 26)}<span>${esc(nm(n))}</span>${ic.zu}</button>`).join(' ')}</p>` : '');
+  function einkauf(plan) {
+    const v = plan.probe.verbrauch, l = Object.keys(v).map((n) => ({ n, m: v[n], p: A.preise.von(n) })).sort((a, b) => b.m * b.p.ex - a.m * a.p.ex), stueck = (m) => (m < 0.95 ? `in ${A.nf(100 * m, m < 0.1 ? 1 : 0)} % der Fälle eine` : `etwa ${A.nf(A.rund(m))} Stück`);
+    const gesch = l.some((x) => x.p.art === 'geschaetzt');
+    return `<div class="liste"><div class="posten">${A.basisBild(P.b, 40)}<span class="zt"><b>${esc(G.basisName(P.b))}, weiß</b><small>Itemlevel ${P.ilvl} · etwa ${A.nf(A.rund(plan.probe.basen))} Stück zu ${geld(P.basisPreis)}</small></span><span class="betrag">${geld(plan.probe.basen * P.basisPreis)}</span></div>
+      ${l.map((x) => `<div class="posten"><button class="zeile" data-tu="waehrung" data-n="${esc(x.n)}">${A.wBild(x.n, 40)}<span class="zt"><b>${esc(nm(x.n))}</b><small>${stueck(x.m)}${x.m < 0.95 ? '' : ` zu ${geld(x.p.ex)}`}${x.p.art === 'geschaetzt' ? ' (Preis geschätzt)' : ''}</small></span><span class="betrag">${geld(x.m * x.p.ex)}</span></button><button class="rund" data-tu="ohne" data-n="${esc(x.n)}" aria-label="Weg ohne ${esc(nm(x.n))} berechnen">${ic.zu}</button></div>`).join('')}</div>
+      <p class="klein">Das Kreuz rechnet den Weg ohne diese Währung neu.${gesch ? ' Für manche Währungen ist nur ein grober Preis bekannt.' : ''} <button class="link" data-tu="preise">Preise anpassen</button></p>${gesperrteHtml()}`;
+  }
+
+  /** Was nach den Wunsch-Mods noch sinnvoll ist. */
+  function abschluss(p, max) {
+    const k = C.basen[p.b][2], c = G.chip, l = [], frei = max.p + max.s - p.w.length;
+    if (!R.NUR_MAGISCH.has(k) && frei > 0) l.push(`Noch Plätze frei? ${c('Exalted Orb')} füllt sie auf. Was kommt, ist Zufall, aber deine Wunsch-Mods bleiben.`);
+    if (R.ZAUBERWAFFEN.has(k)) l.push(`Qualität auf 20 % mit ${c("Arcanist's Etcher")}.`);
+    else if (R.istWaffe(k)) l.push(`Qualität auf 20 % mit ${c("Blacksmith's Whetstone")}.`);
+    else if (R.istRuestung(k)) l.push(`Qualität auf 20 % mit ${c("Armourer's Scrap")}.`);
+    else if (k === 'LifeFlask' || k === 'ManaFlask') l.push(`Qualität auf 20 % mit ${c("Glassblower's Bauble")}.`);
+    else if (k === 'Ring' || k === 'Amulet') l.push('Qualität mit dem Katalysator, der zu deinen wichtigsten Mods passt, zum Beispiel ' + c('Flesh Catalyst') + ' für Leben.');
+    if (R.maxFassungen(k)) l.push(`${c("Artificer's Orb")} gibt eine Fassung (hier höchstens ${R.maxFassungen(k)}). Eine Rune darin gleicht fehlende Widerstände oder Schaden billig aus.`);
+    if (k === 'Amulet') l.push('Salbung: Drei flüssige Emotionen geben dem Amulett eine passive Fertigkeit deiner Wahl.');
+    l.push(`${c('Divine Orb')} würfelt nur die Zahlen neu. Lohnt sich, wenn ein wichtiger Wert ganz unten liegt.`);
+    if (!R.NUR_MAGISCH.has(k)) l.push(`${c('Vaal Orb')} ist ein Glücksspiel und geht nur einmal. Danach lässt sich nichts mehr ändern.`);
+    return l;
+  }
+
+  function merkeProjekt() {
+    const l = A.speicher.lies('projekte', []), o = Object.assign(packe(P), { kosten: P.plan && P.plan.moeglich ? P.plan.probe.mittel : 0 }), gleich = (x) => x.b === o.b && JSON.stringify(x.w) === JSON.stringify(o.w) && x.ilvl === o.ilvl;
+    A.speicher.schreib('projekte', [o].concat(l.filter((x) => !gleich(x))).slice(0, 40));
+  }
+
+  /* ---------------------------------------------------------------- Sparen: Varianten durchrechnen */
+  let vorschlaege = [];
+  async function sparen(art) {
+    const p = P, el = $('#sparen'), faelle = [], info = [], basis = p.plan.probe.mittel, meins = lauf;
+    if (art === 'mods') p.w.forEach((x, n) => {
+      const s = stufeVon(x), tiefer = x.f.stufen.filter((y) => y.q === s.q && y.l < s.l)[0], ersetzt = (y) => p.w.map((z, m) => (m === n ? y : z));
+      if (tiefer) { const w = ersetzt({ f: x.f, i: tiefer.i }); faelle.push({ ziele: w.map(zielVon) }); info.push({ w, text: `„${G.kurzname(x.f)}“ schon ab T${tiefer.t}` }); }
+      if (p.w.length > 1) { const w = p.w.filter((_, m) => m !== n); faelle.push({ ziele: w.map(zielVon) }); info.push({ w, text: `Ohne „${G.kurzname(x.f)}“` }); }
+    });
+    else {
+      const min = Math.max(1, ...p.w.map((x) => C.mods[x.i][R.LVL]));
+      const l = [...new Set([min, 45, 55, 60, 65, 70, 75, 78, 80, 82, 84])].filter((n) => n >= min && n !== p.ilvl).sort((a, b) => a - b).slice(0, 8);
+      for (const n of l) { faelle.push({ ilvl: n }); info.push({ ilvl: n, text: `Basis mit Itemlevel ${n}` }); }
+    }
+    if (!faelle.length) { el.innerHTML = '<p class="leerh">Hier gibt es nichts zu lockern.</p>'; return; }
+    el.innerHTML = '<div class="rechnet"><progress max="100" value="2" aria-label="Fortschritt"></progress></div>';
+    try {
+      await sichere();
+      const r = await A.rechne('kosten', Object.assign(auftrag(p), { faelle }), (f) => { const b = $('progress', el); if (b) b.value = 2 + 98 * f; });
+      if (meins !== lauf || P !== p || !el.isConnected) return;
+      vorschlaege = info.map((x, n) => Object.assign(x, { k: r[n] })).filter((x) => x.k).sort((a, b) => a.k.mittel - b.k.mittel);
+      const lohnt = vorschlaege.filter((x) => x.k.mittel < basis * 0.97);
+      vorschlaege = lohnt;
+      el.innerHTML = lohnt.length ? `<div class="liste">${lohnt.map((x, n) => `<div class="posten"><span class="zt"><b>${esc(x.text)}</b><small>${geld(x.k.mittel)}, also ${geld(basis - x.k.mittel)} weniger</small></span><button class="knopf" data-tu="uebernimm" data-n="${n}">Übernehmen</button></div>`).join('')}</div>` : `<p class="leerh">${art === 'mods' ? 'Lockern bringt hier fast nichts.' : `Itemlevel ${p.ilvl} ist schon die günstigste Wahl.`}</p>`;
+    } catch (e) { if (el.isConnected) el.innerHTML = `<p class="fehler">${ic.achtung}Abgebrochen.</p>`; }
+  }
+
+  W.POE2C = {
+    P: () => P, sichere, themen, pool, hoechst, stufeVon, stufenText, wunschName, abschluss, folge, punkte, packe, entpacke, planFuerText, schluessel,
+    /** Von außen (Nachschlagen, Simulator) mit einer Basis und Wünschen loslegen. */
+    starte(b, w, ilvl) { P = neuesVorhaben(b); if (ilvl) P.ilvl = ilvl; P.w = (w || []).filter((x) => C.mods[x.i][R.LVL] <= P.ilvl); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -15,7 +15,7 @@
   const EINZAHL = { 'Body Armour': 'Körperrüstung', Helmet: 'Helm', Gloves: 'Handschuhe', Boots: 'Stiefel', Ring: 'Ring', Amulet: 'Amulett', Belt: 'Gürtel', TowerShield: 'Turmschild', Targe: 'Tartsche', CrestShield: 'Wappenschild', Buckler: 'Faustschild', Focus: 'Fokus', Quiver: 'Köcher', 'One Hand Sword': 'Schwert', 'One Hand Mace': 'Streitkolben', Spear: 'Speer', Dagger: 'Dolch', Wand: 'Zauberstab', Sceptre: 'Zepter', 'One Hand Axe': 'Axt', Claw: 'Klaue', Flail: 'Flegel', 'Two Hand Sword': 'Schwert', 'Two Hand Mace': 'Streitkolben', Warstaff: 'Kampfstab', Staff: 'Stab', Bow: 'Bogen', Crossbow: 'Armbrust', Talisman: 'Talisman', TrapTool: 'Falle', 'Two Hand Axe': 'Axt', Jewel: 'Juwel', LifeFlask: 'Lebens&shy;fläschchen', ManaFlask: 'Mana&shy;fläschchen', UtilityFlask: 'Phiole', Map: 'Wegstein', TowerAugmentation: 'Tafel', Relic: 'Relikt', Coin: 'Münze' };
   const einzahl = (k) => (A.einst.sprache === 'en' ? C.klassen[k][1].replace(/^(One|Two) Hand /, '') : EINZAHL[k] || C.klassen[k][0]);
 
-  const AR = { S: 'Rüstung', G: 'Ausweichwert', I: 'Energieschild', SG: 'Rüstung und Ausweichwert', SI: 'Rüstung und Energieschild', GI: 'Ausweichwert und Energieschild', SGI: 'alle drei' };
+  const AR = { S: 'Rüstung', G: 'Ausweichwert', I: 'Energieschild', SG: 'Rüstung und Ausweichwert', SI: 'Rüstung und Energieschild', GI: 'Ausweichwert und Energieschild', SGI: 'Alle drei Werte' };
 
   /** Kacheln aller Gegenstandsarten. */
   function artKacheln(alle) {
@@ -74,6 +74,27 @@
   const KAT = { leben: 'Leben', widerstand: 'Widerstand', verteidigung: 'Verteidigung', schaden: 'Schaden', phys: 'Physisch', feuer: 'Feuer', kaelte: 'Kälte', blitz: 'Blitz', chaos: 'Chaos', tempo: 'Tempo', krit: 'Kritisch', gemme: 'Fertigkeitsstufen', kreatur: 'Kreaturen', mana: 'Mana', attribut: 'Attribute', sonst: 'Sonstiges' };
   const THEMA = { destruction: "Thrud's Might", berserking: "Vorana's Carnage", soul: "Medved's Tending", chronomancy: "Uhtred's Sidereus", decay: "Katla's Gloom", marksman: "Kolr's Hunt" };
 
+  /** Kurzer Name einer Mod-Art für Sätze und Knöpfe, z. B. „Leben“ statt „+# zu maximalem Leben“. */
+  const kurzSpeicher = new Map();
+  function kurzname(f, sprache) {
+    const en = (sprache || A.einst.sprache) === 'en', schl = (en ? 'e' : 'd') + f.en;
+    if (kurzSpeicher.has(schl)) return kurzSpeicher.get(schl);
+    let t;
+    if (en) t = f.en.split(' / ').map((x) => x.replace(/^Adds # to # /, 'Added ').replace(/^[-+#% ]+/, '').replace(/^(to|increased|more) /, '').replace(/#%? ?/g, '')).join(' + ');
+    else if (W.POE2T.KURZ[f.en]) t = W.POE2T.KURZ[f.en];
+    else {
+      const teile = f.en.split(' / '), de = f.de.split(' / ');
+      const kurz = de.map((x, n) => (teile.length === de.length && W.POE2T.KURZ[teile[n]]) || x.replace(/^Fügt Angriffen # bis # (.*) hinzu$/, '$1 für Angriffe').replace(/^Fügt # bis # (.*) hinzu$/, '$1').replace(/^[-+#% ]+/, '').replace(/^(zu|zur|zum) /, '')
+        .replace(/^(erhöhte[rsn]?|vergrößerte[rsn]?|beschleunigte[rsn]?|verlängerte[rsn]?) /, '').replace(/# bis # /g, '').replace(/\+#%? zu (allen |maximalem )?/g, 'mehr ').replace(/\+?#%? ?/g, '').replace(/  +/g, ' ').trim());
+      t = kurz.length > 1 && kurz.some((x) => x.length > 34) ? kurz[0] + ' …' : kurz.join(' + ');
+      t = t.replace(/^maximalem (Leben|Mana)/, 'maximales $1').replace(/^maximalem /, 'maximaler ').replace(/^maximaler (Anzahl|Blockchance|Qualität|Dunkelheit)/, 'maximale $1').replace(/^maximalen /, 'maximale ');
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    if (t.length > 60) t = t.slice(0, 58).replace(/[ ,+]+\S*$/, '') + ' …';
+    kurzSpeicher.set(schl, t);
+    return t;
+  }
+
   /** Bezeichnung einer Stufe: T1 = beste. */
   const stufe = (s) => (s.t > 0 ? 'T' + s.t : s.gar.length ? 'fest' : '–');
 
@@ -88,7 +109,7 @@
   /** Baut die durchsuchbare Mod-Liste in el auf.
       o = { pool, ilvl, art: 'p'|'s'|'', gewaehlt: [{fam,art}], gesperrt(f) → Grund oder '', wahl(f, s) oder null } */
   function modListe(el, o) {
-    const st = { suche: '', kat: '', offen: '', art: o.art || '' };
+    const st = { suche: '', kat: '', offen: o.offen || '', art: o.art || '' };
     const fams = () => R.familien(o.pool).filter((f) => f.art === 'p' || f.art === 's').filter((f) => !st.art || f.art === st.art);
     const zeichne = () => {
       const n = st.suche.toLowerCase().split(/\s+/).filter(Boolean);
@@ -109,10 +130,10 @@
         const zu = s.l > o.ilvl, q = s.q === 'normal' ? anteil(o.pool, o.ilvl, f, s.l, o.themen) : 0;
         const woher = [s.q !== 'normal' && !s.gar.length ? QUELLE[s.q] : '', s.gar.length ? s.gar.map((x) => esc(nm(x))).join(', ') : ''].filter(Boolean).join(' · ');
         const inh = `<b class="t">${stufe(s)}</b><span class="zt"><span>${br(A.modText(s.i))}</span><small>${[`Modlevel ${s.l}`, q && !zu ? `${stufe(s)} oder besser: ${pz(q)}${s.gesch ? ' (geschätzt)' : ''}` : '', woher].filter(Boolean).join(' · ')}</small></span>`;
-        return o.wahl && !w ? `<button class="stufe" data-tu="wahl" data-f="${f.schl}" data-i="${s.i}"${zu ? ' disabled' : ''}>${inh}</button>` : `<div class="stufe${zu ? ' aus' : ''}">${inh}</div>`;
-      }).join('')}</div>`;
+        return o.wahl && !w ? `<button class="stufe${s.i === o.gewaehlt ? ' gewaehlt' : ''}" data-tu="wahl" data-f="${f.schl}" data-i="${s.i}"${zu ? ' disabled' : ''}>${inh}</button>` : `<div class="stufe${zu ? ' aus' : ''}">${inh}</div>`;
+      }).join('')}${o.crafte && !w ? `<button class="knopf" data-tu="crafte" data-f="${f.schl}">Diesen Mod craften</button>` : ''}</div>`;
     };
-    el.innerHTML = `<label class="suchfeld">${ic.lupe}<input id="mod-suche" type="search" placeholder="Mod suchen, z. B. Leben" autocomplete="off"></label>${o.art ? '' : `<div class="seg" role="group" aria-label="Seite">${[['', 'Beide'], ['p', 'Präfixe'], ['s', 'Suffixe']].map(([a, t]) => `<button data-tu="seite" data-a="${a}" aria-pressed="${a === ''}">${t}</button>`).join('')}</div>`}<div class="ml"></div>`;
+    el.innerHTML = `${o.vortext || ''}<label class="suchfeld">${ic.lupe}<input id="mod-suche" type="search" placeholder="Mod suchen, z. B. Leben" autocomplete="off"></label>${o.art ? '' : `<div class="seg" role="group" aria-label="Seite">${[['', 'Beide'], ['p', 'Präfixe'], ['s', 'Suffixe']].map(([a, t]) => `<button data-tu="seite" data-a="${a}" aria-pressed="${a === ''}">${t}</button>`).join('')}</div>`}<div class="ml"></div>`;
     $('#mod-suche', el).addEventListener('input', (e) => { st.suche = e.target.value.trim(); zeichne(); });
     A.tippt(el, {
       kat(z) { st.kat = z.dataset.k; zeichne(); },
@@ -120,8 +141,10 @@
       auf(z) { st.offen = st.offen === z.dataset.f ? '' : z.dataset.f; const y = z.getBoundingClientRect().top; zeichne(); const neu = $(`[data-tu=auf][data-f="${z.dataset.f}"]`, el); if (neu) { neu.focus({ preventScroll: true }); (el.closest('dialog') ? el.closest('.finhalt') || el : W).scrollBy(0, neu.getBoundingClientRect().top - y); } },
       wahl(z) { const f = R.familien(o.pool).find((x) => x.schl === z.dataset.f); o.wahl(f, f.stufen.find((s) => s.i === +z.dataset.i)); },
       waehrung(z) { W.POE2N.zeigeWaehrung(z.dataset.n); },
+      crafte(z) { const f = R.familien(o.pool).find((x) => x.schl === z.dataset.f), l = f.stufen.filter((s) => s.l <= Math.max(82, o.ilvl)); o.crafte(f, l[Math.min(2, l.length - 1)] || f.stufen[0]); },
     });
     zeichne();
+    if (o.offen) { const z = $(`[data-tu=auf][data-f="${o.offen}"]`, el); if (z) z.scrollIntoView({ block: 'center' }); }
     return { neu: zeichne };
   }
 
@@ -161,5 +184,5 @@
     return `<div class="tat"><button class="tbild" data-tu="waehrung" data-n="${esc(a.w)}" aria-label="${esc(nm(a.w))} nachschlagen">${A.wBild(a.w, 44)}</button><div class="ttext">${a.o.length ? `<span class="omen">Zuerst aktivieren: ${a.o.map((o) => chip(o)).join(' ')}</span>` : ''}<b>${esc(nm(a.w))}</b>${A.neben(a.w) ? `<small>${esc(A.neben(a.w))}</small>` : ''}${klein ? '' : `<span>${esc(tat(a, plan))}</span>`}</div></div>`;
   }
 
-  W.POE2G = { GRUPPEN, einzahl, AR, artKacheln, basisWerte, bedarf, implizit, basisName, basenVon, basisWahl, basisZeile, QUELLE, KAT, THEMA, stufe, anteil, modListe, chip, mitChips, tat, aktionHtml };
+  W.POE2G = { GRUPPEN, kurzname, einzahl, AR, artKacheln, basisWerte, bedarf, implizit, basisName, basenVon, basisWahl, basisZeile, QUELLE, KAT, THEMA, stufe, anteil, modListe, chip, mitChips, tat, aktionHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

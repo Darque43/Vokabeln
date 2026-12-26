@@ -17,6 +17,8 @@
 
   /* ---------------------------------------------------------------- Zahlen und Preise */
   const nf = (n, k) => n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: k === undefined ? 1 : k });
+  /** Eingabe wie „2,5“ in eine Zahl umwandeln. */
+  const zahl = (t) => { const n = parseFloat(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
   const rund = (n) => (n >= 1000 ? Math.round(n / 10) * 10 : n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
   const pz = (x) => (x >= 0.9995 ? '100 %' : x >= 0.1 ? nf(100 * x, 0) + ' %' : x >= 0.01 ? nf(100 * x, 1) + ' %' : x > 0 ? nf(100 * x, 2) + ' %' : '0 %');
   let eigene = speicher.lies('preise', {}), divine = speicher.lies('divine', D.preise.divine);
@@ -92,25 +94,33 @@
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     DOK.documentElement.classList.add('fest');
     if (bei) bei(f.inhalt, f);
-    try { history.pushState({ fenster: fenster.length }, ''); f._hist = true; } catch (e) { /* im eingebetteten Rahmen nicht erlaubt */ }
+    // Eigener Eintrag im Verlauf: So schließt „Zurück“ am Handy zuerst das Fenster
+    nachZurueck(() => { if (!fenster.includes(f)) return; try { history.pushState({ fenster: fenster.length }, ''); f._hist = true; } catch (e) { /* im eingebetteten Rahmen nicht erlaubt */ } });
     return f;
   }
   function schliesse(f, vonHistorie) {
     const x = fenster.indexOf(f);
     if (x < 0) return;
     fenster.splice(x, 1);
+    const m = $('#meldung', f.el);
+    if (m) DOK.body.append(m);
     if (f.el.close) f.el.close();
     f.el.remove();
     if (!fenster.length) DOK.documentElement.classList.remove('fest');
-    if (f._hist && !vonHistorie) { still++; try { history.back(); } catch (e) { still--; } }
+    if (f._hist && !vonHistorie) { still++; try { history.back(); clearTimeout(notfall); notfall = setTimeout(() => { still = 0; weiterNachZurueck(); }, 400); } catch (e) { still--; } }
     if (f._zu) f._zu();
   }
-  let still = 0; // selbst ausgelöste Zurück-Schritte nicht noch einmal behandeln
-  W.addEventListener('popstate', () => { if (still) { still--; return; } if (fenster.length) schliesse(fenster[fenster.length - 1], true); });
+  /* history.back() wirkt erst verzögert. Was danach den Verlauf ändert (neue Seite, neues Fenster), wartet so lange. */
+  let still = 0, notfall = 0;
+  const wartet = [];
+  const nachZurueck = (tu) => { if (still) wartet.push(tu); else tu(); };
+  const weiterNachZurueck = () => { while (!still && wartet.length) wartet.shift()(); };
+  W.addEventListener('popstate', () => { if (still) { still--; if (!still) { clearTimeout(notfall); weiterNachZurueck(); } return; } if (fenster.length) schliesse(fenster[fenster.length - 1], true); });
 
   let mTimer = 0;
   function meldung(text) {
     const m = $('#meldung');
+    (fenster.length ? fenster[fenster.length - 1].el : DOK.body).append(m); // über einem offenen Fenster zeigen
     m.textContent = text; m.classList.add('da');
     clearTimeout(mTimer);
     mTimer = setTimeout(() => m.classList.remove('da'), 2600);
@@ -208,20 +218,24 @@
   function zeige() {
     const name = decodeURIComponent(location.hash.slice(1)) || 'craften', a = ansichten.get(name) || ansichten.get('craften'), n = ansichten.has(name) ? name : 'craften';
     while (fenster.length) schliesse(fenster[fenster.length - 1], true);
-    if (jetzt) lage[jetzt] = W.scrollY;
     const gleich = jetzt === n;
+    if (jetzt && !gleich) lage[jetzt] = letzteLage;
     jetzt = n;
     for (const v of $$('main > section')) v.hidden = v.id !== 'v-' + a.tab;
     for (const l of $$('[data-tab]')) { if (l.dataset.tab === a.tab) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current'); }
     a.zeige($('#v-' + a.tab), n);
     if (!gleich) W.scrollTo(0, lage[n] || 0);
   }
-  const gehe = (name) => { if (location.hash.slice(1) === name) zeige(); else location.hash = name; };
+  // Beim Seitenwechsel springt der Browser manchmal schon, bevor zeige() läuft – deshalb die Lage laufend merken
+  let letzteLage = 0;
+  W.addEventListener('scroll', () => { if (!fenster.length) letzteLage = W.scrollY; }, { passive: true });
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* egal */ }
+  const gehe = (name) => nachZurueck(() => { if (location.hash.slice(1) === name) zeige(); else location.hash = name; });
   /** Beim nächsten Besuch wieder oben anfangen. */
   const vergissLage = (n) => { delete lage[n]; };
 
   W.APP = {
-    D, C, R, $, $$, esc, br, speicher, einst, setze, nf, rund, pz, preise, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
+    D, C, R, $, $$, esc, br, speicher, einst, setze, nf, zahl, rund, pz, preise, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
     sheet, meldung, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
     NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
   };
