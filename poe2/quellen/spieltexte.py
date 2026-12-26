@@ -1,4 +1,5 @@
 """Hilfen fuer die Spieltexte: Auszeichnungen entfernen, Werte einsetzen, Englisch -> Deutsch."""
+import html
 import json
 import os
 import re
@@ -40,7 +41,7 @@ def rein(text, begriffe=None):
         vorher = text
         text = MARKE.sub(ersatz, text)
     text = ohne_faelle(text)
-    text = text.replace('\r', '').replace('\u00a0', ' ')
+    text = html.unescape(text).replace('\r', '').replace('\u00a0', ' ')
     return '\n'.join(re.sub(r'[ \t]+', ' ', z).strip() for z in text.split('\n')).strip()
 
 

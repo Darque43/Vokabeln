@@ -1034,30 +1034,34 @@
     /** Übersetzt einen echten Gegenstand in den Planer-Zustand: { art: 'N'|'M'|'S'|'KAPUTT', s, fertig, zu }.
         zu = Aktionen, die der Zustand für möglich hält, der Gegenstand aber nicht (z. B. schon entweiht durch eine zu niedrige Stufe). */
     zustandVon(it) {
-      if (it.r === 0) return { art: 'N', s: 0, fertig: false, zu: '' };
+      return this.zustandAus(it.r, it.mods.map((m) => { const z = m.i >= 0 ? this.zuordnen(m.i) : null; return { a: m.a === 'p' ? 0 : 1, z: z ? z[0] : -1, ok: !!(z && z[1]), res: this.resGut.has(m.i), c: m.c, d: m.d, f: m.f }; }));
+    }
+    /** Dasselbe aus einer vereinfachten Liste [{ a: 0|1, z: Ziel oder -1, ok: Wunsch-Stufe?, res: guter fremder Widerstand?, c, d, f }] – so arbeitet der Begleiter. */
+    zustandAus(r, mods) {
+      if (r === 0) return { art: 'N', s: 0, fertig: false, zu: '' };
       const ziff = new Array(this.n).fill(FEHLT);
-      let jp = 0, js = 0, c = 0, d = 0, f = 0, r = 0, zu = '';
-      for (const m of it.mods) {
-        const a = m.a === 'p' ? 0 : 1, z = m.i >= 0 ? this.zuordnen(m.i) : null;
-        if (z && z[1] && ziff[z[0]] === FEHLT) {
-          ziff[z[0]] = DA;
+      let jp = 0, js = 0, c = 0, d = 0, f = 0, gut = 0, zu = '';
+      for (const m of mods) {
+        const a = m.a, z = m.z;
+        if (z >= 0 && m.ok && ziff[z] === FEHLT) {
+          ziff[z] = DA;
           if (m.c) c = ZIEL_P + a;
           if (m.d) d = ZIEL_P + a;
-          if (m.f) { f = this.bruchZiele.indexOf(z[0]) + 1; if (!f) zu += 'f'; }
+          if (m.f) { f = this.bruchZiele.indexOf(z) + 1; if (!f) zu += 'f'; }
         } else {
           if (m.f) return { art: 'KAPUTT', s: -1, fertig: false, zu: '' };
-          if (z && this.ziele[z[0]].a === a && ziff[z[0]] === FEHLT) { ziff[z[0]] = BLOCKIERT; if (m.c) zu += 'c'; if (m.d) zu += 'd'; } else {
-            if (a) { js++; if (this.resGut.has(m.i)) r = 1; } else jp++;
+          if (z >= 0 && this.ziele[z].a === a && ziff[z] === FEHLT) { ziff[z] = BLOCKIERT; if (m.c) zu += 'c'; if (m.d) zu += 'd'; } else {
+            if (a) { js++; if (m.res) gut = this.NR === 2 ? 1 : 0; } else jp++;
             if (m.c) c = FREMD_P + a;
             if (m.d) d = FREMD_P + a;
-            if (z && !z[1]) zu += 'c'; // sperrt den Wunsch-Mod von der anderen Seite aus: Essenz/Legierung ginge nicht
+            if (z >= 0 && !m.ok) zu += 'c'; // sperrt den Wunsch-Mod von der anderen Seite aus: Essenz/Legierung ginge nicht
           }
         }
       }
       let st = 0;
       for (let z = 0; z < this.n; z++) st += ziff[z] * this.pot3[z];
-      if (it.r === 1) return { art: 'M', s: st + this.sJP * jp + this.sJS * js + this.sR * r, fertig: this.nurMagisch && st === this.fertigSt, zu };
-      return { art: 'S', s: this.idx(st, jp, js, c, d, f, r), fertig: st === this.fertigSt, zu };
+      if (r === 1) return { art: 'M', s: st + this.sJP * jp + this.sJS * js + this.sR * gut, fertig: this.nurMagisch && st === this.fertigSt, zu };
+      return { art: 'S', s: this.idx(st, jp, js, c, d, f, gut), fertig: st === this.fertigSt, zu };
     }
     wertVon(z) { return z.fertig ? 0 : z.art === 'S' ? Math.min(this.V[z.s], this.G) : z.art === 'M' ? Math.min(this.M[z.s], this.G) : z.art === 'N' ? this.G0 : this.G; }
 

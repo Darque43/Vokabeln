@@ -1,0 +1,228 @@
+/* PoE2 Schmiede – Grundgerüst der Oberfläche: Speicher, Preise, Bilder, Fenster, Navigation, Rechner-Anbindung.
+   Jede Ansicht (craften.js, nachschlagen.js, ueben.js, mehr.js) meldet sich mit APP.ansicht(...) an. */
+(function (W) {
+  'use strict';
+  const D = W.POE2D, C = D.craft, R = W.POE2R, DOK = W.document;
+  const $ = (s, w) => (w || DOK).querySelector(s), $$ = (s, w) => [...(w || DOK).querySelectorAll(s)];
+  const esc = (t) => String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
+  const br = (t) => esc(t).replace(/\n/g, '<br>');
+
+  /* ---------------------------------------------------------------- Speicher (nur auf diesem Gerät) */
+  const speicher = {
+    lies(k, sonst) { try { const t = localStorage.getItem('poe2.' + k); return t === null ? sonst : JSON.parse(t); } catch (e) { return sonst; } },
+    schreib(k, w) { try { localStorage.setItem('poe2.' + k, JSON.stringify(w)); } catch (e) { /* voll oder gesperrt: dann eben ohne Merken */ } },
+  };
+  const einst = Object.assign({ sprache: 'de', klick: 0 }, speicher.lies('einst', {}));
+  const setze = (k, w) => { einst[k] = w; speicher.schreib('einst', einst); };
+
+  /* ---------------------------------------------------------------- Zahlen und Preise */
+  const nf = (n, k) => n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: k === undefined ? 1 : k });
+  const rund = (n) => (n >= 1000 ? Math.round(n / 10) * 10 : n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
+  const pz = (x) => (x >= 0.9995 ? '100 %' : x >= 0.1 ? nf(100 * x, 0) + ' %' : x >= 0.01 ? nf(100 * x, 1) + ' %' : x > 0 ? nf(100 * x, 2) + ' %' : '0 %');
+  let eigene = speicher.lies('preise', {}), divine = speicher.lies('divine', D.preise.divine);
+  const preise = {
+    von: (n) => W.POE2W.preis(n, eigene),
+    ex: (n) => W.POE2W.preis(n, eigene).ex,
+    eigene: () => eigene,
+    setze(n, w) { if (w === null || !(w >= 0)) delete eigene[n]; else eigene[n] = w; speicher.schreib('preise', eigene); },
+    leere() { eigene = {}; speicher.schreib('preise', eigene); divine = D.preise.divine; speicher.schreib('divine', divine); },
+    divine: () => divine,
+    setzeDivine(w) { if (w > 0) { divine = w; speicher.schreib('divine', w); } },
+  };
+  preise.setze('Divine Orb', divine === D.preise.divine ? null : divine);
+  /** Betrag in ex, ab einer Göttlichen Sphäre in div. */
+  const geld = (ex) => (ex >= divine ? nf(ex / divine, ex / divine >= 10 ? 0 : 1) + ' div' : nf(rund(ex)) + ' ex');
+
+  /* ---------------------------------------------------------------- Namen und Bilder */
+  const wNr = new Map(D.waehrung.liste.map((x, i) => [x[0], i])), rNr = new Map(D.waehrung.runen.map((x, i) => [x[0], i])), bNr = new Map(C.basen.map((x, i) => [x[0], i]));
+  const eintrag = (en) => (wNr.has(en) ? D.waehrung.liste[wNr.get(en)] : rNr.has(en) ? D.waehrung.runen[rNr.get(en)] : null);
+  const zuerst = (en, de) => (einst.sprache === 'en' ? en : de || en), danach = (en, de) => (einst.sprache === 'en' ? de : en);
+  /** Hauptname einer Währung in der gewählten Sprache. */
+  const nm = (en) => { const x = eintrag(en); return x ? zuerst(x[0], x[1]) : en; };
+  const neben = (en) => { const x = eintrag(en); return x && x[0] !== x[1] ? danach(x[0], x[1]) : ''; };
+  const modText = (i) => zuerst(C.mods[i][R.TEN], C.mods[i][R.TDE]);
+  const famText = (f) => zuerst(f.en, f.de);
+
+  const SPALTEN = 24, reihen = {};
+  const zaehle = (blatt, l) => { reihen[blatt] = Math.ceil((l.reduce((m, x) => Math.max(m, x), 0) + 1) / SPALTEN); };
+  zaehle('basen', C.basen.map((x) => x[5]));
+  zaehle('waehrung', D.waehrung.liste.map((x) => x[7]).concat(D.waehrung.runen.map((x) => x[6])));
+  function bild(blatt, nr, px, ersatz) {
+    if (nr === undefined || nr === null || nr < 0) return `<span class="bild leer" style="--s:${px}px" aria-hidden="true">${ersatz || ic.kiste}</span>`;
+    const x = nr % SPALTEN, y = Math.floor(nr / SPALTEN), r = reihen[blatt];
+    return `<span class="bild b-${blatt}" aria-hidden="true" style="--s:${px}px;background-size:${SPALTEN * 100}% ${r * 100}%;background-position:${(100 * x / (SPALTEN - 1)).toFixed(3)}% ${r > 1 ? (100 * y / (r - 1)).toFixed(3) : 0}%"></span>`;
+  }
+  const wBild = (en, px) => { const x = eintrag(en); return bild('waehrung', x ? (wNr.has(en) ? x[7] : x[6]) : -1, px); };
+  // Basen ohne eigenes Bild zeigen das ihrer Art
+  const artBild = {};
+  C.basen.forEach((x) => { if (x[5] >= 0 && !x[6] && !x[7] && (!artBild[x[2]] || x[3] >= artBild[x[2]][0])) artBild[x[2]] = [x[3], x[5]]; });
+  const basisBild = (b, px) => { const x = C.basen[b]; return x[5] >= 0 ? bild('basen', x[5], px) : artBild[x[2]] ? bild('basen', artBild[x[2]][1], px).replace('class="bild', 'class="bild blass') : bild('basen', -1, px, x[2] === 'TrapTool' ? ic.falle : ic.kiste); };
+
+  const KLASSE = { Buckler: 'Faustschilde', TowerAugmentation: 'Tafeln', Coin: 'Münzen' };
+  const klasse = (k) => zuerst(C.klassen[k][1], KLASSE[k] || C.klassen[k][0]);
+
+  /* ---------------------------------------------------------------- Zeichen (selbst gezeichnet) */
+  const s = (d, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${d}</svg>`;
+  const ic = {
+    amboss: s('<path d="M7 9h13c-.4 3-2.6 4.6-5.5 4.9V16l2.5 3H8l2.3-3v-2.2C7.2 13.5 4.5 12 3.5 9H7"/><path d="M12 2.5v3M8.5 3.5l1 2.2M15.5 3.5l-1 2.2"/>'),
+    lupe: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'),
+    buch: s('<path d="M4 5.5C6.5 4 9.5 4 12 5.5v14c-2.5-1.5-5.5-1.5-8 0zM20 5.5c-2.5-1.5-5.5-1.5-8 0v14c2.5-1.5 5.5-1.5 8 0z"/>'),
+    wuerfel: s('<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'),
+    mehr: s('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+    plus: s('<path d="M12 5v14M5 12h14"/>'), minus: s('<path d="M5 12h14"/>'), zu: s('<path d="m6 6 12 12M18 6 6 18"/>'), ja: s('<path d="m5 12.5 4.5 4.5L19 7"/>'),
+    rechts: s('<path d="m9 5 7 7-7 7"/>'), links: s('<path d="m15 5-7 7 7 7"/>'), runter: s('<path d="m5 9 7 7 7-7"/>'),
+    zurueck: s('<path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2" transform="translate(0 -3)"/>'), neu: s('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3v4.5H15"/>'),
+    stift: s('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'), stern: s('<path d="M7 4h10v16l-5-4-5 4z"/>'), sternvoll: s('<path d="M7 4h10v16l-5-4-5 4z" fill="currentColor"/>'),
+    achtung: s('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>'), info: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>'), schloss: s('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    los: s('<path d="M8 5v14l11-7z"/>'), weg: s('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'), kiste: s('<path d="M4 9h16v10H4zM4 9l2-4h12l2 4M10 12h4"/>'), falle: s('<path d="M4 18h16M5 18l1.5-5L9 16l3-6 3 6 2.5-3L19 18"/>'), raus: s('<path d="M14 4h6v6M20 4l-9 9M17 14v5H5V7h5"/>'),
+  };
+
+  /* ---------------------------------------------------------------- Fenster von unten */
+  const fenster = [];
+  function sheet({ titel, klasse: kl, bei, zu }) {
+    const d = DOK.createElement('dialog');
+    d.className = 'fenster' + (kl ? ' ' + kl : '');
+    d.innerHTML = `<div class="fkopf"><h2>${titel || ''}</h2><button class="rund" data-tu="zu" aria-label="Schließen">${ic.zu}</button></div><div class="finhalt"></div>`;
+    DOK.body.append(d);
+    const f = { el: d, inhalt: $('.finhalt', d), titel: (t) => { $('h2', d).innerHTML = t; }, zu() { if (d.isConnected) schliesse(f); } };
+    fenster.push(f);
+    f._zu = zu;
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.fkopf [data-tu=zu]')) f.zu(); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); f.zu(); });
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    DOK.documentElement.classList.add('fest');
+    if (bei) bei(f.inhalt, f);
+    try { history.pushState({ fenster: fenster.length }, ''); f._hist = true; } catch (e) { /* im eingebetteten Rahmen nicht erlaubt */ }
+    return f;
+  }
+  function schliesse(f, vonHistorie) {
+    const x = fenster.indexOf(f);
+    if (x < 0) return;
+    fenster.splice(x, 1);
+    if (f.el.close) f.el.close();
+    f.el.remove();
+    if (!fenster.length) DOK.documentElement.classList.remove('fest');
+    if (f._hist && !vonHistorie) { still++; try { history.back(); } catch (e) { still--; } }
+    if (f._zu) f._zu();
+  }
+  let still = 0; // selbst ausgelöste Zurück-Schritte nicht noch einmal behandeln
+  W.addEventListener('popstate', () => { if (still) { still--; return; } if (fenster.length) schliesse(fenster[fenster.length - 1], true); });
+
+  let mTimer = 0;
+  function meldung(text) {
+    const m = $('#meldung');
+    m.textContent = text; m.classList.add('da');
+    clearTimeout(mTimer);
+    mTimer = setTimeout(() => m.classList.remove('da'), 2600);
+  }
+
+  /** Klicks auf Elemente mit data-tu="name" an die passende Funktion geben. */
+  function tippt(wurzel, karte) {
+    wurzel.addEventListener('click', (e) => {
+      const z = e.target.closest('[data-tu]');
+      if (!z || !wurzel.contains(z) || z.disabled) return;
+      const f = karte[z.dataset.tu];
+      if (f) f(z, e);
+    });
+  }
+
+  /* ---------------------------------------------------------------- Lange Listen stückweise zeigen */
+  function liste(el, daten, zeile, je) {
+    const n = je || 50;
+    let bis = 0;
+    el.innerHTML = '';
+    const mehr = () => {
+      const teil = daten.slice(bis, bis + n);
+      bis += teil.length;
+      const t = DOK.createElement('template');
+      t.innerHTML = teil.map(zeile).join('');
+      const alt = $('.nachladen', el);
+      if (alt) alt.remove();
+      el.append(t.content);
+      if (bis < daten.length) {
+        const k = DOK.createElement('button');
+        k.className = 'nachladen'; k.type = 'button'; k.textContent = `Weitere ${Math.min(n, daten.length - bis)} von ${nf(daten.length - bis, 0)} anzeigen`;
+        k.addEventListener('click', mehr);
+        el.append(k);
+        if ('IntersectionObserver' in W) { const b = new IntersectionObserver((x) => { if (x[0].isIntersecting) { b.disconnect(); mehr(); } }, { rootMargin: '600px' }); b.observe(k); }
+      }
+    };
+    mehr();
+  }
+
+  /* ---------------------------------------------------------------- Dateien bei Bedarf laden */
+  const geladen = {};
+  const lade = (datei) => geladen[datei] || (geladen[datei] = new Promise((ok, fehl) => {
+    const e = DOK.createElement('script');
+    e.src = datei; e.onload = () => ok(); e.onerror = () => { delete geladen[datei]; e.remove(); fehl(new Error('Konnte nicht laden: ' + datei)); };
+    DOK.head.append(e);
+  }));
+  const daten = async (...n) => {
+    await Promise.all(n.map((x) => (D[x] ? null : lade(`daten/${x}.js`))));
+    if (D.unikate && !reihen.unikate) zaehle('unikate', D.unikate.map((x) => x[5]));
+    if (D.gemmen && !reihen.gemmen) zaehle('gemmen', D.gemmen.map((x) => x[13]));
+  };
+
+  /* ---------------------------------------------------------------- Rechner: Web Worker, notfalls direkt auf der Seite */
+  let arbeiter = null, direkt = false, laufNr = 0;
+  const offen = new Map();
+  function starteArbeiter() {
+    return new Promise((ok) => {
+      if (direkt || typeof Worker === 'undefined') { direkt = true; ok(); return; }
+      let w;
+      const nein = () => { if (arbeiter) return; direkt = true; try { w && w.terminate(); } catch (e) { /* egal */ } ok(); };
+      try { w = new Worker('rechner.js'); } catch (e) { nein(); return; }
+      const uhr = setTimeout(nein, 15000);
+      w.onerror = (e) => { if (!arbeiter) { clearTimeout(uhr); nein(); } else for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error(e.message || 'Rechner-Fehler')); } };
+      w.onmessage = (n) => {
+        const d = n.data;
+        if (d.bereit) { clearTimeout(uhr); arbeiter = w; ok(); return; }
+        const x = offen.get(d.nr);
+        if (!x) return;
+        if ('stand' in d) { x.melde && x.melde(d.stand); return; }
+        offen.delete(d.nr);
+        if (d.fehler) x.fehl(new Error(d.fehler)); else x.ok(d.antwort);
+      };
+    });
+  }
+  let start = null;
+  /** Auftrag an den Rechner. melde(0..1) bekommt den Fortschritt. */
+  async function rechne(befehl, d, melde) {
+    if (!arbeiter && !direkt) await (start || (start = starteArbeiter()));
+    if (direkt) {
+      await lade('planer.js'); await lade('anleitung.js');
+      if (melde) melde(0.05);
+      await new Promise((r) => setTimeout(r, 40));
+      return W.POE2W.bearbeite(befehl, JSON.parse(JSON.stringify(d || {})));
+    }
+    return new Promise((ok, fehl) => { const nr = ++laufNr; offen.set(nr, { ok, fehl, melde }); arbeiter.postMessage({ nr, befehl, daten: d }); });
+  }
+  /** Laufende Rechnung abbrechen (der Rechner vergisst dabei seinen Plan). */
+  rechne.halt = () => { if (arbeiter) { arbeiter.terminate(); arbeiter = null; start = null; } for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error('abgebrochen')); } };
+
+  /* ---------------------------------------------------------------- Navigation über #namen */
+  const ansichten = new Map();
+  const ansicht = (name, tab, zeige) => ansichten.set(name, { tab, zeige });
+  const lage = {};
+  let jetzt = null;
+  function zeige() {
+    const name = decodeURIComponent(location.hash.slice(1)) || 'craften', a = ansichten.get(name) || ansichten.get('craften'), n = ansichten.has(name) ? name : 'craften';
+    while (fenster.length) schliesse(fenster[fenster.length - 1], true);
+    if (jetzt) lage[jetzt] = W.scrollY;
+    const gleich = jetzt === n;
+    jetzt = n;
+    for (const v of $$('main > section')) v.hidden = v.id !== 'v-' + a.tab;
+    for (const l of $$('[data-tab]')) { if (l.dataset.tab === a.tab) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current'); }
+    a.zeige($('#v-' + a.tab), n);
+    if (!gleich) W.scrollTo(0, lage[n] || 0);
+  }
+  const gehe = (name) => { if (location.hash.slice(1) === name) zeige(); else location.hash = name; };
+  /** Beim nächsten Besuch wieder oben anfangen. */
+  const vergissLage = (n) => { delete lage[n]; };
+
+  W.APP = {
+    D, C, R, $, $$, esc, br, speicher, einst, setze, nf, rund, pz, preise, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
+    sheet, meldung, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
+    NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

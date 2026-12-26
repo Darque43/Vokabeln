@@ -333,7 +333,7 @@
         const mods = D().mods;
         if (w.auf) {
           if (NUR_MAGISCH.has(k)) return 'Dieser Gegenstand kann nicht selten werden.';
-          if (it.r !== 1) return it.r === 0 ? 'Erst magisch machen (Sphäre der Transmutation).' : 'Nur für magische (blaue) Gegenstände.';
+          if (it.r !== 1) return it.r === 0 ? 'Erst magisch machen (Umwandlungssphäre).' : 'Nur für magische (blaue) Gegenstände.';
           return l.some((i) => !gruppeBelegt(it, mods[i][GRP])) ? null : 'Ein Mod aus derselben Gruppe ist schon drauf.';
         }
         if (it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
@@ -564,6 +564,12 @@
     famSpeicher.set(pool, aus);
     return aus;
   }
+  /** Mod-Art mit normaler Quelle, deren Kennung mit id anfängt (z. B. 'IncreasedLife' + Stufennummer) – für Vorlagen. */
+  function vorlagenFamilie(pool, art, id) {
+    const m = new RegExp('^(Local)?' + id + '(TwoHand|OnTwohandWeapon|TwoHandWeapon|Weapon|WeaponPrefix|TwoHandWeaponPrefix|FociPrefix|Quiver)?\\d*_*$'), c = D();
+    const l = familien(pool).filter((f) => f.art === art && f.quelle === 'normal' && f.stufen.some((s) => s.q === 'normal' && m.test(c.mods[s.i][ID])));
+    return l.find((f) => f.stufen.some((s) => s.q === 'normal' && new RegExp('^' + id + '\\d*_*$').test(c.mods[s.i][ID]))) || l[0] || null;
+  }
   /** Zahlen und Spannen durch # ersetzen. */
   function kurz(t) { return t.replace(SPANNE, '#').replace(/(^|[^\w#])\d+(?:\.\d+)?(?=[ %]|$)/g, '$1#').replace(/\n/g, ' / '); }
 
@@ -572,6 +578,6 @@
   W.POE2R = {
     ID, ART, LVL, GRP, TAGS, FAM, NEN, NDE, TEN, TDE, WAFFEN, ZAUBERWAFFEN, RUESTUNG, SCHMUCK, ZWEIHAND, NUR_MAGISCH, ENTWEIHT_ANTEIL, LORDS, WIRKUNG, OMEN, SPANNE,
     wirkung, zufall, topf, neu, kopie, hoechst, frei, gruppeBelegt, ziehe, chancenNormal, entfernbar, niedrigste, garantierte, geht, mache, optionen, enthuelle, nurEntweiht, blutmale,
-    werte, textMitWert, familien, kurz, lordVon, maxFassungen, gebeinArt, istEssenz, istLegierung, istEmotion, istAufwerter, istWaffe, istRuestung, istSchmuck, lvlVon, basisPlatz, omenDaten, wegFuer, RES, widerstandStufen, widerstandStufe, umwandeln,
+    werte, textMitWert, familien, vorlagenFamilie, kurz, lordVon, maxFassungen, gebeinArt, istEssenz, istLegierung, istEmotion, istAufwerter, istWaffe, istRuestung, istSchmuck, lvlVon, basisPlatz, omenDaten, wegFuer, RES, widerstandStufen, widerstandStufe, umwandeln,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

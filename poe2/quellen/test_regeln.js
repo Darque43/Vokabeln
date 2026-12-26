@@ -1,4 +1,4 @@
-/* Tests für ../regeln.js – ausführen mit: node --test poe2/quellen/ */
+/* Tests für ../regeln.js – ausführen im Ordner poe2 mit: node --test quellen/test_regeln.js */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,7 +23,8 @@ function pruefe(it, was) {
     if (!m.c && !m.u) assert.ok(M(m)[2] <= it.ilvl, `${was}: Modlevel über Itemlevel`);
   }
   assert.ok(n.p <= h.p && n.s <= h.s, `${was}: zu viele Mods ${n.p}/${n.s} von ${h.p}/${h.s}`);
-  for (const f of ['f', 'c', 'd']) assert.ok(it.mods.filter((m) => m[f]).length <= 1, `${was}: mehr als ein Mod mit Kennzeichen ${f}`);
+  // Garantierte brüchige Mods (Essenz des Risses) dürfen zu einem schon brüchigen dazukommen
+  for (const f of ['f', 'c', 'd']) assert.ok(it.mods.filter((m) => m[f] && !(f === 'f' && m.c)).length <= 1, `${was}: mehr als ein Mod mit Kennzeichen ${f}`);
 }
 
 test('Transmutation, Mehrung und König', () => {

@@ -132,6 +132,8 @@ mods_aus = []
 for m in cd['mods']:
     dt = de_text(m['id'], None)
     et = '\n'.join(z.strip() for z in m['x'].split('\n')).strip()
+    if 'Utility Flask' in et:  # Platzhalter im Spiel: steht fuer eines von mehreren Hilfsflaeschchen
+        et, dt = 'Legacy of a Utility Flask (one of several)', 'Vermächtnis eines Hilfsfläschchens (eines von mehreren)'
     stat_ids = tuple(s[0] for s in m['s'])
     fk = (m['t'], tuple(sorted(m['g'])), stat_ids)
     if fk not in fam:
@@ -208,7 +210,7 @@ for name, b in cd['bases'].items():
     pfad = item_pfad(name, b['k'], b['a'])
     it, g = en_items[pfad], de_items.get(pfad)
     zustand[it['release_state']] += 1
-    if it['release_state'] in ('unreleased',):
+    if it['release_state'] in ('unreleased',) or name.startswith('[DNT'):  # Platzhalter der Entwickler
         continue
     if name.startswith('Golden ') and it['drop_level'] <= 1 and 'Demigod' in pfad:
         continue
@@ -383,7 +385,8 @@ for pfad, a in en_aug.items():
     wirk = []
     for kat, v in a['categories'].items():
         gv = g['categories'].get(kat) or v
-        wirk.append([' / '.join(de(x) for x in gv.get('target') or [kat]), '\n'.join(de(x) for x in gv.get('stat_text') or []),
+        ziel = gv.get('target') or kat  # mal Text, mal Liste
+        wirk.append([' / '.join(de(x) for x in ([ziel] if isinstance(ziel, str) else ziel)), '\n'.join(de(x) for x in gv.get('stat_text') or []),
                      '\n'.join(en(x) for x in v.get('stat_text') or [])])
     runen.append([n, de(de_items[pfad]['name']), de(g.get('type_name') or ''), en(a.get('type_name') or ''), a.get('required_level') or 0,
                   de(str(g.get('limit') or '')), bild_von(pfad, 'waehrung'), wirk])
