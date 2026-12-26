@@ -2,7 +2,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { R, C, preis, basis, plane, LEBEN, ES, ESP, FEUER, KAELTE, BLITZ } = require('./hilfe.js');
+const { R, C, preis, basis, ziel, plane, LEBEN, ES, ESP, FEUER, KAELTE, BLITZ } = require('./hilfe.js');
 
 test('Nur Transmutation und neue Basis: Kosten stimmen mit der Formel überein', () => {
   const nur = 'Orb of Transmutation';
@@ -93,6 +93,33 @@ test('Höhere Klickkosten sparen Klicks', () => {
   const a = plane('Vile Robe', 82, z).probe(800, 2, 5000), b = plane('Vile Robe', 82, z, { klick: 5 }).probe(800, 2, 5000);
   assert.ok(b.schritte < a.schritte, `${b.schritte} statt ${a.schritte}`);
   assert.ok(b.mittel > a.mittel * 0.95);
+});
+
+test('Der Aufschlag je Handgriff steht nie in den angezeigten Beträgen', () => {
+  require('../rechner.js');
+  const W = globalThis.POE2W, faelle = [['Drakeskin Boots', [[LEBEN, 'p', 3], [FEUER, 's', 3]]], ['Sapphire Ring', [[LEBEN, 'p', 4], [BLITZ, 's', 4], [KAELTE, 's', 4]]]];
+  for (const [name, w] of faelle) for (const klick of [0, 0.5, 4]) {
+    const b = basis(name), ziele = w.map((z) => ziel(C.basen[b][4], ...z));
+    const plan = W.bearbeite('plane', { b, ilvl: 82, basisPreis: 2, klick, ziele }), wo = `${name}, Klick ${klick}`;
+    const start = W.bearbeite('rat', { stand: { r: 0, mods: [] } });
+    assert.ok(Math.abs(start.neu - plan.probe.mittel) < 1e-6 * plan.probe.mittel, wo + ': neue Basis kostet so viel wie der Plan');
+    assert.ok(Math.abs(start.wert + 2 - start.neu) < 0.04 * start.neu + 0.1, `${wo}: ab weißer Basis ${start.wert}, insgesamt ${start.neu}`);
+    // Reine Geldrechnung und Probe mit den echten Regeln liegen nah beieinander, egal wie hoch der Aufschlag ist
+    const p = plane(name, 82, w, { klick }), pr = p.probe(3000, 7, 3000);
+    assert.ok(Math.abs(p.GG / pr.mittel - 1) < 0.16, `${wo}: Rechnung ${p.GG}, Probe ${pr.mittel}`);
+    if (klick) assert.ok(p.GG < p.G); else {
+      // ohne Aufschlag muss die Geldrechnung in jedem erreichten Zustand die des Planers treffen
+      const rnd = R.zufall(3);
+      let it = R.neu(b, 82);
+      for (let n = 0; n < 400; n++) {
+        const { z, a } = p.entscheide(it);
+        if (z.fertig || !a) { it = R.neu(b, 82); continue; }
+        const r = p.rat(z), g = p.geldRat(z, r);
+        assert.ok(Math.abs(g - r.wert) < 0.005 * r.wert + 0.01, `${wo}: ${g} statt ${r.wert}`);
+        p.fuehreAus(it, a, rnd);
+      }
+    }
+  }
 });
 
 test('Anleitung: Regeln decken alles ab und treffen den Plan fast immer', () => {

@@ -17,6 +17,9 @@
 
   let p = null; // zuletzt gelöster Planer – bleibt für Begleiter und Simulator im Speicher
   const alleAkt = () => p.akt0.concat(p.akt1, p.akt);
+  let mittel = 0; // Kosten aus der Probe
+  /** Der Planer rechnet leicht vereinfacht, die Probe genau. Je mehr noch vor einem liegt, desto stärker zählt deshalb die Probe. */
+  const zeigeWert = (w) => (mittel && p.GG > 0 ? w * (1 + (mittel / p.GG - 1) * Math.min(1, w / p.GG)) : w);
   /** Aktion ohne interne Tabellen, damit sie sich verschicken lässt. nr = Platz in der Gesamtliste. */
   const pack = (a) => (a ? { nr: alleAkt().indexOf(a), typ: a.typ, w: a.w, o: a.o.slice(), preis: a.preis, seite: a.seite || 0, zwei: !!a.zwei, t: a.t || 0, echo: !!a.echo, lord: a.lord || null, ziel: a.ziel === undefined ? -1 : a.ziel, von: a.von ? a.von.map((v) => v.z) : null, wege: a.wege ? a.wege.map((w) => ({ z: w.z, a: w.a, sperrt: w.sperrt })) : null, fest: !!a.fest } : null);
 
@@ -50,11 +53,12 @@
   const BEFEHLE = {
     /** Plan berechnen und mit dem Simulator prüfen. */
     plane(d, melde) {
-      p = baue(d);
+      p = baue(d); mittel = 0;
       p.loese((f) => melde(0.65 * f), d.zeit || 25000);
       if (!p.moeglich) return { moeglich: false };
       const pr = p.probe(d.n || 3000, 11, d.probeMs || 3500, (f) => melde(0.65 + 0.35 * f)), stufen = W.POE2A.etappen(p, pr);
-      const aus = { moeglich: true, G: p.G, nurMagisch: p.nurMagisch, max: p.max, NR: p.NR, zustaende: p.zustaende, dauer: p.dauer };
+      mittel = pr.mittel;
+      const aus = { moeglich: true, G: p.GG, nurMagisch: p.nurMagisch, max: p.max, NR: p.NR, zustaende: p.zustaende, dauer: p.dauer };
       aus.ziele = p.ziele.map((z) => ({ a: z.a, kurz: z.kurz, quelle: z.f.quelle, res: z.res || null, gar: [...new Set(z.stufen.flatMap((s) => s.gar))] }));
       aus.probe = { n: pr.n, mittel: pr.mittel, fehlerbalken: pr.fehlerbalken, median: pr.median, q25: pr.q25, q75: pr.q75, q90: pr.q90, basen: pr.basen, verbrauch: pr.verbrauch, schritte: pr.schritte, abbruch: pr.abbruch };
       aus.etappen = stufen.map((g) => ({ schl: g.schl, art: g.art, k: g.k, besuche: g.besuche, kosten: g.kosten, treue: g.treue, regeln: g.regeln.map((r) => ({ wenn: r.wenn, a: pack(r.a), anteil: r.anteil, hoch: r.hoch, runter: r.runter, fertig: r.fertig, mal: r.mal })) }));
@@ -79,8 +83,8 @@
       if (!p) return null;
       const z = p.zustandAus(stand.r, stand.mods);
       if (z.fertig) return { fertig: true };
-      if (z.art === 'S' && !(z.s < p.groesse && p.V[z.s] < 1e8)) { const n = p.rat(z); if (!n.akt) return { fertig: false, art: z.art, akt: null, schnitz: null, wert: p.G, neu: p.G, alternativen: [] }; }
-      const r = p.rat(z), aus = { fertig: false, art: z.art, akt: pack(r.akt), schnitz: pack(r.schnitz), wert: r.wert, neu: p.G, treffer: p.treffer(z), chance: aussicht(z, r.akt), chanceSchnitz: r.schnitz ? aussicht(z, r.schnitz) : null, alternativen: [] };
+      if (z.art === 'S' && !(z.s < p.groesse && p.V[z.s] < 1e8)) { const n = p.rat(z); if (!n.akt) return { fertig: false, art: z.art, akt: null, schnitz: null, wert: zeigeWert(p.GG), neu: zeigeWert(p.GG), alternativen: [] }; }
+      const r = p.rat(z), aus = { fertig: false, art: z.art, akt: pack(r.akt), schnitz: pack(r.schnitz), wert: zeigeWert(p.geldRat(z, r)), neu: zeigeWert(p.GG), treffer: p.treffer(z), chance: aussicht(z, r.akt), chanceSchnitz: r.schnitz ? aussicht(z, r.schnitz) : null, alternativen: [] };
       const alle = [];
       let akte = p.akt;
       if (z.art === 'N') { p.bewerteStart(alle); akte = p.akt0; } else if (z.art === 'M') { p.bewerteMagisch(z.s, alle); akte = p.akt1; } else if (z.art === 'S') {
@@ -93,7 +97,7 @@
         if (w > 1e8 || aus.alternativen.length >= 3) break;
         if (gesehen.has(a.typ + a.w)) continue;
         gesehen.add(a.typ + a.w);
-        aus.alternativen.push({ akt: pack(a), wert: w });
+        aus.alternativen.push({ akt: pack(a), wert: zeigeWert(p.geldMit(z, a)) });
       }
       return aus;
     },
@@ -115,7 +119,7 @@
     ratEcht({ it }) {
       if (!p) return null;
       const { z, a } = p.entscheide(it);
-      return { fertig: z.fertig, akt: pack(a), wert: p.wertVon(z), neu: p.G, chance: aussicht(z, a), treffer: it.mods.map((m) => { const x = m.i >= 0 && p.zuordnen(m.i); return x ? (x[1] ? 1 : 2) : 0; }) };
+      return { fertig: z.fertig, akt: pack(a), wert: zeigeWert(p.geldMit(z, a)), neu: zeigeWert(p.GG), chance: aussicht(z, a), treffer: it.mods.map((m) => { const x = m.i >= 0 && p.zuordnen(m.i); return x ? (x[1] ? 1 : 2) : 0; }) };
     },
     /** Spielt den Plan im Simulator weiter: bis zu „schritte“ Aktionen oder bis fertig. */
     spiele({ it, saat, schritte }) {

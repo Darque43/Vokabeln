@@ -74,7 +74,7 @@
   /** Eine Aktion samt Frage zeigen. */
   function zeige(akt, chance, rat, meins) {
     const pt = K.planFuerText(), rest = rat.neu - rat.wert, m = lauf = meins;
-    const wert = !akt ? `<p class="klein">Weitermachen würde im Schnitt mehr kosten als neu anfangen (etwa ${geld(rat.neu)}).</p>` : `<p class="klein">Von hier kostet es im Schnitt noch etwa ${geld(rat.wert)}.${B.stand.r && rest > rat.neu * 0.03 ? ` Mit einer neuen Basis wären es ${geld(rat.neu)}.` : ''}</p>`;
+    const wert = !akt ? `<p class="klein">Weitermachen lohnt sich hier nicht. Mit einer neuen Basis kostet es im Schnitt etwa ${geld(rat.neu)}.</p>` : `<p class="klein">Von hier kostet es im Schnitt noch etwa ${geld(rat.wert)}.${B.stand.r && rest > rat.neu * 0.03 ? ` Mit einer neuen Basis wären es ${geld(rat.neu)}.` : ''}</p>`;
     const da = K.P().w.filter((_, n) => B.stand.mods.some((x) => x.z === n && x.ok)).length;
     zeichne(`<h2 class="mitpunkt">Als Nächstes<small>${da} von ${K.P().w.length} Wunsch-Mods ${K.punkte(da, K.P().w.length)}</small></h2>${G.aktionHtml(akt, pt)}${akt && chance ? K.folge(Object.assign({ a: akt }, chance)) : ''}${wert}<div id="frage"></div>
       ${rat.alternativen.length ? `<details class="andere"><summary>Etwas anderes benutzt oder gerade nicht da?${ic.runter}</summary>${rat.alternativen.map((x, n) => `<div class="posten"><button class="zeile" data-tu="anders" data-n="${n}">${A.wBild(x.akt.w, 40)}<span class="zt"><b>${esc(nm(x.akt.w))}</b>${x.akt.o.length ? `<small>mit ${x.akt.o.map((o) => esc(nm(o))).join(', ')}</small>` : ''}<small>im Schnitt ${geld(x.wert)} bis zum Ziel</small></span></button></div>`).join('')}</details>` : ''}`);

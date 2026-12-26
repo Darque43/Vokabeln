@@ -938,7 +938,7 @@
       for (let x = 0; x < N; x++) nr.set('S' + S[x], x);
       magisch.forEach((s, x) => nr.set('M' + s, N + x));
       const START = N + NM, ALLE = START + 1;
-      const kosten = new Float64Array(ALLE), A = new Float64Array(ALLE), Bn = new Float64Array(ALLE), anf = new Int32Array(ALLE + 1), neust = new Float64Array(ALLE);
+      const kosten = new Float64Array(ALLE), geld = new Float64Array(ALLE), A = new Float64Array(ALLE), Bn = new Float64Array(ALLE), anf = new Int32Array(ALLE + 1), neust = new Float64Array(ALLE);
       const wahlSch = new Float64Array(ALLE), merk = new Int32Array(ALLE).fill(-2), merk2 = new Int32Array(ALLE).fill(-2);
       let zi = new Int32Array(ALLE * 24), pr = new Float64Array(ALLE * 24);
       const zusammen = new Map();
@@ -965,6 +965,7 @@
             if (a !== merk[x] || b !== merk2[x]) geaendert++;
             merk[x] = a; merk2[x] = b; wahlSch[x] = q;
             kosten[x] = (a >= 0 ? this.akt[a].k : 0) * (1 - q) + (q ? this.akt[b].k * q : 0);
+            geld[x] = (a >= 0 ? this.akt[a].preis : 0) * (1 - q) + (q ? this.akt[b].preis * q : 0);
             trage(x, holt('S', S[x], a, this.akt), 1 - q);
             if (q) trage(x, holt('S', S[x], b, this.akt), q);
           } else if (x < START) {
@@ -974,6 +975,7 @@
             if (a !== merk[x]) geaendert++;
             merk[x] = a;
             kosten[x] = a >= 0 ? this.akt1[a].k : 0;
+            geld[x] = a >= 0 ? this.akt1[a].preis : 0;
             trage(x, holt('M', s, a, this.akt1), 1);
           } else {
             this.bewerteStart();
@@ -981,12 +983,13 @@
             if (a !== merk[x]) geaendert++;
             merk[x] = a;
             kosten[x] = this.akt0[a].k;
+            geld[x] = this.akt0[a].preis;
             trage(x, holt('N', 0, a, this.akt0), 1);
           }
           if (pos + zusammen.size > zi.length) { const z2 = new Int32Array(zi.length * 2), p2 = new Float64Array(zi.length * 2); z2.set(zi); p2.set(pr); zi = z2; pr = p2; }
           let selbst = 0;
           for (const [y, p] of zusammen) { if (y === x) { selbst += p; continue; } zi[pos] = y; pr[pos++] = p; }
-          if (selbst > 0) { const f = 1 / Math.max(1e-9, 1 - selbst); kosten[x] *= f; neust[x] *= f; for (let y = anf[x]; y < pos; y++) pr[y] *= f; }
+          if (selbst > 0) { const f = 1 / Math.max(1e-9, 1 - selbst); kosten[x] *= f; geld[x] *= f; neust[x] *= f; for (let y = anf[x]; y < pos; y++) pr[y] *= f; }
         }
         anf[ALLE] = pos;
         // Gauß-Seidel, abwechselnd vorwärts und rückwärts
@@ -1024,6 +1027,24 @@
         if (Date.now() - t0 > frist) break;
         if (this.alch) { let q = 0; for (const [s, p] of this.alch) q += p * this.V[s]; this.alchWert = q; }
         for (let w = 0; w < 2; w++) for (const s of magisch) { const q = this.bewerteMagisch(s); if (q < this.M[s]) this.M[s] = q; }
+      }
+      /* Der Aufschlag je Handgriff lenkt nur die Wahl. Für die Anzeige denselben Plan noch einmal allein mit echtem Geld bewerten. */
+      this.GG = this.G; this.VG = this.V; this.MG = this.M;
+      if (this.klick && this.G < 1e8) {
+        const X = Float64Array.from(A), bg = this.a.basisPreis || 0;
+        let g = this.G;
+        for (let durch = 0; durch < 1500; durch++) {
+          for (let y = 0; y < ALLE; y++) {
+            const x = durch % 2 ? ALLE - 1 - y : y;
+            let a = geld[x];
+            for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) a += pr[k] * X[zi[k]];
+            X[x] = a;
+          }
+          if (durch % 10 === 9) { const g2 = (bg + X[START]) / (1 - Bn[START]), diff = Math.abs(g2 - g) / Math.max(1, g2); g = g2; if (diff < 1e-5) break; }
+        }
+        this.GG = g; this.VG = new Float64Array(this.V.length).fill(G0); this.MG = new Float64Array(this.M.length).fill(G0);
+        for (let x = 0; x < N; x++) this.VG[S[x]] = X[x] + Bn[x] * g;
+        magisch.forEach((s, x) => { this.MG[s] = X[N + x] + Bn[N + x] * g; });
       }
       this.runden = runde; this.zustaende = ALLE; this.dauer = Date.now() - t0;
       this.moeglich = this.G < 1e8;
@@ -1064,6 +1085,20 @@
       return { art: 'S', s: this.idx(st, jp, js, c, d, f, gut), fertig: st === this.fertigSt, zu };
     }
     wertVon(z) { return z.fertig ? 0 : z.art === 'S' ? Math.min(this.V[z.s], this.G) : z.art === 'M' ? Math.min(this.M[z.s], this.G) : z.art === 'N' ? this.G0 : this.G; }
+
+    /** Was es ab hier in echtem Geld kostet, wenn man als Nächstes a benutzt und danach dem Plan folgt (a = null: neue Basis). */
+    geldMit(z, a) {
+      if (z.fertig) return 0;
+      if (!a || z.art === 'KAPUTT') return this.GG;
+      let w = a.preis;
+      for (const [q, s, nach] of this.uebergaenge(z.art, z.art === 'N' ? 0 : z.s, a)) {
+        const v = nach === 'N0' ? this.GG - (this.a.basisPreis || 0) : s < 0 || nach === 'N' ? this.GG : nach === 'M' ? (this.fertigMagisch(s) ? 0 : this.MG[s]) : s % this.N3 === this.fertigSt ? 0 : this.VG[s];
+        w += q * (v < 1e8 ? v : this.GG);
+      }
+      return w;
+    }
+    /** Dasselbe für den Rat r = rat(z), der je nach niedrigstem Mod zwei Aktionen haben kann. */
+    geldRat(z, r) { const q = r.schnitz ? r.schnitzQ : 0; return (1 - q) * this.geldMit(z, r.akt) + (q ? q * this.geldMit(z, r.schnitz) : 0); }
 
     /** Beste Aktion in einem Zustand: { akt, schnitz } – schnitz gilt nur, wenn der niedrigste Mod ein unerwünschter ist. akt = null: neu anfangen. */
     rat(z) {

@@ -19,7 +19,7 @@
   };
   const einst = Object.assign({ sprache: 'de', klick: 0.5 }, speicher.lies('einst', {}));
   /** Was dem Plan ein Handgriff „wert“ ist, in ex. Mehr = lieber teurer als viele Klicks. */
-  const KLICK = [[0, 'wenig kosten'], [0.5, 'ausgewogen sein'], [4, 'schnell gehen']];
+  const KLICK = [[0, 'wenig kosten'], [0.5, 'ausgewogen sein'], [2, 'schnell gehen']];
   const setze = (k, w) => { einst[k] = w; speicher.schreib('einst', einst); };
 
   /* ---------------------------------------------------------------- Zahlen und Preise */
