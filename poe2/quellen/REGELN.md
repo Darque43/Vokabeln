@@ -60,6 +60,8 @@ Umgesetzt in `../regeln.js`. Hier steht, was belegt ist, was geschätzt ist und 
 
 - **Äxte, Klauen und Flegel** stehen in den Spieldaten, sind in Version 1.0 aber noch nicht im Spiel. Beim Craften fehlen sie,
   beim Nachschlagen sind sie gekennzeichnet (`APP.NICHT_IM_SPIEL` in `../kern.js`).
+- **Basen, die es nur als Unikat gibt** (zum Beispiel „Uralte Klinge“, alle runenveredelten Basen), fehlen in der Auswahl. Man
+  erkennt sie an ihrer Kennung in den Spieldaten; `nur_unikat` in `daten_bauen.py` markiert sie.
 - **Nicht mehr erhältliche Omen** schlägt der Planer nie vor: homogenisierende Erhabenheit und Krönung, Verderbtheit, links- und
   rechtsseitige Krönung und Alchemie, große Annullierung, erhörte Gebete und die vier Chaos-Omen aus Version 0.4.
 - Schmiedespuren im Planer: Ihr Ergebnis ist zufällig und nur einmal möglich, sie stehen aber im Simulator zur Verfügung.

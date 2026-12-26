@@ -204,6 +204,13 @@ def spanne(v):
     return v['max'] if isinstance(v, dict) else v
 
 
+def nur_unikat(name, klasse):
+    """Gibt es die Basis nur als Unikat (oder als Aszendenz-Ersatz)? Das steht in den Kennungen der Spieldaten:
+    FourAmuletUnique2, FourBelt9VerisiumUnique1 (runenveredelte Unikate), FourRingBase, FourGlovesDexIntAscendancy."""
+    enden = [p.rsplit('/', 1)[-1] for p in nach_name[name] if en_items[p]['item_class'] == klasse and en_items[p]['release_state'] == 'released']
+    return bool(enden) and all('Unique' in e or 'Ascendancy' in e or e.endswith('Base') for e in enden)
+
+
 basen_aus = []
 zustand = Counter()
 for name, b in cd['bases'].items():
@@ -259,7 +266,7 @@ for name, b in cd['bases'].items():
         if t in it['tags']:
             eig['ar'] = k
             break
-    stand = {'released': 0, 'unique_only': 1, 'legacy': 2}.get(it['release_state'], 0)
+    stand = {'released': 0, 'unique_only': 1, 'legacy': 2}.get(it['release_state'], 0) or (1 if var == 2 or nur_unikat(name, it['item_class']) else 0)  # Runenveredelt gibt es nur bei Unikaten
     basen_aus.append([name, de(g['name']) if g else name, b['k'], r.get('level') or it['drop_level'] or b['l'], b['p'],
                       bild_von(pfad, 'basen'), var, stand, eig])
 print('Basen', len(basen_aus), dict(zustand))
@@ -573,7 +580,7 @@ werkbank = [[r['r'], r['i']] for r in cd['bench']]
 runenformen = [[r['n'], r['q'], r['l'], r['r'], 1 if r.get('quest') else 0] for r in cd['runeshapes']]
 einzig = [[r['r'], r['u'], r['b'], r['c']] for r in cd['forge'] if r['u']]
 namen = {}
-for n in {r[0] for r in werkbank} | {i[0] for r in werkbank for i in r[1]} | {r[0] for r in runenformen} | {r[0] for r in einzig} | {r[2] for r in einzig} | {c[0] for r in einzig for c in r[3]} | {c[0] for r in cd['forge'] for c in r['c']}:
+for n in sorted({r[0] for r in werkbank} | {i[0] for r in werkbank for i in r[1]} | {r[0] for r in runenformen} | {r[0] for r in einzig} | {r[2] for r in einzig} | {c[0] for r in einzig for c in r[3]} | {c[0] for r in cd['forge'] for c in r['c']}):
     if n in en_name_zu_de:
         namen[n] = en_name_zu_de[n]
 # Runen auf den Verisium-Relikten heißen in den Spieltexten „… Rune“ und haben eigene deutsche Namen

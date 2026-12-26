@@ -186,6 +186,13 @@ test('Fläschchen und Phiolen werden nicht selten', () => {
   }
 });
 
+test('Wählbar sind nur Basen, die es als normalen Gegenstand gibt', () => {
+  const frei = new Set(C.basen.filter((x) => x[7] === 0).map((x) => x[0]));
+  for (const n of ['Primordial Blade', 'Ring', 'Garment', 'Veridical Chain', 'Fists of Stone', 'Runic Fork', 'Golden Hoop']) assert.ok(!frei.has(n), n + ' gibt es nur als Unikat');
+  for (const n of frei) assert.ok(!n.startsWith('Runemastered '), n + ' entsteht nur aus einem Unikat');
+  for (const n of ['Sapphire Ring', 'Biostatic Ring', 'Shrine Sceptre', 'Vaal Greaves', 'Runeforged Fur Plate', 'Diamond']) assert.ok(frei.has(n), n + ' fehlt');
+});
+
 test('Zufällige Folgen auf zufälligen Basen verletzen keine Regel', () => {
   const namen = [...new Set(Object.keys(R.WIRKUNG).concat(C.gwt))], omen = Object.keys(R.OMEN);
   const basen = C.basen.map((x, i) => [x, i]).filter(([x]) => x[7] === 0 && !['Map', 'Relic', 'TowerAugmentation', 'Coin'].includes(x[2])).map(([, i]) => i);

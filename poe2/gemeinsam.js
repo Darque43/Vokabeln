@@ -42,7 +42,7 @@
   /** Fenster: Basis aussuchen. fertig(b) bekommt die Nummer. */
   function basisWahl(k, fertig, jetzt) {
     A.sheet({ titel: 'Welche Basis?', bei(el, f) {
-      const arten = [...new Set(basenVon(k).map((i) => C.basen[i][8].ar).filter(Boolean))], hatRunen = [1, 2].filter((s) => basenVon(k, null, s).length);
+      const arten = [...new Set(basenVon(k).map((i) => C.basen[i][8].ar).filter(Boolean))], hatRunen = basenVon(k, null, 1).length > 0;
       const st = { ar: jetzt !== undefined && C.basen[jetzt][2] === k ? C.basen[jetzt][8].ar || '' : arten.length > 1 ? '' : arten[0] || '', sorte: 0, alt: false, suche: '' };
       const zeichne = () => {
         let l = basenVon(k, st.ar, st.sorte);
@@ -53,7 +53,7 @@
         const kurz = !st.alt && !n.length && viele.length >= 3 && viele.length < l.length;
         const zeige = kurz ? viele : l;
         $('.bl', el).innerHTML = `${arten.length > 1 && !n.length ? `<div class="chips">${[''].concat(arten).map((a) => `<button data-tu="ar" data-a="${a}" aria-pressed="${st.ar === a}">${a ? AR[a] : 'Alle'}</button>`).join('')}</div>` : ''}
-          ${hatRunen.length ? `<div class="chips">${[0].concat(hatRunen).map((s) => `<button data-tu="sorte" data-s="${s}" aria-pressed="${st.sorte === s}">${['Normal', 'Runengeschmiedet', 'Runenveredelt'][s]}</button>`).join('')}</div>` : ''}
+          ${hatRunen ? `<div class="chips">${['Normal', 'Runengeschmiedet'].map((t, s) => `<button data-tu="sorte" data-s="${s}" aria-pressed="${st.sorte === s}">${t}</button>`).join('')}</div>` : ''}
           <div class="liste">${zeige.map(basisZeile).join('') || '<p class="leerh">Nichts gefunden.</p>'}</div>
           ${kurz ? `<button class="nachladen" data-tu="alt">Auch ${l.length - viele.length} Basen unter Level ${grenze} zeigen</button>` : ''}`;
       };

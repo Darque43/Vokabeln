@@ -103,11 +103,11 @@
   function zeigeBasis(b) {
     const x = C.basen[b], e = x[8], w = G.basisWerte(b), bed = G.bedarf(b), i = G.implizit(b), v = varianten(x[2]).find((y) => y.pool === x[4]);
     fenster(G.basisName(b), `<div class="dkopf">${A.basisBild(b, 84)}<div>${x[0] !== x[1] ? `<p>${esc(A.danach(x[0], x[1]))}</p>` : ''}<p class="klein">${esc(A.klasse(x[2]))}${e.ar ? ' · ' + G.AR[e.ar] : ''}</p></div></div>
-      ${A.NICHT_IM_SPIEL.has(x[2]) ? `<p class="fehler">${ic.achtung}Diese Waffenart steht in den Spieldaten, ist in Version 1.0 aber noch nicht im Spiel.</p>` : ''}
-      <dl class="werte">${w.map((t) => { const m = t.match(/^(.*?) ([\d–,.]+ ?%?)$/); return m ? `<div><dt>${esc(m[1])}</dt><dd>${esc(m[2])}</dd></div>` : `<div><dt></dt><dd>${esc(t)}</dd></div>`; }).join('')}${e.bt ? `<div><dt>Lauftempo</dt><dd>${e.bt} %</dd></div>` : ''}<div><dt>Benötigt Level</dt><dd>${x[3]}</dd></div>${bed.length ? `<div><dt>Attribute</dt><dd>${bed.join(', ')}</dd></div>` : ''}</dl>
+      ${A.NICHT_IM_SPIEL.has(x[2]) ? `<p class="fehler">${ic.achtung}Diese Waffenart steht in den Spieldaten, ist in Version 1.0 aber noch nicht im Spiel.</p>` : x[7] ? `<p class="hinweis">${x[6] === 2 ? 'Entsteht nur, wenn du ein Unikat am Verisium-Amboss veredelst.' : 'Diese Basis gibt es nur als Unikat.'} Craften kannst du sie nicht.</p>` : ''}
+      <dl class="werte">${w.map((t) => { const m = t.match(/^(.*?) ([\d–,.]+ ?%?)$/), z = m ? null : t.match(/^([\d–,.]+(?: von [\d–,.]+)?) (.+)$/); return `<div><dt>${esc(m ? m[1] : z ? { s: 'Dauer', 'Angriffe/s': 'Angriffe pro Sekunde' }[z[2]] || z[2] : '')}</dt><dd>${esc(m ? m[2] : z ? z[1] + (z[2] === 's' ? ' s' : '') : t)}</dd></div>`; }).join('')}${e.bt ? `<div><dt>Lauftempo</dt><dd>${A.nf(e.bt)} %</dd></div>` : ''}<div><dt>Benötigt Level</dt><dd>${x[3]}</dd></div>${bed.length ? `<div><dt>Attribute</dt><dd>${bed.join(', ')}</dd></div>` : ''}</dl>
       ${e.fe ? `<p class="iimp">Verleiht: ${esc(A.zuerst(e.fe.join(', '), e.fd.join(', ')))}</p>` : ''}${i ? `<p class="iimp">${br(i)}</p>` : ''}
-      ${e.vs ? `<h3>Am Verisium-Amboss</h3><p class="rezept">${rTeil(e.vs[0], 1)} ${e.vs[1].map(([n, m]) => rTeil(n, m)).join(' ')} ${ic.rechts} diese Basis</p>` : ''}
-      <div class="knoepfe">${A.NICHT_IM_SPIEL.has(x[2]) ? '' : `<button class="haupt" data-tu="crafte" data-b="${b}">Damit craften</button>`}<button class="knopf" data-tu="mods">Mögliche Mods</button></div>`,
+      ${e.vs && !x[7] ? `<h3>Am Verisium-Amboss</h3><p class="rezept">${rTeil(e.vs[0], 1)} ${e.vs[1].map(([n, m]) => rTeil(n, m)).join(' ')} ${ic.rechts} diese Basis</p>` : ''}
+      ${x[7] ? '' : `<div class="knoepfe">${A.NICHT_IM_SPIEL.has(x[2]) ? '' : `<button class="haupt" data-tu="crafte" data-b="${b}">Damit craften</button>`}<button class="knopf" data-tu="mods">Mögliche Mods</button></div>`}`,
     (h, f) => A.tippt(h, { mods() { f.zu(); modAnsicht.k = x[2]; modAnsicht.pool = v ? v.pool : x[4]; A.vergissLage('mods'); A.gehe('mods'); } }));
   }
 
@@ -174,7 +174,7 @@
 
   /* ---------------------------------------------------------------- Zeilen */
   const Z = {
-    basis: (i) => `<button class="zeile" data-tu="basisinfo" data-b="${i}">${A.basisBild(i, 48)}<span class="zt"><b>${esc(G.basisName(i))}</b><small>${[esc(A.klasse(C.basen[i][2])), `Level ${C.basen[i][3]}`].concat(G.basisWerte(i).slice(0, 3)).join(' · ')}</small></span></button>`,
+    basis: (i) => `<button class="zeile" data-tu="basisinfo" data-b="${i}">${A.basisBild(i, 48)}<span class="zt"><b>${esc(G.basisName(i))}</b><small>${[esc(A.klasse(C.basen[i][2])), C.basen[i][7] ? 'nur als Unikat' : '', `Level ${C.basen[i][3]}`].filter(Boolean).concat(G.basisWerte(i).slice(0, 3)).join(' · ')}</small></span></button>`,
     waehrung: (n) => { const x = A.eintrag(n); return `<button class="zeile" data-tu="waehrung" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${A.rNr.has(n) ? esc(((x[7].find((y) => y[1]) || ['', ''])).slice(0, 2).join(': ').replace(/\n/g, ' / ')) : x[8] ? 'nicht mehr zu finden' : esc(kurzBeschr(A.zuerst(x[4], x[3])))}</small></span></button>`; },
     unikat: (n) => { const x = D.unikate[n], y = x[6].find((z) => !(z[2] & 1)) || x[6][0]; return `<button class="zeile" data-tu="unikat" data-n="${n}">${uBild(x, 48)}<span class="zt"><b class="fu">${esc(A.zuerst(x[0], x[1]))}</b><small>${esc(A.zuerst(x[3], x[4]))}</small>${y ? `<small>${esc(A.komma(A.zuerst(y[1], y[0] || y[1])).replace(/\n/g, ' / '))}</small>` : ''}</span></button>`; },
     gemme: (n) => { const x = D.gemmen[n]; return `<button class="zeile" data-tu="gemme" data-n="${n}">${A.bild('gemmen', x[13], 40)}<span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${[GART[x[2]], x[4].slice(0, 4).map(esc).join(', ')].filter(Boolean).join(' · ')}</small></span></button>`; },
@@ -188,7 +188,7 @@
   /* ---------------------------------------------------------------- Bereiche */
   const kein = (x) => !/DNT/.test(x);
   const BEREICHE = {
-    basen: { t: 'Basen', d: 'Rüstungen, Waffen, Schmuck', laden: [], bild: () => A.artBild.Helmet && A.bild('basen', A.artBild.Helmet[1], 40), daten: () => C.basen.map((x, i) => i).filter((i) => C.basen[i][7] === 0), text: (i) => { const x = C.basen[i]; return [x[0] + ' ' + x[1], (x[8].id || '') + ' ' + (x[8].ie || '') + ' ' + (x[8].fd || []).join(' ')]; }, zeile: Z.basis },
+    basen: { t: 'Basen', d: 'Rüstungen, Waffen, Schmuck', laden: [], bild: () => A.artBild.Helmet && A.bild('basen', A.artBild.Helmet[1], 40), daten: () => C.basen.map((x, i) => i).filter((i) => C.basen[i][7] < 2), text: (i) => { const x = C.basen[i]; return [x[0] + ' ' + x[1], (x[8].id || '') + ' ' + (x[8].ie || '') + ' ' + (x[8].fd || []).join(' ')]; }, zeile: Z.basis },
     mods: { t: 'Mods und Stufen', d: 'Was kann worauf kommen, wie oft, ab wann', laden: [], bild: () => A.wBild('Exalted Orb', 40), daten: modVerzeichnis, text: (e) => [e.de + ' ' + e.en, G.kurzname(e)], zeile: Z.mod },
     waehrung: { t: 'Währungen und Omen', d: 'Sphären, Essenzen, Knochen, Schmiedespuren', laden: [], bild: () => A.wBild('Divine Orb', 40), daten: () => D.waehrung.liste.map((x) => x[0]), text: (n) => { const x = A.eintrag(n); return [x[0] + ' ' + x[1], x[3] + ' ' + x[4]]; }, zeile: Z.waehrung },
     runen: { t: 'Runen, Seelenkerne, Götzen', d: 'Was sie in einer Fassung bewirken', laden: [], bild: () => A.wBild('Greater Iron Rune', 40), daten: () => D.waehrung.runen.map((x) => x[0]), text: (n) => { const x = A.eintrag(n); return [x[0] + ' ' + x[1], x[7].map((y) => y.join(' ')).join(' ')]; }, zeile: Z.waehrung },
@@ -244,7 +244,7 @@
   const zust = (k) => st[k] || (st[k] = { suche: '', f1: '', f2: '' });
   const rang = new Map(G.GRUPPEN.flatMap(([, l]) => l).map((k, n) => [k, n])), artRang = (i) => (rang.has(C.basen[i][2]) ? rang.get(C.basen[i][2]) : 99);
   const FILTER = {
-    basen: { wahl: () => [['', 'Alle Arten']].concat(G.GRUPPEN.flatMap(([, l]) => l).map((k) => [k, A.klasse(k)])), chips: [['', 'Normal'], ['1', 'Runengeschmiedet'], ['2', 'Runenveredelt']], ok: (i, s) => (!s.f1 || C.basen[i][2] === s.f1) && (s.suche && !s.f2 ? true : String(C.basen[i][6]) === (s.f2 || '0')), ordne: (a, b) => artRang(a) - artRang(b) || C.basen[b][3] - C.basen[a][3] },
+    basen: { wahl: () => [['', 'Alle Arten']].concat(G.GRUPPEN.flatMap(([, l]) => l).map((k) => [k, A.klasse(k)])), chips: [['', 'Normal'], ['1', 'Runengeschmiedet'], ['u', 'Nur als Unikat']], ok: (i, s) => (!s.f1 || C.basen[i][2] === s.f1) && (s.suche && !s.f2 ? true : s.f2 === 'u' ? C.basen[i][7] === 1 : !C.basen[i][7] && String(C.basen[i][6]) === (s.f2 || '0')), ordne: (a, b) => artRang(a) - artRang(b) || C.basen[b][3] - C.basen[a][3] },
     waehrung: { chips: () => [['', 'Alle']].concat(Object.entries(D.waehrung.kat)), ok: (n, s) => !s.f2 || A.eintrag(n)[2] === s.f2 },
     runen: { chips: () => [['', 'Alle']].concat([...new Set(D.waehrung.runen.map((x) => x[2]))].map((t) => [t, { Rune: 'Runen', Seelenkern: 'Seelenkerne', Götze: 'Götzen' }[t] || t])), ok: (n, s) => !s.f2 || A.eintrag(n)[2] === s.f2 },
     unikate: { wahl: () => [['', 'Alle Arten']].concat([...new Set(D.unikate.map((x) => x[2]).filter(Boolean))].map((k) => [k, A.klasse(k)]).sort((a, b) => a[1].localeCompare(b[1]))), ok: (i, s) => !s.f1 || D.unikate[i][2] === s.f1, ordne: (a, b) => A.zuerst(D.unikate[a][0], D.unikate[a][1]).localeCompare(A.zuerst(D.unikate[b][0], D.unikate[b][1])) },
