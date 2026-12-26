@@ -89,7 +89,7 @@
     if (h) h.textContent = claude ? 'Fotografiere den Gegenstand mit seinen Mods vom Bildschirm und wähle das Foto aus.' : 'Schick dir den Text selbst, zum Beispiel als Nachricht, und füge ihn hier ein.';
     if (!z) return;
     z.innerHTML = foto ? `<div class="rechnet"><p><b>Claude liest das Foto …</b></p><progress aria-label="Das Foto wird gelesen"></progress><button class="knopf" data-tu="gfotohalt">Abbrechen</button></div>`
-      : claude ? `<label class="knopf" for="g-datei">${ic.bild}Foto auswählen</label><input id="g-datei" class="weg" type="file" accept="image/*"><p class="klein">Das Foto geht an Claude und zählt zu deiner Claude-Nutzung.</p>` : '';
+      : claude ? `<div class="datei"><input id="g-datei" type="file" accept="image/*"><label class="knopf" for="g-datei">${ic.bild}Foto auswählen</label></div><p class="klein">Das Foto geht an Claude und zählt zu deiner Claude-Nutzung.</p>` : '';
   }
   function zeichne() {
     el().innerHTML = `<div class="spalte"><button class="zurueck" data-tu="gzurueck">${ic.links}Craften</button><h1>Gegenstand prüfen</h1>

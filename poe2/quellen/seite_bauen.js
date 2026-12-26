@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { dateien } = require('./version_setzen.js');
 const ORT = path.join(__dirname, '..'), STAND = path.join(__dirname, 'seite_stand.json');
 const NICHT = new Set(['manifest.webmanifest', 'symbol-512.png']), DAZU = ['LIZENZEN.md', 'schrift/OFL.txt'];
-const BESCHREIBUNG = 'Crafting-Helfer und Nachschlagewerk für Path of Exile 2 auf Deutsch. Man wählt Gegenstand, Basis, Itemlevel und Wunsch-Mods, die App berechnet den günstigsten Weg und sagt Schritt für Schritt, welche Währung als Nächstes kommt. Dazu eine Suche über Mods, Basen, Währungen, Omen, Runen, Unikate, Gemmen und Passive mit Preisen sowie ein Simulator zum Üben. Dunkles Schmiede-Design. Auch: Crafting Planner, Crafting Simulator, Craft of Exile.';
+const BESCHREIBUNG = 'Crafting-Helfer und Nachschlagewerk für Path of Exile 2 auf Deutsch. Man wählt Gegenstand, Basis, Itemlevel und Wunsch-Mods, die App berechnet den günstigsten Weg und sagt Schritt für Schritt, welche Währung als Nächstes kommt. Gegenstand prüfen: Text oder Foto aus dem Spiel einlesen und damit weitercraften. Dazu eine Suche über Mods, Basen, Währungen, Omen, Runen, Unikate, Gemmen und Passive mit Preisen sowie ein Simulator. Dunkles Schmiede-Design. Auch: Crafting Planner, Item Check, Craft of Exile.';
 
 function seite() {
   let s = fs.readFileSync(path.join(ORT, 'index.html'), 'utf8');

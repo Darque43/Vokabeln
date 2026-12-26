@@ -138,6 +138,26 @@ it('Gegenstand einlesen, weitercraften, begleiten und üben', () => mitSeite(asy
   await p.click('[data-tu=gleer]'); assert.equal(await p.innerText('#g-erg'), '');
 }));
 
+it('Foto eines Gegenstands: Knopf erscheint nur mit Claude, Abbrechen und Fehler klappen', () => mitSeite(async (p, u) => {
+  const bild = { name: 'foto.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(ORT, 'symbol-192.png')) };
+  await p.goto(u + '#pruefen'); await p.waitForSelector('#g-text'); assert.equal(await p.locator('#g-datei').count(), 0);
+  await p.addInitScript(() => {
+    window.antwort = null; window.rufe = [];
+    const s = Object.assign((t, o) => { window.rufe.push({ t, n: o.images.length, art: o.images[0].type }); return new Promise((ok, nein) => { window.antwort = { ok, nein }; o.signal.addEventListener('abort', () => nein({ code: 'aborted', message: '' })); }); }, { limits: async () => ({ images: true }) });
+    window.claude = { use: async (n) => (n === 'sample' ? s : null) };
+  });
+  await p.reload(); await p.waitForSelector('#g-datei', { state: 'attached' }); await breite(p, 'Foto');
+  await p.setInputFiles('#g-datei', bild); await p.waitForFunction(() => window.antwort && document.querySelector('#g-foto progress'));
+  await p.evaluate(() => { window.antwort.ok({ text: '```\nGegenstandsklasse: Ringe\nSeltenheit: Selten\nGreifenschlinge\nAmethystring\n--------\n+95 zu maximalem Leben\n+32% zu Feuerwiderstand\n```' }); });
+  await p.waitForSelector('#g-erg .item'); assert.equal(await p.locator('#g-erg .geprueft').count(), 2); assert.deepEqual((await p.evaluate(() => window.rufe)).map((r) => [r.n, r.art]), [[1, 'image/jpeg']]);
+  // Abbrechen: der Knopf ist wieder da, nichts wird übernommen
+  await p.evaluate(() => { window.antwort = null; }); await p.setInputFiles('#g-datei', bild); await p.waitForFunction(() => window.antwort); await p.click('[data-tu=gfotohalt]'); await p.waitForSelector('#g-datei', { state: 'attached' }); assert.equal(await p.locator('#g-erg .geprueft').count(), 2);
+  for (const [tun, soll] of [['nein({ code: "rate_limited" })', /ausgeschöpft/], ['nein({ code: "not_granted" })', /Erlaubnis/], ['ok({ text: "KEIN GEGENSTAND" })', /kein Gegenstand/]]) {
+    await p.evaluate(() => { window.antwort = null; }); await p.setInputFiles('#g-datei', bild); await p.waitForFunction(() => window.antwort); await p.evaluate('window.antwort.' + tun); await p.waitForFunction((x) => new RegExp(x).test(document.body.innerText), soll.source);
+  }
+  await p.setInputFiles('#g-datei', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('kein Bild') }); await p.waitForFunction(() => /lässt sich nicht öffnen/.test(document.body.innerText)); await p.waitForSelector('#g-datei', { state: 'attached' });
+}));
+
 it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
   await p.click('[data-k="Boots"]'); await p.waitForSelector('dialog[open]'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
   await p.click('[data-k="Boots"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.waitForFunction(() => location.hash === '#bauen');
