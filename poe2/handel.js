@@ -14,17 +14,31 @@
 
   /** Kleinster Wert je Zahl einer Textzeile: „Fügt (1-2) bis (3-5) …“ → [1, 3] */
   const kleinste = (z) => [...z.matchAll(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)|(\d+(?:\.\d+)?)/g)].map((m) => Math.min(...[m[1], m[2], m[3]].filter((x) => x !== undefined).map(Number)));
-  /** Suchgruppen für einen Mod. Derselbe Mod kann gewöhnlich, entweiht, brüchig oder hergestellt sein, einer davon reicht. */
-  function gruppen(i) {
+  /** Suchgruppen für einen Mod. Derselbe Mod kann gewöhnlich, entweiht, brüchig oder hergestellt sein, einer davon reicht.
+      werte = eigene Mindestwerte je Zahl des Texts statt der kleinsten Werte der Stufe */
+  function gruppen(i, werte) {
     const l = A.D.handel.fam[C.mods[i][R.FAM]], z = C.mods[i][R.TEN].split('\n'), aus = [];
+    let vorher = 0;
     if (!l) return aus;
     l.forEach((e, n) => {
+      const ab = vorher;
+      vorher += kleinste(z[n] || '').length;
       if (!e) return;
-      const zahlen = kleinste(z.slice(n).join(' ')), w = [...e[0]].map((x) => zahlen[x]), min = w.length && w.every((x) => x !== undefined) ? Math.round(100 * w.reduce((s, x) => s + x, 0) / w.length) / 100 : null, filter = [];
+      const zahlen = werte ? werte.slice(ab) : kleinste(z.slice(n).join(' ')), w = [...e[0]].map((x) => zahlen[x]), min = w.length && w.every((x) => x !== undefined) ? Math.round(100 * w.reduce((s, x) => s + x, 0) / w.length) / 100 : null, filter = [];
       for (let x = 1; x < e.length; x += 2) for (const [bit, v] of VORSATZ) if (e[x + 1] & bit) filter.push(Object.assign({ id: `${v}.stat_${e[x]}`, disabled: false }, min === null ? {} : { value: { min } }));
       aus.push(filter.length === 1 ? { type: 'and', filters: filter } : { type: 'count', value: { min: 1 }, filters: filter });
     });
     return aus;
+  }
+
+  /** 85 % der echten Werte eines Mods, in der Reihenfolge der Zahlen im englischen Text. */
+  function mindestens(m) {
+    const rest = m.v.slice();
+    return [...C.mods[m.i][R.TEN].matchAll(/\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|(\d+(?:\.\d+)?)/g)].map((x) => {
+      if (x[3] !== undefined) return +x[3];
+      const n = rest.findIndex(([s]) => s === x[0]), w = Math.abs(n < 0 ? Math.min(Math.abs(x[1]), Math.abs(x[2])) : rest.splice(n, 1)[0][1]);
+      return w >= 20 ? Math.floor(0.85 * w) : Math.floor(85 * w) / 100;
+    });
   }
 
   /** Die deutsche Handelsseite kennt nur deutsche Namen, die englische nur englische. */
@@ -42,6 +56,12 @@
       const g = w.flatMap((x) => gruppen(x.i)), art = genau ? '' : ART[C.basen[b][2]], selten = { rarity: { option: 'nonunique' } };
       if (!g.length) return '';
       return adresse(art ? { stats: g, filters: typ(Object.assign({ category: { option: art } }, selten)) } : { stats: g, type: C.basen[b][englisch() ? 0 : 1], filters: typ(selten) }, englisch());
+    },
+    /** Ähnliche Gegenstände zum Preisvergleich: gleiche Art, dieselben Mods, mindestens 85 % der Werte. mods = vom Leser */
+    aehnlich(b, mods) {
+      const s = mods.flatMap((m) => gruppen(m.i, mindestens(m))), art = ART[C.basen[b][2]];
+      if (!s.length) return '';
+      return adresse(art ? { stats: s, filters: typ({ category: { option: art }, rarity: { option: 'nonunique' } }) } : { stats: s, type: C.basen[b][englisch() ? 0 : 1], filters: typ({ rarity: { option: 'nonunique' } }) }, englisch());
     },
     /** Welche Wünsche kennt die Handelsseite nicht? */
     ohne: (w) => w.filter((x) => !gruppen(x.i).length),

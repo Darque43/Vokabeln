@@ -143,3 +143,32 @@ test('Itemlevel zu niedrig: nicht möglich', () => {
   assert.equal(p.moeglich, false);
   assert.ok(preis('Exalted Orb') === 1);
 });
+
+test('Von einem vorhandenen Gegenstand aus: Stand, Kosten und Rat passen zusammen', () => {
+  require('../rechner.js');
+  const W = globalThis.POE2W, rnd = R.zufall(77);
+  let gerechnet = 0, neu = 0;
+  for (const [name, ziele] of [['Drakeskin Boots', [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 4]]], ['Sapphire Ring', [[LEBEN, 'p', 4], [BLITZ, 's', 4], [KAELTE, 's', 4]]]]) {
+    const b = basis(name), pool = C.basen[b][4], plan = W.bearbeite('plane', { b, ilvl: 82, ziele: ziele.map((z) => Object.assign(ziel(pool, ...z), { kurz: 'x' })), basisPreis: 2, probeMs: 1200 });
+    assert.ok(plan.moeglich);
+    for (let x = 0; x < 14; x++) {
+      const it = R.neu(b, 82), n = 1 + Math.floor(rnd() * 6);
+      it.r = x % 5 ? 2 : 1;
+      // meistens sind schon ein oder zwei Wünsche drauf, sonst lohnt sich fast immer eine neue Basis
+      for (const z of ziele.slice().sort(() => rnd() - 0.5).slice(0, x % 3)) { const f = R.familien(pool).find((y) => y.art === z[1] && z[0].test(y.de)), i = f.stufen[0].i; if (!it.mods.some((m) => it.r === 1 && m.a === z[1])) it.mods.push({ i, a: z[1] }); }
+      while (it.mods.length < Math.min(n, it.r * 2)) { const i = R.ziehe(it, 0, null, rnd); if (i < 0) break; it.mods.push({ i, a: C.mods[i][R.ART] }); }
+      const vorher = JSON.stringify(it), r = W.bearbeite('vonDort', { it }), rat = W.bearbeite('rat', { stand: r.stand });
+      assert.equal(JSON.stringify(it), vorher, 'der Gegenstand selbst bleibt unverändert');
+      assert.equal(!!rat.fertig, r.fertig);
+      if (r.fertig) continue;
+      if (!r.akt) { assert.ok(rat.akt === null || rat.schnitz, 'Begleiter und Vergleich raten beide zur neuen Basis'); neu++; continue; }
+      gerechnet++;
+      assert.ok(r.probe.mittel > 0 && r.probe.mittel <= plan.probe.mittel * 1.15 + 3 * (r.probe.fehlerbalken + plan.probe.fehlerbalken), `${name}: von hier ${r.probe.mittel}, neu ${plan.probe.mittel}`);
+      if (!rat.schnitz) { assert.equal(rat.akt.w, r.akt.w); assert.ok(Math.abs(rat.wert - r.probe.mittel) < 0.15 * r.probe.mittel + 4 * r.probe.fehlerbalken, `${name}: Rechnung ${rat.wert}, gespielt ${r.probe.mittel}`); }
+    }
+    const it = R.neu(b, 82); it.r = 2;
+    for (const z of ziele) { const f = R.familien(pool).find((y) => y.art === z[1] && z[0].test(y.de)); it.mods.push({ i: f.stufen[0].i, a: z[1] }); }
+    assert.equal(W.bearbeite('vonDort', { it }).fertig, true);
+  }
+  assert.ok(gerechnet >= 6 && neu >= 1, `${gerechnet} gerechnet, ${neu} neue Basis`);
+});

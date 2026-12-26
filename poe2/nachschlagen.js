@@ -347,5 +347,8 @@
   }));
   function alleMods() { const l = finde('mods', worte(suchtext)); A.sheet({ titel: 'Mods: ' + esc(suchtext), bei(e) { e.innerHTML = '<div class="liste"></div>'; A.tippt(e, verweise); A.liste($('.liste', e), l, Z.mod, 40); } }); }
 
-  W.POE2N = { zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
+  /** Von außen: Übersicht mit einem Suchwort öffnen. */
+  const suche = (t) => { suchtext = t; A.vergissLage('nachschlagen'); A.gehe('nachschlagen'); };
+
+  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

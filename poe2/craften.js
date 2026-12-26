@@ -5,17 +5,21 @@
   const A = W.APP, G = W.POE2G, H = W.POE2H, T = W.POE2T, { C, R, $, $$, esc, br, ic, nm, pz, geld } = A;
 
   /* ---------------------------------------------------------------- Vorhaben: Basis + Wunsch-Mods
-     w = [{ f: Mod-Art, i: Mod der schlechtesten erlaubten Stufe }] */
-  const packe = (p) => ({ b: C.basen[p.b][0], ilvl: p.ilvl, w: p.w.map((x) => ({ id: C.mods[x.i][R.ID], art: x.f.art })), basisPreis: p.basisPreis, sperre: [...p.sperre] });
+     w = [{ f: Mod-Art, i: Mod der schlechtesten erlaubten Stufe }]
+     start = { name, it: Gegenstand der Regel-Engine }, wenn es von einem vorhandenen Gegenstand aus losgeht */
+  const packeStart = (s) => (s ? { name: s.name, it: G.sichern(s.it) } : null);
+  const entpackeStart = (o, b) => { const it = o && G.laden(o.it, b); return it ? { name: o.name, it } : null; };
+  const packe = (p) => ({ b: C.basen[p.b][0], ilvl: p.ilvl, w: p.w.map((x) => ({ id: C.mods[x.i][R.ID], art: x.f.art })), basisPreis: p.basisPreis, sperre: [...p.sperre], start: packeStart(p.start) });
   function entpacke(o) {
     if (!o || !A.bNr.has(o.b)) return null;
     const p = neuesVorhaben(A.bNr.get(o.b));
     p.ilvl = o.ilvl || 82; p.sperre = new Set(o.sperre || []);
     if (o.basisPreis !== undefined) p.basisPreis = o.basisPreis;
     for (const x of o.w || []) for (const f of R.familien(C.basen[p.b][4])) { const s = f.art === x.art && f.stufen.find((y) => C.mods[y.i][R.ID] === x.id); if (s) { p.w.push({ f, i: s.i }); break; } }
+    p.start = entpackeStart(o.start, p.b);
     return p;
   }
-  const neuesVorhaben = (b) => ({ b, ilvl: 82, w: [], basisPreis: A.D.preise.basis, sperre: new Set(), plan: null, schl: '' });
+  const neuesVorhaben = (b) => ({ b, ilvl: 82, w: [], basisPreis: A.D.preise.basis, sperre: new Set(), start: null, plan: null, schl: '' });
   const pool = (p) => C.basen[p.b][4];
   const hoechst = (p, r) => R.hoechst(R.neu(p.b, p.ilvl), r || (R.NUR_MAGISCH.has(C.basen[p.b][2]) ? 1 : 2));
   const themen = (p) => { const x = p.w.find((y) => y.f.quelle === 'rune'); return x ? x.f.themen[0] : ''; };
@@ -23,10 +27,11 @@
   const auftrag = (p, w) => ({ b: p.b, ilvl: p.ilvl, basisPreis: p.basisPreis, klick: A.einst.klick, sperre: [...p.sperre], preise: A.preise.eigene(), themen: themen(p), ziele: (w || p.w).map(zielVon) });
   const schluessel = (p) => JSON.stringify(auftrag(p));
 
+  const DATEN = C.version + ' ' + C.stand; // ein Plan gilt nur für die Spieldaten, mit denen er gerechnet wurde
   let P = entpacke(A.speicher.lies('bau', null));
   let imRechner = ''; // für welches Vorhaben der Rechner gerade den Plan bereithält
   const merke = () => A.speicher.schreib('bau', P ? packe(P) : null);
-  if (P) { const g = A.speicher.lies('plan', null); if (g && g.schl === schluessel(P)) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; } }
+  if (P) { const g = A.speicher.lies('plan', null); if (g && g.schl === schluessel(P) && g.daten === DATEN) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; } }
 
   const stufeVon = (x) => x.f.stufen.find((s) => s.i === x.i);
   const stufenText = (x) => { const s = stufeVon(x), besser = x.f.stufen.some((y) => y.l > s.l || (y.l === s.l && y.i !== s.i)); return s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? `T${s.t}${besser ? ' oder besser' : ''}` : besser ? 'oder besser' : ''; };
@@ -38,7 +43,7 @@
     if (imRechner === s && P.plan) return P.plan;
     const plan = await A.rechne('plane', auftrag(P), melde);
     imRechner = s; P.plan = plan; P.schl = s; P.preisStand = A.D.preise.stand;
-    A.speicher.schreib('plan', { schl: s, plan, stand: P.preisStand });
+    A.speicher.schreib('plan', { schl: s, plan, stand: P.preisStand, daten: DATEN });
     return plan;
   }
 
@@ -50,6 +55,7 @@
     el.innerHTML = `<div class="spalte">
       <h1>Was willst du craften?</h1>
       <p class="unter">Gegenstand wählen, Wunsch-Mods antippen – dann steht hier der günstigste Weg, Schritt für Schritt.</p>
+      <button class="zeile kartezeile" data-tu="gpruefen"><span class="bbild">${ic.liste}</span><span class="zt"><b>Gegenstand prüfen</b><small>Text aus dem Spiel einfügen: Wie gut ist er, und was geht noch?</small></span><i class="pf">${ic.rechts}</i></button>
       ${P ? `<button class="zeile kartezeile" data-tu="weiter">${A.basisBild(P.b, 52)}<span class="zt"><small>${lauf ? 'Begleitung läuft' : 'Zuletzt bearbeitet'}</small><b>${esc(G.basisName(P.b))}</b><small>${P.w.length ? P.w.map((x) => esc(G.kurzname(x.f))).join(', ') : 'noch keine Wunsch-Mods'}</small></span><i class="pf">${ic.rechts}</i></button>` : ''}
       ${G.artKacheln()}
       ${l.length ? `<h2>Gemerkt</h2><div class="liste">${l.map((x, n) => { const p = entpacke(x); return p ? `<div class="posten"><button class="zeile" data-tu="projekt" data-n="${n}">${A.basisBild(p.b, 44)}<span class="zt"><b>${esc(G.basisName(p.b))}</b><small>${p.w.map((y) => esc(wunschName(y))).join(', ')}</small>${x.kosten ? `<small>im Schnitt ${geld(x.kosten)}</small>` : ''}</span></button><button class="rund" data-tu="vergiss" data-n="${n}" aria-label="Löschen">${ic.weg}</button></div>` : ''; }).join('')}</div>` : ''}
@@ -69,13 +75,18 @@
     aendern(z) { modWahl(P.w[+z.dataset.n].f.art, +z.dataset.n); },
     weg(z) { P.w.splice(+z.dataset.n, 1); geaendert(); },
     vorlage(z) { nimmVorlage(+z.dataset.n); },
-    leeren() { P.w = []; geaendert(); },
     rechne() { rechneWeg(); },
     halt() { lauf++; A.rechne.halt(); imRechner = ''; P.plan = null; zeichne(); },
     // Ergebnis
     begleiten() { W.POE2B.starte(); },
-    vorhanden() { W.POE2B.starte(true); },
-    ueben() { W.POE2U.starte(P.b, P.ilvl, themen(P)); },
+    vorhanden() {
+      A.sheet({ titel: 'Was steht auf deinem Gegenstand?', bei(e, f) {
+        e.innerHTML = `<div class="liste"><button class="zeile" data-tu="text"><span class="bbild">${ic.liste}</span><span class="zt"><b>Text aus dem Spiel einfügen</b><small>Am genauesten: Die App erkennt alle Mods selbst</small></span><i class="pf">${ic.rechts}</i></button><button class="zeile" data-tu="hand"><span class="bbild">${ic.stift}</span><span class="zt"><b>Von Hand angeben</b><small>Kurz ankreuzen, was schon drauf ist</small></span><i class="pf">${ic.rechts}</i></button></div>`;
+        A.tippt(e, { text() { f.zu(); A.vergissLage('pruefen'); A.gehe('pruefen'); }, hand() { f.zu(); W.POE2B.starte(true); } });
+      } });
+    },
+    startWeg() { P.start = null; merke(); zeichne(); }, vonHier() { W.POE2B.starte(false, hierDa().stand); }, neueBasis() { W.POE2B.starte(false); },
+    ueben() { W.POE2U.starte(P.b, P.ilvl, themen(P), P.start && P.start.it); },
     merken(z) { merkeProjekt(); z.innerHTML = ic.sternvoll + 'Gemerkt'; z.disabled = true; A.meldung('Gemerkt. Du findest es auf der Startseite unter „Gemerkt“.'); },
     ohne(z) { P.sperre.add(z.dataset.n); merke(); rechneWeg(); },
     doch(z) { P.sperre.delete(z.dataset.n); merke(); rechneWeg(); },
@@ -95,7 +106,7 @@
       A.speicher.schreib('begleiter', null);
       if (alt && C.basen[alt.b][2] === k && A.jetzt() === 'bauen') { // Basis gewechselt: Wünsche mitnehmen, soweit es sie dort gibt
         const w = alt.w, verloren = [];
-        P = Object.assign(neuesVorhaben(b), { ilvl: alt.ilvl, basisPreis: alt.basisPreis, sperre: alt.sperre });
+        P = Object.assign(neuesVorhaben(b), { ilvl: alt.ilvl, basisPreis: alt.basisPreis, sperre: alt.sperre, start: null });
         for (const x of w) { const f = R.familien(pool(P)).find((y) => y.art === x.f.art && y.en === x.f.en), s = f && (f.stufen.find((y) => y.i === x.i) || f.stufen.find((y) => y.t === stufeVon(x).t) || f.stufen[0]); if (s) P.w.push({ f, i: s.i }); else verloren.push(G.kurzname(x.f)); }
         if (verloren.length) A.meldung(`Auf dieser Basis gibt es nicht: ${verloren.join(', ')}`);
       } else P = neuesVorhaben(b);
@@ -109,6 +120,7 @@
   /* ---------------------------------------------------------------- Editor */
   function setzeIlvl(n) {
     P.ilvl = Math.max(1, Math.min(100, Math.round(n) || 1));
+    if (P.start) P.start.it.ilvl = P.ilvl;
     const zuHoch = P.w.filter((x) => C.mods[x.i][R.LVL] > P.ilvl);
     for (const x of zuHoch) { const s = x.f.stufen.find((y) => y.l <= P.ilvl); if (s) x.i = s.i; }
     P.w = P.w.filter((x) => C.mods[x.i][R.LVL] <= P.ilvl);
@@ -155,6 +167,13 @@
     const m = hoechst(P)[art], l = P.w.map((x, n) => [x, n]).filter(([x]) => x.f.art === art);
     return `<section class="seite"><h2>${art === 'p' ? 'Präfixe' : 'Suffixe'}<small>${l.length} von ${m}</small></h2>${l.map(([x, n]) => wunschZeile(x, n)).join('')}${l.length < m ? `<button class="dazu" data-tu="dazu" data-a="${art}">${ic.plus}${art === 'p' ? 'Präfix' : 'Suffix'} wählen</button>` : ''}</section>`;
   }
+  /** Von einem vorhandenen Gegenstand aus: Was ist schon drauf, und was davon zählt? */
+  function startHtml() {
+    const s = P.start;
+    if (!s) return '';
+    const zaehlt = (m) => { const x = P.w.find((y) => y.f.stufen.some((z) => z.i === m.i)); return !x ? '' : x.f.stufen.find((z) => z.i === m.i).l >= C.mods[x.i][R.LVL] ? 'gut' : 'knapp'; };
+    return `<section class="seite"><h2>Dein Gegenstand<small>${s.it.r === 1 ? 'Blau' : 'Gelb'}, ${s.it.mods.length} ${s.it.mods.length === 1 ? 'Mod' : 'Mods'}</small></h2>${s.it.mods.map((m) => { const g = zaehlt(m); return `<p class="mod ${g}">${g === 'gut' ? ic.ja : ''}<span>${br(R.textMitWert(m, A.einst.sprache))}</span>${g === 'knapp' ? '<small>zu niedrige Stufe</small>' : ''}</p>`; }).join('')}<p class="hinweis">Der Weg fängt bei diesem Gegenstand an. <button class="link" data-tu="startWeg">Doch mit neuer Basis</button></p></section><h2>Das soll am Ende drauf sein</h2>`;
+  }
   function editorHtml() {
     const x = C.basen[P.b], i = G.implizit(P.b), v = passendeVorlagen(P.b), th = themen(P);
     return `<button class="zurueck" data-tu="zurueck">${ic.links}Andere Gegenstandsart</button>
@@ -166,6 +185,7 @@
           <div class="feld"><label for="f-preis">Weiße Basis kostet</label><span class="mitex"><input id="f-preis" type="text" inputmode="decimal" value="${A.nf(P.basisPreis, 2)}"><i>ex</i></span></div>
         </div>
         ${H.link(H.basis(P.b, P.ilvl), 'Weiße Basis im Handel suchen', 'link raus')}
+        ${startHtml()}
         ${seiteHtml('p')}${seiteHtml('s')}
         ${th ? `<p class="hinweis">Vor dem Craften ${G.chip(G.THEMA[th])} in eine Fassung setzen.</p>` : ''}
       </article>
@@ -178,9 +198,11 @@
     const frisch = P.plan && P.schl === schluessel(P);
     el.innerHTML = `<div class="werk"><div class="editor">${editorHtml()}<div class="leiste"${frisch || !P.w.length ? ' hidden' : ''}><button class="haupt" data-tu="rechne">${P.plan ? 'Weg neu berechnen' : 'Günstigsten Weg berechnen'}</button></div></div><div id="ergebnis" aria-live="polite">${frisch ? ergebnisHtml() : P.w.length ? '' : `<p class="leerh">${P.plan ? '' : 'Wähle mindestens einen Wunsch-Mod oder eine beliebte Kombination.'}</p>`}</div></div>`;
     $('#f-ilvl', el).addEventListener('change', (e) => setzeIlvl(parseInt(e.target.value, 10)));
+    if (frisch) vonHier();
     $('#f-preis', el).addEventListener('change', (e) => { const n = A.zahl(e.target.value); if (n >= 0) P.basisPreis = n; geaendert(); });
   }
-  A.ansicht('bauen', 'craften', zeichne);
+  let gleich = false; // nach dem Öffnen sofort rechnen
+  A.ansicht('bauen', 'craften', () => { zeichne(); if (gleich) { gleich = false; if (P && P.w.length && !(P.plan && P.schl === schluessel(P))) rechneWeg(); } });
 
   /* ---------------------------------------------------------------- Berechnen */
   let lauf = 0;
@@ -253,9 +275,9 @@
     return `<div class="budget"><div class="feld"><label for="f-budget">Dein Budget</label><span class="mitex"><input id="f-budget" type="text" inputmode="decimal" placeholder="z. B. ${A.nf(A.rund(pr.median / (b.div ? A.preise.divine() : 1)))}" value="${b.n > 0 ? A.nf(b.n, 2) : ''}"><button data-tu="budgetEinheit" aria-label="Einheit wechseln: ${b.div ? 'Göttliche' : 'Erhabene'} Sphären">${b.div ? 'div' : 'ex'}</button></span></div><p id="budget-text" aria-live="polite">${budgetText(pr, b)}</p></div>`;
   }
   function budget(div) {
-    const el = $('.budget', $('#v-craften')), alt = A.speicher.lies('budget', { n: 0, div: P.plan.probe.mittel >= A.preise.divine() }), n = A.zahl($('input', el).value);
+    const pr = probeJetzt(), el = $('.budget', $('#v-craften')), alt = A.speicher.lies('budget', { n: 0, div: pr.mittel >= A.preise.divine() }), n = A.zahl($('input', el).value);
     A.speicher.schreib('budget', { n: n > 0 ? n : 0, div: div === undefined ? alt.div : div });
-    if (div !== undefined) el.outerHTML = budgetHtml(P.plan.probe); else $('p', el).innerHTML = budgetText(P.plan.probe, { n, div: alt.div });
+    if (div !== undefined) el.outerHTML = budgetHtml(pr); else $('p', el).innerHTML = budgetText(pr, { n, div: alt.div });
   }
 
   /** Fertig kaufen? Links zur Handelsseite mit genau diesen Wünschen. */
@@ -267,17 +289,37 @@
         <p class="klein">Öffnet pathofexile.com. Kommen dort keine Treffer, melde dich erst an oder nimm einen Filter heraus.${ohne.length ? ` Diesen Mod kennt die Suche nicht: ${ohne.map((x) => esc(G.kurzname(x.f))).join(', ')}.` : ''}</p></section>`;
   }
 
+  /* Von einem vorhandenen Gegenstand aus: erst nach dem Plan rechnen, dann mit einer neuen Basis vergleichen */
+  let hier = null; // { schl, r } – letzte Antwort des Rechners
+  const hierSchl = () => (P && P.start ? schluessel(P) + JSON.stringify(packeStart(P.start)) : ''), hierDa = () => (hier && hier.schl === hierSchl() ? hier.r : null);
+  const probeJetzt = () => { const r = hierDa(); return r && r.probe ? r.probe : P.plan.probe; };
+  function vonHierHtml() {
+    const r = hierDa(), neu = P.plan.probe.mittel, k = '<h2>Von deinem Gegenstand aus</h2>';
+    if (!r) return `${k}<div class="rechnet"><progress aria-label="Ich rechne"></progress></div>`;
+    if (r.fertig) return `${k}<p><b>Alle Wunsch-Mods sind schon drauf.</b> Wähle weitere Wünsche oder schau unter „Zum Schluss“, was sich noch lohnt.</p>`;
+    if (!r.probe) return `${k}<p><b>Fang lieber mit einer neuen Basis an.</b> So kommst du im Schnitt mit ${geld(neu)} ans Ziel.${r.trotzdem ? ` Bei diesem Gegenstand zu bleiben ${r.trotzdem.wert < neu * 1.05 ? 'ist etwa gleich teuer' : `kostet etwa ${geld(r.trotzdem.wert)}`}, weil fast jeder Schritt auch die guten Mods treffen kann.` : ''}</p><div class="knoepfe"><button class="haupt" data-tu="neueBasis">Mit neuer Basis begleiten</button>${r.trotzdem ? '<button class="knopf" data-tu="vonHier">Trotzdem von hier aus</button>' : ''}</div>`;
+    return `${k}<p class="gross">${geld(r.probe.mittel)}</p><p>kostet es im Schnitt noch. Mit einer neuen Basis wären es ${geld(neu)}.${r.probe.basen >= 0.05 ? ` Klappt es damit nicht, brauchst du doch neue Basen, im Schnitt ${A.nf(r.probe.basen, r.probe.basen < 2 ? 1 : 0)}.` : ''}</p>${streifen(r.probe)}${budgetHtml(r.probe)}
+      <h3>Als Erstes</h3>${G.aktionHtml(r.akt, planFuerText())}${folge(Object.assign({ a: r.akt }, r.chance), r.treffer)}
+      <div class="knoepfe"><button class="haupt" data-tu="vonHier">Von hier aus begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button></div>`;
+  }
+  async function vonHier() {
+    const p = P, schl = hierSchl();
+    if (!schl || hierDa() || !P.plan || !P.plan.moeglich) return;
+    try { await sichere(); const r = await A.rechne('vonDort', { it: p.start.it }); if (P !== p || hierSchl() !== schl) return; hier = { schl, r }; const z = $('#von-hier'); if (z) z.innerHTML = vonHierHtml(); } catch (e) { const z = $('#von-hier'); if (z && P === p) z.innerHTML = `<p class="fehler">${ic.achtung}Der Rechner antwortet nicht.</p>`; }
+  }
+
   function ergebnisHtml() {
     const plan = P.plan, max = hoechst(P);
     if (!plan.moeglich) return `<div class="kasten"><h2>Dafür gibt es keinen Weg</h2><p>Mit den erlaubten Währungen lassen sich diese Mods nicht zusammen bekommen. Meistens liegt es daran, dass zwei Wünsche nur als hergestellter oder nur als entweihter Mod kommen – davon ist jeweils nur einer möglich.</p>${gesperrteHtml()}<p>Nimm einen Mod heraus oder wähle eine niedrigere Stufe.</p></div>`;
     const pr = plan.probe, pt = planFuerText(), haupt = plan.etappen.filter((g) => g.besuche >= 0.04), selten = plan.etappen.filter((g) => g.besuche < 0.04), th = themen(P), klicks = Math.max(1, pr.schritte - Math.max(0, pr.basen - 1));
-    return `<section class="kasten preis"><h2>So viel kostet es im Schnitt</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
+    return `${P.start ? `<section class="kasten preis" id="von-hier" aria-live="polite">${vonHierHtml()}</section>` : ''}
+      <section class="kasten preis"><h2>${P.start ? 'Zum Vergleich: mit neuer Basis' : 'So viel kostet es im Schnitt'}</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
         ${P.preisStand === A.D.preise.stand ? '' : `<p class="hinweis">Seitdem gibt es neue Preise. <button class="link" data-tu="rechne">Mit den Preisen vom ${A.preise.stand} rechnen</button></p>`}
         <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'Basis' : 'Basen'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> Währungen benutzen</span></p>${klicks > 150 ? `<p class="klein">Das sind viele Handgriffe. <button class="link" data-tu="hinpassen">${A.einst.klick < A.KLICK[2][0] ? 'Stufen lockern oder schnelleren Weg rechnen' : 'Mods oder Stufen lockern'}</button></p>` : ''}
-        ${budgetHtml(pr)}
+        ${P.start ? '' : budgetHtml(pr)}
         <p class="klein">Chancen und Preise sind Schätzwerte. <button class="link" data-tu="artikel" data-id="rechnung">So rechnet die App</button></p>
-        <div class="knoepfe"><button class="haupt" data-tu="begleiten">Schritt für Schritt begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button><button class="knopf" data-tu="merken">${ic.stern}Merken</button></div>
-        <button class="link" data-tu="vorhanden">Ich habe schon einen angefangenen Gegenstand</button></section>
+        <div class="knoepfe">${P.start ? '<button class="knopf" data-tu="neueBasis">Mit neuer Basis begleiten</button>' : `<button class="haupt" data-tu="begleiten">Schritt für Schritt begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button>`}<button class="knopf" data-tu="merken">${ic.stern}Merken</button></div>
+        ${P.start ? '' : '<button class="link" data-tu="vorhanden">Ich habe schon einen angefangenen Gegenstand</button>'}</section>
       ${kaufHtml(pr)}
       <section class="kasten"><h2>So gehst du vor</h2>${kette(plan)}
         <p class="klein">Schau nach jedem Schritt, was jetzt auf deinem Gegenstand steht, und nimm die passende Stelle. In jeder Karte gilt die erste Zeile, die zutrifft.</p>
@@ -348,7 +390,15 @@
 
   W.POE2C = {
     P: () => P, sichere, themen, pool, hoechst, stufeVon, stufenText, wunschName, abschluss, folge, punkte, packe, entpacke, planFuerText, schluessel,
-    /** Von außen (Nachschlagen, Simulator) mit einer Basis und Wünschen loslegen. */
-    starte(b, w, ilvl) { P = neuesVorhaben(b); if (ilvl) P.ilvl = ilvl; P.w = (w || []).filter((x) => C.mods[x.i][R.LVL] <= P.ilvl); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
+    /** Einen vorhandenen Gegenstand als Ausgangspunkt für die schon gewählten Wünsche nehmen. */
+    nimmStart(b, ilvl, start) {
+      const w = P.w;
+      P = Object.assign(neuesVorhaben(b), { ilvl, basisPreis: P.basisPreis, sperre: P.sperre, start, plan: P.plan, schl: P.schl, preisStand: P.preisStand, w });
+      const zuHoch = w.filter((x) => C.mods[x.i][R.LVL] > ilvl);
+      if (zuHoch.length) { for (const x of zuHoch) { const s = x.f.stufen.find((y) => y.l <= ilvl); if (s) x.i = s.i; } P.w = w.filter((x) => C.mods[x.i][R.LVL] <= ilvl); A.meldung(`Stufe angepasst: Dein Gegenstand hat nur Itemlevel ${ilvl}.`); }
+      merke(); A.speicher.schreib('begleiter', null); gleich = true; A.vergissLage('bauen'); A.gehe('bauen');
+    },
+    /** Von außen (Nachschlagen, Simulator, Gegenstand prüfen) mit einer Basis und Wünschen loslegen. */
+    starte(b, w, ilvl, start) { P = neuesVorhaben(b); if (ilvl) P.ilvl = ilvl; P.start = start || null; P.w = (w || []).filter((x) => C.mods[x.i][R.LVL] <= P.ilvl); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

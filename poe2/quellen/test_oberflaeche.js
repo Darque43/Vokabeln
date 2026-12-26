@@ -35,7 +35,7 @@ const wuerfel = (saat) => () => { saat = (saat * 1103515245 + 12345) & 0x7ffffff
 describe('Im Browser', { skip: chromium ? false : 'Playwright fehlt', concurrency: 4 }, () => {
 
 it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSeite(async (p) => {
-  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'ueben', 'mehr', 'preise', 'quellen']) {
+  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen']) {
     await p.evaluate((x) => { location.hash = x; }, h);
     await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > 80 && !v.querySelector('progress'); }, h);
     await breite(p, h);
@@ -112,6 +112,31 @@ for (let t = 0; t < TEILE; t++) {
     for (const [n, k] of meine.entries()) { const rnd = wuerfel(17 * t + n + 3); await crafte(p, k, rnd); assert.ok(await simuliere(p, k, 7919 * (31 * t + n + 1)) > 30, k); await breite(p, k + ' Simulator'); }
   }));
 }
+
+it('Gegenstand einlesen, weitercraften, begleiten und üben', () => mitSeite(async (p, u) => {
+  await p.click('[data-tu=gpruefen]'); await p.waitForFunction(() => APP.jetzt() === 'pruefen');
+  await p.click('[data-tu=gbeispiel]'); await p.waitForSelector('#g-erg .item'); await breite(p, 'geprüft');
+  assert.equal(await p.locator('#g-erg .geprueft').count(), 5); assert.match(await p.innerText('#g-erg'), /T2[\s\S]*maximalem Leben[\s\S]*Suffixe/);
+  for (const l of await p.locator('#g-erg a[href*="pathofexile.com/trade2"]').all()) { const q = JSON.parse(new URL(await l.getAttribute('href')).searchParams.get('q')); assert.ok(q.query.stats.every((x) => x.filters.length && x.filters.every((y) => y.value.min > 0))); }
+  await p.click('#g-erg .geprueft >> nth=0'); await p.waitForSelector('dialog[open] .stufe'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await p.click('[data-tu=gweiter]'); await p.click('dialog [data-tu=ok]'); await p.waitForFunction(() => APP.jetzt() === 'bauen');
+  assert.equal(await p.locator('.editor .mod.gut').count(), 2, 'zwei Mods des Gegenstands zählen als Wunsch');
+  // Ein dritter Wunsch, damit noch etwas zu tun ist
+  await p.click('[data-tu=dazu][data-a=p]'); await p.fill('dialog .suchfeld input', 'ausweichwert'); await p.waitForTimeout(300); await p.click('dialog .modart .zeile'); await p.click('dialog .stufe >> nth=3');
+  await p.click('[data-tu=rechne]'); await p.waitForSelector('#von-hier .haupt', { timeout: 40000 }); await breite(p, 'von hier aus');
+  const text = await p.innerText('#von-hier'); assert.match(text, /neuen Basis/);
+  await p.reload(); await p.waitForSelector('#von-hier .haupt', { timeout: 40000 }); assert.equal(await p.innerText('#von-hier'), text, 'bleibt nach dem Neuladen');
+  await p.click('#von-hier [data-tu=ueben]'); await p.waitForFunction(() => APP.jetzt() === 'ueben'); assert.equal(await p.locator('.ueben .zweiseiten .mod').count(), 5);
+  await p.reload(); await p.waitForSelector('.ueben .zweiseiten .mod'); assert.equal(await p.locator('.ueben .zweiseiten .mod').count(), 5, 'Simulator behält den Gegenstand');
+  await p.goto(u + '#bauen'); await p.waitForSelector('#von-hier [data-tu=vonHier]'); await p.click('#von-hier [data-tu=vonHier]'); await p.waitForSelector('#schritt .antwort, #schritt [data-tu=vonvorn]'); assert.equal(await p.locator('.begleiter .item .mod.gut').count(), 2);
+  // Einfügen irgendwo in der App, danach die anderen Arten von Gegenständen
+  const fuege = async (t) => { await p.evaluate((x) => { const d = new DataTransfer(); d.setData('text/plain', x); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, t); await p.waitForFunction((x) => APP.jetzt() === 'pruefen' && document.querySelector('#g-text').value === x, t); };
+  await fuege('Item Class: Belts\nRarity: Unique\nHeadhunter\nHeavy Belt\n--------\nItem Level: 80'); await p.waitForSelector('#g-unikat [data-tu=unikat]'); await p.click('#g-unikat [data-tu=unikat]'); await p.waitForSelector('dialog[open] .item'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await fuege('Gegenstandsklasse: Stapelbare Währung\nSeltenheit: Währung\nGöttliche Sphäre\n--------\nStapelgröße: 1/10'); await p.waitForSelector('#g-erg [data-tu=waehrung]');
+  await fuege('Gegenstandsklasse: Ringe\nSeltenheit: Selten\nQuatsch\nPhantasiering\n--------\nGegenstandsstufe: 80\n--------\n+95 zu maximalem Leben\n--------\nVerderbt'); await p.click('[data-tu=gbasis]'); await p.click('dialog [data-k="Ring"]'); await p.click('dialog [data-tu=basis] >> nth=0');
+  await p.waitForSelector('#g-erg .item'); assert.match(await p.innerText('#g-erg'), /verderbt und lässt sich nicht mehr verändern/); assert.equal(await p.locator('[data-tu=gweiter]').count(), 0);
+  await p.click('[data-tu=gleer]'); assert.equal(await p.innerText('#g-erg'), '');
+}));
 
 it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
   await p.click('[data-k="Boots"]'); await p.waitForSelector('dialog[open]'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));

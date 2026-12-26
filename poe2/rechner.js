@@ -116,6 +116,16 @@
       }
       return aus;
     },
+    /** Ein vorhandener Gegenstand: Wo steht er im Plan, und was kostet es von dort? Der Stand passt für den Begleiter. */
+    vonDort({ it }, melde) {
+      if (!p) return null;
+      const z = p.zustandVon(it), stand = { r: it.r, mods: it.mods.map((m) => { const x = m.i >= 0 && p.zuordnen(m.i), y = { a: m.a === 'p' ? 0 : 1, z: x ? x[0] : -1, ok: !!(x && x[1]), res: p.resGut.has(m.i) }; for (const k of ['c', 'd', 'f']) if (m[k]) y[k] = true; return y; }) };
+      if (z.fertig) return { stand, fertig: true, treffer: p.n };
+      const zuVoll = ['p', 's'].some((a) => it.mods.filter((m) => m.a === a).length > W.POE2R.hoechst(it)[a]), a = zuVoll || z.art === 'KAPUTT' ? null : p.entscheide(it).a;
+      if (!a) return { stand, fertig: false, akt: null, treffer: p.treffer(z), trotzdem: zuVoll ? null : BEFEHLE.rat({ stand }).alternativen[0] || null }; // neue Basis ist günstiger; trotzdem = der beste Weg, dabei zu bleiben
+      const pr = p.probe(1500, 23, 1500, melde, it);
+      return { stand, fertig: false, akt: pack(a), treffer: p.treffer(z), chance: aussicht(z, a), probe: { n: pr.n, mittel: pr.mittel, fehlerbalken: pr.fehlerbalken, median: pr.median, q25: pr.q25, q75: pr.q75, q90: pr.q90, verteilung: pr.verteilung, basen: pr.basen } };
+    },
     /** Rat für einen echten Gegenstand (Simulator). */
     ratEcht({ it }) {
       if (!p) return null;

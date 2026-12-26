@@ -184,5 +184,16 @@
     return `<div class="tat"><button class="tbild" data-tu="waehrung" data-n="${esc(a.w)}" aria-label="${esc(nm(a.w))} nachschlagen">${A.wBild(a.w, 44)}</button><div class="ttext">${a.o.length ? `<span class="omen">Zuerst aktivieren: ${a.o.map((o) => chip(o)).join(' ')}</span>` : ''}<b>${esc(nm(a.w))}</b>${A.neben(a.w) ? `<small>${esc(A.neben(a.w))}</small>` : ''}${klein ? '' : `<span>${esc(tat(a, plan))}</span>`}</div></div>`;
   }
 
-  W.POE2G = { GRUPPEN, kurzname, einzahl, AR, artKacheln, basisWerte, bedarf, implizit, basisName, basenVon, basisWahl, basisZeile, QUELLE, KAT, THEMA, stufe, anteil, modListe, chip, mitChips, tat, aktionHtml };
+  /* Gegenstände speichern: mit der Kennung der Mods statt ihrer Nummer, denn die Nummern ändern sich mit neuen Spieldaten. */
+  let modNr = null;
+  const sichern = (it) => Object.assign({}, it, { mods: it.mods.map((m) => Object.assign({}, m, { i: m.i < 0 ? m.i : C.mods[m.i][R.ID] })) });
+  /** Zurück zur Regel-Engine; null, wenn es einen der Mods nicht mehr gibt. */
+  function laden(o, b) {
+    if (!o || !o.mods) return null;
+    if (!modNr) modNr = new Map(C.mods.map((m, i) => [m[R.ID], i]));
+    const mods = o.mods.map((m) => Object.assign({}, m, { i: typeof m.i === 'number' ? m.i : modNr.has(m.i) ? modNr.get(m.i) : C.mods.length }));
+    return mods.some((m) => m.i >= C.mods.length) ? null : Object.assign(R.neu(b, 1), o, { b, pool: C.basen[b][4], k: C.basen[b][2], mods });
+  }
+
+  W.POE2G = { sichern, laden, GRUPPEN, kurzname, einzahl, AR, artKacheln, basisWerte, bedarf, implizit, basisName, basenVon, basisWahl, basisZeile, QUELLE, KAT, THEMA, stufe, anteil, modListe, chip, mitChips, tat, aktionHtml };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

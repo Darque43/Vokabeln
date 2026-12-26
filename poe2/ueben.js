@@ -7,14 +7,13 @@
   const rnd = R.zufall((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
   let U = A.speicher.lies('ueben', null); // { b: Name, it: Gegenstand der Regel-Engine, kosten, basen, neu: [Plätze], meld }
-  if (U && !(A.bNr.has(U.b) && U.it && U.it.mods)) U = null;
-  if (U) { U.it.b = A.bNr.get(U.b); U.it.pool = C.basen[U.it.b][4]; if (U.it.mods.some((m) => m.i >= C.mods.length)) U = null; }
+  if (U) { U.it = A.bNr.has(U.b) ? G.laden(U.it, A.bNr.get(U.b)) : null; if (!U.it) U = null; }
   const omen = new Set(), zurueck = [];
   let kat = 'grund', erklaeren = false; // erklaeren: Antippen schlägt nach, statt zu benutzen
   let spur = null; // { n, art, wahl:Set } – es wird gerade ausgesucht, welche Mods ersetzt werden
   let brunnen = null; // { l: [3 Mods], echo } – Auswahl am Seelenbrunnen
   let rat = null, laeuft = false;
-  const merke = () => A.speicher.schreib('ueben', U);
+  const merke = () => A.speicher.schreib('ueben', U && Object.assign({}, U, { it: G.sichern(U.it) }));
 
   /* ---------------------------------------------------------------- Welche Währungen passen auf diese Art? */
   const KATS = { plan: 'Dein Plan', grund: 'Sphären', essenz: 'Essenzen', legierung: 'Legierungen', gebein: 'Knochen', fluss: 'Flussmittel', spur: 'Schmiedespuren', emotion: 'Emotionen', omen: 'Omen' };
@@ -165,9 +164,10 @@
     U.it = R.neu(U.it.b, U.it.ilvl, U.it.themen); U.basen++; U.neu = []; U.meld = ''; rat = null; brunnen = spur = null;
     const p = K.P(); U.kosten += p && p.b === U.it.b ? p.basisPreis : D.preise.basis;
   }
-  function starte(b, ilvl, themen) {
+  /** it = vorhandener Gegenstand, sonst eine weiße Basis */
+  function starte(b, ilvl, themen, it) {
     const p = K.P();
-    U = { b: C.basen[b][0], it: R.neu(b, ilvl || 82, themen || ''), kosten: p && p.b === b ? p.basisPreis : D.preise.basis, basen: 1, neu: [], meld: '' };
+    U = { b: C.basen[b][0], it: it ? Object.assign(R.kopie(it), { themen: themen || '' }) : R.neu(b, ilvl || 82, themen || ''), kosten: it ? 0 : p && p.b === b ? p.basisPreis : D.preise.basis, basen: 1, neu: [], meld: '' };
     omen.clear(); zurueck.length = 0; brunnen = spur = rat = null; erklaeren = false; kat = planPasst() ? 'plan' : 'grund';
     merke(); A.vergissLage('ueben'); A.gehe('ueben');
   }

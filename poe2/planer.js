@@ -1156,11 +1156,11 @@
       return e;
     }
 
-    /** Spielt den Plan einmal mit dem echten Regelwerk durch. */
-    einLauf(rnd, st, grenze) {
+    /** Spielt den Plan einmal mit dem echten Regelwerk durch. start = vorhandener Gegenstand statt einer frischen Basis. */
+    einLauf(rnd, st, grenze, start) {
       const frisch = () => { it = R.neu(this.a.b, this.ilvl, this.themen); kosten += this.a.basisPreis || 0; st.basen++; };
       let it = null, kosten = 0, schritte = 0;
-      frisch();
+      if (start) it = R.kopie(start); else frisch();
       for (; schritte < grenze; schritte++) {
         const { z, a, sb } = this.entscheide(it);
         if (z.fertig) break;
@@ -1188,13 +1188,14 @@
       const l = it.mods.filter((m) => m.a === 's'), schlecht = l.filter((m) => { const z = this.zuordnen(m.i); return !(z && z[1]); });
       return [(schlecht.length ? schlecht : l)[0]];
     }
-    /** Probe: spielt den Plan bis zu n-mal (höchstens ms Millisekunden) und liefert Mittelwert, Verteilung und Verbrauch. */
-    probe(n, saat, ms, fortschritt) {
+    /** Probe: spielt den Plan bis zu n-mal (höchstens ms Millisekunden) und liefert Mittelwert, Verteilung und Verbrauch.
+        Mit start zählen in „basen“ nur die Basen, die danach noch dazukommen. */
+    probe(n, saat, ms, fortschritt, start) {
       const alle = this.akt0.concat(this.akt1, this.akt);
       for (const a of alle) a.zahl = 0;
       const rnd = R.zufall(saat || 1), st = { fehler: {}, schritte: 0, abbruch: 0, basen: 0, log: new Map() }, k = [], t0 = Date.now();
       for (let x = 0; x < n; x++) {
-        k.push(this.einLauf(rnd, st, 400000)[0]);
+        k.push(this.einLauf(rnd, st, 400000, start)[0]);
         if (x % 16 === 15 || st.schritte / (x + 1) > 2000) {
           const t = Date.now() - t0;
           if (ms && t > ms) break;

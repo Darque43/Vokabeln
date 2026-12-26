@@ -14,6 +14,9 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
   Fertige Suchen für die offizielle Handelsseite zeigen, ob Kaufen billiger wäre.
 - **Begleiten:** Die App nennt immer genau den nächsten Schritt. Du tippst an, was im Spiel herausgekommen ist, und bekommst den
   nächsten. Geht etwas schief, steht dort auch, ob sich Weitermachen lohnt. Ein angefangener Gegenstand lässt sich eintragen.
+- **Gegenstand prüfen:** Den im Spiel kopierten Text einfügen (Strg + Alt + C, deutsch oder englisch). Die App zeigt zu jedem Mod
+  Stufe und Wurf, was noch frei ist, sucht ähnliche im Handel und rechnet auf Wunsch von genau diesem Gegenstand aus weiter.
+  Auf der privaten Seite bei Claude geht auch ein Foto.
 - **Nachschlagen:** Mods mit allen Stufen und Chancen, Basen, Währungen, Essenzen, Omen, Knochen, Runen, Unikate, Gemmen, Passive
   mit Salbungen, Spielbegriffe, Rezepte und Grundlagen. Mit Preisen für Währungen, Runen, Unikate und besondere Gemmen.
   Eine Suche über alles, deutsch und englisch.
@@ -35,7 +38,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `anleitung.js`, `texte.js` | macht daraus verständliche Schritte, Grundlagen-Artikel, Vorlagen |
 | `kern.js`, `gemeinsam.js` | Speicher, Preise, Bilder, Fenster, Auswahllisten |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
-| `craften.js`, `begleiter.js`, `nachschlagen.js`, `ueben.js`, `mehr.js` | die Bereiche der App |
+| `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
+| `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `ueben.js`, `mehr.js` | die Bereiche der App |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 

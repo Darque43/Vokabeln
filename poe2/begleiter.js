@@ -270,9 +270,10 @@
     vonvorn() { starte(false); },
     modlevel() { const p = K.P(); A.sheet({ titel: 'Modlevel nachschlagen', bei(e) { G.modListe(e, { pool: K.pool(p), ilvl: p.ilvl, themen: K.themen(p), vortext: '<p class="unter">Suche die Mods deines Gegenstands und vergleiche das Modlevel der Stufe.</p>' }); } }); },
   });
-  function starte(vorhanden) {
+  /** vorhanden: gleich nach dem Stand fragen. stand: Der Gegenstand ist schon eingelesen. */
+  function starte(vorhanden, stand) {
     const p = K.P();
-    B = { schl: K.schluessel(p), stand: leer(), kosten: vorhanden ? 0 : p.basisPreis, basen: 1, schritte: 0, verlauf: [], text: [] };
+    B = { schl: K.schluessel(p), stand: stand ? kopie(stand) : leer(), kosten: vorhanden || stand ? 0 : p.basisPreis, basen: 1, schritte: 0, verlauf: [], text: [] };
     merke();
     A.vergissLage('begleiter');
     if (A.jetzt() === 'begleiter') weiter(); else A.gehe('begleiter');
