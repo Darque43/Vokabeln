@@ -205,12 +205,13 @@
   /* ---------------------------------------------------------------- Ergebnis */
   const punkte = (k, n) => `<span class="punkte" aria-hidden="true">${Array.from({ length: n }, (_, x) => `<i${x < k ? ' class="an"' : ''}></i>`).join('')}</span>`;
   const etappenTitel = (g, n) => (g.schl === 'N' ? 'Weiße Basis' : `${g.art === 'M' ? 'Blau' : 'Gelb'}, ${g.k ? `${g.k} von ${n} Wunsch-Mods` : 'noch kein Wunsch-Mod'}`);
-  function folge(r) {
+  /** Was ein Schritt bringt; `da` = so viele Wunsch-Mods sind schon drauf. */
+  function folge(r, da) {
     if (!r.a) return '';
     const l = [];
     if (r.fertig > 0.995) l.push('Damit ist er fertig.');
     else if (r.fertig > 0.004) l.push(`${pz(r.fertig)} Chance, dass er damit fertig ist`);
-    if (r.hoch - r.fertig > 0.004) l.push(r.hoch > 0.995 ? 'Bringt sicher einen Wunsch-Mod' : `${pz(r.hoch)} Chance auf einen weiteren Wunsch-Mod`);
+    if (r.hoch - r.fertig > 0.004) l.push(r.hoch > 0.995 ? 'Bringt sicher einen Wunsch-Mod' : `${pz(r.hoch)} Chance auf ${da ? 'einen weiteren' : P.w.length > 1 ? 'einen' : 'den'} Wunsch-Mod`);
     if (r.runter > 0.004) l.push(`${pz(r.runter)} Risiko, einen zu verlieren`);
     if (!l.length && r.a.typ !== 'LICHT') l.push('Schafft Platz, bringt selbst noch keinen Wunsch-Mod');
     return l.length ? `<p class="folge">${l.join(' · ')}</p>` : '';
@@ -218,7 +219,7 @@
   const planFuerText = () => ({ ziele: P.plan.ziele.map((z, n) => Object.assign({}, z, { text: G.kurzname(P.w[n].f) })) });
 
   function etappeHtml(g, plan, pt) {
-    return `<li class="etappe"><h3>${etappenTitel(g, plan.ziele.length)}${g.schl === 'N' ? '' : punkte(g.k, plan.ziele.length)}</h3>${g.regeln.map((r) => `<div class="regel">${r.wenn.length ? `<p class="wenn">Wenn ${r.wenn.map(esc).join(' <i>und</i> ')}:</p>` : g.regeln.length > 1 ? '<p class="wenn">Sonst:</p>' : ''}${G.aktionHtml(r.a, pt)}${folge(r)}</div>`).join('')}</li>`;
+    return `<li class="etappe"><h3>${etappenTitel(g, plan.ziele.length)}${g.schl === 'N' ? '' : punkte(g.k, plan.ziele.length)}</h3>${g.regeln.map((r) => `<div class="regel">${r.wenn.length ? `<p class="wenn">Wenn ${r.wenn.map(esc).join(' <i>und</i> ')}:</p>` : g.regeln.length > 1 ? '<p class="wenn">Sonst:</p>' : ''}${G.aktionHtml(r.a, pt)}${folge(r, g.k)}</div>`).join('')}</li>`;
   }
   /** Der häufigste Weg als Bilderkette. */
   function kette(plan) {

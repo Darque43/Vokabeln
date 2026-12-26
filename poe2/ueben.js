@@ -117,7 +117,7 @@
       const alt = $('.item', el());
       if (alt) alt.outerHTML = karte(); // Treffer farbig zeigen
       z.innerHTML = r.fertig ? '<p><b>Alle Wunsch-Mods sind drauf.</b></p><div class="knoepfe"><button class="knopf" data-tu="spiel" data-z="-1">Noch einmal von vorn spielen</button></div>'
-        : `${G.aktionHtml(r.akt, K.planFuerText(), true)}${r.akt ? K.folge(Object.assign({ a: r.akt }, r.chance)) : ''}<div class="knoepfe zwei"><button class="haupt" data-tu="spiel" data-z="1">Machen</button><button class="knopf" data-tu="spiel" data-z="20000">Bis zum Ziel</button></div>`;
+        : `${G.aktionHtml(r.akt, K.planFuerText(), true)}${r.akt ? K.folge(Object.assign({ a: r.akt }, r.chance), r.treffer.includes(1)) : ''}<div class="knoepfe zwei"><button class="haupt" data-tu="spiel" data-z="1">Machen</button><button class="knopf" data-tu="spiel" data-z="20000">Bis zum Ziel</button></div>`;
     } catch (e) { if (z.isConnected) z.innerHTML = '<p class="klein">Der Rechner antwortet gerade nicht.</p>'; }
   }
   async function spiele(n) {

@@ -118,6 +118,7 @@ it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
   await p.click('[data-k="Boots"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.waitForFunction(() => location.hash === '#bauen');
   await p.click('[data-tu=vorlage] >> nth=0'); await p.click('[data-tu=rechne]'); await p.waitForSelector('p.gross', { timeout: 40000 });
   const vor = await p.textContent('p.gross');
+  for (const e of await p.locator('.etappe').all()) { const t = await e.innerText(); if (/^(Weiße Basis|(Blau|Gelb), noch kein Wunsch-Mod)/.test(t)) assert.ok(!t.includes('weiteren Wunsch-Mod'), 'Ohne Treffer gibt es keinen „weiteren“ Wunsch-Mod: ' + t); }
   await p.reload(); await p.waitForSelector('p.gross'); assert.equal(await p.textContent('p.gross'), vor, 'Plan bleibt nach dem Neuladen');
   await p.click('[data-tu=begleiten]'); await p.waitForSelector('#schritt .antwort'); await p.click('#schritt .antwort >> nth=0'); await p.waitForSelector('[data-tu=rueckgaengig]:not([disabled])'); await p.waitForSelector('#schritt .antwort');
   const stand = await p.innerText('.begleiter .item');
