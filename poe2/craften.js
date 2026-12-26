@@ -26,7 +26,7 @@
   let P = entpacke(A.speicher.lies('bau', null));
   let imRechner = ''; // für welches Vorhaben der Rechner gerade den Plan bereithält
   const merke = () => A.speicher.schreib('bau', P ? packe(P) : null);
-  if (P) { const g = A.speicher.lies('plan', null); if (g && g.schl === schluessel(P)) { P.plan = g.plan; P.schl = g.schl; } }
+  if (P) { const g = A.speicher.lies('plan', null); if (g && g.schl === schluessel(P)) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; } }
 
   const stufeVon = (x) => x.f.stufen.find((s) => s.i === x.i);
   const stufenText = (x) => { const s = stufeVon(x), besser = x.f.stufen.some((y) => y.l > s.l || (y.l === s.l && y.i !== s.i)); return s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? `T${s.t}${besser ? ' oder besser' : ''}` : besser ? 'oder besser' : ''; };
@@ -37,10 +37,12 @@
     const s = schluessel(P);
     if (imRechner === s && P.plan) return P.plan;
     const plan = await A.rechne('plane', auftrag(P), melde);
-    imRechner = s; P.plan = plan; P.schl = s;
-    A.speicher.schreib('plan', { schl: s, plan });
+    imRechner = s; P.plan = plan; P.schl = s; P.preisStand = A.D.preise.stand;
+    A.speicher.schreib('plan', { schl: s, plan, stand: P.preisStand });
     return plan;
   }
+
+  $('#v-craften').addEventListener('input', (e) => { if (e.target.id === 'f-budget') budget(); });
 
   /* ---------------------------------------------------------------- Startseite: Gegenstandsart */
   A.ansicht('craften', 'craften', (el) => {
@@ -78,7 +80,7 @@
     ohne(z) { P.sperre.add(z.dataset.n); merke(); rechneWeg(); },
     doch(z) { P.sperre.delete(z.dataset.n); merke(); rechneWeg(); },
     klick(z) { A.setze('klick', +z.dataset.v); rechneWeg(); },
-    hinpassen() { A.rolle($('#anpassen')); },
+    hinpassen() { A.rolle($('#anpassen')); }, budgetEinheit(z) { budget(z.textContent !== 'div'); },
     sparen() { sparen('mods'); }, ilvlSuche() { sparen('ilvl'); },
     uebernimm(z) { const v = vorschlaege[+z.dataset.n]; if (v.w) P.w = v.w; if (v.ilvl) P.ilvl = v.ilvl; merke(); zeichne(); rechneWeg(); },
     waehrung(z) { W.POE2N.zeigeWaehrung(z.dataset.n); },
@@ -237,12 +239,32 @@
       <div class="marken"><span style="left:${Math.min(62, Math.max(12, x(pr.median)))}%"><b>${geld(pr.median)}</b>Hälfte der Versuche</span><span class="r"><b>${geld(pr.q90)}</b>9 von 10</span></div></div>`;
   }
 
+  /* Budget: Bei wie vielen von 100 Versuchen reicht das Geld? verteilung = Kosten bei 0, 1, 2 … 100 % der Versuche. */
+  const reicht = (v, ex) => { let n = 0; while (n < 100 && v[n + 1] <= ex) n++; return ex < v[0] ? 0 : ex >= v[100] ? 100 : n + (v[n + 1] > v[n] ? (ex - v[n]) / (v[n + 1] - v[n]) : 0); };
+  function budgetText(pr, b) {
+    if (!(b.n > 0)) return 'Trag etwas ein, dann siehst du, wie oft es reicht.';
+    const x = reicht(pr.verteilung, b.n * (b.div ? A.preise.divine() : 1)), n = Math.round(x);
+    return n < 1 ? '<b>Reicht so gut wie nie.</b>' : n > 98 ? '<b>Reicht fast immer.</b>' : `<b>Reicht bei etwa ${n} von 100 Versuchen.</b>`;
+  }
+  function budgetHtml(pr) {
+    if (!pr.verteilung) return '';
+    const b = A.speicher.lies('budget', { n: 0, div: pr.mittel >= A.preise.divine() });
+    return `<div class="budget"><div class="feld"><label for="f-budget">Dein Budget</label><span class="mitex"><input id="f-budget" type="text" inputmode="decimal" placeholder="z. B. ${A.nf(A.rund(pr.median / (b.div ? A.preise.divine() : 1)))}" value="${b.n > 0 ? A.nf(b.n, 2) : ''}"><button data-tu="budgetEinheit" aria-label="Einheit wechseln: ${b.div ? 'Göttliche' : 'Erhabene'} Sphären">${b.div ? 'div' : 'ex'}</button></span></div><p id="budget-text" aria-live="polite">${budgetText(pr, b)}</p></div>`;
+  }
+  function budget(div) {
+    const el = $('.budget', $('#v-craften')), alt = A.speicher.lies('budget', { n: 0, div: P.plan.probe.mittel >= A.preise.divine() }), n = A.zahl($('input', el).value);
+    A.speicher.schreib('budget', { n: n > 0 ? n : 0, div: div === undefined ? alt.div : div });
+    if (div !== undefined) el.outerHTML = budgetHtml(P.plan.probe); else $('p', el).innerHTML = budgetText(P.plan.probe, { n, div: alt.div });
+  }
+
   function ergebnisHtml() {
     const plan = P.plan, max = hoechst(P);
     if (!plan.moeglich) return `<div class="kasten"><h2>Dafür gibt es keinen Weg</h2><p>Mit den erlaubten Währungen lassen sich diese Mods nicht zusammen bekommen. Meistens liegt es daran, dass zwei Wünsche nur als hergestellter oder nur als entweihter Mod kommen – davon ist jeweils nur einer möglich.</p>${gesperrteHtml()}<p>Nimm einen Mod heraus oder wähle eine niedrigere Stufe.</p></div>`;
     const pr = plan.probe, pt = planFuerText(), haupt = plan.etappen.filter((g) => g.besuche >= 0.04), selten = plan.etappen.filter((g) => g.besuche < 0.04), th = themen(P), klicks = Math.max(1, pr.schritte - Math.max(0, pr.basen - 1));
     return `<section class="kasten preis"><h2>So viel kostet es im Schnitt</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
+        ${P.preisStand === A.D.preise.stand ? '' : `<p class="hinweis">Seitdem gibt es neue Preise. <button class="link" data-tu="rechne">Mit den Preisen vom ${A.preise.stand} rechnen</button></p>`}
         <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'Basis' : 'Basen'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> Währungen benutzen</span></p>${klicks > 150 ? `<p class="klein">Das sind viele Handgriffe. <button class="link" data-tu="hinpassen">${A.einst.klick < A.KLICK[2][0] ? 'Stufen lockern oder schnelleren Weg rechnen' : 'Mods oder Stufen lockern'}</button></p>` : ''}
+        ${budgetHtml(pr)}
         <p class="klein">Kostet der fertige Gegenstand im Handel weniger als ${geld(pr.mittel)}, kauf ihn lieber. Chancen und Preise sind Schätzwerte. <button class="link" data-tu="artikel" data-id="rechnung">So rechnet die App</button></p>
         <div class="knoepfe"><button class="haupt" data-tu="begleiten">Schritt für Schritt begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button><button class="knopf" data-tu="merken">${ic.stern}Merken</button></div>
         <button class="link" data-tu="vorhanden">Ich habe schon einen angefangenen Gegenstand</button></section>

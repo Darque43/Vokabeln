@@ -170,11 +170,33 @@ class Uebersetzung:
         return rein(text, self.begriffe)
 
 
+def einzeilig(text, wie=None):
+    """Zeilen verbinden. Mit wie = englischer Text bleibt der Umbruch dort, wo im Englischen ein neuer Satz beginnt."""
+    if wie:
+        z, neu = [x.strip() for x in text.split('\n')], [x.strip()[:1].isupper() for x in wie.split('\n')[1:]]
+        if len(z) - 1 == len(neu):
+            return z[0] + ''.join(('\n' if n else ' ') + y for n, y in zip(neu, z[1:]))
+        if len(z) - 1 == sum(neu):
+            return '\n'.join(z)
+    return re.sub(r'\s*\n\s*', ' ', text)
+
+
+def reihenfolge(von, nach):
+    """An welcher Stelle steht jede Zahl der Uebersetzung im Original?"""
+    folge, frei = [], list(range(len(von)))
+    for x in nach:
+        k = next(j for j in frei if von[j] == x)
+        frei.remove(k)
+        folge.append(k)
+    return folge
+
+
 class ZeilenUebersetzer:
     """Uebersetzt fertige englische Zeilen ueber die Vorlagen des Spiels ins Deutsche."""
 
     def __init__(self, en_ordner, de_ordner, en_begriffe, de_begriffe, dateien, en_mods, de_mods):
         self.vorlagen = {}
+        self.ganz = {}  # mehrzeilige Texte, zu einer Zeile verbunden
         for d in dateien:
             en = lade(os.path.join(en_ordner, d))
             de = lade(os.path.join(de_ordner, d))
@@ -191,21 +213,20 @@ class ZeilenUebersetzer:
             if not g or not m.get('text') or not g.get('text'):
                 continue
             te, td = rein(m['text'], en_begriffe), rein(g['text'], de_begriffe)
+            if '\n' in te:
+                (sa, na), (sb, nb) = schablone(einzeilig(te)), schablone(einzeilig(td, te))
+                if sorted(na) == sorted(nb):
+                    self.ganz.setdefault(sa.lower(), (sb, reihenfolge(na, nb)))
             ze, zd = te.split('\n'), td.split('\n')
-            paare = zip(ze, zd) if len(ze) == len(zd) else [(te, td)]
+            paare = list(zip(ze, zd)) if len(ze) == len(zd) else [(te, td)]
+            if len(paare) > 1 and any(len(schablone(a)[1]) != len(schablone(b)[1]) for a, b in paare):
+                continue  # Zahlen wechseln die Zeile: steht schon in self.ganz
             for a, b in paare:
                 sa, na = schablone(a)
                 sb, nb = schablone(b)
                 if len(na) != len(nb):
                     continue
-                if sorted(na) == sorted(nb):
-                    folge, frei = [], list(range(len(na)))
-                    for x in nb:
-                        k = next(j for j in frei if na[j] == x)
-                        frei.remove(k)
-                        folge.append(k)
-                else:
-                    folge = list(range(len(na)))
+                folge = reihenfolge(na, nb) if sorted(na) == sorted(nb) else list(range(len(na)))
                 self.fertig.setdefault(sa.lower(), (sb, folge))
 
     def _merke(self, a, b, eb, db):
@@ -218,36 +239,45 @@ class ZeilenUebersetzer:
             return t
         ta, tb = vor(a, eb), vor(b, db)
         za, zb = ta.split('\n'), tb.split('\n')
-        for x, y in (zip(za, zb) if len(za) == len(zb) else [(ta, tb)]):
-            ordnung = re.findall(r'\x01(\d+)\x01|(\d+(?:\.\d+)?)', x)
-            schluessel = re.sub(r'\x01\d+\x01|\d+(?:\.\d+)?', '#', x)
-            ziel, folge = '', []
-            platz = {o[0]: n for n, o in enumerate(ordnung) if o[0]}
-            feste = [n for n, o in enumerate(ordnung) if not o[0]]
-            ok = True
-            for t in re.split(r'(\x01\d+\x01|\d+(?:\.\d+)?)', y):
-                m = re.fullmatch(r'\x01(\d+)\x01', t)
-                if m:
-                    if m.group(1) not in platz:
-                        ok = False
-                        break
+        paare = [(x, y, self.vorlagen) for x, y in (zip(za, zb) if len(za) == len(zb) else [(ta, tb)])]
+        if len(za) > 1:
+            paare.append((einzeilig(ta), einzeilig(tb, ta), self.ganz))
+        fertig = [(x, self._vorlage(x, y), wohin) for x, y, wohin in paare]
+        if any(v is None for _, v, w in fertig if w is self.vorlagen):  # Zahlen wechseln beim Uebersetzen die Zeile: nur als Ganzes brauchbar
+            fertig = [e for e in fertig if e[2] is self.ganz]
+        for x, v, wohin in fertig:
+            if v:
+                wohin.setdefault(v[0], v[1:])
+
+    @staticmethod
+    def _vorlage(x, y):
+        """Englische Vorlage x und deutsche y -> (Schluessel, Zieltext mit #, Reihenfolge der Zahlen); None, wenn sie nicht zusammenpassen."""
+        ordnung = re.findall(r'\x01(\d+)\x01|(\d+(?:\.\d+)?)', x)
+        schluessel = re.sub(r'\x01\d+\x01|\d+(?:\.\d+)?', '#', x)
+        ziel, folge = '', []
+        platz = {o[0]: n for n, o in enumerate(ordnung) if o[0]}
+        feste = [n for n, o in enumerate(ordnung) if not o[0]]
+        for t in re.split(r'(\x01\d+\x01|\d+(?:\.\d+)?)', y):
+            m = re.fullmatch(r'\x01(\d+)\x01', t)
+            if m:
+                if m.group(1) not in platz:
+                    return None
+                ziel += '#'
+                folge.append(platz[m.group(1)])
+            elif re.fullmatch(r'\d+(?:\.\d+)?', t):
+                gleich = [n for n in feste if ordnung[n][1] == t]
+                if gleich:
                     ziel += '#'
-                    folge.append(platz[m.group(1)])
-                elif re.fullmatch(r'\d+(?:\.\d+)?', t):
-                    gleich = [n for n in feste if ordnung[n][1] == t]
-                    if gleich:
-                        ziel += '#'
-                        folge.append(gleich[0])
-                    else:
-                        ziel += t
+                    folge.append(gleich[0])
                 else:
                     ziel += t
-            if ok:
-                self.vorlagen.setdefault(schluessel.lower(), (ziel, folge))
+            else:
+                ziel += t
+        return schluessel.lower(), ziel, folge
 
     def __call__(self, zeile):
         s, z = schablone(zeile)
-        for quelle in (self.fertig, self.vorlagen):
+        for quelle in (self.fertig, self.vorlagen, self.ganz):
             t = quelle.get(s.lower())
             if t:
                 teile = t[0].split('#')

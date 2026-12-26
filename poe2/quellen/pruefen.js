@@ -1,0 +1,22 @@
+/* Alle Prüfungen auf einmal:  node poe2/quellen/pruefen.js        (alle Gegenstandsarten, gut eine Minute)
+                              node poe2/quellen/pruefen.js kurz   (Oberfläche nur mit sechs Gegenstandsarten)
+   Erst Daten, Regeln, Planer und Klassen gleichzeitig, danach die Oberfläche im Browser. Rückgabe 1, wenn etwas nicht stimmt. */
+'use strict';
+const { spawn } = require('child_process'), path = require('path');
+const kurz = process.argv.includes('kurz');
+const lauf = (dateien, env) => new Promise((fertig) => {
+  const t0 = Date.now(), p = spawn(process.execPath, ['--test', '--test-reporter=spec', ...dateien.map((d) => path.join(__dirname, d))], { env: Object.assign({}, process.env, env) });
+  let aus = '';
+  p.stdout.on('data', (x) => { aus += x; }); p.stderr.on('data', (x) => { aus += x; });
+  p.on('close', (code) => {
+    const zahl = (n) => Number((aus.match(new RegExp(`${n} (\\d+)`)) || [0, 0])[1]);
+    console.log(`${code ? 'FEHLER' : 'ok    '} ${dateien.join(', ')}${env && env.TEIL ? ' ' + env.TEIL : ''}: ${zahl('pass')} bestanden, ${zahl('fail')} fehlgeschlagen, ${zahl('skipped')} übersprungen, ${Math.round((Date.now() - t0) / 1000)} s`);
+    if (code) console.log(aus.slice(aus.indexOf('failing tests') > 0 ? aus.indexOf('failing tests') : -6000).slice(0, 6000));
+    fertig(code === 0);
+  });
+});
+(async () => {
+  const a = await Promise.all([lauf(['test_daten.js', 'test_regeln.js', 'test_texte.js']), lauf(['test_planer.js']), lauf(['test_klassen.js'], { TEIL: '0/2' }), lauf(['test_klassen.js'], { TEIL: '1/2' })]);
+  a.push(await lauf(['test_oberflaeche.js'], { ARTEN: kurz ? '' : 'alle' }));
+  process.exit(a.every(Boolean) ? 0 : 1);
+})();

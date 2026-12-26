@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packt die Gegenstandsbilder in wenige Sammelbilder (poe2/bilder/*.webp).
 
-Aufruf: python3 -I bilder_bauen.py REPOE ICONLISTE ZIEL
+Aufruf: python3 -I bilder_bauen.py REPOE ICONLISTE ZIEL [NAME ...]     (mit NAME nur diese Sammelbilder, z. B. unikate)
 Bilder: (c) Grinding Gear Games, aus dem RePoE-fork. Siehe poe2/LIZENZEN.md.
 """
 import json
@@ -10,6 +10,7 @@ import sys
 from PIL import Image
 
 REPOE, LISTE, ZIEL = sys.argv[1:4]
+NUR = sys.argv[4:]
 SPALTEN = 24
 GROESSE = {'basen': 84, 'waehrung': 64, 'unikate': 84, 'gemmen': 56}
 GUETE = {'basen': 62, 'waehrung': 68, 'unikate': 62, 'gemmen': 58}
@@ -18,6 +19,8 @@ os.makedirs(ZIEL, exist_ok=True)
 with open(LISTE, encoding='utf-8') as f:
     listen = json.load(f)
 for name, g in GROESSE.items():
+    if NUR and name not in NUR:
+        continue
     bilder = listen[name]
     zeilen = (len(bilder) + SPALTEN - 1) // SPALTEN
     blatt = Image.new('RGBA', (SPALTEN * g, zeilen * g), (0, 0, 0, 0))

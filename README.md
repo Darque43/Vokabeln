@@ -2,8 +2,6 @@
 
 Vokabeltrainer für **Latein** und **Englisch** mit Grammatik-Teil – und seit Version 30 auch zum **Mathe-Lernen**. Die App ist eine einzige HTML-Datei (`latein-vokabeln.html`); die Grammatik steht in `grammatik.js` und wird erst geladen, wenn man den Bereich „Grammatik“ öffnet. Der Satz-Generator (`saetze.js`) und die Sachthemen (`sachthemen.js`) werden erst im Bereich „Übersetzen“ geladen, das Wörterbuch für den Text-Scanner (`lexikon.js`) erst beim Scanner. `grammatik.js`, `saetze.js` und `lexikon.js` werden aus dem Ordner `quellen/` gebaut (`bash quellen/build.sh`, Erklärung in `quellen/README.md`); `sachthemen.js` wird direkt bearbeitet. Einfach im Browser öffnen – alles wird lokal im Browser gespeichert. Der Mathe-Bereich steht komplett in `mathe.js` (Rechen-Engine mit Lösungswegen, Themen, Oberfläche) und wird erst geladen, wenn man oben auf „∑ Mathe“ tippt.
 
-> **Auch in diesem Repository:** [PoE2 Schmiede](poe2/README.md), eine eigene App im Ordner `poe2/` für Path of Exile 2. Sie sagt Schritt für Schritt, wie man einen Wunsch-Gegenstand craftet, und ist ein Nachschlagewerk. Mit den Vokabeln hat sie nichts zu tun.
-
 ## Mathe (seit Version 30)
 
 Oben neben Latein und Englisch gibt es **∑ Mathe**. Dann zeigt die Leiste unten vier eigene Bereiche: **Üben**, **Themen**, **Scanner** und **Werkzeuge** (dazu wie immer Erfolge und Profil). Die App merkt sich, ob du zuletzt Vokabeln oder Mathe gelernt hast.

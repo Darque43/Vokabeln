@@ -2,9 +2,9 @@
    Alle Dateien einer Fassung liegen in einem eigenen Speicher und werden von dort bedient. So passen Seite, Rechner und
    Daten immer zusammen. Gibt es eine neue Fassung, wird sie im Hintergrund geladen und gilt ab dem nächsten Öffnen.
    VERSION setzt „node quellen/version_setzen.js“ (Prüfsumme über alle Dateien), nicht von Hand ändern.
-   Die Vokabel-App im Ordner darüber räumt beim Aktualisieren fremde Speicher weg. Deshalb füllt sich dieser hier bei
-   jedem Zugriff von selbst wieder auf. */
-const VERSION = 'poe2-afefefb315';
+   Räumt der Browser oder eine andere Seite auf derselben Adresse den Speicher weg, füllt er sich bei jedem Zugriff von
+   selbst wieder auf. */
+const VERSION = 'poe2-0a7acbe882';
 const KERN = ['./', 'index.html', 'stil.css', 'kern.js', 'texte.js', 'gemeinsam.js', 'craften.js', 'begleiter.js', 'nachschlagen.js', 'ueben.js', 'mehr.js', 'regeln.js', 'planer.js', 'anleitung.js', 'rechner.js', 'manifest.webmanifest', 'daten/craft.js', 'daten/waehrung.js', 'daten/preise.js', 'schrift/marcellus.woff2', 'schrift/alegreya-sans-400.woff2', 'schrift/alegreya-sans-500.woff2', 'schrift/alegreya-sans-700.woff2', 'bilder/basen.webp', 'bilder/waehrung.webp', 'symbol-180.png', 'symbol-192.png'];
 const REST = ['daten/unikate.js', 'daten/gemmen.js', 'daten/passive.js', 'daten/glossar.js', 'daten/rezepte.js', 'bilder/unikate.webp', 'bilder/gemmen.webp', 'symbol-512.png'];
 const frisch = (u) => new Request(u, { cache: 'reload' });

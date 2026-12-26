@@ -6,11 +6,12 @@
   const alsWorker = typeof W.importScripts === 'function' && typeof W.document === 'undefined';
   if (alsWorker) W.importScripts('daten/craft.js', 'daten/preise.js', 'regeln.js', 'planer.js', 'anleitung.js');
 
-  /** Preis in Erhabenen Sphären: eigener Wert, sonst Liste, sonst Schätzwert der Kategorie. */
+  /** Preis in Erhabenen Sphären: eigener Wert, sonst frische Liste, sonst älterer Preis, sonst Schätzwert der Kategorie. */
   function preis(name, eigene) {
     const P = W.POE2D.preise;
     if (eigene && name in eigene) return { ex: eigene[name], art: 'eigen' };
     if (name in P.liste) return { ex: P.liste[name], art: 'liste' };
+    if (P.alt && name in P.alt.liste) return { ex: P.alt.liste[name], art: 'alt' };
     for (const [r, w] of P.schaetzung) if (r.test(name)) return { ex: w, art: 'geschaetzt' };
     return { ex: 5, art: 'geschaetzt' };
   }
@@ -60,7 +61,7 @@
       mittel = pr.mittel;
       const aus = { moeglich: true, G: p.GG, nurMagisch: p.nurMagisch, max: p.max, NR: p.NR, zustaende: p.zustaende, dauer: p.dauer };
       aus.ziele = p.ziele.map((z) => ({ a: z.a, kurz: z.kurz, quelle: z.f.quelle, res: z.res || null, gar: [...new Set(z.stufen.flatMap((s) => s.gar))] }));
-      aus.probe = { n: pr.n, mittel: pr.mittel, fehlerbalken: pr.fehlerbalken, median: pr.median, q25: pr.q25, q75: pr.q75, q90: pr.q90, basen: pr.basen, verbrauch: pr.verbrauch, schritte: pr.schritte, abbruch: pr.abbruch };
+      aus.probe = { n: pr.n, mittel: pr.mittel, fehlerbalken: pr.fehlerbalken, median: pr.median, q25: pr.q25, q75: pr.q75, q90: pr.q90, verteilung: pr.verteilung, basen: pr.basen, verbrauch: pr.verbrauch, schritte: pr.schritte, abbruch: pr.abbruch };
       aus.etappen = stufen.map((g) => ({ schl: g.schl, art: g.art, k: g.k, besuche: g.besuche, kosten: g.kosten, treue: g.treue, regeln: g.regeln.map((r) => ({ wenn: r.wenn, a: pack(r.a), anteil: r.anteil, hoch: r.hoch, runter: r.runter, fertig: r.fertig, mal: r.mal })) }));
       return aus;
     },

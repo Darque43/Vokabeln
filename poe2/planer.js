@@ -1202,10 +1202,10 @@
         }
       }
       const m = k.reduce((s, x) => s + x, 0) / k.length, s2 = k.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, k.length - 1);
-      const sort = k.slice().sort((a, b) => a - b), q = (p) => sort[Math.min(sort.length - 1, Math.floor(p * sort.length))], verbrauch = {};
+      const sort = k.slice().sort((a, b) => a - b), q = (p) => sort[Math.min(sort.length - 1, Math.floor(p * sort.length))], verbrauch = {}, verteilung = Array.from({ length: 101 }, (_, x) => +sort[Math.round(x / 100 * (sort.length - 1))].toPrecision(4));
       const dazu = (w, z) => { verbrauch[w] = (verbrauch[w] || 0) + z / k.length; };
       for (const a of alle) if (a.zahl) { dazu(a.w, a.zahl); for (const o of a.o) dazu(o, a.zahl); }
-      return { n: k.length, mittel: m, fehlerbalken: Math.sqrt(s2 / k.length), median: q(0.5), q25: q(0.25), q75: q(0.75), q90: q(0.9), basen: st.basen / k.length, verbrauch, fehler: st.fehler, schritte: st.schritte / k.length, abbruch: st.abbruch, log: st.log };
+      return { n: k.length, mittel: m, fehlerbalken: Math.sqrt(s2 / k.length), median: q(0.5), q25: q(0.25), q75: q(0.75), q90: q(0.9), verteilung, basen: st.basen / k.length, verbrauch, fehler: st.fehler, schritte: st.schritte / k.length, abbruch: st.abbruch, log: st.log };
     }
   }
 

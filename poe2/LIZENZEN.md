@@ -12,7 +12,7 @@ benutzt werden (siehe erste Zeile der Tabelle).
 | Spieltexte (Deutsch und Englisch), Mods, Basen, Gemmen, Passive: alle Dateien in `daten/` außer `preise.js` | © Grinding Gear Games, aus den Spieldateien ausgelesen von [RePoE-fork](https://github.com/repoe-fork/poe2) | Rechte bei Grinding Gear Games |
 | Gegenstands- und Gemmenbilder: `bilder/*.webp` | © Grinding Gear Games, ebenfalls über RePoE-fork | Rechte bei Grinding Gear Games |
 | Zeilen der Unikate, empfohlene Gemmen: `daten/unikate.js`, `daten/gemmen.js` | [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT, Text unten |
-| Richtpreise: `daten/preise.js` | eigene, gerundete Zusammenstellung aus öffentlichen Preisseiten | wie der Rest des Projekts |
+| Preise: `daten/preise.js` | [poe.ninja](https://poe.ninja/poe2/economy) und der Währungstausch des Spiels, abgerufen über die öffentlichen Preislisten von [poe2-prices](https://github.com/reyfrankie4-maker/poe2-prices) und [poe2_htc](https://github.com/Dboire9/poe2_htc); einzelne ältere Preise von Hand (`quellen/preise_hand.js`) | nur die Preisangaben selbst, kein Programmcode |
 | Schriften Marcellus (© 2012 Brian J. Bonislawsky DBA Astigmatic) und Alegreya Sans (© 2013 The Alegreya Sans Project Authors): `schrift/*.woff2` | [Marcellus](https://fonts.google.com/specimen/Marcellus), [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) | SIL Open Font License 1.1, Text in `schrift/OFL.txt` |
 | Programm (`*.html`, `*.js`, `*.css` in diesem Ordner), Wegweiser-Texte, App-Symbol | eigens für diese App geschrieben und gezeichnet | wie der Rest des Projekts |
 
@@ -21,7 +21,7 @@ verknüpft, in eine kürzere Form gebracht. Fehlende Gewichte sind als Schätzun
 Die drei oben genannten Dateien stehen deshalb ebenfalls unter CC BY-NC-SA 3.0: Nennung der Quelle, keine kommerzielle
 Nutzung, geänderte Fassungen nur unter derselben Lizenz.
 
-Nur zum Vergleichen und Nachprüfen benutzt, nichts übernommen: Craft of Exile, POE2_HTC, poe2brain, Craftbench.
+Nur zum Vergleichen und Nachprüfen benutzt, kein Programmcode übernommen: Craft of Exile, POE2_HTC, poe2brain, Craftbench.
 
 ## MIT-Lizenztexte
 

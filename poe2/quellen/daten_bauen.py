@@ -18,7 +18,7 @@ from statistics import median
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
-from spieltexte import Uebersetzung, ZeilenUebersetzer, lade, rein, schablone, zahl  # noqa: E402
+from spieltexte import Uebersetzung, ZeilenUebersetzer, einzeilig, lade, rein, schablone, zahl  # noqa: E402
 
 REPOE, AFFIX, POB, MCP, ZIEL, ICONLISTE = sys.argv[1:7]
 EN, DE = os.path.join(REPOE, 'data'), os.path.join(REPOE, 'data', 'German')
@@ -413,6 +413,7 @@ for k, u in en_uni.items():
     if k in de_uni:
         uni_de[u['name']] = de(de_uni[k]['name'])
 
+begriff_de = {v['term']: de(de_kw[k]['term']) for k, v in en_kw.items() if k in de_kw and v.get('term') and de_kw[k].get('term')}
 en_name_zu_de = {}
 for pfad, it in en_items.items():
     if pfad in de_items and it['release_state'] != 'unreleased':
@@ -429,6 +430,11 @@ def uebersetze(z):
     m = re.fullmatch(r'Grants Skill: (.+)', z)
     if m:
         return f'Gewährt Fertigkeit: {en_name_zu_de.get(m.group(1), m.group(1))}'
+    m = re.fullmatch(r'Has (\d+) Augment Sockets?', z)
+    if m:
+        return f'Hat {m.group(1)} Fassungen'
+    if z.startswith('Legacy of '):
+        return begriff_de.get(z)
     return None
 
 
@@ -441,10 +447,20 @@ for datei in sorted(os.listdir(uni_dir)):
     text = open(f'{uni_dir}/{datei}', encoding='utf-8').read()
     for block in re.findall(r'\[\[\s*\n(.*?)\]\]', text, re.S):
         z = [x.strip() for x in block.strip().split('\n') if x.strip()]
-        name, basis, rest = z[0], z[1], z[2:]
-        versionen = [x[9:].strip() for x in rest if x.startswith('Version:')]
-        varianten = [x[9:].strip() for x in rest if x.startswith('Variant:')]
-        aktuell = len(versionen) if versionen else 0
+        versionen = [x[9:].strip() for x in z if x.startswith('Version:')]
+        varianten = [x[9:].strip() for x in z if x.startswith('Variant:')]
+        aktuell = versionen.index('Current') + 1 if 'Current' in versionen else len(versionen)
+        # Hat ein Unikat im Lauf der Versionen die Basis gewechselt, stehen mehrere da: {version:1}Alte Basis
+        fassung = str(len(varianten)) if varianten and all('Pre ' in v or v == 'Current' for v in varianten) else ''
+        name, basis, rest = z[0], '', []
+        for x in z[1:]:
+            nackt = re.sub(r'^(\{[^}]*\})+', '', x)
+            if item_pfad(nackt) and en_items[item_pfad(nackt)]['item_class'] in en_klassen and nackt not in ('Iron Grip', 'Iron Will'):
+                nur = re.match(r'\{(version|variant):([\d,]+)\}', x)
+                if not basis or nur and (str(aktuell) if nur.group(1) == 'version' else fassung) in nur.group(2).split(','):
+                    basis = nackt
+            else:
+                rest.append(x)
         liga = next((x[8:] for x in rest if x.startswith('League:')), '')
         quelle = next((x[8:] for x in rest if x.startswith('Source:')), '')
         impl = next((int(x.split(':')[1]) for x in rest if x.startswith('Implicits:')), 0)
@@ -452,7 +468,7 @@ for datei in sorted(os.listdir(uni_dir)):
         # „Implicits: 3“ zählt die folgenden drei Zeilen der Datei, auch wenn sie zu alten Versionen gehören
         kopf = next((n for n, x in enumerate(rest) if x.startswith('Implicits:')), len(rest))
         for nr, x in enumerate(rest):
-            if re.match(r'(Version|Variant|League|Source|Implicits|Requires|LevelReq|Selected Variant|Has Alt Variant.*|Selected Alt Variant.*|Item Level|Quality|Sockets|Radius|Limited to|Rune|Crafted|Prefix|Suffix|Sanctified|Corrupted|Energy Shield|Armour|Evasion|Ward|Spirit|Charm Slots|Shaper Item|Unreleased)\b.*:', x) and not x.startswith('{'):
+            if re.match(r'(Version|Selected Version|Allow Duplicate Variants|Base Type Id|Variant|League|Source|Implicits|Requires|LevelReq|Selected Variant|Has Alt Variant.*|Selected Alt Variant.*|Item Level|Quality|Sockets|Radius|Limited to|Rune|Crafted|Prefix|Suffix|Sanctified|Corrupted|Energy Shield|Armour|Evasion|Ward|Spirit|Charm Slots|Shaper Item|Unreleased)\b.*:', x) and not x.startswith('{'):
                 continue
             wahl = re.match(r'\{version:([\d,]+)\}', x)
             if wahl and versionen and str(aktuell) not in wahl.group(1).split(','):
@@ -468,8 +484,20 @@ for datei in sorted(os.listdir(uni_dir)):
             zeilen = [(a, '', i) for a, v, i in zeilen if not v or letzte in v.split(',')]
             varianten = []
         ausgabe = []
-        for a, v, i in zeilen:
+        # Manche Mods stehen ueber zwei oder drei Zeilen verteilt: erst einzeln versuchen, dann verbunden
+        nr = 0
+        while nr < len(zeilen):
+            a, v, i = zeilen[nr]
             d = uebersetze(a)
+            nr += 1
+            for k in (1, 2):
+                if d or nr - 1 + k >= len(zeilen) or any(x[1:] != (v, i) for x in zeilen[nr:nr + k]):
+                    break
+                teile = [a] + [x[0] for x in zeilen[nr:nr + k]]
+                d = uebersetze(' '.join(teile))
+                if d:
+                    a = einzeilig('\n'.join(teile), '\n'.join(teile))
+                    nr += k
             zeilen_gesamt += 1
             if not d:
                 unuebersetzt[a] += 1
@@ -480,6 +508,59 @@ for datei in sorted(os.listdir(uni_dir)):
         unikate.append([name, uni_de.get(name, name), klasse, basis, en_name_zu_de.get(basis, basis), B['unikate'](dds), ausgabe,
                         (en_items[pfad].get('requirements') or {}).get('level') or en_items[pfad]['drop_level'] if pfad else 0,
                         re.sub(r'\w+\{([^}]*)\}', r'\1', quelle)])
+
+
+def pob_mods(datei):
+    """Mod-Zeilen aus einer Path-of-Building-Datei: Kennung -> [Zeile, ...]"""
+    aus = OrderedDict()
+    for k, inhalt in re.findall(r'^\t\["([^"]+)"\] = \{ affix = "[^"]*", (.*?), statOrder = ', open(f'{POB}/src/Data/{datei}', encoding='utf-8').read(), re.M):
+        aus[k] = [x.replace('\\"', '"') for x in re.findall(r'"((?:[^"\\]|\\.)*)"', inhalt)]
+    return aus
+
+
+def unikat_dazu(name, basis, zeilen, quelle=''):
+    """zeilen = [(englische Zeile, Art)], Art: 0 fest, 1 implizit, 2 eine von vielen moeglichen"""
+    pfad = item_pfad(basis)
+    ausgabe = []
+    for a, art in zeilen:
+        d = uebersetze(a)
+        if not d and '\n' in a:  # mehrere Mods in einem: Zeile fuer Zeile
+            einz = [uebersetze(x.strip()) for x in a.split('\n')]
+            d = '\n'.join(einz) if all(einz) else uebersetze(re.sub(r'\s*\n\s*', ' ', a))
+        m = re.fullmatch(r'(Small|Notable) Passive Skills in Radius also grant (.+)', a)
+        if not d and m and uebersetze(m.group(2)):
+            d = f'{"Kleine" if m.group(1) == "Small" else "Bedeutende"} Passive im Radius gewähren auch: {uebersetze(m.group(2))}'
+        if not d:
+            unuebersetzt[a] += 1
+        ausgabe.append([d or '', a, art])
+    unikate.append([name, uni_de.get(name, name), en_items[pfad]['item_class'] if pfad else '', basis, en_name_zu_de.get(basis, basis), B['unikate'](uni_bild.get(name)), ausgabe,
+                    (en_items[pfad].get('requirements') or {}).get('level') or en_items[pfad]['drop_level'] if pfad else 0, quelle])
+
+
+# Unikate mit sehr vielen moeglichen Mods erzeugt Path of Building per Programm (Uniques/Special/Generated.lua) - hier nachgebaut
+einzeln, verborgen = pob_mods('ModItemExclusive.lua'), pob_mods('ModVeiled.lua')
+unikat_dazu('Against the Darkness', 'Time-Lost Diamond', [(('Small' if re.search(r'nodeType = 1', x) else 'Notable') + ' Passive Skills in Radius also grant ' + einzeln[k][0], 2) for k, x in
+            re.findall(r'^\t\["(UniqueJewelRadius[^"]+)"\] = (\{.*)$', open(f'{POB}/src/Data/ModItemExclusive.lua', encoding='utf-8').read(), re.M) if 'nodeType' in x and k not in ('UniqueJewelRadiusLife', 'UniqueJewelRadiusMana')], 'Drops from Zarokh, the Temporal')
+unikat_dazu('Grip of Kulemak', 'Abyssal Signet', [(einzeln['AbyssalWastingOnHit'][0], 1), (einzeln['TokenOfPassageReducedPresenceUnique_1'][0], 0), (einzeln['TokenOfPassageReducedLightUnique_1'][0], 0)]
+            + [('\n'.join(z), 2) for k, z in einzeln.items() if k.startswith('PassageUnique') and k not in ('PassageUniqueAmanamuReducedMovementPenalty', 'PassageUniqueKurgalAbyssalWastingVolatility')])
+unikat_dazu('Heart of the Well', 'Diamond', [('\n'.join(z), 2) for k, z in verborgen.items() if k.startswith('UniqueHeart')])
+unikat_dazu('Loreweave', 'Ornate Ringmail', [(einzeln[k][0], 0) for k in ('UniqueAddedPhysicalDamage1BigRange', 'UniqueIncreasedAccuracy1BigRange', 'UniqueIncreasedMana2BigRange', 'UniqueItemFoundRarityIncrease6BigRange',
+            'UniqueAdditionalGemQuality1BigRange', 'UniqueIncreasedCastSpeed2BigRange', 'UniqueMaximumResistancesOverride1BigRange') if k in einzeln]
+            + [('\n'.join(z), 2) for k, z in einzeln.items() if k.startswith('UniqueLoreweave') and not k.endswith('BigRange')])
+unikat_dazu('Flesh Crucible', 'Diamond', [(z[0], 2) for k, z in einzeln.items() if k.startswith('UniqueVivisectionPrice')], "Drops from Atziri's Vault in Vaal Temple")
+unikate[-1][6].append(['Dazu ein zufälliger Schlüsselstein', 'Plus one random Keystone', 0])
+unikat_dazu('From Nothing', 'Diamond', [], 'Drops from The King in the Mists in Crux of Nothingness')
+unikate[-1][6].append(['Passive im Radius eines zufälligen Schlüsselsteins lassen sich zuweisen, ohne mit deinem Baum verbunden zu sein', 'Passives in Radius of a random Keystone can be Allocated without being connected to your tree', 0])
+unikat_dazu('Prism of Belief', 'Diamond', [], 'Drops from Arbiter of Ash in The Burning Monolith')
+unikate[-1][6].append(['+(1-3) zur Stufe aller Gemmen einer zufälligen Fertigkeit', '+(1-3) to Level of all Skills of one random kind', 0])
+unikat_dazu('Megalomaniac', 'Diamond', [], 'Drops from Kosis, The Revelation')
+unikate[-1][6].append(['Weist zwei oder drei zufällige bedeutende Passive zu', 'Allocates two or three random Notable Passives', 0])
+# Was es sonst noch gibt (Tafeln, Relikte, ganz Neues), aber ohne freie Angaben zu den Werten
+haben, uebrig = {u[0] for u in unikate}, sorted((n, b) for b, l in cd['uniques'].items() for n in l)
+for n, b in uebrig:
+    if n not in haben:
+        unikat_dazu(n, b, [])
+print('Unikate ohne bekannte Werte:', [u[0] for u in unikate if not u[6]])
 schon = set()
 unikate = [u for u in unikate if not (u[0] + u[3] in schon or schon.add(u[0] + u[3]))]
 print('Unikate', len(unikate), 'Zeilen', zeilen_gesamt, 'nicht übersetzt', sum(unuebersetzt.values()), 'ohne Bild', sum(1 for u in unikate if u[5] < 0),

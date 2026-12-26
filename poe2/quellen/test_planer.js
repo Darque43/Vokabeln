@@ -16,6 +16,8 @@ test('Nur Transmutation und neue Basis: Kosten stimmen mit der Formel überein',
   assert.ok(p.G > nurTreffer * 0.5);
   const probe = p.probe(4000, 3, 5000);
   assert.ok(Math.abs(probe.mittel - p.G) < 4 * probe.fehlerbalken + 0.03 * p.G, `Probe ${probe.mittel}, Rechnung ${p.G}`);
+  assert.equal(probe.verteilung.length, 101); probe.verteilung.forEach((x, n) => assert.ok(!n || x >= probe.verteilung[n - 1]));
+  assert.ok(Math.abs(probe.verteilung[50] / probe.median - 1) < 0.02 && Math.abs(probe.verteilung[90] / probe.q90 - 1) < 0.02);
 });
 
 test('Übergänge jeder Aktion ergeben zusammen 100 % und führen in bekannte Zustände', () => {

@@ -82,6 +82,8 @@ select { width: 100%; min-height: 48px; padding: 0 40px 0 12px; border: 1px soli
 .stepper { display: inline-flex; align-items: center; background: var(--feld); border-radius: 6px; justify-self: start; }
 .stepper button { width: 44px; height: 44px; display: grid; place-items: center; } .stepper input, .stepper b { width: 48px; text-align: center; background: none; border: 0; min-height: 44px; font-size: 19px; font-weight: 700; } .stepper b { width: 32px; min-height: 0; }
 .mitex { display: inline-flex; align-items: center; background: var(--feld); border-radius: 6px; padding-right: 12px; justify-self: start; flex: none; } .mitex input { width: 84px; min-height: 44px; background: none; border: 0; padding: 0 8px 0 12px; font-size: 18px; text-align: right; } .mitex i { font-style: normal; color: var(--matt); }
+.mitex button { min-width: 44px; min-height: 44px; margin: 0 -8px 0 0; text-align: center; color: var(--rune); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.budget { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; } .budget p { flex: 1 1 150px; margin: 0; min-height: 44px; display: flex; align-items: center; } .budget input::placeholder { font-size: 15px; }
 .haken { display: flex; gap: 12px; align-items: center; min-height: 48px; } .haken input, .wahl input { width: 22px; height: 22px; accent-color: var(--rune); flex: none; margin: 0; }
 .artzeile { display: flex; gap: 12px; } .artzeile > :first-child { flex: 1; min-width: 0; } .artzeile .stepper { height: 48px; }
 .wahlfeld { border: 0; margin: 0; padding: 0; min-width: 0; } .wahlfeld legend { padding: 0; margin-bottom: 6px; font-weight: 500; }
@@ -105,6 +107,8 @@ progress:indeterminate { background: linear-gradient(90deg, var(--feld) 25%, var
 .pf { color: var(--matt); flex: none; } .offen > .zeile .pf svg, details[open] > summary svg:last-child { transform: rotate(180deg); }
 .posten { display: flex; align-items: center; gap: 8px; min-width: 0; } .posten > .zeile { flex: 1; min-width: 0; width: auto; } .posten > .bild:first-child { margin: 9px 0 9px 12px; } .posten > .zt { padding: 9px 12px; } .posten > .knopf, .posten > .mitex { margin-right: 12px; }
 .betrag { font-weight: 700; white-space: nowrap; flex: none; } .posten > .betrag { padding-right: 64px; } .chance > .betrag { padding-right: 12px; } .posten > .bild:first-child + .zt { padding-left: 4px; }
+.betrag.knapp, .posten > .betrag.knapp { padding-right: 12px; } .zeile > .betrag { font-weight: 500; }
+.wert { color: var(--matt); } .wert b { font: 400 28px/1.2 var(--titel); color: var(--tinte); margin-right: 6px; }
 .nachladen { width: 100%; min-height: 48px; text-align: center; color: var(--rune); }
 .bbild { width: 40px; height: 40px; display: grid; place-items: center; flex: none; color: var(--rune); } .bbild svg { width: 28px; height: 28px; } .bbild .bild { background-color: transparent; }
 .balken { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: linear-gradient(var(--rune), var(--rune)) 0 0 / var(--p) 100% no-repeat, var(--feld); }

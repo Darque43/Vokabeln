@@ -71,6 +71,18 @@
     return l.size ? `<h3>Mögliche Blutmale</h3><div class="liste">${[...l].map(([i, s]) => `<div class="posten"><span class="zt"><span>${br(A.modText(i))}</span><small class="wo">${klassenText(s)}</small></span></div>`).join('')}</div>` : '';
   }
 
+  const standVon = (q) => (q.art === 'alt' ? A.datum(D.preise.alt.stand) : A.preise.standGenau);
+  /** Preisschild am Ende einer Zeile; leer, wenn kein Preis bekannt ist. */
+  const schild = (ex) => (ex ? `<span class="betrag">${geld(ex)}</span>` : '');
+  /** Übliche Fassung eines Unikats (eigene Basis, sonst die häufigste). */
+  const unikatPreis = (x) => { const l = A.preise.unikat(x[0]); return l.find((y) => y[0] === x[3]) || l[0] || null; };
+  function unikatPreisHtml(x) {
+    const l = A.preise.unikat(x[0]);
+    if (!l.length) return '';
+    const u = unikatPreis(x), name = (b) => (A.bNr.has(b) ? G.basisName(A.bNr.get(b)) : b), menge = (y) => (y[2] >= 10000 ? 'über 10.000 Angebote' : y[2] === 1 ? 'nur ein Angebot' : `${A.nf(y[2], 0)} Angebote`);
+    return `<h3>Preis</h3><p class="wert"><b>${geld(u[1])}</b> ${menge(u)}</p>${l.length > 1 ? `<div class="liste">${l.filter((y) => y !== u).map((y) => `<div class="posten"><span class="zt"><span>${esc(name(y[0]))}</span><small>${menge(y)}</small></span><span class="betrag knapp">${geld(y[1])}</span></div>`).join('')}</div>` : ''}<p class="klein">Günstigste Angebote auf dem Markt, ${A.datum(D.preise.unikatStand)}. Gute Werte kosten mehr.</p>`;
+  }
+
   function zeigeWaehrung(n) {
     const x = A.eintrag(n);
     if (!x) return;
@@ -83,9 +95,9 @@
         ${beschr ? `<p>${br(beschr)}</p>` : ''}${anw ? `<p class="klein">${br(anw)}</p>` : ''}
         ${rune ? `<h3>Wirkung in einer Fassung</h3><div class="liste">${x[7].filter((y) => y[1]).map((y) => `<div class="posten"><span class="zt"><small>${esc(y[0])}</small><span>${br(A.zuerst(y[2], y[1]))}</span></span></div>`).join('') || '<p class="leerh">Keine Angabe in den Spieldaten.</p>'}</div>${x[5] ? `<p class="klein">${br(x[5])}</p>` : ''}` : ''}
         ${garantiertHtml(n)}${blutmalHtml(n)}<div id="tausch"></div>
-        ${alt ? '' : `<h3>Preis</h3><div class="iform"><div class="feld"><label for="w-preis">Dein Preis</label><span class="mitex"><input id="w-preis" type="text" inputmode="decimal" value="${A.nf(p.ex, 2)}"><i>ex</i></span></div></div><p class="klein" id="w-preis-info"></p>`}`;
+        ${alt ? '' : `<h3>Preis</h3>${p.art === 'geschaetzt' ? '' : `<p class="wert"><b>${geld(p.ex)}</b> das Stück</p>`}<div class="iform"><div class="feld"><label for="w-preis">Dein Preis</label><span class="mitex"><input id="w-preis" type="text" inputmode="decimal" value="${A.nf(p.ex, 2)}"><i>ex</i></span></div></div><p class="klein" id="w-preis-info"></p>`}`;
       A.tippt(e, verweise);
-      const info = () => { const o = $('#w-preis-info', e); if (!o) return; const q = A.preise.von(n), r = W.POE2W.preis(n, {}); o.textContent = q.art === 'eigen' ? `Eigener Preis. Richtwert vom ${D.preise.stand}: ${geld(r.ex)}. Feld leeren, um ihn wieder zu nehmen.` : q.art === 'geschaetzt' ? 'Grober Schätzwert. Trag den heutigen Preis ein, wenn du ihn kennst.' : `Richtwert vom ${D.preise.stand}. Trag den heutigen Preis ein, wenn er abweicht.`; };
+      const info = () => { const o = $('#w-preis-info', e); if (!o) return; const q = A.preise.von(n), r = W.POE2W.preis(n, {}); const w = $('.wert b', e); if (w) w.textContent = geld(q.ex); o.textContent = q.art === 'eigen' ? `Eigener Preis. Richtwert vom ${standVon(r)}: ${geld(r.ex)}. Feld leeren, um ihn wieder zu nehmen.` : q.art === 'geschaetzt' ? 'Grober Schätzwert. Trag den heutigen Preis ein, wenn du ihn kennst.' : `Richtwert vom ${standVon(q)}. Trag den heutigen Preis ein, wenn er abweicht.`; };
       info();
       const i = $('#w-preis', e);
       if (i) i.addEventListener('change', () => { const w = A.zahl(i.value); A.preise.setze(n, Number.isNaN(w) ? null : w); if (n === 'Divine Orb') A.preise.setzeDivine(Number.isNaN(w) ? D.preise.divine : w); i.value = A.nf(A.preise.ex(n), 2); geaendert = true; info(); A.meldung('Preis gespeichert.'); });
@@ -138,9 +150,12 @@
     fenster(A.zuerst(x[0], x[1]), `<article class="item r3"><header class="ikopf"><span class="ibild">${uBild(x, 84)}</span><div><h1>${esc(A.zuerst(x[0], x[1]))}</h1><p>${esc(A.zuerst(x[3], x[4]))}</p></div></header>
         ${imp.length ? `<div class="iimp">${imp.map((y) => `<p>${zeile(y)}</p>`).join('')}</div>` : ''}<div class="iuni">${norm1.map((y) => `<p>${zeile(y)}</p>`).join('')}</div>${va.length ? `<h3>Je nach Fassung des Unikats</h3><div class="iuni">${va.map((y) => `<p>${zeile(y)}</p>`).join('')}</div>` : ''}</article>
       <p class="klein">${[x[0] !== x[1] ? esc(A.danach(x[0], x[1])) : '', x[2] ? esc(A.klasse(x[2])) : '', x[7] ? `ab Level ${x[7]}` : '', x[8] ? esc(quelleDe(x[8])) : ''].filter(Boolean).join(' · ')}</p>
+      ${l.length ? '' : `<p class="tipp">${UNBEKANNT[x[0]] || 'Die Werte dieses Unikats stehen noch nicht in den freien Spieldaten.'}</p>`}${unikatPreisHtml(x)}
       ${einz ? `<h3>Am Verisium-Amboss verbessern</h3><p class="rezept">${einz[3].map(([m, z]) => rTeil(m, z)).join(' ')} ${ic.rechts} ${rTeil(einz[0], 1)}</p>` : ''}
       ${A.bNr.has(x[3]) ? `<div class="knoepfe"><button class="knopf" data-tu="basisinfo" data-b="${A.bNr.get(x[3])}">Basis ansehen</button></div>` : ''}`);
   }
+
+  const UNBEKANNT = { 'Tabula Rasa': 'Hat keine Mods. Sein Wert sind die sechs Fassungen.' };
 
   const GART = { f: 'Fertigkeit', w: 'Wille', u: 'Unterstützung' }, GFARBE = { r: 'Stärke', g: 'Geschick', b: 'Intelligenz', w: 'ohne Attribut' };
   async function zeigeGemme(n) {
@@ -149,9 +164,11 @@
     fenster(A.zuerst(x[0], x[1]), `<div class="dkopf">${A.bild('gemmen', x[13], 64)}<div>${x[0] !== x[1] ? `<p>${esc(A.danach(x[0], x[1]))}</p>` : ''}<p class="klein">${GART[x[2]]}${x[14] ? ', Abstammung' : ''} · ${GFARBE[x[3]]}</p>${x[4].length ? `<p class="klein">${x[4].map(esc).join(', ')}</p>` : ''}</div></div>
       <p>${br(A.zuerst(x[6], x[5]))}</p>
       <dl class="werte">${x[7] ? `<div><dt>Ungeschnittene Gemme ab Stufe</dt><dd>${x[7]}</dd></div>` : ''}${x[8] ? `<div><dt>${x[4].includes('Zauber') ? 'Zauberzeit' : 'Anwendungszeit'}</dt><dd>${A.nf(x[8], 2)} s</dd></div>` : ''}${x[9] ? `<div><dt>Kosten</dt><dd>${esc(x[9])}</dd></div>` : ''}${x[12].length ? `<div><dt>Gruppe</dt><dd>${x[12].map(esc).join(', ')}</dd></div>` : ''}</dl>
+      ${gemmePreis(x) ? `<h3>Preis</h3><p class="wert"><b>${geld(gemmePreis(x))}</b></p><p class="klein">Richtwert vom ${A.preise.standGenau}.</p>` : ''}
       ${x[10].length ? `<h3>Werte${x[11] > 1 ? ` auf Stufe ${x[11]}` : ''}</h3><div class="iuni blau">${x[10].map((t) => `<p>${br(t)}</p>`).join('')}</div>` : ''}
       ${x[15].length ? `<h3>Empfohlene Unterstützungen</h3><div class="wolke">${x[15].map((y) => { const g = D.gemmen[y]; return `<button class="wchip" data-tu="gemme" data-n="${y}">${A.bild('gemmen', g[13], 26)}<span>${esc(A.zuerst(g[0], g[1]))}</span></button>`; }).join('')}</div>` : ''}`);
   }
+  const gemmePreis = (x) => (x[0] in D.preise.liste ? D.preise.liste[x[0]] : 0);
   const PART = { k: 'Schlüsselstein', n: 'Bedeutende Passive', a: 'Aszendenz' };
   async function zeigePassiv(n) {
     await A.daten('passive');
@@ -175,9 +192,9 @@
   /* ---------------------------------------------------------------- Zeilen */
   const Z = {
     basis: (i) => `<button class="zeile" data-tu="basisinfo" data-b="${i}">${A.basisBild(i, 48)}<span class="zt"><b>${esc(G.basisName(i))}</b><small>${[esc(A.klasse(C.basen[i][2])), C.basen[i][7] ? 'nur als Unikat' : '', `Level ${C.basen[i][3]}`].filter(Boolean).concat(G.basisWerte(i).slice(0, 3)).join(' · ')}</small></span></button>`,
-    waehrung: (n) => { const x = A.eintrag(n); return `<button class="zeile" data-tu="waehrung" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${A.rNr.has(n) ? esc(((x[7].find((y) => y[1]) || ['', ''])).slice(0, 2).join(': ').replace(/\n/g, ' / ')) : x[8] ? 'nicht mehr zu finden' : esc(kurzBeschr(A.zuerst(x[4], x[3])))}</small></span></button>`; },
-    unikat: (n) => { const x = D.unikate[n], y = x[6].find((z) => !(z[2] & 1)) || x[6][0]; return `<button class="zeile" data-tu="unikat" data-n="${n}">${uBild(x, 48)}<span class="zt"><b class="fu">${esc(A.zuerst(x[0], x[1]))}</b><small>${esc(A.zuerst(x[3], x[4]))}</small>${y ? `<small>${esc(A.komma(A.zuerst(y[1], y[0] || y[1])).replace(/\n/g, ' / '))}</small>` : ''}</span></button>`; },
-    gemme: (n) => { const x = D.gemmen[n]; return `<button class="zeile" data-tu="gemme" data-n="${n}">${A.bild('gemmen', x[13], 40)}<span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${[GART[x[2]], x[4].slice(0, 4).map(esc).join(', ')].filter(Boolean).join(' · ')}</small></span></button>`; },
+    waehrung: (n) => { const x = A.eintrag(n); return `<button class="zeile" data-tu="waehrung" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${A.rNr.has(n) ? esc(((x[7].find((y) => y[1]) || ['', ''])).slice(0, 2).join(': ').replace(/\n/g, ' / ')) : x[8] ? 'nicht mehr zu finden' : esc(kurzBeschr(A.zuerst(x[4], x[3])))}</small></span>${schild(A.preise.bekannt(n))}</button>`; },
+    unikat: (n) => { const x = D.unikate[n], y = x[6].find((z) => !(z[2] & 1)) || x[6][0]; return `<button class="zeile" data-tu="unikat" data-n="${n}">${uBild(x, 48)}<span class="zt"><b class="fu">${esc(A.zuerst(x[0], x[1]))}</b><small>${esc(A.zuerst(x[3], x[4]))}</small>${y ? `<small>${esc(A.komma(A.zuerst(y[1], y[0] || y[1])).replace(/\n/g, ' / '))}</small>` : ''}</span>${schild((unikatPreis(x) || [])[1])}</button>`; },
+    gemme: (n) => { const x = D.gemmen[n]; return `<button class="zeile" data-tu="gemme" data-n="${n}">${A.bild('gemmen', x[13], 40)}<span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${[GART[x[2]], x[4].slice(0, 4).map(esc).join(', ')].filter(Boolean).join(' · ')}</small></span>${schild(gemmePreis(x))}</button>`; },
     passiv: (n) => { const x = D.passive.liste[n]; return `<button class="zeile" data-tu="passiv" data-n="${n}"><span class="zt"><b>${esc(A.zuerst(x[0], x[1]))}</b><small>${x[2] === 'a' ? esc(A.zuerst(D.passive.asz[x[5]][1], D.passive.asz[x[5]][0])) + ': ' : x[2] === 'k' ? 'Schlüsselstein: ' : ''}${esc(A.komma(A.zuerst(x[4], x[3])).replace(/\n/g, ' / '))}</small></span></button>`; },
     begriff: (n) => { const x = D.glossar[n]; return `<button class="zeile" data-tu="begriff" data-n="${esc(x[0])}"><span class="zt"><b>${esc(x[1])}</b><small>${esc(kurzBeschr(ohneMarke(x[3])))}</small></span></button>`; },
     mod: (e) => `<button class="zeile" data-tu="modinfo" data-n="${esc(e.art + e.en)}"><span class="zt"><b>${esc(A.famText(e))}</b><small>${e.art === 'p' ? 'Präfix' : 'Suffix'} · ${klassenText(e.wo.keys()) || 'nur noch nicht verfügbare Waffen'}</small></span></button>`,
@@ -245,10 +262,10 @@
   const rang = new Map(G.GRUPPEN.flatMap(([, l]) => l).map((k, n) => [k, n])), artRang = (i) => (rang.has(C.basen[i][2]) ? rang.get(C.basen[i][2]) : 99);
   const FILTER = {
     basen: { wahl: () => [['', 'Alle Arten']].concat(G.GRUPPEN.flatMap(([, l]) => l).map((k) => [k, A.klasse(k)])), chips: [['', 'Normal'], ['1', 'Runengeschmiedet'], ['u', 'Nur als Unikat']], ok: (i, s) => (!s.f1 || C.basen[i][2] === s.f1) && (s.suche && !s.f2 ? true : s.f2 === 'u' ? C.basen[i][7] === 1 : !C.basen[i][7] && String(C.basen[i][6]) === (s.f2 || '0')), ordne: (a, b) => artRang(a) - artRang(b) || C.basen[b][3] - C.basen[a][3] },
-    waehrung: { chips: () => [['', 'Alle']].concat(Object.entries(D.waehrung.kat)), ok: (n, s) => !s.f2 || A.eintrag(n)[2] === s.f2 },
-    runen: { chips: () => [['', 'Alle']].concat([...new Set(D.waehrung.runen.map((x) => x[2]))].map((t) => [t, { Rune: 'Runen', Seelenkern: 'Seelenkerne', Götze: 'Götzen' }[t] || t])), ok: (n, s) => !s.f2 || A.eintrag(n)[2] === s.f2 },
-    unikate: { wahl: () => [['', 'Alle Arten']].concat([...new Set(D.unikate.map((x) => x[2]).filter(Boolean))].map((k) => [k, A.klasse(k)]).sort((a, b) => a[1].localeCompare(b[1]))), ok: (i, s) => !s.f1 || D.unikate[i][2] === s.f1, ordne: (a, b) => A.zuerst(D.unikate[a][0], D.unikate[a][1]).localeCompare(A.zuerst(D.unikate[b][0], D.unikate[b][1])) },
-    gemmen: { chips: [['', 'Alle'], ['f', 'Fertigkeiten'], ['w', 'Wille'], ['u', 'Unterstützung'], ['l', 'Abstammung']], wahl: () => [['', 'Alle Attribute'], ['r', 'Stärke'], ['g', 'Geschick'], ['b', 'Intelligenz']], ok: (i, s) => (!s.f1 || D.gemmen[i][3] === s.f1) && (!s.f2 || (s.f2 === 'l' ? D.gemmen[i][14] : D.gemmen[i][2] === s.f2)), ordne: (a, b) => A.zuerst(D.gemmen[a][0], D.gemmen[a][1]).localeCompare(A.zuerst(D.gemmen[b][0], D.gemmen[b][1])) },
+    waehrung: { wert: (n) => A.preise.bekannt(n) || 0, chips: () => [['', 'Alle']].concat(Object.entries(D.waehrung.kat)), ok: (n, s) => !s.f2 || A.eintrag(n)[2] === s.f2 },
+    runen: { wert: (n) => A.preise.bekannt(n) || 0, chips: () => [['', 'Alle']].concat([...new Set(D.waehrung.runen.map((x) => x[2]))].map((t) => [t, { Rune: 'Runen', Seelenkern: 'Seelenkerne', Götze: 'Götzen' }[t] || t])), ok: (n, s) => !s.f2 || A.eintrag(n)[2] === s.f2 },
+    unikate: { wert: (i) => (unikatPreis(D.unikate[i]) || [0, 0])[1], wahl: () => [['', 'Alle Arten']].concat([...new Set(D.unikate.map((x) => x[2]).filter(Boolean))].map((k) => [k, A.klasse(k)]).sort((a, b) => a[1].localeCompare(b[1]))), ok: (i, s) => !s.f1 || D.unikate[i][2] === s.f1, ordne: (a, b) => A.zuerst(D.unikate[a][0], D.unikate[a][1]).localeCompare(A.zuerst(D.unikate[b][0], D.unikate[b][1])) },
+    gemmen: { wert: (i) => gemmePreis(D.gemmen[i]), chips: [['', 'Alle'], ['f', 'Fertigkeiten'], ['w', 'Wille'], ['u', 'Unterstützung'], ['l', 'Abstammung']], wahl: () => [['', 'Alle Attribute'], ['r', 'Stärke'], ['g', 'Geschick'], ['b', 'Intelligenz']], ok: (i, s) => (!s.f1 || D.gemmen[i][3] === s.f1) && (!s.f2 || (s.f2 === 'l' ? D.gemmen[i][14] : D.gemmen[i][2] === s.f2)), ordne: (a, b) => A.zuerst(D.gemmen[a][0], D.gemmen[a][1]).localeCompare(A.zuerst(D.gemmen[b][0], D.gemmen[b][1])) },
     passive: { chips: [['', 'Alle'], ['k', 'Schlüsselsteine'], ['s', 'Mit Salbung'], ['a', 'Aszendenz']], wahl: (s) => (s.f2 === 'a' ? [['', 'Alle Aszendenzen']].concat(Object.entries(D.passive.asz).filter(([, v]) => kein(v[1])).map(([k, v]) => [k, A.zuerst(v[1], v[0])]).sort((a, b) => a[1].localeCompare(b[1]))) : null), ok: (i, s) => { const x = D.passive.liste[i]; return (!s.f2 || (s.f2 === 's' ? x[6].length > 0 : x[2] === s.f2)) && (s.f2 !== 'a' || !s.f1 || x[5] === s.f1); }, ordne: (a, b) => A.zuerst(D.passive.liste[a][0], D.passive.liste[a][1]).localeCompare(A.zuerst(D.passive.liste[b][0], D.passive.liste[b][1])) },
     glossar: { ok: () => true, ordne: (a, b) => D.glossar[a][1].localeCompare(D.glossar[b][1]) },
     wissen: { ok: () => true },
@@ -263,13 +280,14 @@
       if (A.jetzt() !== k) return;
     }
     const chips = typeof f.chips === 'function' ? f.chips() : f.chips;
-    e.innerHTML = `<div class="spalte">${kopf(b.t)}<label class="suchfeld">${ic.lupe}<input id="b-suche" type="search" placeholder="Suchen, deutsch oder englisch" autocomplete="off" value="${esc(s.suche)}"></label><div id="b-filter"></div><p class="klein" id="b-zahl"></p><div class="liste" id="b-liste"></div></div>`;
+    e.innerHTML = `<div class="spalte">${kopf(b.t)}<label class="suchfeld">${ic.lupe}<input id="b-suche" type="search" placeholder="Suchen, deutsch oder englisch" autocomplete="off" value="${esc(s.suche)}"></label><div id="b-filter"></div><div class="mitpunkt"><p class="klein" id="b-zahl"></p>${f.wert ? '<button class="link" data-tu="bteuer"></button>' : ''}</div><div class="liste" id="b-liste"></div></div>`;
     const zeig = () => {
       const wahl = f.wahl && f.wahl(s);
       $('#b-filter', e).innerHTML = `${wahl ? `<select id="b-wahl" aria-label="Auswahl">${wahl.map(([v, t]) => `<option value="${esc(v)}"${s.f1 === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}${chips ? `<div class="chips">${chips.map(([v, t]) => `<button data-tu="bchip" data-v="${esc(v)}" aria-pressed="${s.f2 === v}">${esc(t)}</button>`).join('')}</div>` : ''}`;
       const w = worte(s.suche);
       let l = finde(k, w, (x) => f.ok(x, s));
       if (!w.length && f.ordne) l = l.slice().sort(f.ordne);
+      if (f.wert) { const t = $('[data-tu=bteuer]', e), wert = new Map(l.map((x) => [x, f.wert(x)])); t.hidden = ![...wert.values()].some(Boolean); t.textContent = s.teuer ? 'Normale Reihenfolge' : 'Teuerste zuerst'; if (s.teuer) l = l.slice().sort((a, c) => wert.get(c) - wert.get(a)); }
       $('#b-zahl', e).textContent = l.length ? `${A.nf(l.length, 0)} ${l.length === 1 ? 'Eintrag' : 'Einträge'}` : '';
       if (l.length) A.liste($('#b-liste', e), l, b.zeile, 40); else $('#b-liste', e).innerHTML = '<p class="leerh">Nichts gefunden.</p>';
     };
@@ -322,6 +340,7 @@
 
   A.tippt(el(), Object.assign({}, verweise, {
     alle(z) { const k = z.dataset.k; if (k === 'mods') { alleMods(); return; } Object.assign(zust(k), { suche: suchtext, f1: '', f2: '' }); A.vergissLage(k); A.gehe(k); },
+    bteuer() { const s = zust(bereich.k); s.teuer = !s.teuer; bereich.zeig(); },
     bchip(z) { const s = zust(bereich.k); s.f2 = z.dataset.v; if (bereich.k === 'passive') s.f1 = ''; bereich.zeig(); },
     mvar(z) { modAnsicht.pool = +z.dataset.p; modAnsicht.zeig(); }, milvl(z) { modAnsicht.ilvl = Math.max(1, Math.min(100, modAnsicht.ilvl + +z.dataset.d)); modAnsicht.zeig(); },
     rez(z) { rez.art = z.dataset.k; rez.zeig(); },

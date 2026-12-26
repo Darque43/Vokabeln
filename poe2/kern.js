@@ -28,8 +28,18 @@
   const zahl = (t) => { const n = parseFloat(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
   const rund = (n) => (n >= 1000 ? Math.round(n / 10) * 10 : n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
   const pz = (x) => (x >= 0.9995 ? '100' : x >= 0.1 ? nf(100 * x, 0) : x >= 0.01 ? nf(100 * x, 1) : x > 0 ? nf(100 * x, 2) : '0') + '\u00a0%'; // geschütztes Leerzeichen: Zahl und Zeichen bleiben zusammen
+  /** „26.12.2026“ aus einem Zeitstempel (oder fertigen Datum). */
+  const datum = (s) => (/^\d\d?\.\d/.test(s) ? s : new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }));
+  const uhrzeit = (s) => (/^\d\d?\.\d/.test(s) ? '' : `, ${new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`);
   let eigene = speicher.lies('preise', {}), divine = speicher.lies('divine', D.preise.divine);
   const preise = {
+    stand: datum(D.preise.stand), standGenau: datum(D.preise.stand) + uhrzeit(D.preise.stand), liga: D.preise.liga, tage: () => (Date.now() - Date.parse(D.preise.stand)) / 864e5,
+    /** Woher der Preis kommt, als kurzer Text. */
+    woher: (q) => ({ eigen: 'eigener Preis', liste: 'Richtwert', alt: 'älterer Richtwert', geschaetzt: 'grob geschätzt' })[q.art],
+    /** Preis fürs Nachschlagen oder null, wenn keiner bekannt ist. */
+    bekannt: (n) => { const q = W.POE2W.preis(n, eigene); return q.art === 'geschaetzt' ? null : q.ex; },
+    /** Unikat: [[Basis, ex, Angebote], …], übliche Fassung zuerst. */
+    unikat: (n) => (D.preise.unikate && D.preise.unikate[n]) || [],
     von: (n) => W.POE2W.preis(n, eigene),
     ex: (n) => W.POE2W.preis(n, eigene).ex,
     eigene: () => eigene,
@@ -40,7 +50,7 @@
   };
   preise.setze('Divine Orb', divine === D.preise.divine ? null : divine);
   /** Betrag in ex, ab einer Göttlichen Sphäre in div. */
-  const geld = (ex) => (ex >= divine ? nf(ex / divine, ex / divine >= 10 ? 0 : 1) + '\u00a0div' : nf(rund(ex)) + '\u00a0ex');
+  const geld = (ex) => (ex >= divine ? nf(ex / divine, ex / divine >= 10 ? 0 : 1) + '\u00a0div' : ex > 0 && ex < 0.05 ? 'unter\u00a00,1\u00a0ex' : nf(rund(ex)) + '\u00a0ex');
 
   /* ---------------------------------------------------------------- Namen und Bilder */
   const wNr = new Map(D.waehrung.liste.map((x, i) => [x[0], i])), rNr = new Map(D.waehrung.runen.map((x, i) => [x[0], i])), bNr = new Map(C.basen.map((x, i) => [x[0], i]));
@@ -249,7 +259,7 @@
   new MutationObserver((l) => new Set(l.filter((m) => m.addedNodes.length && m.target.isConnected).map((m) => m.target)).forEach(mittig)).observe(DOK.body, { childList: true, subtree: true });
 
   W.APP = {
-    D, C, R, $, $$, esc, br, komma, norm, worte, speicher, einst, KLICK, setze, nf, zahl, rund, pz, preise, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
+    D, C, R, $, $$, esc, br, komma, norm, worte, speicher, einst, KLICK, setze, nf, zahl, rund, pz, preise, datum, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
     sheet, meldung, rolle, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
     NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
   };

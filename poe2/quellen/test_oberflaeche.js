@@ -118,11 +118,16 @@ it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
   await p.click('[data-k="Boots"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.waitForFunction(() => location.hash === '#bauen');
   await p.click('[data-tu=vorlage] >> nth=0'); await p.click('[data-tu=rechne]'); await p.waitForSelector('p.gross', { timeout: 40000 });
   const vor = await p.textContent('p.gross');
+  await p.fill('#f-budget', '0,01'); assert.match(await p.textContent('#budget-text'), /so gut wie nie/); await p.fill('#f-budget', '99999999'); assert.match(await p.textContent('#budget-text'), /fast immer/);
+  await p.fill('#f-budget', String(await p.evaluate(() => POE2C.P().plan.probe.median)).replace('.', ',')); assert.match(await p.textContent('#budget-text'), /etwa (49|5[01]) von 100/);
   for (const e of await p.locator('.etappe').all()) { const t = await e.innerText(); if (/^(Weiße Basis|(Blau|Gelb), noch kein Wunsch-Mod)/.test(t)) assert.ok(!t.includes('weiteren Wunsch-Mod'), 'Ohne Treffer gibt es keinen „weiteren“ Wunsch-Mod: ' + t); }
   await p.reload(); await p.waitForSelector('p.gross'); assert.equal(await p.textContent('p.gross'), vor, 'Plan bleibt nach dem Neuladen');
   await p.click('[data-tu=begleiten]'); await p.waitForSelector('#schritt .antwort'); await p.click('#schritt .antwort >> nth=0'); await p.waitForSelector('[data-tu=rueckgaengig]:not([disabled])'); await p.waitForSelector('#schritt .antwort');
   const stand = await p.innerText('.begleiter .item');
   await p.reload(); await p.waitForSelector('#schritt .antwort', { timeout: 20000 }); assert.equal(await p.innerText('.begleiter .item'), stand, 'Begleitung bleibt nach dem Neuladen');
+  // Neue Preise seit dem Rechnen: Hinweis, Plan bleibt stehen, neu rechnen räumt ihn weg
+  await p.evaluate(() => { const g = APP.speicher.lies('plan'); g.stand = '2026-12-01T00:00:00Z'; APP.speicher.schreib('plan', g); });
+  await p.goto(u + '#bauen'); await p.reload(); await p.waitForSelector('p.gross'); await p.click('.preis .hinweis [data-tu=rechne]'); await p.waitForFunction(() => document.querySelector('p.gross') && !document.querySelector('.preis .hinweis'), null, { timeout: 40000 });
   await p.goto(u + '#preise'); await p.fill('#p-suche', 'chaos orb'); await p.waitForSelector('[data-preis="Chaos Orb"]'); await p.fill('[data-preis="Chaos Orb"]', '7,5'); await p.press('[data-preis="Chaos Orb"]', 'Tab');
   await p.reload(); assert.equal(await p.evaluate(() => APP.preise.ex('Chaos Orb')), 7.5);
 }));
