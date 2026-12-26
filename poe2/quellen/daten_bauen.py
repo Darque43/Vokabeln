@@ -4,7 +4,7 @@
 Aufruf:  python3 -I daten_bauen.py REPOE AFFIXSMITH POB EXILEMCP ZIEL ICONLISTE
   REPOE       Ordner repoe-fork/poe2 (Spieldaten, Englisch und Deutsch)
   AFFIXSMITH  Ordner thirstyfishx/affixsmith (Mod-Gewichte aus PoE2DB, CC BY-NC-SA 3.0)
-  POB         Ordner PathOfBuildingCommunity/PathOfBuilding-PoE2 (Unikate)
+  POB         Ordner PathOfBuildingCommunity/PathOfBuilding-PoE2 (Unikate, Kennungen der Handelsseite)
   EXILEMCP    Ordner grayslawson/exile-mcp (Liste der handelbaren Gegenstaende)
   ZIEL        poe2/daten
   ICONLISTE   JSON-Datei, die bilder_bauen.py danach liest
@@ -18,6 +18,7 @@ from statistics import median
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
+from handel import Handelsliste  # noqa: E402
 from spieltexte import Uebersetzung, ZeilenUebersetzer, einzeilig, lade, rein, schablone, zahl  # noqa: E402
 
 REPOE, AFFIX, POB, MCP, ZIEL, ICONLISTE = sys.argv[1:7]
@@ -151,6 +152,12 @@ def glatt(s):
     # "+#–#" und "(#-#)" sind durch die Zahlensuche schon "#"; doppelte Leerzeichen weg
     return re.sub(r' +', ' ', s)
 
+
+# ---------------------------------------------------------------- Kennungen fuer die Handelsseite
+handel = {'fam': Handelsliste(f'{POB}/src/Data/TradeSiteStats.lua').familien(
+    [m[8] for m in mods_aus], [m[5] for m in mods_aus], len(fam_liste), [[s[0] for s in m['s']] for m in cd['mods']],
+    {i: e for d in ('sanctum_relic_stat_descriptions.json', 'tablet_stat_descriptions.json', 'stat_descriptions.json') for e in lade(f'{EN}/stat_translations/{d}') for i in e['ids']})}
+print('Handel: Mod-Familien ohne Kennung', sum(not x for x in handel['fam']), 'von', len(fam_liste), [f['en'].replace('\n', ' / ') for f, x in zip(fam_liste, handel['fam']) if not x][:200])
 
 # ---------------------------------------------------------------- Pools
 waehrung_idx = {}
@@ -687,6 +694,7 @@ CC = ('Mod-Gewichte und garantierte Mods: PoE2DB (poe2db.tw), zusammengestellt v
 GGG = 'Spieltexte: (c) Grinding Gear Games, ueber RePoE-fork. Inoffizielles Fan-Projekt - siehe poe2/LIZENZEN.md.'
 os.makedirs(ZIEL, exist_ok=True)
 schreibe('craft.js', 'craft', craft, CC)
+schreibe('handel.js', 'handel', handel, GGG + ' Kennungen der Handelsseite: Path of Building (PoE2), MIT.')
 schreibe('waehrung.js', 'waehrung', {'kat': W_KAT, 'liste': liste, 'runen': runen}, GGG)
 schreibe('unikate.js', 'unikate', unikate, GGG + ' Unikat-Zeilen: Path of Building (PoE2), MIT.')
 schreibe('gemmen.js', 'gemmen', gemmen, GGG)

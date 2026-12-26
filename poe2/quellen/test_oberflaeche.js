@@ -118,6 +118,8 @@ it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
   await p.click('[data-k="Boots"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.waitForFunction(() => location.hash === '#bauen');
   await p.click('[data-tu=vorlage] >> nth=0'); await p.click('[data-tu=rechne]'); await p.waitForSelector('p.gross', { timeout: 40000 });
   const vor = await p.textContent('p.gross');
+  for (const l of await p.locator('a[href*="pathofexile.com/trade2"]').all()) { const q = JSON.parse(new URL(await l.getAttribute('href')).searchParams.get('q')); assert.ok(q.query.type || q.query.stats[0].filters.length); assert.equal(await l.getAttribute('target'), '_blank'); }
+  assert.equal(await p.locator('a[href*="pathofexile.com/trade2"]').count(), 3, 'Handel: weiße Basis, alle Basen, nur diese Basis');
   await p.fill('#f-budget', '0,01'); assert.match(await p.textContent('#budget-text'), /so gut wie nie/); await p.fill('#f-budget', '99999999'); assert.match(await p.textContent('#budget-text'), /fast immer/);
   await p.fill('#f-budget', String(await p.evaluate(() => POE2C.P().plan.probe.median)).replace('.', ',')); assert.match(await p.textContent('#budget-text'), /etwa (49|5[01]) von 100/);
   for (const e of await p.locator('.etappe').all()) { const t = await e.innerText(); if (/^(Weiße Basis|(Blau|Gelb), noch kein Wunsch-Mod)/.test(t)) assert.ok(!t.includes('weiteren Wunsch-Mod'), 'Ohne Treffer gibt es keinen „weiteren“ Wunsch-Mod: ' + t); }

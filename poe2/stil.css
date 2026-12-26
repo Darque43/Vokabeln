@@ -109,6 +109,7 @@ progress:indeterminate { background: linear-gradient(90deg, var(--feld) 25%, var
 .betrag { font-weight: 700; white-space: nowrap; flex: none; } .posten > .betrag { padding-right: 64px; } .chance > .betrag { padding-right: 12px; } .posten > .bild:first-child + .zt { padding-left: 4px; }
 .betrag.knapp, .posten > .betrag.knapp { padding-right: 12px; } .zeile > .betrag { font-weight: 500; }
 .wert { color: var(--matt); } .wert b { font: 400 28px/1.2 var(--titel); color: var(--tinte); margin-right: 6px; }
+a.knopf { text-decoration: none; } .knopf > svg:last-child, .raus > svg { width: 1.05em; height: 1.05em; flex: none; } .raus { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px; }
 .nachladen { width: 100%; min-height: 48px; text-align: center; color: var(--rune); }
 .bbild { width: 40px; height: 40px; display: grid; place-items: center; flex: none; color: var(--rune); } .bbild svg { width: 28px; height: 28px; } .bbild .bild { background-color: transparent; }
 .balken { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: linear-gradient(var(--rune), var(--rune)) 0 0 / var(--p) 100% no-repeat, var(--feld); }

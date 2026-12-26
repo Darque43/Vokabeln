@@ -1,7 +1,7 @@
 /* PoE2 Schmiede – Nachschlagen: Suche über alles, Listen je Bereich und Fenster mit Einzelheiten. */
 (function (W) {
   'use strict';
-  const A = W.APP, G = W.POE2G, T = W.POE2T, D = W.POE2D, { C, R, $, $$, esc, br, ic, nm, pz, geld, norm, worte } = A;
+  const A = W.APP, G = W.POE2G, H = W.POE2H, T = W.POE2T, D = W.POE2D, { C, R, $, $$, esc, br, ic, nm, pz, geld, norm, worte } = A;
   const el = () => $('#v-nachschlagen');
 
   const paar = (en, de) => `<b>${esc(A.zuerst(en, de))}</b>${en !== de && de ? `<small>${esc(A.danach(en, de))}</small>` : ''}`;
@@ -100,7 +100,7 @@
       const info = () => { const o = $('#w-preis-info', e); if (!o) return; const q = A.preise.von(n), r = W.POE2W.preis(n, {}); const w = $('.wert b', e); if (w) w.textContent = geld(q.ex); o.textContent = q.art === 'eigen' ? `Eigener Preis. Richtwert vom ${standVon(r)}: ${geld(r.ex)}. Feld leeren, um ihn wieder zu nehmen.` : q.art === 'geschaetzt' ? 'Grober Schätzwert. Trag den heutigen Preis ein, wenn du ihn kennst.' : `Richtwert vom ${standVon(q)}. Trag den heutigen Preis ein, wenn er abweicht.`; };
       info();
       const i = $('#w-preis', e);
-      if (i) i.addEventListener('change', () => { const w = A.zahl(i.value); A.preise.setze(n, Number.isNaN(w) ? null : w); if (n === 'Divine Orb') A.preise.setzeDivine(Number.isNaN(w) ? D.preise.divine : w); i.value = A.nf(A.preise.ex(n), 2); geaendert = true; info(); A.meldung('Preis gespeichert.'); });
+      if (i) i.addEventListener('change', () => { const w = A.zahl(i.value); A.preise.setze(n, Number.isNaN(w) ? null : w); i.value = A.nf(A.preise.ex(n), 2); geaendert = true; info(); A.meldung('Preis gespeichert.'); });
       A.daten('rezepte').then(() => {
         const l = D.rezepte.werkbank.filter(([z, zu]) => z === n || zu.some(([y]) => y === n)), t = $('#tausch', e);
         if (t && l.length) t.innerHTML = `<h3>An der Umschmiedewerkbank</h3>${l.slice(0, 6).map(werkbankZeile).join('')}`;
@@ -119,7 +119,7 @@
       <dl class="werte">${w.map((t) => { const m = t.match(/^(.*?) ([\d–,.]+ ?%?)$/), z = m ? null : t.match(/^([\d–,.]+(?: von [\d–,.]+)?) (.+)$/); return `<div><dt>${esc(m ? m[1] : z ? { s: 'Dauer', 'Angriffe/s': 'Angriffe pro Sekunde' }[z[2]] || z[2] : '')}</dt><dd>${esc(m ? m[2] : z ? z[1] + (z[2] === 's' ? ' s' : '') : t)}</dd></div>`; }).join('')}${e.bt ? `<div><dt>Lauftempo</dt><dd>${A.nf(e.bt)} %</dd></div>` : ''}<div><dt>Benötigt Level</dt><dd>${x[3]}</dd></div>${bed.length ? `<div><dt>Attribute</dt><dd>${bed.join(', ')}</dd></div>` : ''}</dl>
       ${e.fe ? `<p class="iimp">Verleiht: ${esc(A.zuerst(e.fe.join(', '), e.fd.join(', ')))}</p>` : ''}${i ? `<p class="iimp">${br(i)}</p>` : ''}
       ${e.vs && !x[7] ? `<h3>Am Verisium-Amboss</h3><p class="rezept">${rTeil(e.vs[0], 1)} ${e.vs[1].map(([n, m]) => rTeil(n, m)).join(' ')} ${ic.rechts} diese Basis</p>` : ''}
-      ${x[7] ? '' : `<div class="knoepfe">${A.NICHT_IM_SPIEL.has(x[2]) ? '' : `<button class="haupt" data-tu="crafte" data-b="${b}">Damit craften</button>`}<button class="knopf" data-tu="mods">Mögliche Mods</button></div>`}`,
+      ${x[7] ? '' : `<div class="knoepfe">${A.NICHT_IM_SPIEL.has(x[2]) ? '' : `<button class="haupt" data-tu="crafte" data-b="${b}">Damit craften</button>`}<button class="knopf" data-tu="mods">Mögliche Mods</button>${A.NICHT_IM_SPIEL.has(x[2]) ? '' : H.link(H.basis(b), 'Weiß im Handel suchen')}</div>`}`,
     (h, f) => A.tippt(h, { mods() { f.zu(); modAnsicht.k = x[2]; modAnsicht.pool = v ? v.pool : x[4]; A.vergissLage('mods'); A.gehe('mods'); } }));
   }
 
@@ -152,7 +152,7 @@
       <p class="klein">${[x[0] !== x[1] ? esc(A.danach(x[0], x[1])) : '', x[2] ? esc(A.klasse(x[2])) : '', x[7] ? `ab Level ${x[7]}` : '', x[8] ? esc(quelleDe(x[8])) : ''].filter(Boolean).join(' · ')}</p>
       ${l.length ? '' : `<p class="tipp">${UNBEKANNT[x[0]] || 'Die Werte dieses Unikats stehen noch nicht in den freien Spieldaten.'}</p>`}${unikatPreisHtml(x)}
       ${einz ? `<h3>Am Verisium-Amboss verbessern</h3><p class="rezept">${einz[3].map(([m, z]) => rTeil(m, z)).join(' ')} ${ic.rechts} ${rTeil(einz[0], 1)}</p>` : ''}
-      ${A.bNr.has(x[3]) ? `<div class="knoepfe"><button class="knopf" data-tu="basisinfo" data-b="${A.bNr.get(x[3])}">Basis ansehen</button></div>` : ''}`);
+      <div class="knoepfe">${H.link(H.unikat(x), 'Im Handel suchen')}${A.bNr.has(x[3]) ? `<button class="knopf" data-tu="basisinfo" data-b="${A.bNr.get(x[3])}">Basis ansehen</button>` : ''}</div>`);
   }
 
   const UNBEKANNT = { 'Tabula Rasa': 'Hat keine Mods. Sein Wert sind die sechs Fassungen.' };
@@ -164,7 +164,7 @@
     fenster(A.zuerst(x[0], x[1]), `<div class="dkopf">${A.bild('gemmen', x[13], 64)}<div>${x[0] !== x[1] ? `<p>${esc(A.danach(x[0], x[1]))}</p>` : ''}<p class="klein">${GART[x[2]]}${x[14] ? ', Abstammung' : ''} · ${GFARBE[x[3]]}</p>${x[4].length ? `<p class="klein">${x[4].map(esc).join(', ')}</p>` : ''}</div></div>
       <p>${br(A.zuerst(x[6], x[5]))}</p>
       <dl class="werte">${x[7] ? `<div><dt>Ungeschnittene Gemme ab Stufe</dt><dd>${x[7]}</dd></div>` : ''}${x[8] ? `<div><dt>${x[4].includes('Zauber') ? 'Zauberzeit' : 'Anwendungszeit'}</dt><dd>${A.nf(x[8], 2)} s</dd></div>` : ''}${x[9] ? `<div><dt>Kosten</dt><dd>${esc(x[9])}</dd></div>` : ''}${x[12].length ? `<div><dt>Gruppe</dt><dd>${x[12].map(esc).join(', ')}</dd></div>` : ''}</dl>
-      ${gemmePreis(x) ? `<h3>Preis</h3><p class="wert"><b>${geld(gemmePreis(x))}</b></p><p class="klein">Richtwert vom ${A.preise.standGenau}.</p>` : ''}
+      ${gemmePreis(x) ? `<h3>Preis</h3><p class="wert"><b>${geld(gemmePreis(x))}</b></p><p class="klein">Richtwert vom ${A.preise.standGenau}.</p><div class="knoepfe">${H.link(H.gemme(x), 'Im Handel suchen')}</div>` : ''}
       ${x[10].length ? `<h3>Werte${x[11] > 1 ? ` auf Stufe ${x[11]}` : ''}</h3><div class="iuni blau">${x[10].map((t) => `<p>${br(t)}</p>`).join('')}</div>` : ''}
       ${x[15].length ? `<h3>Empfohlene Unterstützungen</h3><div class="wolke">${x[15].map((y) => { const g = D.gemmen[y]; return `<button class="wchip" data-tu="gemme" data-n="${y}">${A.bild('gemmen', g[13], 26)}<span>${esc(A.zuerst(g[0], g[1]))}</span></button>`; }).join('')}</div>` : ''}`);
   }

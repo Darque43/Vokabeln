@@ -32,8 +32,8 @@
       if (l.length) A.liste($('#p-liste', e), l, zeile, 40); else $('#p-liste', e).innerHTML = `<p class="leerh">${nurEigene ? 'Noch keine eigenen Preise.' : 'Nichts gefunden.'}</p>`;
     };
     $('#p-suche', e).addEventListener('input', (x) => { suche = x.target.value; zeig(); });
-    $('#p-div', e).addEventListener('change', (x) => { const n = A.zahl(x.target.value); if (n > 0) { A.preise.setzeDivine(n); A.preise.setze('Divine Orb', n); A.meldung('Kurs gespeichert.'); } else x.target.value = A.nf(A.preise.divine(), 1); });
-    $('#p-liste', e).addEventListener('change', (x) => { const n = x.target.dataset.preis; if (!n) return; const w = A.zahl(x.target.value); A.preise.setze(n, Number.isNaN(w) ? null : w); if (n === 'Divine Orb') { A.preise.setzeDivine(Number.isNaN(w) ? D.preise.divine : w); $('#p-div', e).value = A.nf(A.preise.divine(), 1); } x.target.value = A.nf(A.preise.ex(n), 2); const s = $('small', x.target.closest('.posten')); s.textContent = A.preise.woher(A.preise.von(n)); A.meldung('Preis gespeichert.'); });
+    $('#p-div', e).addEventListener('change', (x) => { const n = A.zahl(x.target.value); if (n > 0) { A.preise.setze('Divine Orb', n); A.meldung('Kurs gespeichert.'); } else x.target.value = A.nf(A.preise.divine(), 1); });
+    $('#p-liste', e).addEventListener('change', (x) => { const n = x.target.dataset.preis; if (!n) return; const w = A.zahl(x.target.value); A.preise.setze(n, Number.isNaN(w) ? null : w); if (n === 'Divine Orb') $('#p-div', e).value = A.nf(A.preise.divine(), 1); x.target.value = A.nf(A.preise.ex(n), 2); const s = $('small', x.target.closest('.posten')); s.textContent = A.preise.woher(A.preise.von(n)); A.meldung('Preis gespeichert.'); });
     zeig();
   });
 
@@ -44,7 +44,7 @@
       <h2>Daten</h2><ul class="wliste">
         <li><b>Spieldaten und deutsche Texte</b>, Version ${D.craft.version}: ${L('https://github.com/repoe-fork/poe2', 'repoe-fork/poe2')}</li>
         <li><b>Mod-Chancen und garantierte Mods</b>: Schätzwerte von ${L('https://poe2db.tw', 'PoE2DB')}, aufbereitet von ${L('https://github.com/thirstyfishx/affixsmith', 'affixsmith')}. Lizenz ${L('https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de', 'CC BY-NC-SA 3.0')}: nicht für kommerzielle Zwecke.</li>
-        <li><b>Werte von Unikaten und Basen</b>: ${L('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2', 'Path of Building Community')}, MIT-Lizenz</li>
+        <li><b>Unikate, Such-Kennungen für den Handel</b>: ${L('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2', 'Path of Building Community')}, MIT-Lizenz</li>
         <li><b>Preise</b>, Stand ${A.preise.standGenau}: ${L('https://poe.ninja/poe2/economy', 'poe.ninja')} und der Währungstausch des Spiels</li>
         <li><b>Schriften</b>: Marcellus und Alegreya Sans, SIL Open Font License</li></ul>
       <h2>Selbst gerechnet</h2><p>Planer, Simulator und Begleitung sind für diese App geschrieben. Sie laufen ganz auf deinem Gerät, es wird nichts übertragen.</p><p><a href="#wissen">Unter „Grundlagen“ steht, wie die App rechnet.</a></p></div>`;

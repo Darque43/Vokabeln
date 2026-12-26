@@ -11,6 +11,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Craften:** Gegenstandsart und Basis wählen, Itemlevel einstellen, Wunsch-Mods mit Stufe antippen (oder eine der fertigen
   Vorlagen nehmen). Die App berechnet den günstigsten Weg: Kosten im Schnitt und im Pechfall, wie oft das eigene Budget reicht,
   Zahl der Basen, Anleitung für jeden Zwischenstand, Einkaufsliste. Einzelne Währungen lassen sich ausschließen, „Weg anpassen“ zeigt, was billiger geht.
+  Fertige Suchen für die offizielle Handelsseite zeigen, ob Kaufen billiger wäre.
 - **Begleiten:** Die App nennt immer genau den nächsten Schritt. Du tippst an, was im Spiel herausgekommen ist, und bekommst den
   nächsten. Geht etwas schief, steht dort auch, ob sich Weitermachen lohnt. Ein angefangener Gegenstand lässt sich eintragen.
 - **Nachschlagen:** Mods mit allen Stufen und Chancen, Basen, Währungen, Essenzen, Omen, Knochen, Runen, Unikate, Gemmen, Passive
@@ -33,6 +34,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `planer.js`, `rechner.js` | sucht den besten Weg (läuft im Hintergrund) |
 | `anleitung.js`, `texte.js` | macht daraus verständliche Schritte, Grundlagen-Artikel, Vorlagen |
 | `kern.js`, `gemeinsam.js` | Speicher, Preise, Bilder, Fenster, Auswahllisten |
+| `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `craften.js`, `begleiter.js`, `nachschlagen.js`, `ueben.js`, `mehr.js` | die Bereiche der App |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |

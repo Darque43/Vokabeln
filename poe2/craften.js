@@ -2,7 +2,7 @@
    Das schrittweise Begleiten steht in begleiter.js. */
 (function (W) {
   'use strict';
-  const A = W.APP, G = W.POE2G, T = W.POE2T, { C, R, $, $$, esc, br, ic, nm, pz, geld } = A;
+  const A = W.APP, G = W.POE2G, H = W.POE2H, T = W.POE2T, { C, R, $, $$, esc, br, ic, nm, pz, geld } = A;
 
   /* ---------------------------------------------------------------- Vorhaben: Basis + Wunsch-Mods
      w = [{ f: Mod-Art, i: Mod der schlechtesten erlaubten Stufe }] */
@@ -165,6 +165,7 @@
           <div class="feld"><label for="f-ilvl">Itemlevel</label><span class="stepper"><button data-tu="ilvl" data-d="-1" aria-label="Itemlevel verringern">${ic.minus}</button><input id="f-ilvl" type="text" inputmode="numeric" value="${P.ilvl}"><button data-tu="ilvl" data-d="1" aria-label="Itemlevel erhöhen">${ic.plus}</button></span></div>
           <div class="feld"><label for="f-preis">Weiße Basis kostet</label><span class="mitex"><input id="f-preis" type="text" inputmode="decimal" value="${A.nf(P.basisPreis, 2)}"><i>ex</i></span></div>
         </div>
+        ${H.link(H.basis(P.b, P.ilvl), 'Weiße Basis im Handel suchen', 'link raus')}
         ${seiteHtml('p')}${seiteHtml('s')}
         ${th ? `<p class="hinweis">Vor dem Craften ${G.chip(G.THEMA[th])} in eine Fassung setzen.</p>` : ''}
       </article>
@@ -257,6 +258,15 @@
     if (div !== undefined) el.outerHTML = budgetHtml(P.plan.probe); else $('p', el).innerHTML = budgetText(P.plan.probe, { n, div: alt.div });
   }
 
+  /** Fertig kaufen? Links zur Handelsseite mit genau diesen Wünschen. */
+  function kaufHtml(pr) {
+    const alle = H.fertig(P.b, P.w), ohne = H.ohne(P.w);
+    if (!alle) return '';
+    return `<section class="kasten"><h2>Oder fertig kaufen?</h2><p>Gibt es ihn im Handel für weniger als ${geld(pr.mittel)}, kauf ihn lieber. Die Suche ist schon ausgefüllt.</p>
+        <div class="knoepfe">${H.ART[C.basen[P.b][2]] ? H.link(alle, `Alle ${esc(A.klasse(C.basen[P.b][2]))}`) + H.link(H.fertig(P.b, P.w, true), 'Nur diese Basis') : H.link(alle, 'Im Handel suchen')}</div>
+        <p class="klein">Öffnet pathofexile.com. Kommen dort keine Treffer, melde dich erst an oder nimm einen Filter heraus.${ohne.length ? ` Diesen Mod kennt die Suche nicht: ${ohne.map((x) => esc(G.kurzname(x.f))).join(', ')}.` : ''}</p></section>`;
+  }
+
   function ergebnisHtml() {
     const plan = P.plan, max = hoechst(P);
     if (!plan.moeglich) return `<div class="kasten"><h2>Dafür gibt es keinen Weg</h2><p>Mit den erlaubten Währungen lassen sich diese Mods nicht zusammen bekommen. Meistens liegt es daran, dass zwei Wünsche nur als hergestellter oder nur als entweihter Mod kommen – davon ist jeweils nur einer möglich.</p>${gesperrteHtml()}<p>Nimm einen Mod heraus oder wähle eine niedrigere Stufe.</p></div>`;
@@ -265,9 +275,10 @@
         ${P.preisStand === A.D.preise.stand ? '' : `<p class="hinweis">Seitdem gibt es neue Preise. <button class="link" data-tu="rechne">Mit den Preisen vom ${A.preise.stand} rechnen</button></p>`}
         <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'Basis' : 'Basen'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> Währungen benutzen</span></p>${klicks > 150 ? `<p class="klein">Das sind viele Handgriffe. <button class="link" data-tu="hinpassen">${A.einst.klick < A.KLICK[2][0] ? 'Stufen lockern oder schnelleren Weg rechnen' : 'Mods oder Stufen lockern'}</button></p>` : ''}
         ${budgetHtml(pr)}
-        <p class="klein">Kostet der fertige Gegenstand im Handel weniger als ${geld(pr.mittel)}, kauf ihn lieber. Chancen und Preise sind Schätzwerte. <button class="link" data-tu="artikel" data-id="rechnung">So rechnet die App</button></p>
+        <p class="klein">Chancen und Preise sind Schätzwerte. <button class="link" data-tu="artikel" data-id="rechnung">So rechnet die App</button></p>
         <div class="knoepfe"><button class="haupt" data-tu="begleiten">Schritt für Schritt begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button><button class="knopf" data-tu="merken">${ic.stern}Merken</button></div>
         <button class="link" data-tu="vorhanden">Ich habe schon einen angefangenen Gegenstand</button></section>
+      ${kaufHtml(pr)}
       <section class="kasten"><h2>So gehst du vor</h2>${kette(plan)}
         <p class="klein">Schau nach jedem Schritt, was jetzt auf deinem Gegenstand steht, und nimm die passende Stelle. In jeder Karte gilt die erste Zeile, die zutrifft.</p>
         <ol class="etappen">${th ? `<li class="etappe"><h3>Vorbereitung</h3><div class="regel">${G.aktionHtml({ typ: '', w: G.THEMA[th], o: [] }, pt)}<p class="folge">In eine Fassung setzen. Nur solange die Rune drin ist, kann der Wunsch-Mod erscheinen.</p></div></li>` : ''}${haupt.map((g) => etappeHtml(g, plan, pt)).join('')}</ol>

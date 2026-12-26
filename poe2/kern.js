@@ -15,6 +15,7 @@
   /* ---------------------------------------------------------------- Speicher (nur auf diesem Gerät) */
   const speicher = {
     lies(k, sonst) { try { const t = localStorage.getItem('poe2.' + k); return t === null ? sonst : JSON.parse(t); } catch (e) { return sonst; } },
+    weg(k) { try { localStorage.removeItem('poe2.' + k); } catch (e) { /* gesperrt */ } },
     schreib(k, w) { try { localStorage.setItem('poe2.' + k, JSON.stringify(w)); } catch (e) { /* voll oder gesperrt: dann eben ohne Merken */ } },
   };
   const einst = Object.assign({ sprache: 'de', klick: 0.5 }, speicher.lies('einst', {}));
@@ -31,7 +32,7 @@
   /** „26.12.2026“ aus einem Zeitstempel (oder fertigen Datum). */
   const datum = (s) => (/^\d\d?\.\d/.test(s) ? s : new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }));
   const uhrzeit = (s) => (/^\d\d?\.\d/.test(s) ? '' : `, ${new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`);
-  let eigene = speicher.lies('preise', {}), divine = speicher.lies('divine', D.preise.divine);
+  let eigene = speicher.lies('preise', {});
   const preise = {
     stand: datum(D.preise.stand), standGenau: datum(D.preise.stand) + uhrzeit(D.preise.stand), liga: D.preise.liga, tage: () => (Date.now() - Date.parse(D.preise.stand)) / 864e5,
     /** Woher der Preis kommt, als kurzer Text. */
@@ -44,13 +45,13 @@
     ex: (n) => W.POE2W.preis(n, eigene).ex,
     eigene: () => eigene,
     setze(n, w) { if (w === null || !(w >= 0)) delete eigene[n]; else eigene[n] = w; speicher.schreib('preise', eigene); },
-    leere() { eigene = {}; speicher.schreib('preise', eigene); divine = D.preise.divine; speicher.schreib('divine', divine); },
-    divine: () => divine,
-    setzeDivine(w) { if (w > 0) { divine = w; speicher.schreib('divine', w); } },
+    leere() { eigene = {}; speicher.schreib('preise', eigene); },
+    /** Kurs der Göttlichen Sphäre in ex. */
+    divine: () => eigene['Divine Orb'] || D.preise.divine,
   };
-  preise.setze('Divine Orb', divine === D.preise.divine ? null : divine);
+  { const alt = speicher.lies('divine', 0); if (alt > 0) { if (alt !== 340 && !eigene['Divine Orb']) preise.setze('Divine Orb', alt); speicher.weg('divine'); } } // früher extra gespeichert, 340 war der Richtwert
   /** Betrag in ex, ab einer Göttlichen Sphäre in div. */
-  const geld = (ex) => (ex >= divine ? nf(ex / divine, ex / divine >= 10 ? 0 : 1) + '\u00a0div' : ex > 0 && ex < 0.05 ? 'unter\u00a00,1\u00a0ex' : nf(rund(ex)) + '\u00a0ex');
+  const geld = (ex) => (ex >= preise.divine() ? nf(ex / preise.divine(), ex / preise.divine() >= 10 ? 0 : 1) + '\u00a0div' : ex > 0 && ex < 0.05 ? 'unter\u00a00,1\u00a0ex' : nf(rund(ex)) + '\u00a0ex');
 
   /* ---------------------------------------------------------------- Namen und Bilder */
   const wNr = new Map(D.waehrung.liste.map((x, i) => [x[0], i])), rNr = new Map(D.waehrung.runen.map((x, i) => [x[0], i])), bNr = new Map(C.basen.map((x, i) => [x[0], i]));
@@ -93,7 +94,7 @@
     zurueck: s('<path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2" transform="translate(0 -3)"/>'), neu: s('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3v4.5H15"/>'),
     stift: s('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'), stern: s('<path d="M7 4h10v16l-5-4-5 4z"/>'), sternvoll: s('<path d="M7 4h10v16l-5-4-5 4z" fill="currentColor"/>'),
     achtung: s('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>'), info: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>'), schloss: s('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
-    los: s('<path d="M8 5v14l11-7z"/>'), weg: s('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'), kiste: s('<path d="M4 9h16v10H4zM4 9l2-4h12l2 4M10 12h4"/>'), falle: s('<path d="M4 18h16M5 18l1.5-5L9 16l3-6 3 6 2.5-3L19 18"/>'), raus: s('<path d="M14 4h6v6M20 4l-9 9M17 14v5H5V7h5"/>'),
+    los: s('<path d="M8 5v14l11-7z"/>'), extern: s('<path d="M13 5h6v6M19 5l-8.5 8.5M10 6H5v13h13v-5"/>'), weg: s('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'), kiste: s('<path d="M4 9h16v10H4zM4 9l2-4h12l2 4M10 12h4"/>'), falle: s('<path d="M4 18h16M5 18l1.5-5L9 16l3-6 3 6 2.5-3L19 18"/>'), raus: s('<path d="M14 4h6v6M20 4l-9 9M17 14v5H5V7h5"/>'),
   };
 
   /* ---------------------------------------------------------------- Fenster von unten */
