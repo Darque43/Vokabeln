@@ -156,13 +156,13 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .zaehler { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; } .zaehler b { font-size: 19px; } .zaehler .knopf { margin-left: auto; }
 .zweiseiten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .mod { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 12px; background: var(--karte); border: 1px solid transparent; border-radius: 6px; line-height: 1.3; } .mod span { min-width: 0; } .mod small { flex-basis: 100%; } .mod svg { width: 18px; height: 18px; }
-.mod.frei { color: #a08c86; background: none; border: 1px dashed var(--linie); padding: 5px 12px; } .mod.gut { background: var(--runentief); border-color: #3f7c82; } .mod.knapp { border-color: var(--warn); } .mod.neu { border-color: var(--knopf); } .mod.wahl { min-height: 48px; }
+.mod.frei { color: var(--matt); background: none; border: 1px dashed #55434a; padding: 5px 12px; } .mod.gut { background: var(--runentief); border-color: #3f7c82; } .mod.knapp { border-color: var(--warn); } .mod.neu { border-color: var(--knopf); } .mod.wahl { min-height: 48px; }
 .mod.bruechig span { color: #d9c08a; } .mod.entweiht span { color: #a9d9a0; } .mod.verdeckt { color: #a9d9a0; font-style: italic; }
 .fehlt { font-size: 16px; } .item > .link { justify-self: start; }
-.schritt h2 { font-size: 24px; } .schritt .tat { background: var(--feld); border-radius: 6px; padding: 12px; } .schritt #frage { display: grid; gap: 10px; } .schritt #frage h3 { font-size: 20px; }
+.schritt h2 { font-size: 24px; } .mitpunkt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; } .mitpunkt small { display: inline-flex; align-items: center; gap: 10px; } .ikopf h2 { font-size: 21px; color: var(--f); } .schritt .tat { background: var(--feld); border-radius: 6px; padding: 12px; } .schritt #frage { display: grid; gap: 10px; } .schritt #frage h3 { font-size: 20px; }
 .antworten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; } .antwort { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-height: 54px; padding: 9px 14px; align-content: center; background: var(--feld); border: 1px solid #6d565c; border-radius: 6px; line-height: 1.3; } .antwort:active { background: var(--kachel); } .antwort.gut { border-color: var(--rune); background: var(--runentief); } .antwort .pzt { margin-left: auto; } .antwort.voll { background: var(--knopf); color: var(--knopftinte); justify-content: center; border: 0; font-size: 18px; }
 .andere .zeile { padding-left: 0; } .verlauf ol { padding-left: 1.6em; display: grid; gap: 4px; font-size: 16px; color: var(--matt); } .andere > summary, .verlauf > summary { font: 500 17px/1.3 "Alegreya Sans", system-ui, sans-serif; }
-.standzeile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .standzeile > span:first-child { display: flex; justify-content: space-between; gap: 10px; }
+.standzeile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .standzeile > span:first-child { display: flex; justify-content: space-between; gap: 10px; } .standzeile.quer { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 
 /* Üben: Die Währungsleiste klebt am Handy unten, der Gegenstand steht darüber */
 .leiste-unten { position: sticky; bottom: calc(var(--nav) + env(safe-area-inset-bottom)); z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 16px calc(-1 * var(--rand)) -24px; padding: 12px var(--rand); max-height: 58vh; overflow-y: auto; background: #2b1e21; border-top: 1px solid var(--linie); }
@@ -201,7 +201,8 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
   main { padding-top: 28px; }
   .werk { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); gap: 28px; max-width: 1180px; margin: 0 auto; align-items: start; } #ergebnis { margin-top: 0; } .leiste { bottom: 0; }
   .leiste-unten { position: static; margin: 0; padding: 0; max-height: none; overflow: visible; background: none; border: 0; } .leiste-unten .chips { flex-wrap: wrap; margin: 0; padding: 0; } .orbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); margin: 0; padding: 0; }
-  .spalte { max-width: 760px; } .spalte.ueben { max-width: 1180px; } #meldung { bottom: 28px; }
+  .spalte { max-width: 760px; } .spalte.ueben { max-width: 1180px; }
+  .spalte.begleiter { max-width: 1080px; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 16px 24px; } .begleiter > .zurueck, .begleiter > .zaehler { grid-column: 1 / -1; } .begleiter > .verlauf { grid-column: 1; } #meldung { bottom: 28px; }
   .kacheln { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 }
 @media (hover: hover) { .zeile:hover, .kachel:hover, .orb:hover { background: var(--feld); } .knopf:hover:not(:disabled) { background: var(--feld); } .haupt:hover { background: #fff6e4; } .antwort:hover { background: var(--kachel); } .antwort.voll:hover { background: #fff6e4; } }

@@ -46,13 +46,13 @@
       const st = { ar: jetzt !== undefined && C.basen[jetzt][2] === k ? C.basen[jetzt][8].ar || '' : arten.length > 1 ? '' : arten[0] || '', sorte: 0, alt: false, suche: '' };
       const zeichne = () => {
         let l = basenVon(k, st.ar, st.sorte);
-        const n = st.suche.toLowerCase();
-        if (n) l = basenVon(k, '', st.sorte).filter((i) => (C.basen[i][0] + ' ' + C.basen[i][1] + ' ' + (C.basen[i][8].id || '')).toLowerCase().includes(n));
+        const n = A.worte(st.suche);
+        if (n.length) l = basenVon(k, '', st.sorte).filter((i) => { const t = A.norm(C.basen[i][0] + ' ' + C.basen[i][1] + ' ' + (C.basen[i][8].id || '')); return n.every((x) => t.includes(x)); });
         // Niedrige Basen nur auf Wunsch – aber bei Schmuck ist das Level egal
         const grenze = R.SCHMUCK.has(k) || k === 'Jewel' || k === 'Quiver' || R.NUR_MAGISCH.has(k) || k === 'Wand' || k === 'Staff' || k === 'Sceptre' || k === 'Relic' ? 0 : 60, viele = l.filter((i) => C.basen[i][3] >= grenze);
-        const kurz = !st.alt && !n && viele.length >= 3 && viele.length < l.length;
+        const kurz = !st.alt && !n.length && viele.length >= 3 && viele.length < l.length;
         const zeige = kurz ? viele : l;
-        $('.bl', el).innerHTML = `${arten.length > 1 && !n ? `<div class="chips">${[''].concat(arten).map((a) => `<button data-tu="ar" data-a="${a}" aria-pressed="${st.ar === a}">${a ? AR[a] : 'Alle'}</button>`).join('')}</div>` : ''}
+        $('.bl', el).innerHTML = `${arten.length > 1 && !n.length ? `<div class="chips">${[''].concat(arten).map((a) => `<button data-tu="ar" data-a="${a}" aria-pressed="${st.ar === a}">${a ? AR[a] : 'Alle'}</button>`).join('')}</div>` : ''}
           ${hatRunen.length ? `<div class="chips">${[0].concat(hatRunen).map((s) => `<button data-tu="sorte" data-s="${s}" aria-pressed="${st.sorte === s}">${['Normal', 'Runengeschmiedet', 'Runenveredelt'][s]}</button>`).join('')}</div>` : ''}
           <div class="liste">${zeige.map(basisZeile).join('') || '<p class="leerh">Nichts gefunden.</p>'}</div>
           ${kurz ? `<button class="nachladen" data-tu="alt">Auch ${l.length - viele.length} Basen unter Level ${grenze} zeigen</button>` : ''}`;
@@ -112,8 +112,8 @@
     const st = { suche: '', kat: '', offen: o.offen || '', art: o.art || '' };
     const fams = () => R.familien(o.pool).filter((f) => f.art === 'p' || f.art === 's').filter((f) => !st.art || f.art === st.art);
     const zeichne = () => {
-      const n = st.suche.toLowerCase().split(/\s+/).filter(Boolean);
-      const passt = (f) => (!st.kat || f.kat === st.kat) && n.every((x) => (f.de + ' ' + f.en + ' ' + (f.lord || '')).toLowerCase().includes(x));
+      const n = A.worte(st.suche);
+      const passt = (f) => (!st.kat || f.kat === st.kat) && n.every((x) => A.norm(f.de + ' ' + f.en + ' ' + (f.lord || '')).includes(x));
       const alle = fams(), l = alle.filter(passt), kats = [...new Set(alle.map((f) => f.kat))].sort((a, b) => Object.keys(KAT).indexOf(a) - Object.keys(KAT).indexOf(b));
       const teile = new Map();
       for (const f of l) { const k = f.quelle === 'normal' ? (st.art ? 'normal' : f.art) : f.quelle; if (!teile.has(k)) teile.set(k, []); teile.get(k).push(f); }

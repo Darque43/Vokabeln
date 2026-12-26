@@ -13,6 +13,7 @@ benutzt werden (siehe erste Zeile der Tabelle).
 | Gegenstands- und Gemmenbilder: `bilder/*.webp` | © Grinding Gear Games, ebenfalls über RePoE-fork | Rechte bei Grinding Gear Games |
 | Zeilen der Unikate, empfohlene Gemmen: `daten/unikate.js`, `daten/gemmen.js` | [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT, Text unten |
 | Richtpreise: `daten/preise.js` | eigene, gerundete Zusammenstellung aus öffentlichen Preisseiten | wie der Rest des Projekts |
+| Schriften Marcellus (© 2012 Brian J. Bonislawsky DBA Astigmatic) und Alegreya Sans (© 2013 The Alegreya Sans Project Authors): `schrift/*.woff2` | [Marcellus](https://fonts.google.com/specimen/Marcellus), [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) | SIL Open Font License 1.1, Text in `schrift/OFL.txt` |
 | Programm (`*.html`, `*.js`, `*.css` in diesem Ordner), Wegweiser-Texte, App-Symbol | eigens für diese App geschrieben und gezeichnet | wie der Rest des Projekts |
 
 **Änderungen an den PoE2DB-Daten:** nur benötigte Felder behalten, über die Mod-Kennungen mit deutschen Spieltexten

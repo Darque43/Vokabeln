@@ -1,0 +1,128 @@
+/* Spielt die Oberfläche in einem echten Browser durch (Handygröße 360 x 740). Ohne Playwright wird der Test übersprungen.
+   Starten im Ordner poe2:  node --test quellen/test_oberflaeche.js
+   Mit ARTEN=alle läuft jede Gegenstandsart einmal durch Planer, Begleiter und Simulator. */
+'use strict';
+const { test, describe, it } = require('node:test'), assert = require('node:assert'), http = require('http'), fs = require('fs'), path = require('path');
+const { dateien, version, jetzt } = require('./version_setzen.js');
+const ORT = path.join(__dirname, '..');
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) { /* nicht vorhanden */ }
+
+test('Offline-Liste: jede Datei ist da, die Prüfsumme stimmt', () => {
+  for (const d of dateien) assert.ok(fs.existsSync(path.join(ORT, d)), 'fehlt: ' + d);
+  for (const [, d] of fs.readFileSync(path.join(ORT, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)) assert.ok(dateien.includes(d), 'nicht offline verfügbar: ' + d);
+  assert.equal(jetzt, version, 'sw.js ist veraltet: node quellen/version_setzen.js');
+});
+
+const ART = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+function server() {
+  const s = http.createServer((q, a) => {
+    const f = path.join(ORT, q.url.split('?')[0] === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0]));
+    if (!f.startsWith(ORT) || !fs.existsSync(f)) { a.writeHead(404); a.end(); return; }
+    a.writeHead(200, { 'content-type': ART[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a);
+  });
+  return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok({ s, u: `http://127.0.0.1:${s.address().port}/` })));
+}
+/** Öffnet die App, führt tun(p, u) aus und verlangt, dass dabei kein Fehler auftritt. */
+async function mitSeite(tun) {
+  const { s, u } = await server(), b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage(), fehler = [];
+  p.on('pageerror', (e) => fehler.push(e.stack)); p.on('requestfailed', (r) => fehler.push('nicht geladen: ' + r.url())); p.on('response', (r) => { if (r.status() >= 400) fehler.push(r.status() + ' ' + r.url()); });
+  try { await p.goto(u); await p.waitForSelector('.kachel'); await tun(p, u); assert.deepEqual(fehler, []); } finally { await b.close(); s.close(); }
+}
+const breite = async (p, wo) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 360, 'seitlich zu breit: ' + wo);
+const wuerfel = (saat) => () => { saat = (saat * 1103515245 + 12345) & 0x7fffffff; return saat / 0x7fffffff; };
+
+describe('Im Browser', { skip: chromium ? false : 'Playwright fehlt', concurrency: 4 }, () => {
+
+it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSeite(async (p) => {
+  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'ueben', 'mehr', 'preise', 'quellen']) {
+    await p.evaluate((x) => { location.hash = x; }, h);
+    await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > 80 && !v.querySelector('progress'); }, h);
+    await breite(p, h);
+  }
+}));
+
+it('Suche findet auf Deutsch und Englisch, Fenster lassen sich öffnen', () => mitSeite(async (p, u) => {
+  await p.goto(u + '#nachschlagen');
+  for (const [wort, soll] of [['göttliche', 'Göttliche Sphäre'], ['divine orb', 'Göttliche Sphäre'], ['headhunter', 'Kopfjäger'], ['spark', 'Funken'], ['bewegungsgeschw', 'Bewegungsgeschwindigkeit'], ['chaos inoc', 'Chaos-Impfung'], ['chaosimpfung', 'Chaos-Impfung'], ['thruds macht', 'Thruds Macht'], ['thruds might', 'Thruds Macht'], ['desecrat', 'Entweih']]) {
+    await p.fill('#alles-suche', wort);
+    await p.waitForFunction((x) => document.querySelector('#treffer').innerText.includes(x), soll, { timeout: 8000 }).catch(() => assert.fail(`„${wort}“ findet „${soll}“ nicht`));
+  }
+  await p.fill('#alles-suche', 'leben'); await p.waitForFunction(() => document.querySelectorAll('#treffer .zeile').length > 15);
+  const n = await p.locator('#treffer .zeile').count();
+  for (let i = 0; i < n; i++) {
+    await p.locator('#treffer .zeile').nth(i).click(); await p.waitForSelector('dialog[open] .finhalt > *');
+    assert.ok((await p.innerText('dialog[open]')).length > 20); await breite(p, 'Fenster ' + i);
+    await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  }
+}));
+
+/** Planer und Begleiter mit zufälligen Antworten bis „Fertig!“. */
+async function crafte(p, k, rnd) {
+  await p.evaluate(() => { location.hash = 'craften'; }); await p.waitForSelector('#v-craften .kachel');
+  await p.click(`#v-craften [data-k="${k}"]`);
+  await p.waitForFunction(() => document.querySelector('dialog[open]') || location.hash === '#bauen');
+  if (await p.$('dialog[open]')) { const b = await p.$$('dialog [data-tu=basis]'); await b[Math.floor(rnd() * Math.min(b.length, 5))].click(); }
+  await p.waitForSelector('#v-craften .item [data-tu=dazu]');
+  const v = await p.$$('#v-craften [data-tu=vorlage]');
+  if (v.length) await v[Math.floor(rnd() * v.length)].click();
+  else { await p.click('[data-tu=dazu] >> nth=0'); await p.waitForSelector('dialog[open] [data-tu=auf]'); await p.click('dialog [data-tu=auf] >> nth=0'); await p.click('dialog [data-tu=wahl] >> nth=0'); }
+  await p.waitForSelector('.wunsch'); await p.click('[data-tu=rechne]');
+  await p.waitForSelector('p.gross', { timeout: 60000 }); await breite(p, k + ' Ergebnis');
+  await p.click('[data-tu=begleiten]');
+  for (let s = 0; s < 80; s++) {
+    await p.waitForSelector('#schritt .antwort, #schritt [data-tu=vonvorn], #schritt .fehler', { timeout: 20000 });
+    if (await p.$('#schritt [data-tu=vonvorn]')) return s;
+    assert.ok(!await p.$('#schritt .fehler'), k + ': ' + await p.innerText('#schritt'));
+    // meistens eine gute Antwort, damit es ein Ende findet
+    const gute = await p.evaluate(() => [...document.querySelectorAll('#schritt .antwort')].map((x, i) => (x.className.includes('gut') ? i : -1)).filter((i) => i >= 0)), n = await p.locator('#schritt .antwort').count();
+    const i = gute.length && rnd() < 0.5 ? gute[Math.floor(rnd() * gute.length)] : Math.floor(rnd() * n);
+    await p.evaluate((x) => document.querySelectorAll('#schritt .antwort')[x].click(), i);
+    await p.waitForTimeout(10);
+  }
+  return -1;
+}
+/** Simulator: 80 zufällige Handgriffe. Solange der Gegenstand weder verderbt noch geheiligt ist, muss immer etwas benutzbar sein. */
+const simuliere = (p, k, saat) => p.evaluate(async ([art, s]) => {
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }, eins = (l) => l[Math.floor(rnd() * l.length)], pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  POE2U.starte(eins(POE2G.basenVon(art).slice(0, 6)), 82, ''); await pause(40);
+  const el = document.querySelector('#v-ueben'), alle = (q) => [...el.querySelectorAll(q)], tu = (q) => el.querySelector(q).click();
+  let benutzt = 0;
+  for (let i = 0; i < 80; i++) {
+    if (i % 20 === 0) await pause(1);
+    if (alle('[data-tu=brunnen]').length) { eins(alle('[data-tu=brunnen], [data-tu=echo]')).click(); continue; }
+    if (el.querySelector('[data-tu=umschmieden]')) { const c = alle('input[name=spur]'); if (c.length) { eins(c).click(); tu('[data-tu=umschmieden]'); } else tu('[data-tu=spurweg]'); continue; }
+    const f = rnd();
+    if (f < 0.04) { tu('[data-tu=neu]'); continue; }
+    if (f < 0.12) { tu('[data-tu=undo]'); continue; }
+    // eine zufällige Kategorie, in der gerade etwas geht
+    const kat = alle('[data-tu=kat]').map((x) => x.dataset.k).sort(() => rnd() - 0.5);
+    let o = [];
+    for (const n of kat) { tu(`[data-tu=kat][data-k="${n}"]`); o = alle('.orb:not(.aus):not([data-tu=liste])'); if (o.length) break; }
+    if (o.length) { eins(o).click(); benutzt++; } else if (/verderbt|geheiligt/i.test(el.querySelector('.item').innerText)) tu('[data-tu=neu]'); else throw new Error(art + ': nichts benutzbar bei\n' + el.querySelector('.item').innerText);
+  }
+  return benutzt;
+}, [k, saat]);
+
+const ALLE = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Ring', 'Amulet', 'Belt', 'TowerShield', 'Targe', 'CrestShield', 'Buckler', 'Focus', 'Quiver', 'One Hand Sword', 'One Hand Mace', 'Spear', 'Dagger', 'Wand', 'Sceptre', 'Two Hand Sword', 'Two Hand Mace', 'Warstaff', 'Staff', 'Bow', 'Crossbow', 'Talisman', 'TrapTool', 'Jewel', 'LifeFlask', 'ManaFlask', 'UtilityFlask', 'Map', 'TowerAugmentation', 'Relic'];
+const arten = process.env.ARTEN === 'alle' ? ALLE : ['Helmet', 'Ring', 'Wand', 'Jewel', 'LifeFlask', 'Quiver'], TEILE = 4;
+for (let t = 0; t < TEILE; t++) {
+  const meine = arten.filter((_, n) => n % TEILE === t);
+  it('Planen, begleiten, üben: ' + meine.join(', '), () => mitSeite(async (p) => {
+    for (const [n, k] of meine.entries()) { const rnd = wuerfel(17 * t + n + 3); await crafte(p, k, rnd); assert.ok(await simuliere(p, k, 7919 * (31 * t + n + 1)) > 30, k); await breite(p, k + ' Simulator'); }
+  }));
+}
+
+it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
+  await p.click('[data-k="Boots"]'); await p.waitForSelector('dialog[open]'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await p.click('[data-k="Boots"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.waitForFunction(() => location.hash === '#bauen');
+  await p.click('[data-tu=vorlage] >> nth=0'); await p.click('[data-tu=rechne]'); await p.waitForSelector('p.gross', { timeout: 40000 });
+  const vor = await p.textContent('p.gross');
+  await p.reload(); await p.waitForSelector('p.gross'); assert.equal(await p.textContent('p.gross'), vor, 'Plan bleibt nach dem Neuladen');
+  await p.click('[data-tu=begleiten]'); await p.waitForSelector('#schritt .antwort'); await p.click('#schritt .antwort >> nth=0'); await p.waitForSelector('[data-tu=rueckgaengig]:not([disabled])'); await p.waitForSelector('#schritt .antwort');
+  const stand = await p.innerText('.begleiter .item');
+  await p.reload(); await p.waitForSelector('#schritt .antwort', { timeout: 20000 }); assert.equal(await p.innerText('.begleiter .item'), stand, 'Begleitung bleibt nach dem Neuladen');
+  await p.goto(u + '#preise'); await p.fill('#p-suche', 'chaos orb'); await p.waitForSelector('[data-preis="Chaos Orb"]'); await p.fill('[data-preis="Chaos Orb"]', '7,5'); await p.press('[data-preis="Chaos Orb"]', 'Tab');
+  await p.reload(); assert.equal(await p.evaluate(() => APP.preise.ex('Chaos Orb')), 7.5);
+}));
+});

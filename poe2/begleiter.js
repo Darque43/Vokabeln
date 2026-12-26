@@ -29,9 +29,9 @@
   /* ---------------------------------------------------------------- Ansicht */
   function karte() {
     const p = K.P(), s = B.stand, h = hoechst(s.r || (R.NUR_MAGISCH.has(C.basen[p.b][2]) ? 1 : 2)), farbe = ['Weiß', 'Blau (magisch)', 'Gelb (selten)'][s.r];
-    const seite = (a) => { const l = s.mods.filter((m) => m.a === a), n = Math.max(0, (a ? h.s : h.p) - l.length); return `<div class="seite"><h2>${a ? 'Suffixe' : 'Präfixe'}</h2>${l.map((m) => `<p class="mod ${m.z >= 0 && m.ok ? 'gut' : m.z >= 0 ? 'knapp' : ''}">${m.z >= 0 && m.ok ? ic.ja : ''}<span>${esc(modName(m))}</span>${modZusatz(m) ? `<small>${esc(modZusatz(m))}</small>` : ''}</p>`).join('')}${s.r ? '<p class="mod frei">frei</p>'.repeat(n) : ''}</div>`; };
+    const seite = (a) => { const l = s.mods.filter((m) => m.a === a), n = Math.max(0, (a ? h.s : h.p) - l.length); return `<div class="seite"><h2>${a ? 'Suffixe' : 'Präfixe'}</h2>${l.map((m) => `<p class="mod ${m.z >= 0 && m.ok ? 'gut' : m.z >= 0 ? 'knapp' : ''}">${m.z >= 0 && m.ok ? ic.ja : ''}<span>${esc(modName(m))}</span>${modZusatz(m) ? `<small>${esc(modZusatz(m))}</small>` : ''}</p>`).join('')}${s.r && n ? `<p class="mod frei">${n === 1 ? 'Ein Platz' : n + ' Plätze'} frei</p>` : ''}</div>`; };
     const fehlt = p.w.map((_, n) => n).filter((n) => !s.mods.some((m) => m.z === n && m.ok));
-    return `<article class="item r${s.r}"><header class="ikopf"><span class="ibild">${A.basisBild(p.b, 64)}</span><div><h1>${esc(G.basisName(p.b))}</h1><p>${farbe} · Itemlevel ${p.ilvl}</p></div></header>
+    return `<article class="item r${s.r}"><header class="ikopf"><span class="ibild">${A.basisBild(p.b, 56)}</span><div><p>So sieht dein Gegenstand jetzt aus</p><h2>${esc(G.basisName(p.b))}</h2><p>${farbe} · Itemlevel ${p.ilvl}</p></div></header>
       ${s.r ? `<div class="zweiseiten">${seite(0)}${seite(1)}</div>` : ''}
       ${fehlt.length ? `<p class="fehlt">Fehlt noch: ${fehlt.map((n) => `<b>${esc(K.wunschName(wunsch(n)))}</b>`).join(', ')}</p>` : ''}
       <button class="link" data-tu="stand">Steht im Spiel etwas anderes? Stand ändern</button></article>`;
@@ -39,7 +39,7 @@
   function zeichne(inhalt) {
     el().innerHTML = `<div class="spalte begleiter"><button class="zurueck" data-tu="zumPlan">${ic.links}Zum Plan</button>
       <div class="zaehler"><span><b>${geld(B.kosten)}</b> bisher</span><span><b>${B.basen}</b>. Basis</span><button class="knopf" data-tu="rueckgaengig"${B.verlauf.length ? '' : ' disabled'}>${ic.zurueck}Rückgängig</button></div>
-      ${karte()}<section class="kasten schritt" id="schritt" aria-live="polite">${inhalt}</section>
+      <section class="kasten schritt" id="schritt" aria-live="polite">${inhalt}</section>${karte()}
       ${B.text.length ? `<details class="verlauf"><summary>Bisherige Schritte${ic.runter}</summary><ol>${B.text.slice(-40).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}</div>`;
   }
 
@@ -74,8 +74,9 @@
   /** Eine Aktion samt Frage zeigen. */
   function zeige(akt, chance, rat, meins) {
     const pt = K.planFuerText(), rest = rat.neu - rat.wert, m = lauf = meins;
-    const wert = !akt ? `<p class="klein">Weitermachen würde im Schnitt mehr kosten als neu anfangen (etwa ${geld(rat.neu)}).</p>` : `<p class="klein">Von hier fehlen im Schnitt noch etwa ${geld(rat.wert)}.${B.stand.r && rest > rat.neu * 0.03 ? ` Eine neue Basis würde ${geld(rat.neu)} kosten.` : ''}</p>`;
-    zeichne(`<h2>Als Nächstes</h2>${G.aktionHtml(akt, pt)}${akt && chance ? K.folge(Object.assign({ a: akt }, chance)) : ''}${wert}<div id="frage"></div>
+    const wert = !akt ? `<p class="klein">Weitermachen würde im Schnitt mehr kosten als neu anfangen (etwa ${geld(rat.neu)}).</p>` : `<p class="klein">Von hier kostet es im Schnitt noch etwa ${geld(rat.wert)}.${B.stand.r && rest > rat.neu * 0.03 ? ` Mit einer neuen Basis wären es ${geld(rat.neu)}.` : ''}</p>`;
+    const da = K.P().w.filter((_, n) => B.stand.mods.some((x) => x.z === n && x.ok)).length;
+    zeichne(`<h2 class="mitpunkt">Als Nächstes<small>${da} von ${K.P().w.length} Wunsch-Mods ${K.punkte(da, K.P().w.length)}</small></h2>${G.aktionHtml(akt, pt)}${akt && chance ? K.folge(Object.assign({ a: akt }, chance)) : ''}${wert}<div id="frage"></div>
       ${rat.alternativen.length ? `<details class="andere"><summary>Etwas anderes benutzt oder gerade nicht da?${ic.runter}</summary>${rat.alternativen.map((x, n) => `<div class="posten"><button class="zeile" data-tu="anders" data-n="${n}">${A.wBild(x.akt.w, 40)}<span class="zt"><b>${esc(nm(x.akt.w))}</b>${x.akt.o.length ? `<small>mit ${x.akt.o.map((o) => esc(nm(o))).join(', ')}</small>` : ''}<small>im Schnitt ${geld(x.wert)} bis zum Ziel</small></span></button></div>`).join('')}</details>` : ''}`);
     alternativen = rat;
     fuehre(akt, m).catch((e) => { if (m === lauf && $('#frage')) $('#frage').innerHTML = `<p class="fehler">${ic.achtung}${esc(e.message)}</p>`; });
@@ -224,7 +225,7 @@
         const kenn = (k, t) => `<label class="feld"><span>${t}</span><select data-k="${k}"><option value="-9">keiner</option>${wahl.map(([v, n]) => `<option value="${v}"${st[k] === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
         e.innerHTML = `<div class="seg" role="group" aria-label="Seltenheit">${(nurM ? ['Weiß', 'Blau'] : ['Weiß', 'Blau', 'Gelb']).map((t, r) => `<button data-tu="r" data-r="${r}" aria-pressed="${st.r === r}">${t}</button>`).join('')}</div>
           ${st.r ? `<h3>Wunsch-Mods</h3>${p.w.map((x, n) => `<div class="standzeile"><span>${esc(K.wunschName(x))}<small>${x.f.art === 'p' ? 'Präfix' : 'Suffix'}</small></span><div class="seg" role="group" aria-label="${esc(G.kurzname(x.f))}">${['fehlt', 'drauf', 'zu niedrig'].map((t, v) => `<button data-tu="z" data-n="${n}" data-v="${v}" aria-pressed="${st.z[n] === v}">${t}</button>`).join('')}</div></div>`).join('')}
-          <h3>Andere Mods</h3>${[['jp', 'Andere Präfixe'], ['js', 'Andere Suffixe']].map(([k, t]) => `<div class="standzeile"><span>${t}</span><span class="stepper"><button data-tu="j" data-k="${k}" data-d="-1" aria-label="${t}: einer weniger">${ic.minus}</button><b>${st[k]}</b><button data-tu="j" data-k="${k}" data-d="1" aria-label="${t}: einer mehr">${ic.plus}</button></span></div>`).join('')}
+          <h3>Andere Mods</h3>${[['jp', 'Andere Präfixe'], ['js', 'Andere Suffixe']].map(([k, t]) => `<div class="standzeile quer"><span>${t}</span><span class="stepper"><button data-tu="j" data-k="${k}" data-d="-1" aria-label="${t}: einer weniger">${ic.minus}</button><b>${st[k]}</b><button data-tu="j" data-k="${k}" data-d="1" aria-label="${t}: einer mehr">${ic.plus}</button></span></div>`).join('')}
           ${hatRes ? `<label class="haken"><input type="checkbox" data-k="res"${st.res ? ' checked' : ''}><span>Dazu ein anderer Elementarwiderstand, ${esc(resStufe())}</span></label>` : ''}
           ${st.r === 2 ? `<h3>Besondere Mods</h3>${kenn('c', 'Hergestellt (Essenz, Legierung)')}${kenn('d', 'Entweiht')}${kenn('f', 'Brüchig')}` : ''}` : ''}
           ${zuviel ? `<p class="fehler">${ic.achtung}So viele Mods passen nicht: höchstens ${max.p} ${max.p === 1 ? 'Präfix' : 'Präfixe'} und ${max.s} ${max.s === 1 ? 'Suffix' : 'Suffixe'}.</p>` : ''}

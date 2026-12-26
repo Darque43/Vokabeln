@@ -5,14 +5,21 @@
   const D = W.POE2D, C = D.craft, R = W.POE2R, DOK = W.document;
   const $ = (s, w) => (w || DOK).querySelector(s), $$ = (s, w) => [...(w || DOK).querySelectorAll(s)];
   const esc = (t) => String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
-  const br = (t) => esc(t).replace(/\n/g, '<br>');
+  /** Spieltexte schreiben auch auf Deutsch „8.5%“. Hier steht überall sonst ein Komma, also auch dort. */
+  const komma = (t) => (einst.sprache === 'de' ? t.replace(/(\d)\.(\d)/g, '$1,$2') : t);
+  const br = (t) => komma(esc(t)).replace(/\n/g, '<br>');
+  /** Zum Suchen: klein, ohne Umlautpunkte, Bindestriche und Apostrophe („Chaosimpfung“ findet „Chaos-Impfung“). */
+  const norm = (t) => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/([a-z])-(?=[a-z])/g, '$1').replace(/(\d),(?=\d)/g, '$1.');
+  const worte = (t) => norm(t).split(/\s+/).filter(Boolean);
 
   /* ---------------------------------------------------------------- Speicher (nur auf diesem Gerät) */
   const speicher = {
     lies(k, sonst) { try { const t = localStorage.getItem('poe2.' + k); return t === null ? sonst : JSON.parse(t); } catch (e) { return sonst; } },
     schreib(k, w) { try { localStorage.setItem('poe2.' + k, JSON.stringify(w)); } catch (e) { /* voll oder gesperrt: dann eben ohne Merken */ } },
   };
-  const einst = Object.assign({ sprache: 'de', klick: 0 }, speicher.lies('einst', {}));
+  const einst = Object.assign({ sprache: 'de', klick: 0.5 }, speicher.lies('einst', {}));
+  /** Was dem Plan ein Handgriff „wert“ ist, in ex. Mehr = lieber teurer als viele Klicks. */
+  const KLICK = [[0, 'wenig kosten'], [0.5, 'ausgewogen sein'], [4, 'schnell gehen']];
   const setze = (k, w) => { einst[k] = w; speicher.schreib('einst', einst); };
 
   /* ---------------------------------------------------------------- Zahlen und Preise */
@@ -20,7 +27,7 @@
   /** Eingabe wie „2,5“ in eine Zahl umwandeln. */
   const zahl = (t) => { const n = parseFloat(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
   const rund = (n) => (n >= 1000 ? Math.round(n / 10) * 10 : n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
-  const pz = (x) => (x >= 0.9995 ? '100 %' : x >= 0.1 ? nf(100 * x, 0) + ' %' : x >= 0.01 ? nf(100 * x, 1) + ' %' : x > 0 ? nf(100 * x, 2) + ' %' : '0 %');
+  const pz = (x) => (x >= 0.9995 ? '100' : x >= 0.1 ? nf(100 * x, 0) : x >= 0.01 ? nf(100 * x, 1) : x > 0 ? nf(100 * x, 2) : '0') + '\u00a0%'; // geschütztes Leerzeichen: Zahl und Zeichen bleiben zusammen
   let eigene = speicher.lies('preise', {}), divine = speicher.lies('divine', D.preise.divine);
   const preise = {
     von: (n) => W.POE2W.preis(n, eigene),
@@ -33,7 +40,7 @@
   };
   preise.setze('Divine Orb', divine === D.preise.divine ? null : divine);
   /** Betrag in ex, ab einer Göttlichen Sphäre in div. */
-  const geld = (ex) => (ex >= divine ? nf(ex / divine, ex / divine >= 10 ? 0 : 1) + ' div' : nf(rund(ex)) + ' ex');
+  const geld = (ex) => (ex >= divine ? nf(ex / divine, ex / divine >= 10 ? 0 : 1) + '\u00a0div' : nf(rund(ex)) + '\u00a0ex');
 
   /* ---------------------------------------------------------------- Namen und Bilder */
   const wNr = new Map(D.waehrung.liste.map((x, i) => [x[0], i])), rNr = new Map(D.waehrung.runen.map((x, i) => [x[0], i])), bNr = new Map(C.basen.map((x, i) => [x[0], i]));
@@ -42,7 +49,7 @@
   /** Hauptname einer Währung in der gewählten Sprache. */
   const nm = (en) => { const x = eintrag(en); return x ? zuerst(x[0], x[1]) : en; };
   const neben = (en) => { const x = eintrag(en); return x && x[0] !== x[1] ? danach(x[0], x[1]) : ''; };
-  const modText = (i) => zuerst(C.mods[i][R.TEN], C.mods[i][R.TDE]);
+  const modText = (i) => komma(zuerst(C.mods[i][R.TEN], C.mods[i][R.TDE]));
   const famText = (f) => zuerst(f.en, f.de);
 
   const SPALTEN = 24, reihen = {};
@@ -116,6 +123,9 @@
   const nachZurueck = (tu) => { if (still) wartet.push(tu); else tu(); };
   const weiterNachZurueck = () => { while (!still && wartet.length) wartet.shift()(); };
   W.addEventListener('popstate', () => { if (still) { still--; if (!still) { clearTimeout(notfall); weiterNachZurueck(); } return; } if (fenster.length) schliesse(fenster[fenster.length - 1], true); });
+
+  /** Sanft zu einer Stelle rollen; wer weniger Bewegung eingestellt hat, springt sofort. */
+  const rolle = (z) => z.scrollIntoView({ block: 'start', behavior: W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
   let mTimer = 0;
   function meldung(text) {
@@ -234,9 +244,13 @@
   /** Beim nächsten Besuch wieder oben anfangen. */
   const vergissLage = (n) => { delete lage[n]; };
 
+  /* Waagerechte Chip-Reihen: Nach jedem Neuzeichnen soll der gewählte Chip zu sehen sein */
+  const mittig = (w) => { for (const c of $$('.chips', w)) { const a = $('[aria-pressed=true]:not(.frag)', c); if (a && c.scrollWidth > c.clientWidth) c.scrollLeft = a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2; } };
+  new MutationObserver((l) => new Set(l.filter((m) => m.addedNodes.length && m.target.isConnected).map((m) => m.target)).forEach(mittig)).observe(DOK.body, { childList: true, subtree: true });
+
   W.APP = {
-    D, C, R, $, $$, esc, br, speicher, einst, setze, nf, zahl, rund, pz, preise, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
-    sheet, meldung, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
+    D, C, R, $, $$, esc, br, komma, norm, worte, speicher, einst, KLICK, setze, nf, zahl, rund, pz, preise, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
+    sheet, meldung, rolle, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
     NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -1,9 +1,8 @@
 /* PoE2 Schmiede – Mehr: Preise, Einstellungen, Quellen. */
 (function (W) {
   'use strict';
-  const A = W.APP, D = W.POE2D, { $, esc, ic, nm, geld } = A;
+  const A = W.APP, D = W.POE2D, { $, esc, ic, nm, geld, norm, worte } = A;
   const el = () => $('#v-mehr');
-  const norm = (t) => W.POE2N.norm(t);
 
   A.ansicht('mehr', 'mehr', (e) => {
     const n = Object.keys(A.preise.eigene()).length, seg = (name, titel, werte, jetzt) => `<fieldset class="wahlfeld"><legend>${titel}</legend><div class="seg">${werte.map(([v, t]) => `<button data-tu="setz" data-k="${name}" data-v="${v}" aria-pressed="${String(jetzt) === String(v)}">${t}</button>`).join('')}</div></fieldset>`;
@@ -13,7 +12,7 @@
       <a class="zeile" href="#quellen"><span class="bbild">${ic.buch}</span><span class="zt"><b>Quellen und Lizenzen</b><small>Woher die Daten kommen</small></span><i class="pf">${ic.rechts}</i></a></div>
       <h2>Einstellungen</h2>
       ${seg('sprache', 'Namen von Gegenständen und Währungen', [['de', 'Deutsch'], ['en', 'Englisch']], A.einst.sprache)}<p class="klein">Der andere Name steht jeweils klein dabei. Gut für den Handel, dort suchen viele auf Englisch.</p>
-      ${seg('klick', 'Der Plan soll', [['0', 'wenig kosten'], ['0.2', 'ausgewogen sein'], ['2', 'schnell gehen']], A.einst.klick)}<p class="klein">„Schnell“ nimmt lieber eine teurere Währung, wenn das viele Handgriffe spart.</p>
+      ${seg('klick', 'Der Plan soll', A.KLICK, A.einst.klick)}<p class="klein">„Schnell“ nimmt lieber eine teurere Währung, wenn das viele Handgriffe spart.</p>
       <h2>Auf diesem Gerät</h2><p>Gemerkte Gegenstände, eigene Preise und Einstellungen bleiben nur in diesem Browser.</p><div id="loeschen"><button class="knopf" data-tu="frag">${ic.weg}Alles löschen</button></div>
       <p class="klein">Spielstand der Daten: Version ${D.craft.version.split('.').slice(0, 3).join('.')}, ${D.craft.stand.split('-').reverse().join('.')}. Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden.</p></div>`;
   });
@@ -28,7 +27,7 @@
     const WICHTIG = ['grund', 'omen', 'essenz', 'legierung', 'gebein', 'fluss', 'spur', 'emotion', 'qualitaet', 'fassung', 'verderbnis', 'verisium'];
     const alle = D.waehrung.liste.filter((x) => WICHTIG.includes(x[2]) && !x[8]).sort((a, b) => WICHTIG.indexOf(a[2]) - WICHTIG.indexOf(b[2]));
     const zeig = () => {
-      const w = norm(suche).split(/\s+/).filter(Boolean), l = alle.filter((x) => (!nurEigene || x[0] in A.preise.eigene()) && w.every((y) => norm(x[0] + ' ' + x[1]).includes(y)));
+      const w = worte(suche), l = alle.filter((x) => (!nurEigene || x[0] in A.preise.eigene()) && w.every((y) => norm(x[0] + ' ' + x[1]).includes(y)));
       const zeile = (x) => { const p = A.preise.von(x[0]); return `<div class="posten"><button class="zeile" data-tu="waehrung" data-n="${esc(x[0])}">${A.wBild(x[0], 36)}<span class="zt"><b>${esc(nm(x[0]))}</b><small>${p.art === 'eigen' ? 'eigener Preis' : p.art === 'liste' ? 'Richtwert' : 'geschätzt'}</small></span></button><span class="mitex"><input type="text" inputmode="decimal" data-preis="${esc(x[0])}" aria-label="Preis ${esc(nm(x[0]))}" value="${A.nf(p.ex, 2)}"><i>ex</i></span></div>`; };
       if (l.length) A.liste($('#p-liste', e), l, zeile, 40); else $('#p-liste', e).innerHTML = `<p class="leerh">${nurEigene ? 'Noch keine eigenen Preise.' : 'Nichts gefunden.'}</p>`;
     };

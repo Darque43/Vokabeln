@@ -57,7 +57,7 @@
     const it = U.it, h = R.hoechst(it), i = G.implizit(it.b);
     const seite = (a, t) => { const l = it.mods.map((m, n) => [m, n]).filter(([m]) => m.a === a); return `<div class="seite"><h2>${t}<small>${l.length} von ${h[a]}</small></h2>${l.map(([m, n]) => modZeile(m, n)).join('')}</div>`; };
     return `<article class="item r${it.r}"><header class="ikopf"><span class="ibild">${A.basisBild(it.b, 64)}</span><div><h1>${esc(G.basisName(it.b))}</h1><p>${['Weiß', 'Blau (magisch)', 'Gelb (selten)'][it.r]} · Itemlevel ${it.ilvl}${it.verderbt ? ' · <b class="rot">verderbt</b>' : ''}${it.heilig ? ' · geheiligt' : ''}</p></div></header>${i ? `<p class="iimp">${br(i)}</p>` : ''}${it.enchant.map((x) => `<p class="iimp">${br(A.modText(x))}</p>`).join('')}
-      ${it.r ? `<div class="zweiseiten">${seite('p', 'Präfixe')}${seite('s', 'Suffixe')}</div>` : '<p class="klein">Noch keine Mods. Fang unten mit einer Umwandlungssphäre an.</p>'}</article>`;
+      ${it.r ? `<div class="zweiseiten">${seite('p', 'Präfixe')}${seite('s', 'Suffixe')}</div>` : '<p class="klein">Noch keine Mods. Fang mit einer Umwandlungssphäre an.</p>'}</article>`;
   }
 
   /* ---------------------------------------------------------------- Währungsleiste */
@@ -82,12 +82,11 @@
   }
 
   function zeichne() {
-    const e = el(), alt = $('.orbs', e), altChips = $('.leiste-unten .chips', e), x = alt && alt.dataset.kat === kat ? alt.scrollLeft : 0, cx = altChips ? altChips.scrollLeft : 0, it = U.it;
+    const e = el(), alt = $('.orbs', e), x = alt && alt.dataset.kat === kat ? alt.scrollLeft : 0, it = U.it;
     e.innerHTML = `<div class="spalte ueben"><button class="zurueck" data-tu="andere">${ic.links}Anderer Gegenstand</button><div class="zaehler"><span><b>${geld(U.kosten)}</b> verbraucht</span><span><b>${U.basen}</b>. Basis</span><button class="knopf" data-tu="undo"${zurueck.length ? '' : ' disabled'}>${ic.zurueck}Rückgängig</button></div>
       <div class="werk"><div class="editor">${karte()}<div class="knoepfe"><button class="knopf" data-tu="neu">${ic.neu}Neue Basis</button><button class="knopf" data-tu="chancen"${it.verderbt || it.heilig ? ' disabled' : ''}>Was kann kommen?</button></div></div>
       <section class="leiste-unten" aria-label="Währungen">${leiste(palette(it))}</section></div></div>`;
     if ($('.orbs', e)) $('.orbs', e).scrollLeft = x;
-    if ($('.leiste-unten .chips', e)) $('.leiste-unten .chips', e).scrollLeft = cx;
     if (kat === 'plan' && !brunnen && !spur) zeigeRat();
   }
 
@@ -97,9 +96,9 @@
     A.sheet({ titel: KATS[kat], bei(e, f) {
       let suche = '';
       const wirkt = (n) => { const g = R.garantierte(U.it.pool, n); return g.length ? [...new Set(g.map((i) => br(A.modText(i))))].join('<br>') : esc(T.tipp(n) || ''); };
-      const zeig = () => { const w = suche.split(/\s+/).filter(Boolean), t = l.filter((n) => { const x = W.POE2N.norm(nm(n) + ' ' + n + ' ' + wirkt(n)); return w.every((y) => x.includes(y)); }); $('.liste', e).innerHTML = t.map((n) => { const g = R.geht(U.it, n, passendeOmen(n)); return `<button class="zeile" data-tu="nimm" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(nm(n))}</b><small class="imp">${wirkt(n)}</small>${g ? `<small>${esc(g)}</small>` : ''}</span></button>`; }).join('') || '<p class="leerh">Nichts gefunden.</p>'; };
+      const zeig = () => { const w = A.worte(suche), t = l.filter((n) => { const x = A.norm(nm(n) + ' ' + n + ' ' + wirkt(n)); return w.every((y) => x.includes(y)); }); $('.liste', e).innerHTML = t.map((n) => { const g = R.geht(U.it, n, passendeOmen(n)); return `<button class="zeile" data-tu="nimm" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(nm(n))}</b><small class="imp">${wirkt(n)}</small>${g ? `<small>${esc(g)}</small>` : ''}</span></button>`; }).join('') || '<p class="leerh">Nichts gefunden.</p>'; };
       e.innerHTML = `<label class="suchfeld">${ic.lupe}<input type="search" placeholder="Name oder Wirkung" autocomplete="off"></label><div class="liste"></div>`;
-      $('input', e).addEventListener('input', (x) => { suche = W.POE2N.norm(x.target.value); zeig(); });
+      $('input', e).addEventListener('input', (x) => { suche = x.target.value; zeig(); });
       A.tippt(e, { nimm(z) { if (nimm(z.dataset.n)) f.zu(); } });
       zeig();
     } });

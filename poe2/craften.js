@@ -77,6 +77,8 @@
     merken(z) { merkeProjekt(); z.innerHTML = ic.sternvoll + 'Gemerkt'; z.disabled = true; A.meldung('Gemerkt. Du findest es auf der Startseite unter „Gemerkt“.'); },
     ohne(z) { P.sperre.add(z.dataset.n); merke(); rechneWeg(); },
     doch(z) { P.sperre.delete(z.dataset.n); merke(); rechneWeg(); },
+    klick(z) { A.setze('klick', +z.dataset.v); rechneWeg(); },
+    hinpassen() { A.rolle($('#anpassen')); },
     sparen() { sparen('mods'); }, ilvlSuche() { sparen('ilvl'); },
     uebernimm(z) { const v = vorschlaege[+z.dataset.n]; if (v.w) P.w = v.w; if (v.ilvl) P.ilvl = v.ilvl; merke(); zeichne(); rechneWeg(); },
     waehrung(z) { W.POE2N.zeigeWaehrung(z.dataset.n); },
@@ -188,11 +190,11 @@
     $('.leiste', $('#v-craften')).hidden = true;
     const ziel = $('#ergebnis');
     ziel.innerHTML = `<div class="rechnet"><p><b>Ich rechne alle Wege durch …</b></p><progress max="100" value="2" aria-label="Fortschritt"></progress><button class="knopf" data-tu="halt">Abbrechen</button></div>`;
-    ziel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    A.rolle(ziel);
     try {
       await sichere((f) => { const b = $('progress', ziel); if (meins === lauf && b) b.value = 2 + 98 * f; });
       if (meins !== lauf || P !== p) return;
-      if (A.jetzt() === 'bauen') { zeichne(); $('#ergebnis').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      if (A.jetzt() === 'bauen') { zeichne(); A.rolle($('#ergebnis')); }
     } catch (e) {
       if (meins !== lauf) return;
       ziel.innerHTML = `<p class="fehler">${ic.achtung}Das hat nicht geklappt: ${esc(e.message.split('\n')[0])}</p><button class="knopf" data-tu="rechne">Noch einmal versuchen</button>`;
@@ -239,7 +241,7 @@
     if (!plan.moeglich) return `<div class="kasten"><h2>Dafür gibt es keinen Weg</h2><p>Mit den erlaubten Währungen lassen sich diese Mods nicht zusammen bekommen. Meistens liegt es daran, dass zwei Wünsche nur als hergestellter oder nur als entweihter Mod kommen – davon ist jeweils nur einer möglich.</p>${gesperrteHtml()}<p>Nimm einen Mod heraus oder wähle eine niedrigere Stufe.</p></div>`;
     const pr = plan.probe, pt = planFuerText(), haupt = plan.etappen.filter((g) => g.besuche >= 0.04), selten = plan.etappen.filter((g) => g.besuche < 0.04), th = themen(P), klicks = Math.max(1, pr.schritte - Math.max(0, pr.basen - 1));
     return `<section class="kasten preis"><h2>So viel kostet es im Schnitt</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
-        <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'Basis' : 'Basen'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> Währungen benutzen</span></p>
+        <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'Basis' : 'Basen'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> Währungen benutzen</span></p>${klicks > 150 ? `<p class="klein">Das sind viele Handgriffe. <button class="link" data-tu="hinpassen">${A.einst.klick < 4 ? 'Stufen lockern oder schnelleren Weg rechnen' : 'Mods oder Stufen lockern'}</button></p>` : ''}
         <p class="klein">Kostet der fertige Gegenstand im Handel weniger als ${geld(pr.mittel)}, kauf ihn lieber. Chancen und Preise sind Schätzwerte. <button class="link" data-tu="artikel" data-id="rechnung">So rechnet die App</button></p>
         <div class="knoepfe"><button class="haupt" data-tu="begleiten">Schritt für Schritt begleiten</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Erst üben</button><button class="knopf" data-tu="merken">${ic.stern}Merken</button></div>
         <button class="link" data-tu="vorhanden">Ich habe schon einen angefangenen Gegenstand</button></section>
@@ -249,7 +251,7 @@
         ${selten.length ? `<details><summary>Seltene Zwischenstände${ic.runter}</summary><ol class="etappen">${selten.map((g) => etappeHtml(g, plan, pt)).join('')}</ol></details>` : ''}
         <p class="klein">Das ist die Kurzfassung. Für jeden einzelnen Zwischenstand sagt dir „Schritt für Schritt begleiten“ genau, was jetzt dran ist.</p></section>
       <section class="kasten"><h2>Einkaufsliste</h2>${einkauf(plan)}</section>
-      <section class="kasten"><h2>Wo kann ich sparen?</h2><p class="klein">Die App rechnet durch, was eine niedrigere Stufe oder ein Mod weniger bringt – oder ob eine Basis mit anderem Itemlevel günstiger ist.</p><div class="knoepfe"><button class="knopf" data-tu="sparen">Mods lockern</button><button class="knopf" data-tu="ilvlSuche">Bestes Itemlevel suchen</button></div><div id="sparen"></div></section>
+      <section class="kasten" id="anpassen"><h2>Weg anpassen</h2><fieldset class="wahlfeld"><legend>Der Plan soll</legend><div class="seg">${A.KLICK.map(([v, t]) => `<button data-tu="klick" data-v="${v}" aria-pressed="${A.einst.klick === v}">${t}</button>`).join('')}</div></fieldset><p>Wo kannst du sparen? Die App rechnet durch, was eine niedrigere Stufe oder ein Mod weniger bringt, und ob ein anderes Itemlevel günstiger ist.</p><div class="knoepfe"><button class="knopf" data-tu="sparen">Mods lockern</button><button class="knopf" data-tu="ilvlSuche">Bestes Itemlevel suchen</button></div><div id="sparen"></div></section>
       <section class="kasten"><h2>Zum Schluss</h2><ul class="wliste">${abschluss(P, max).map((t) => `<li>${t}</li>`).join('')}</ul></section>`;
   }
 

@@ -441,8 +441,10 @@ for datei in sorted(os.listdir(uni_dir)):
         liga = next((x[8:] for x in rest if x.startswith('League:')), '')
         quelle = next((x[8:] for x in rest if x.startswith('Source:')), '')
         impl = next((int(x.split(':')[1]) for x in rest if x.startswith('Implicits:')), 0)
-        zeilen, var_zeilen = [], defaultdict(list)
-        for x in rest:
+        zeilen = []
+        # „Implicits: 3“ zählt die folgenden drei Zeilen der Datei, auch wenn sie zu alten Versionen gehören
+        kopf = next((n for n, x in enumerate(rest) if x.startswith('Implicits:')), len(rest))
+        for nr, x in enumerate(rest):
             if re.match(r'(Version|Variant|League|Source|Implicits|Requires|LevelReq|Selected Variant|Has Alt Variant.*|Selected Alt Variant.*|Item Level|Quality|Sockets|Radius|Limited to|Rune|Crafted|Prefix|Suffix|Sanctified|Corrupted|Energy Shield|Armour|Evasion|Ward|Spirit|Charm Slots|Shaper Item|Unreleased)\b.*:', x) and not x.startswith('{'):
                 continue
             wahl = re.match(r'\{version:([\d,]+)\}', x)
@@ -453,18 +455,18 @@ for datei in sorted(os.listdir(uni_dir)):
             sauber = re.sub(r'\^x?[0-9A-Fa-f]{1,6}', '', sauber).strip()
             if not sauber or re.match(r'(Requires (Level|Class)|Historic$|Corrupted$|Mirrored$|Sanctified$)', sauber):
                 continue
-            zeilen.append((sauber, v.group(1) if v else ''))
+            zeilen.append((sauber, v.group(1) if v else '', kopf < nr <= kopf + impl))
         if varianten and all('Pre ' in v or v == 'Current' for v in varianten):
             letzte = str(len(varianten))
-            zeilen = [(a, '') for a, v in zeilen if not v or letzte in v.split(',')]
+            zeilen = [(a, '', i) for a, v, i in zeilen if not v or letzte in v.split(',')]
             varianten = []
         ausgabe = []
-        for n, (a, v) in enumerate(zeilen):
+        for a, v, i in zeilen:
             d = uebersetze(a)
             zeilen_gesamt += 1
             if not d:
                 unuebersetzt[a] += 1
-            ausgabe.append([d or '', a, (1 if n < impl else 0) + (2 if v else 0)])
+            ausgabe.append([d or '', a, (1 if i else 0) + (2 if v else 0)])
         pfad = item_pfad(basis)
         klasse = en_items[pfad]['item_class'] if pfad else ''
         dds = uni_bild.get(name)
@@ -574,6 +576,13 @@ namen = {}
 for n in {r[0] for r in werkbank} | {i[0] for r in werkbank for i in r[1]} | {r[0] for r in runenformen} | {r[0] for r in einzig} | {r[2] for r in einzig} | {c[0] for r in einzig for c in r[3]} | {c[0] for r in cd['forge'] for c in r['c']}:
     if n in en_name_zu_de:
         namen[n] = en_name_zu_de[n]
+# Runen auf den Verisium-Relikten heißen in den Spieltexten „… Rune“ und haben eigene deutsche Namen
+rune_de = {}
+for k, x in en_kw.items():
+    if re.fullmatch(r'.+ Rune', x.get('term') or '') and (de_kw.get(k) or {}).get('term'):
+        rune_de.setdefault(x['term'][:-5], de_kw[k]['term'])
+runennamen = {n: rune_de.get(n, n) for r in runenformen for n in r[3]}
+print('Relikt-Runen', len(runennamen), 'ohne deutschen Namen', [n for n, d in runennamen.items() if n == d])
 print('Rezepte', len(werkbank), len(runenformen), len(einzig), 'Namen', len(namen))
 
 
@@ -595,7 +604,7 @@ schreibe('unikate.js', 'unikate', unikate, GGG + ' Unikat-Zeilen: Path of Buildi
 schreibe('gemmen.js', 'gemmen', gemmen, GGG)
 schreibe('glossar.js', 'glossar', glossar, GGG)
 schreibe('passive.js', 'passive', {'asz': asz_namen, 'liste': passive}, CC)
-schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenformen, 'einzig': einzig, 'namen': namen}, CC)
+schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenformen, 'einzig': einzig, 'namen': namen, 'runen': runennamen}, CC)
 with open(ICONLISTE, 'w', encoding='utf-8') as f:
     json.dump({n: b.liste for n, b in B.items()}, f)
 print({n: len(b.liste) for n, b in B.items()})
