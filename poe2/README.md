@@ -21,7 +21,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
   mit Salbungen, Spielbegriffe, Rezepte und Grundlagen. Mit Preisen für Währungen, Runen, Unikate und besondere Gemmen.
   Eine Suche über alles, deutsch und englisch.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
-- **Mehr:** eigene Preise eintragen, deutsche oder englische Namen, billiger oder schneller Weg.
+- **Mehr:** Was ist neu, Preisverlauf und wer teurer oder billiger wurde, eigene Preise eintragen, deutsche oder englische Namen,
+  billiger oder schneller Weg.
 
 ## Was man wissen muss
 
@@ -39,7 +40,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `kern.js`, `gemeinsam.js` | Speicher, Preise, Bilder, Fenster, Auswahllisten |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
-| `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `ueben.js`, `mehr.js` | die Bereiche der App |
+| `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 
@@ -52,8 +53,12 @@ node --test poe2/quellen/test_*.js         # Regeln, Texte, Planer, alle Gegenst
 
 Der Oberflächentest braucht Playwright mit Chromium und wird sonst übersprungen. `ARTEN=alle` prüft darin jede Gegenstandsart.
 
-**Frische Preise:** `node poe2/quellen/preise_holen.js` (mit `--zeigen` nur ansehen). Preise, die in keiner Liste stehen, kommen
-aus `quellen/preise_hand.js`.
+## Auf den neuesten Stand bringen
 
-**Neue Spielversion:** Quellen aus LIZENZEN.md neu herunterladen, dann `quellen/daten_bauen.py` und `quellen/bilder_bauen.py`
-ausführen (Aufruf steht jeweils oben in der Datei). Das App-Symbol kommt aus `symbol.svg` (`quellen/symbol_bauen.js`).
+```bash
+node poe2/quellen/aktualisieren.js /tmp/poe2-quellen   # Spieldaten, Bilder, Preise, danach alle Tests
+```
+
+Eine geplante Aufgabe macht das regelmäßig, der genaue Ablauf steht in [quellen/AKTUALISIEREN.md](quellen/AKTUALISIEREN.md).
+Nur Preise: `node poe2/quellen/preise_holen.js` (mit `--zeigen` nur ansehen). Preise, die in keiner Liste stehen, kommen aus
+`quellen/preise_hand.js`. Das App-Symbol kommt aus `symbol.svg` (`quellen/symbol_bauen.js`).

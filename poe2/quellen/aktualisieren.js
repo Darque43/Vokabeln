@@ -1,0 +1,147 @@
+/* Bringt die App auf den neuesten Stand: Spieldaten, Bilder, Preise. Prüft danach alles.
+     node poe2/quellen/aktualisieren.js <Arbeitsordner>           holt nur, was sich geändert hat
+     node poe2/quellen/aktualisieren.js <Arbeitsordner> --alles   baut die Spieldaten auf jeden Fall neu
+   Der Arbeitsordner darf nicht im Projekt liegen, dort landen die heruntergeladenen Quellen (etwa 600 MB).
+   Rückgabe 0: alles gut, kann hochgeladen werden. 1: Prüfungen schlagen fehl, nichts hochladen. 2: Spieldaten ließen sich nicht
+   bauen, die Preise sind trotzdem frisch und geprüft. Was danach zu tun ist, steht in AKTUALISIEREN.md. */
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn, spawnSync } = require('child_process');
+const ORT = path.join(__dirname, '..'), DATEN = path.join(ORT, 'daten'), STAND = path.join(__dirname, 'quellen_stand.json');
+const TABELLEN = ['craft', 'waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel'];
+
+/** Nur die Dateien, die daten_bauen.py und bilder_bauen.py lesen. */
+const QUELLEN = {
+  repoe: { projekt: 'repoe-fork/poe2', muster: ['/version.txt', '/data/*.json', '/data/stat_translations/*.json', '/data/passive_skill_trees/Default.json', '/data/German/*.json', '/data/German/stat_translations/*.json', '/data/German/passive_skill_trees/Default.json', '/data/Art/2DItems/', '/data/Art/2DArt/SkillIcons/', '/data/Art/2DArt/BuffIcons/'] },
+  affixsmith: { projekt: 'ThirstyFishX/affixsmith', muster: ['/data/craft-data.json'] },
+  pob: { projekt: 'PathOfBuildingCommunity/PathOfBuilding-PoE2', muster: ['/src/Data/*.lua', '/src/Data/Uniques/'] },
+  exilemcp: { projekt: 'grayslawson/exile-mcp', muster: ['/data/live-catalog-*.json'] },
+};
+
+/* ---- Abzug: die Daten eines Ordners in vergleichbarer Form (eigener Prozess, weil sich die Dateien global anmelden) */
+if (process.argv[2] === '--abzug') {
+  for (const t of TABELLEN) require(path.resolve(process.argv[3], t + '.js'));
+  require('../regeln.js');
+  const D = globalThis.POE2D, C = D.craft, R = globalThis.POE2R, aus = {}, je = (l, ohne) => Object.fromEntries(l.map((x) => [x[0], JSON.stringify(x.filter((_, i) => i && !(ohne || []).includes(i)))]));
+  const name = Object.fromEntries([...C.basen, ...D.waehrung.liste, ...D.waehrung.runen, ...D.unikate, ...D.gemmen].map((x) => [x[0], x[1] || x[0]]));
+  aus.basen = Object.fromEntries(C.basen.map((x) => [x[0], JSON.stringify([x[1], x[2], x[3], x[6], x[7], x[8]])]));
+  aus.mods = {}; aus.chancen = {};
+  for (const m of C.mods) aus.mods[m[0]] = JSON.stringify([m[R.ART], m[R.LVL], m[R.TEN], m[R.TDE]]);
+  const pool = {}; for (const b of C.basen) (pool[b[4]] = pool[b[4]] || []).push(b[0]);
+  for (const p of Object.keys(pool)) for (const f of R.familien(+p)) for (const s of f.stufen) aus.chancen[`${pool[p][0]}: ${C.mods[s.i][0]} ${s.q}`] = JSON.stringify([s.w, s.l, s.gar || 0]);
+  aus.waehrung = je(D.waehrung.liste, [7]); aus.runen = je(D.waehrung.runen, [6]); aus.unikate = je(D.unikate, [5]); aus.gemmen = je(D.gemmen, [13]);
+  aus.passive = je(D.passive.liste); aus.glossar = je(D.glossar); aus.werkbank = je(D.rezepte.werkbank);
+  process.stdout.write(JSON.stringify({ tabellen: aus, name }));
+  process.exitCode = 0;
+  return;
+}
+
+const arbeit = process.argv[2] && path.resolve(process.argv[2]), ALLES = process.argv.includes('--alles');
+if (!arbeit || arbeit.startsWith(ORT + path.sep) || arbeit === ORT) { console.error('Aufruf: node poe2/quellen/aktualisieren.js <Arbeitsordner außerhalb des Projekts> [--alles]'); process.exit(1); }
+fs.mkdirSync(arbeit, { recursive: true });
+const t0 = Date.now(), sage = (t) => console.log(t);
+
+function lauf(befehl, args, o) {
+  const r = spawnSync(befehl, args, Object.assign({ encoding: 'utf8', maxBuffer: 3e8, timeout: 240000 }, o));
+  if (r.status !== 0) throw new Error(`${path.basename(befehl)} ${args.slice(0, 3).join(' ')}: ${String(r.stderr || r.error || r.stdout).trim().split('\n').slice(-6).join('\n').slice(0, 1500)}`);
+  return r.stdout;
+}
+const parallel = (befehl, args, o) => new Promise((ok, nein) => { const p = spawn(befehl, args, Object.assign({ stdio: ['ignore', 'pipe', 'pipe'] }, o)); let a = '', f = ''; p.stdout.on('data', (x) => { a += x; }); p.stderr.on('data', (x) => { f += x; }); p.on('error', nein); p.on('close', (c) => (c === 0 ? ok(a) : nein(new Error(`${befehl} ${args.slice(0, 2).join(' ')}: ${f.trim().slice(-600)}`)))); });
+const summe = (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16);
+
+/** Nur die nötigen Dateien der neuesten Fassung holen. */
+async function hole(k) {
+  const ziel = path.join(arbeit, k);
+  fs.rmSync(ziel, { recursive: true, force: true });
+  await parallel('git', ['clone', '-q', '--depth', '1', '--filter=blob:none', '--no-checkout', `https://github.com/${QUELLEN[k].projekt}`, ziel]);
+  await parallel('git', ['-C', ziel, 'sparse-checkout', 'set', '--no-cone', ...QUELLEN[k].muster]);
+  await parallel('git', ['-C', ziel, 'checkout', '-q']);
+  return (await parallel('git', ['-C', ziel, 'rev-parse', 'HEAD'])).trim();
+}
+
+/* ---- Vergleich alt/neu in Worten */
+const TITEL = { unikate: ['Unikat', 'Unikate'], waehrung: ['Währung', 'Währungen'], runen: ['Rune', 'Runen'], gemmen: ['Gemme', 'Gemmen'], basen: ['Basis', 'Basen'], mods: ['Mod', 'Mods'], passive: ['Passive', 'Passive'], chancen: ['Mod-Chance', 'Mod-Chancen'], werkbank: ['Rezept', 'Rezepte'], glossar: ['Spielbegriff', 'Spielbegriffe'] };
+function vergleiche(alt, neu) {
+  const l = [];
+  for (const t of Object.keys(TITEL)) {
+    const a = alt.tabellen[t], b = neu.tabellen[t], dazu = Object.keys(b).filter((n) => !(n in a)), weg = Object.keys(a).filter((n) => !(n in b)), anders = Object.keys(b).filter((n) => n in a && a[n] !== b[n]);
+    if (dazu.length || weg.length || anders.length) l.push({ t, dazu, weg, anders, von: Object.keys(a).length, auf: Object.keys(b).length });
+  }
+  return l;
+}
+/** Ein Satz für die Seite „Was ist neu“. Nur, was Spielern etwas sagt. */
+function satz(l, name) {
+  const teil = [];
+  for (const x of l) {
+    if (['chancen', 'glossar', 'werkbank'].includes(x.t)) continue;
+    const [e, m] = TITEL[x.t], z = (n) => `${n} ${n === 1 ? e : m}`, namen = x.t !== 'mods' && x.t !== 'passive' && x.dazu.length <= 4 ? ` (${x.dazu.map((n) => name[n] || n).join(', ')})` : '';
+    if (x.dazu.length) teil.push(`${z(x.dazu.length)} neu${namen}`);
+    if (x.anders.length) teil.push(`${z(x.anders.length)} geändert`);
+    if (x.weg.length) teil.push(`${z(x.weg.length)} entfernt`);
+  }
+  if (!teil.length && l.some((x) => x.t === 'chancen')) teil.push('Mod-Chancen angepasst');
+  return teil.length ? teil.join(', ') + '.' : '';
+}
+
+/* ---- Was ist neu */
+const NEUES = path.join(DATEN, 'neues.js');
+function trageEin(eintrag) {
+  require(NEUES);
+  const l = globalThis.POE2D.neues.filter((x) => !(x.d === eintrag.d && x.t === eintrag.t));
+  l.unshift(eintrag);
+  fs.writeFileSync(NEUES, fs.readFileSync(NEUES, 'utf8').split('neues = [')[0] + 'neues = [\n' + l.slice(0, 60).map((x) => JSON.stringify(x)).join(',\n') + '\n];\n');
+}
+
+(async () => {
+  const stand = JSON.parse(fs.readFileSync(STAND, 'utf8')), heute = new Date().toISOString().slice(0, 10);
+  let baufehler = '', geaendert = false;
+
+  /* 1. Gibt es Neues? */
+  let frisch = {};
+  try {
+    frisch = Object.fromEntries(await Promise.all(Object.keys(QUELLEN).map(async (k) => [k, (await parallel('git', ['ls-remote', `https://github.com/${QUELLEN[k].projekt}`, 'HEAD'])).split('\t')[0]])));
+  } catch (e) { baufehler = 'Quellen nicht erreichbar: ' + e.message; }
+  const neuDa = Object.keys(frisch).filter((k) => frisch[k] !== (stand.quellen[k] || {}).commit);
+  if (!baufehler) sage(neuDa.length ? `Neue Fassung bei: ${neuDa.map((k) => QUELLEN[k].projekt).join(', ')}` : 'Spieldaten: keine Änderung bei den Quellen.');
+
+  /* 2. Spieldaten neu bauen. Erst daneben, dann vergleichen, dann übernehmen */
+  if (!baufehler && (neuDa.length || ALLES)) {
+    try {
+      const commits = Object.fromEntries(await Promise.all(Object.keys(QUELLEN).map(async (k) => [k, await hole(k)]))), neu = path.join(arbeit, 'daten_neu'), bilder = path.join(arbeit, 'bilder.json');
+      fs.rmSync(neu, { recursive: true, force: true }); fs.mkdirSync(neu, { recursive: true });
+      const o = (k) => path.join(arbeit, k);
+      const bericht = lauf('python3', ['-I', '-B', path.join(__dirname, 'daten_bauen.py'), o('repoe'), o('affixsmith'), o('pob'), o('exilemcp'), neu, bilder]);
+      const abzug = (d) => JSON.parse(lauf(process.execPath, [__filename, '--abzug', d]));
+      const a = abzug(DATEN), b = abzug(neu), l = vergleiche(a, b), fassung = fs.readFileSync(path.join(o('repoe'), 'version.txt'), 'utf8').trim(), kurz = fassung.split('.').slice(0, 3).join('.');
+      const geschrumpft = Object.keys(TITEL).filter((t) => Object.keys(b.tabellen[t]).length < 0.9 * Object.keys(a.tabellen[t]).length);
+      if (geschrumpft.length) throw new Error(`Verdächtig: mehr als ein Zehntel weg bei ${geschrumpft.map((t) => TITEL[t][1]).join(', ')}. Nichts übernommen, bitte ansehen (${neu}).`);
+      sage(`Spieldaten gebaut: Version ${fassung} (vorher ${stand.quellen.repoe.fassung})`);
+      if (kurz !== stand.quellen.repoe.fassung.split('.').slice(0, 3).join('.')) sage('*** NEUE SPIELVERSION: Patchnotizen lesen und REGELN.md, regeln.js und texte.js abgleichen. ***');
+      for (const x of l) sage(`  ${TITEL[x.t][1]}: ${x.von} → ${x.auf}, ${x.dazu.length} neu, ${x.anders.length} geändert, ${x.weg.length} weg` + [['neu', x.dazu], ['geändert', x.anders], ['weg', x.weg]].filter(([, y]) => y.length).map(([w, y]) => `\n    ${w}: ${y.slice(0, 12).join(' | ')}${y.length > 12 ? ' …' : ''}`).join(''));
+      if (!l.length) sage('  inhaltlich unverändert');
+      const uebersetzt = bilder + '.unuebersetzt.txt'; if (fs.existsSync(uebersetzt)) { const n = fs.readFileSync(uebersetzt, 'utf8').split('\n').filter(Boolean).length; sage(`  ohne deutschen Text: ${n} Zeilen (vorher ${stand.unuebersetzt}), siehe ${uebersetzt}`); stand.unuebersetzt = n; }
+      for (const t of TABELLEN) { const d = t + '.js', x = fs.readFileSync(path.join(neu, d)); if (!x.equals(fs.readFileSync(path.join(DATEN, d)))) { fs.writeFileSync(path.join(DATEN, d), x); geaendert = true; } }
+      /* Bilderbögen: die Nummern der Bilder stehen in den Daten, also immer zusammen erneuern */
+      const listen = JSON.parse(fs.readFileSync(bilder, 'utf8')), summen = Object.fromEntries(Object.keys(listen).map((k) => [k, summe(JSON.stringify(listen[k]))])), faellig = Object.keys(listen).filter((k) => ALLES || summen[k] !== stand.bilder[k]);
+      if (faellig.length) { lauf('python3', ['-I', '-B', path.join(__dirname, 'bilder_bauen.py'), o('repoe'), bilder, path.join(ORT, 'bilder'), ...faellig]); sage(`Bilder neu: ${faellig.join(', ')}`); geaendert = true; }
+      stand.bilder = summen;
+      for (const k of Object.keys(QUELLEN)) stand.quellen[k] = { projekt: QUELLEN[k].projekt, commit: commits[k] };
+      stand.quellen.repoe.fassung = fassung;
+      const s = satz(l, b.name);
+      if (s) trageEin({ d: heute, art: 'spiel', t: `Spieldaten ${kurz}`, x: s });
+      fs.writeFileSync(path.join(arbeit, 'bau.txt'), bericht);
+      fs.writeFileSync(STAND, JSON.stringify(stand, null, 1) + '\n');
+    } catch (e) { baufehler = e.message; }
+  }
+  if (baufehler) sage(`FEHLER bei den Spieldaten, sie bleiben auf dem alten Stand:\n  ${baufehler}`);
+
+  /* 3. Preise */
+  const p = spawnSync(process.execPath, [path.join(__dirname, 'preise_holen.js')], { encoding: 'utf8' });
+  sage((p.stdout + p.stderr).trim());
+
+  /* 4. Prüfen */
+  lauf(process.execPath, [path.join(__dirname, 'version_setzen.js')]);
+  const q = spawnSync(process.execPath, [path.join(__dirname, 'pruefen.js'), ...(geaendert ? [] : ['kurz'])], { encoding: 'utf8', maxBuffer: 5e7 });
+  sage((q.stdout + q.stderr).trim());
+  sage(`Fertig nach ${Math.round((Date.now() - t0) / 1000)} s. ${q.status ? 'PRÜFUNG FEHLGESCHLAGEN, nichts hochladen.' : 'Alle Prüfungen bestanden.'}${p.status ? ' Preise nicht erneuert.' : ''}`);
+  process.exit(q.status ? 1 : baufehler ? 2 : 0);
+})();

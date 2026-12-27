@@ -1,0 +1,28 @@
+{
+ "quellen": {
+  "repoe": {
+   "projekt": "repoe-fork/poe2",
+   "commit": "a81cb43314612d1f577f0ad08f413cc8a6f92f64",
+   "fassung": "1.0.1.2.2"
+  },
+  "affixsmith": {
+   "projekt": "ThirstyFishX/affixsmith",
+   "commit": "a559cfc9be09ac9e8549c6504c5184dc445663dd"
+  },
+  "pob": {
+   "projekt": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+   "commit": "cce19dded62c037ef570ebbcb7080dc18adb83cb"
+  },
+  "exilemcp": {
+   "projekt": "grayslawson/exile-mcp",
+   "commit": "3300b3f0d2d5ead4a0152fcf01719a44b7eb03c3"
+  }
+ },
+ "bilder": {
+  "basen": "cd83ea4b00231f12",
+  "waehrung": "a71efdcb6df05101",
+  "unikate": "97868b4af133b213",
+  "gemmen": "63a68aee90ffac77"
+ },
+ "unuebersetzt": 98
+}

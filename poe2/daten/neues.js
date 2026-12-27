@@ -1,0 +1,8 @@
+/* Was ist neu, neueste zuerst. Spieldaten trägt quellen/aktualisieren.js ein, Neues in der App von Hand.
+   d = Tag, art = app | spiel, t = Titel, x = Text, h = Seite dazu */
+(globalThis.POE2D = globalThis.POE2D || {}).neues = [
+{"d":"2026-12-26","art":"app","t":"Gegenstand prüfen","x":"Füge den kopierten Text eines Gegenstands ein oder wähle ein Foto. Die App zeigt, wie gut jeder Mod ist, und craftet auf Wunsch genau damit weiter.","h":"pruefen"},
+{"d":"2026-12-26","art":"app","t":"Reicht mein Budget?","x":"Gib bei einem Plan an, was du ausgeben willst. Die App sagt, wie oft das reicht.","h":"craften"},
+{"d":"2026-12-26","art":"app","t":"Suche auf der Handelsseite","x":"Zu jedem Plan, jeder Basis und jedem Unikat gibt es eine fertig ausgefüllte Suche auf pathofexile.com.","h":"craften"},
+{"d":"2026-12-26","art":"app","t":"Aktuelle Preise","x":"Währungen, Runen, Unikate und besondere Gemmen haben jetzt Preise von poe.ninja.","h":"preise"}
+];

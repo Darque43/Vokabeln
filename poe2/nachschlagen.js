@@ -95,10 +95,11 @@
         ${beschr ? `<p>${br(beschr)}</p>` : ''}${anw ? `<p class="klein">${br(anw)}</p>` : ''}
         ${rune ? `<h3>Wirkung in einer Fassung</h3><div class="liste">${x[7].filter((y) => y[1]).map((y) => `<div class="posten"><span class="zt"><small>${esc(y[0])}</small><span>${br(A.zuerst(y[2], y[1]))}</span></span></div>`).join('') || '<p class="leerh">Keine Angabe in den Spieldaten.</p>'}</div>${x[5] ? `<p class="klein">${br(x[5])}</p>` : ''}` : ''}
         ${garantiertHtml(n)}${blutmalHtml(n)}<div id="tausch"></div>
-        ${alt ? '' : `<h3>Preis</h3>${p.art === 'geschaetzt' ? '' : `<p class="wert"><b>${geld(p.ex)}</b> das Stück</p>`}<div class="iform"><div class="feld"><label for="w-preis">Dein Preis</label><span class="mitex"><input id="w-preis" type="text" inputmode="decimal" value="${A.nf(p.ex, 2)}"><i>ex</i></span></div></div><p class="klein" id="w-preis-info"></p>`}`;
+        ${alt ? '' : `<h3>Preis</h3>${p.art === 'geschaetzt' ? '' : `<p class="wert"><b>${geld(p.ex)}</b> das Stück</p>`}<div class="iform"><div class="feld"><label for="w-preis">Dein Preis</label><span class="mitex"><input id="w-preis" type="text" inputmode="decimal" value="${A.nf(p.ex, 2)}"><i>ex</i></span></div></div><p class="klein" id="w-preis-info"></p><div id="w-verlauf"></div>`}`;
       A.tippt(e, verweise);
       const info = () => { const o = $('#w-preis-info', e); if (!o) return; const q = A.preise.von(n), r = W.POE2W.preis(n, {}); const w = $('.wert b', e); if (w) w.textContent = geld(q.ex); o.textContent = q.art === 'eigen' ? `Eigener Preis. Richtwert vom ${standVon(r)}: ${geld(r.ex)}. Feld leeren, um ihn wieder zu nehmen.` : q.art === 'geschaetzt' ? 'Grober Schätzwert. Trag den heutigen Preis ein, wenn du ihn kennst.' : `Richtwert vom ${standVon(q)}. Trag den heutigen Preis ein, wenn er abweicht.`; };
       info();
+      const verlauf = $('#w-verlauf', e); if (verlauf) W.POE2M.inFenster(verlauf, n);
       const i = $('#w-preis', e);
       if (i) i.addEventListener('change', () => { const w = A.zahl(i.value); A.preise.setze(n, Number.isNaN(w) ? null : w); i.value = A.nf(A.preise.ex(n), 2); geaendert = true; info(); A.meldung('Preis gespeichert.'); });
       A.daten('rezepte').then(() => {

@@ -52,7 +52,7 @@
   /* ---------------------------------------------------------------- Startseite: Gegenstandsart */
   A.ansicht('craften', 'craften', (el) => {
     const l = A.speicher.lies('projekte', []), lauf = A.speicher.lies('begleiter', null);
-    el.innerHTML = `<div class="spalte">
+    el.innerHTML = `<div class="spalte">${W.POE2M.hinweis()}
       <h1>Was willst du craften?</h1>
       <p class="unter">Gegenstand wählen, Wunsch-Mods antippen – dann steht hier der günstigste Weg, Schritt für Schritt.</p>
       <button class="zeile kartezeile" data-tu="gpruefen"><span class="bbild">${ic.liste}</span><span class="zt"><b>Gegenstand prüfen</b><small>Text aus dem Spiel einfügen: Wie gut ist er, und was geht noch?</small></span><i class="pf">${ic.rechts}</i></button>

@@ -214,5 +214,14 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
   .spalte.begleiter { max-width: 1080px; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 16px 24px; } .begleiter > .zurueck, .begleiter > .zaehler { grid-column: 1 / -1; } .begleiter > .verlauf { grid-column: 1; } #meldung { bottom: 28px; }
   .kacheln { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 }
+/* Was ist neu, Preisverlauf */
+.neuband { display: flex; align-items: center; gap: 4px; background: var(--runentief); border-radius: 6px; padding: 2px 4px 2px 14px; } .neuband .zt { flex: 1; min-height: 52px; align-content: center; } .neuband small { color: #bfe3e4; } .neuband .rund { color: #d5f7f8; }
+.neuliste { list-style: none; display: grid; gap: 14px; } .neuliste li { display: grid; gap: 2px; justify-items: start; } .neuliste a { font-weight: 700; padding: 10px 0; margin: -10px 0; }
+#n-kurs, #n-markt, #w-verlauf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } #n-kurs:empty, #w-verlauf:empty { display: none; }
+.kurvenfeld { min-width: 0; } .kurve { position: relative; } .kurve svg { width: 100%; height: auto; touch-action: pan-y; } .kurve text { fill: var(--matt); font-size: 14px; }
+.kurve .gitter { stroke: var(--linie); stroke-width: 1; } .kurve .linie { fill: none; stroke: var(--rune); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .kurve .faden { stroke: var(--matt); stroke-width: 1; } .kurve .punkt { fill: var(--rune); stroke: var(--karte); stroke-width: 2; }
+.zettel { position: absolute; pointer-events: none; background: var(--kachel); border-radius: 5px; padding: 5px 10px; font-size: 15px; white-space: nowrap; }
+.wandel { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; } .wandel svg { width: 11px; height: 11px; color: var(--matt); }
+
 @media (hover: hover) { .zeile:hover, .kachel:hover, .orb:hover { background: var(--feld); } .knopf:hover:not(:disabled) { background: var(--feld); } .haupt:hover { background: #fff6e4; } .antwort:hover { background: var(--kachel); } .antwort.voll:hover { background: #fff6e4; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

@@ -7,7 +7,8 @@
   A.ansicht('mehr', 'mehr', (e) => {
     const n = Object.keys(A.preise.eigene()).length, seg = (name, titel, werte, jetzt) => `<fieldset class="wahlfeld"><legend>${titel}</legend><div class="seg">${werte.map(([v, t]) => `<button data-tu="setz" data-k="${name}" data-v="${v}" aria-pressed="${String(jetzt) === String(v)}">${t}</button>`).join('')}</div></fieldset>`;
     e.innerHTML = `<div class="spalte"><h1>Mehr</h1>
-      <div class="liste bereiche"><a class="zeile" href="#preise"><span class="bbild">${A.wBild('Exalted Orb', 40)}</span><span class="zt"><b>Preise anpassen</b><small>${n ? `${n} eigene ${n === 1 ? 'Preis' : 'Preise'}` : `Richtwerte vom ${A.preise.stand}`}, 1 div = ${A.nf(A.preise.divine(), 0)} ex</small></span><i class="pf">${ic.rechts}</i></a>
+      <div class="liste bereiche"><a class="zeile" href="#neues"><span class="bbild">${ic.neu}</span><span class="zt"><b>Was ist neu</b><small>Preisverlauf und Änderungen, Preise vom ${A.preise.standGenau}</small></span><i class="pf">${ic.rechts}</i></a>
+      <a class="zeile" href="#preise"><span class="bbild">${A.wBild('Exalted Orb', 40)}</span><span class="zt"><b>Preise anpassen</b><small>${n ? `${n} eigene ${n === 1 ? 'Preis' : 'Preise'}` : `Richtwerte vom ${A.preise.stand}`}, 1 div = ${A.nf(A.preise.divine(), 0)} ex</small></span><i class="pf">${ic.rechts}</i></a>
       <a class="zeile" href="#wissen"><span class="bbild">${ic.info}</span><span class="zt"><b>Grundlagen</b><small>Craften einfach erklärt</small></span><i class="pf">${ic.rechts}</i></a>
       <a class="zeile" href="#quellen"><span class="bbild">${ic.buch}</span><span class="zt"><b>Quellen und Lizenzen</b><small>Woher die Daten kommen</small></span><i class="pf">${ic.rechts}</i></a></div>
       <h2>Einstellungen</h2>

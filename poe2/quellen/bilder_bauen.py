@@ -11,6 +11,7 @@ from PIL import Image
 
 REPOE, LISTE, ZIEL = sys.argv[1:4]
 NUR = sys.argv[4:]
+DAZU = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bilder_dazu')
 SPALTEN = 24
 GROESSE = {'basen': 84, 'waehrung': 64, 'unikate': 84, 'gemmen': 56}
 GUETE = {'basen': 62, 'waehrung': 68, 'unikate': 62, 'gemmen': 58}
@@ -25,7 +26,8 @@ for name, g in GROESSE.items():
     zeilen = (len(bilder) + SPALTEN - 1) // SPALTEN
     blatt = Image.new('RGBA', (SPALTEN * g, zeilen * g), (0, 0, 0, 0))
     for n, p in enumerate(bilder):
-        b = Image.open(os.path.join(REPOE, 'data', p)).convert('RGBA')
+        # + davor: Bild aus quellen/bilder_dazu, weil es im Export fehlt
+        b = Image.open(os.path.join(DAZU, p[1:]) if p.startswith('+') else os.path.join(REPOE, 'data', p)).convert('RGBA')
         kasten = b.getchannel('A').point(lambda a: 255 if a > 10 else 0).getbbox()
         if kasten:
             b = b.crop(kasten)

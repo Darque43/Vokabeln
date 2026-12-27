@@ -9,6 +9,7 @@ Aufruf:  python3 -I daten_bauen.py REPOE AFFIXSMITH POB EXILEMCP ZIEL ICONLISTE
   ZIEL        poe2/daten
   ICONLISTE   JSON-Datei, die bilder_bauen.py danach liest
 """
+import glob
 import json
 import os
 import re
@@ -33,7 +34,8 @@ en_items, de_items = lade(f'{EN}/base_items.json'), lade(f'{DE}/base_items.json'
 en_mods, de_mods = lade(f'{EN}/mods.json'), lade(f'{DE}/mods.json')
 de_klassen, en_klassen = lade(f'{DE}/item_classes.json'), lade(f'{EN}/item_classes.json')
 cd = lade(f'{AFFIX}/data/craft-data.json')
-katalog = lade(f'{MCP}/data/live-catalog-1.0.json')['categories']
+# Der Katalog heisst nach der Spielversion, die neueste zaehlt
+katalog = lade(max(glob.glob(f'{glob.escape(MCP)}/data/live-catalog-*.json'), key=lambda p: [int(x) for x in re.findall(r'\d+', os.path.basename(p))]))['categories']
 
 nach_name = defaultdict(list)
 for pfad, it in en_items.items():
@@ -60,6 +62,14 @@ for ordner, _, dateien in os.walk(os.path.join(EN, 'Art')):
         if d.endswith('.webp'):
             r = os.path.relpath(os.path.join(ordner, d), EN)
             BILDPFAD.setdefault(r.lower(), r)
+# Was dem Export fehlt, liegt mit demselben Pfad in quellen/bilder_dazu (in der Liste mit + davor)
+DAZU = os.path.join(HIER, 'bilder_dazu')
+for ordner, _, dateien in os.walk(DAZU):
+    for d in dateien:
+        if d.endswith('.webp'):
+            r = os.path.relpath(os.path.join(ordner, d), DAZU)
+            BILDPFAD.setdefault(r.lower(), '+' + r)
+OHNE_BILD = set()
 
 
 class Bilder:
@@ -71,6 +81,7 @@ class Bilder:
             return -1
         p = BILDPFAD.get(dds.replace('.dds', '.webp').lower())
         if not p:
+            OHNE_BILD.add(f'{self.name}\t{dds}')
             return -1
         if p not in self.idx:
             self.idx[p] = len(self.liste)
@@ -704,6 +715,8 @@ schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenfor
 with open(ICONLISTE, 'w', encoding='utf-8') as f:
     json.dump({n: b.liste for n, b in B.items()}, f)
 print({n: len(b.liste) for n, b in B.items()})
+with open(ICONLISTE + '.ohne_bild.txt', 'w', encoding='utf-8') as f:
+    f.write('\n'.join(sorted(OHNE_BILD)) + '\n')
 with open(ICONLISTE + '.unuebersetzt.txt', 'w', encoding='utf-8') as f:
     for z, n in unuebersetzt.most_common():
         f.write(f'{n}\t{z}\n')
