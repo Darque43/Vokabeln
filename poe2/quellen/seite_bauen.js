@@ -1,7 +1,10 @@
 /* Baut die Fassung für die private Seite auf claude.ai: gleiche App, aber ohne Manifest und Offline-Dienst (dort nicht erlaubt)
-   und mit einer Beschreibung für die Suche. Merkt sich, was dort zuletzt lag, und nennt nur geänderte Dateien.
-   1. node poe2/quellen/seite_bauen.js <Ordner>                     baut und zeigt die Dateiliste zum Hochladen
-   2. nach dem Hochladen: … seite_bauen.js <Ordner> --fertig <Fassung>   trägt den neuen Stand in seite_stand.json ein */
+   und mit einer Beschreibung für die Suche.
+   1. node poe2/quellen/seite_bauen.js <Ordner> --fassung <Fassung>   baut und zeigt, was hochzuladen ist. <Fassung> = was gerade online ist
+      … --nur-preise                                                  nur Preise, Verlauf und Neuigkeiten
+   2. nach dem Hochladen: … seite_bauen.js <Ordner> --fertig <neue Fassung>
+   Ist online genau die Fassung aus seite_stand.json, reichen die geänderten Dateien. Sonst (ein Lauf ohne Schreibrecht hat sie
+   erneuert) werden alle Dateien genannt und ersetzen den alten Stand ganz (mode replace). */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { dateien } = require('./version_setzen.js');
@@ -22,17 +25,22 @@ function seite() {
   return s;
 }
 
-const [ziel, was, fassung] = process.argv.slice(2);
-if (!ziel) { console.error('Aufruf: node seite_bauen.js <Ordner> [--fertig <Fassung>]'); process.exit(1); }
-const stand = JSON.parse(fs.readFileSync(STAND, 'utf8')), summen = {}, neu = [];
+const ziel = process.argv[2], wert = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] || '' : null; }, FERTIG = wert('--fertig'), ONLINE = wert('--fassung');
+if (!ziel || ziel.startsWith('-') || FERTIG === '' || ONLINE === '') { console.error('Aufruf: node seite_bauen.js <Ordner> --fassung <was online ist> [--nur-preise]   oder   … --fertig <neue Fassung>'); process.exit(1); }
+const stand = JSON.parse(fs.readFileSync(STAND, 'utf8')), summen = {}, neu = [], alle = [];
 for (const d of dateien.filter((x) => !NICHT.has(x)).concat(DAZU).sort()) {
   const inhalt = d === 'index.html' ? Buffer.from(seite()) : fs.readFileSync(path.join(ORT, d)), f = path.resolve(ziel, d);
   summen[d] = crypto.createHash('sha256').update(inhalt).digest('hex');
   fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, inhalt);
-  if (stand.dateien[d] !== summen[d]) neu.push({ as: d, path: f });
+  alle.push({ as: d, path: f }); if (stand.dateien[d] !== summen[d]) neu.push({ as: d, path: f });
 }
 const weg = Object.keys(stand.dateien).filter((d) => !(d in summen));
-if (was === '--fertig') {
-  if (!fassung) throw new Error('Fassung fehlt');
-  fs.writeFileSync(STAND, JSON.stringify({ slug: stand.slug, fassung, dateien: summen }, null, 1) + '\n'); console.log('Stand gemerkt:', fassung, Object.keys(summen).length, 'Dateien');
-} else console.log(JSON.stringify({ slug: stand.slug, base_version: stand.fassung, files: neu, remove: weg }, null, 1));
+if (FERTIG) {
+  fs.writeFileSync(STAND, JSON.stringify({ slug: stand.slug, fassung: FERTIG, dateien: summen }, null, 1) + '\n'); console.log('Stand gemerkt:', FERTIG, Object.keys(summen).length, 'Dateien');
+} else {
+  const base_version = ONLINE || stand.fassung, bekannt = base_version === stand.fassung, aus = { slug: stand.slug, base_version };
+  if (process.argv.includes('--nur-preise')) aus.files = alle.filter((x) => /^daten\/(preise|verlauf|neues)\.js$/.test(x.as));
+  else if (bekannt) Object.assign(aus, { files: neu, remove: weg });
+  else Object.assign(aus, { mode: 'replace', files: alle });
+  console.log(JSON.stringify(aus, null, 1));
+}

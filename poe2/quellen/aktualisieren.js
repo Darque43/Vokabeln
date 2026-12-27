@@ -1,12 +1,15 @@
 /* Bringt die App auf den neuesten Stand: Spieldaten, Bilder, Preise. Prüft danach alles.
      node poe2/quellen/aktualisieren.js <Arbeitsordner>           holt nur, was sich geändert hat
      node poe2/quellen/aktualisieren.js <Arbeitsordner> --alles   baut die Spieldaten auf jeden Fall neu
+     … --nur-preise       lässt die Spieldaten, wie sie sind
+     … --seite <Ordner>   übernimmt vorher den Stand der privaten Seite (deren daten/*.js liegen in <Ordner>/daten)
    Der Arbeitsordner darf nicht im Projekt liegen, dort landen die heruntergeladenen Quellen (etwa 600 MB).
    Rückgabe 0: alles gut, kann hochgeladen werden. 1: Prüfungen schlagen fehl, nichts hochladen. 2: Spieldaten ließen sich nicht
    bauen, die Preise sind trotzdem frisch und geprüft. Was danach zu tun ist, steht in AKTUALISIEREN.md. */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn, spawnSync } = require('child_process');
 const ORT = path.join(__dirname, '..'), DATEN = path.join(ORT, 'daten'), STAND = path.join(__dirname, 'quellen_stand.json');
+const F = require('./fortschreiben.js');
 const TABELLEN = ['craft', 'waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel'];
 
 /** Nur die Dateien, die daten_bauen.py und bilder_bauen.py lesen. */
@@ -19,7 +22,8 @@ const QUELLEN = {
 
 /* ---- Abzug: die Daten eines Ordners in vergleichbarer Form (eigener Prozess, weil sich die Dateien global anmelden) */
 if (process.argv[2] === '--abzug') {
-  for (const t of TABELLEN) require(path.resolve(process.argv[3], t + '.js'));
+  globalThis.POE2D = {};
+  for (const t of TABELLEN) Object.assign(globalThis.POE2D, F.kopie(F.lies(path.resolve(process.argv[3], t + '.js'))));
   require('../regeln.js');
   const D = globalThis.POE2D, C = D.craft, R = globalThis.POE2R, aus = {}, je = (l, ohne) => Object.fromEntries(l.map((x) => [x[0], JSON.stringify(x.filter((_, i) => i && !(ohne || []).includes(i)))]));
   const name = Object.fromEntries([...C.basen, ...D.waehrung.liste, ...D.waehrung.runen, ...D.unikate, ...D.gemmen].map((x) => [x[0], x[1] || x[0]]));
@@ -35,8 +39,8 @@ if (process.argv[2] === '--abzug') {
   return;
 }
 
-const arbeit = process.argv[2] && path.resolve(process.argv[2]), ALLES = process.argv.includes('--alles');
-if (!arbeit || arbeit.startsWith(ORT + path.sep) || arbeit === ORT) { console.error('Aufruf: node poe2/quellen/aktualisieren.js <Arbeitsordner außerhalb des Projekts> [--alles]'); process.exit(1); }
+const arbeit = process.argv[2] && path.resolve(process.argv[2]), ALLES = process.argv.includes('--alles'), NURPREISE = process.argv.includes('--nur-preise'), mitSeite = process.argv.indexOf('--seite'), SEITE = mitSeite > 0 ? path.resolve(process.argv[mitSeite + 1] || '') : '';
+if (!arbeit || arbeit.startsWith(ORT + path.sep) || arbeit === ORT) { console.error('Aufruf: node poe2/quellen/aktualisieren.js <Arbeitsordner außerhalb des Projekts> [--alles | --nur-preise] [--seite <Ordner>]'); process.exit(1); }
 fs.mkdirSync(arbeit, { recursive: true });
 const t0 = Date.now(), sage = (t) => console.log(t);
 
@@ -85,33 +89,47 @@ function satz(l, name) {
 /* ---- Was ist neu */
 const NEUES = path.join(DATEN, 'neues.js');
 function trageEin(eintrag) {
-  require(NEUES);
-  const l = globalThis.POE2D.neues.filter((x) => !(x.d === eintrag.d && x.t === eintrag.t));
-  l.unshift(eintrag);
-  fs.writeFileSync(NEUES, fs.readFileSync(NEUES, 'utf8').split('neues = [')[0] + 'neues = [\n' + l.slice(0, 60).map((x) => JSON.stringify(x)).join(',\n') + '\n];\n');
+  const l = F.kopie(F.lies(NEUES).neues);
+  if (l.some((x) => x.t === eintrag.t && x.x === eintrag.x)) return; // steht schon da
+  F.schreibeNeues(NEUES, [eintrag, ...l.filter((x) => !(x.d === eintrag.d && x.t === eintrag.t))]);
+}
+
+/* ---- Stand der privaten Seite: Dort sind Preisverlauf und Neuigkeiten immer vollständig, auch wenn ein Lauf nicht pushen durfte */
+let VORHER = DATEN; // womit neue Spieldaten verglichen werden
+function vonDerSeite(ordner) {
+  const da = (n) => path.join(ordner, n + '.js'), hier = (n) => path.join(DATEN, n + '.js'), teil = [];
+  if (!fs.existsSync(da('preise')) || !fs.existsSync(da('verlauf')) || !fs.existsSync(da('neues'))) { console.error(`In ${ordner} fehlen preise.js, verlauf.js oder neues.js.`); process.exit(1); }
+  const p = F.lies(da('preise')).preise.stand;
+  if (p > F.lies(hier('preise')).preise.stand) { fs.copyFileSync(da('preise'), hier('preise')); teil.push('Preise vom ' + p); }
+  const v0 = F.lies(hier('verlauf')).verlauf, v = F.verlaufVereint(v0, F.lies(da('verlauf')).verlauf), n0 = F.kopie(F.lies(hier('neues')).neues), n = F.neuesVereint(n0, F.kopie(F.lies(da('neues')).neues));
+  if (JSON.stringify(v) !== JSON.stringify(v0)) { F.schreibeVerlauf(hier('verlauf'), v); teil.push(`Verlauf mit ${v.tage.length} Tagen`); }
+  if (n.length > n0.length) { F.schreibeNeues(hier('neues'), n); teil.push(`${n.length - n0.length} Neuigkeiten`); }
+  if (TABELLEN.every((t) => fs.existsSync(da(t)))) VORHER = ordner;
+  sage(teil.length ? `Von der privaten Seite übernommen: ${teil.join(', ')}` : 'Die private Seite hat nichts, was hier fehlt.');
 }
 
 (async () => {
   const stand = JSON.parse(fs.readFileSync(STAND, 'utf8')), heute = new Date().toISOString().slice(0, 10);
   let baufehler = '', geaendert = false;
+  if (SEITE) vonDerSeite(fs.existsSync(path.join(SEITE, 'daten')) ? path.join(SEITE, 'daten') : SEITE);
 
   /* 1. Gibt es Neues? */
   let frisch = {};
-  try {
+  if (!NURPREISE) try {
     frisch = Object.fromEntries(await Promise.all(Object.keys(QUELLEN).map(async (k) => [k, (await parallel('git', ['ls-remote', `https://github.com/${QUELLEN[k].projekt}`, 'HEAD'])).split('\t')[0]])));
   } catch (e) { baufehler = 'Quellen nicht erreichbar: ' + e.message; }
   const neuDa = Object.keys(frisch).filter((k) => frisch[k] !== (stand.quellen[k] || {}).commit);
-  if (!baufehler) sage(neuDa.length ? `Neue Fassung bei: ${neuDa.map((k) => QUELLEN[k].projekt).join(', ')}` : 'Spieldaten: keine Änderung bei den Quellen.');
+  if (!baufehler && !NURPREISE) sage(neuDa.length ? `Neue Fassung bei: ${neuDa.map((k) => QUELLEN[k].projekt).join(', ')}` : 'Spieldaten: keine Änderung bei den Quellen.');
 
   /* 2. Spieldaten neu bauen. Erst daneben, dann vergleichen, dann übernehmen */
-  if (!baufehler && (neuDa.length || ALLES)) {
+  if (!baufehler && !NURPREISE && (neuDa.length || ALLES)) {
     try {
       const commits = Object.fromEntries(await Promise.all(Object.keys(QUELLEN).map(async (k) => [k, await hole(k)]))), neu = path.join(arbeit, 'daten_neu'), bilder = path.join(arbeit, 'bilder.json');
       fs.rmSync(neu, { recursive: true, force: true }); fs.mkdirSync(neu, { recursive: true });
       const o = (k) => path.join(arbeit, k);
       const bericht = lauf('python3', ['-I', '-B', path.join(__dirname, 'daten_bauen.py'), o('repoe'), o('affixsmith'), o('pob'), o('exilemcp'), neu, bilder]);
       const abzug = (d) => JSON.parse(lauf(process.execPath, [__filename, '--abzug', d]));
-      const a = abzug(DATEN), b = abzug(neu), l = vergleiche(a, b), fassung = fs.readFileSync(path.join(o('repoe'), 'version.txt'), 'utf8').trim(), kurz = fassung.split('.').slice(0, 3).join('.');
+      const a = abzug(VORHER), b = abzug(neu), l = vergleiche(a, b), fassung = fs.readFileSync(path.join(o('repoe'), 'version.txt'), 'utf8').trim(), kurz = fassung.split('.').slice(0, 3).join('.');
       const geschrumpft = Object.keys(TITEL).filter((t) => Object.keys(b.tabellen[t]).length < 0.9 * Object.keys(a.tabellen[t]).length);
       if (geschrumpft.length) throw new Error(`Verdächtig: mehr als ein Zehntel weg bei ${geschrumpft.map((t) => TITEL[t][1]).join(', ')}. Nichts übernommen, bitte ansehen (${neu}).`);
       sage(`Spieldaten gebaut: Version ${fassung} (vorher ${stand.quellen.repoe.fassung})`);

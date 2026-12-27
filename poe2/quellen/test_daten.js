@@ -2,7 +2,7 @@
    Starten:  node --test poe2/quellen/test_daten.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { R, C } = require('./hilfe.js'), ORT = path.join(__dirname, '..');
+const { R, C } = require('./hilfe.js'), F = require('./fortschreiben.js'), ORT = path.join(__dirname, '..');
 for (const d of ['waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel', 'neues', 'verlauf']) require(`../daten/${d}.js`);
 require('../rechner.js');
 const D = globalThis.POE2D, P = D.preise, preis = globalThis.POE2W.preis;
@@ -29,7 +29,7 @@ test('Preise der wichtigsten Währungen sind bekannt und stimmen in der Größen
   assert.equal(preis('Gibt es nicht').art, 'geschaetzt');
 });
 test('Preisverlauf: neuer Tag, zweiter Lauf am selben Tag, Lücken, neue Liga', () => {
-  const weiter = require('./verlauf.js');
+  const { verlaufWeiter: weiter } = F;
   const a = weiter(null, 'Eins', '2026-12-26', { Chaos: 14, 'Exalted Orb': 1 });
   assert.deepEqual(a, { liga: 'Eins', tage: ['2026-12-26'], preise: { Chaos: [14] } });
   assert.deepEqual(weiter(a, 'Eins', '2026-12-26', { Chaos: 15 }).preise, { Chaos: [15] });
@@ -39,6 +39,22 @@ test('Preisverlauf: neuer Tag, zweiter Lauf am selben Tag, Lücken, neue Liga', 
   assert.equal(weiter(b, 'Eins', '2026-12-27', { Chaos: 9 }), null, 'ältere Preise überschreiben nichts');
   assert.deepEqual(weiter(b, 'Zwei', '2026-12-20', { Chaos: 2 }), { liga: 'Zwei', tage: ['2026-12-20'], preise: { Chaos: [2] } });
   assert.deepEqual(weiter(b, 'Eins', '2026-12-29', { Rune: 4 }, 2), { liga: 'Eins', tage: ['2026-12-28', '2026-12-29'], preise: { Rune: [3, 4] } }, 'was zu alt ist, fällt weg');
+});
+
+test('Stand der privaten Seite: Verlauf und Neuigkeiten werden zusammengeführt', () => {
+  const a = { liga: 'Eins', tage: ['2026-12-26', '2026-12-28'], preise: { Chaos: [14, 16], Rune: [null, 3] } }, b = { liga: 'Eins', tage: ['2026-12-26', '2026-12-27'], preise: { Chaos: [13, 15], Alt: [1, null] } };
+  assert.deepEqual(F.verlaufVereint(a, b), { liga: 'Eins', tage: ['2026-12-26', '2026-12-27', '2026-12-28'], preise: { Chaos: [14, 15, 16], Rune: [null, null, 3], Alt: [1, null, null] } });
+  assert.deepEqual(F.verlaufVereint(a, b, 2), { liga: 'Eins', tage: ['2026-12-27', '2026-12-28'], preise: { Chaos: [15, 16], Rune: [null, 3] } });
+  assert.equal(F.verlaufVereint(a, Object.assign({}, b, { liga: 'Zwei' })), a, 'neue Liga: es zählt der jüngere Tag');
+  assert.deepEqual(F.verlaufVereint(a, a), a);
+  const n = (d, t, x) => ({ d, t, x });
+  assert.deepEqual(F.neuesVereint([n('2026-12-28', 'B', 'hier'), n('2026-12-26', 'A', '')], [n('2026-12-28', 'B', 'dort'), n('2026-12-27', 'C', ''), n('2026-12-26', 'A', '')]).map((x) => x.t + x.x), ['Bhier', 'C', 'A']);
+  // Dateien überstehen Schreiben und Lesen unverändert
+  const ordner = fs.mkdtempSync(path.join(require('os').tmpdir(), 'poe2-')), f = path.join(ordner, 'x.js');
+  try {
+    F.schreibeVerlauf(f, D.verlauf); assert.deepEqual(F.kopie(F.lies(f).verlauf), D.verlauf); assert.equal(fs.readFileSync(f, 'utf8'), fs.readFileSync(path.join(ORT, 'daten/verlauf.js'), 'utf8'));
+    fs.copyFileSync(path.join(ORT, 'daten/neues.js'), f); F.schreibeNeues(f, D.neues); assert.deepEqual(F.kopie(F.lies(f).neues), D.neues); assert.equal(fs.readFileSync(f, 'utf8'), fs.readFileSync(path.join(ORT, 'daten/neues.js'), 'utf8'));
+  } finally { fs.rmSync(ordner, { recursive: true }); }
 });
 
 test('Preisverlauf und Neuigkeiten passen zu den Preisen und zur App', () => {

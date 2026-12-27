@@ -141,14 +141,6 @@ basis:${HAND.basis}};
 console.log(`geschrieben: daten/preise.js (${Math.round(fs.statSync(ZIEL).size / 1024)} KB)`);
 
 /* ---- Verlauf */
-const VERLAUF = path.join(ORT, 'daten', 'verlauf.js');
-const v = require('./verlauf.js')((() => { try { require(VERLAUF); return D.verlauf; } catch (e) { return null; } })(), liga, stand.slice(0, 10), liste);
-if (v) {
-  fs.writeFileSync(VERLAUF, `/* Preisverlauf: je Tag ein Preis in Erhabenen Sphären, null = an dem Tag keiner bekannt. Gebaut von quellen/preise_holen.js. */
-(globalThis.POE2D = globalThis.POE2D || {}).verlauf = {
-liga:${JSON.stringify(v.liga)},tage:${JSON.stringify(v.tage)},
-preise:{
-${Object.keys(v.preise).sort().map((n) => `${schl(n)}:${JSON.stringify(v.preise[n])}`).join(',\n')}}};
-`);
-  console.log(`Verlauf: ${v.tage.length} ${v.tage.length === 1 ? 'Tag' : 'Tage'}, ${Object.keys(v.preise).length} Preise`);
-}
+const F = require('./fortschreiben.js'), VERLAUF = path.join(ORT, 'daten', 'verlauf.js');
+const v = F.verlaufWeiter(fs.existsSync(VERLAUF) ? F.lies(VERLAUF).verlauf : null, liga, stand.slice(0, 10), liste);
+if (v) { F.schreibeVerlauf(VERLAUF, v); console.log(`Verlauf: ${v.tage.length} ${v.tage.length === 1 ? 'Tag' : 'Tage'}, ${Object.keys(v.preise).length} Preise`); }
