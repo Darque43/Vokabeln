@@ -1,12 +1,11 @@
-/* PoE2 Schmiede – Anleitung: macht aus dem berechneten Plan kurze Regeln, die man im Spiel abarbeiten kann.
+/* PoE2 Forge – Anleitung: macht aus dem berechneten Plan kurze Regeln, die man im Spiel abarbeiten kann.
 
    Grundlage ist das Protokoll der Probe (planer.probe): Welcher Zustand kam wie oft vor und was war dort am besten?
-   Je Etappe (Seltenheit + Zahl der Wunsch-Mods) wird daraus eine Regelliste „Wenn … → …, sonst …“ gelernt.
+   Je Etappe (Seltenheit + Zahl der Wunsch-Mods) wird daraus eine Regelliste „If … → …, otherwise …“ gelernt.
    Braucht planer.js. */
 (function (W) {
   'use strict';
   const { DA, BLOCKIERT, FREMD_P, FREMD_S } = W.POE2P;
-  const zahl = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs'];
 
   /** Alle prüfbaren Merkmale eines Zustands: Name -> 0/1. */
   function merkmale(p, z, sb) {
@@ -32,25 +31,25 @@
     return m;
   }
 
-  /** Nebensatz zu einem Merkmal, passend nach „Wenn …“ (w = trifft zu / trifft nicht zu). */
+  /** Nebensatz zu einem Merkmal, passend nach „If …“ (w = trifft zu / trifft nicht zu). */
   function satz(p, k, w, magisch) {
-    if (k.startsWith('da')) { const n = p.ziele[+k.slice(2)].kurz; return w ? `„${n}“ schon drauf ist` : `„${n}“ noch fehlt`; }
+    if (k.startsWith('da')) { const n = p.ziele[+k.slice(2)].kurz; return w ? `“${n}” is already on it` : `“${n}” is still missing`; }
     const T = {
-      engP: ['für die fehlenden Präfixe genug Platz ist', 'für die fehlenden Präfixe der Platz nicht reicht'],
-      engS: ['für die fehlenden Suffixe genug Platz ist', 'für die fehlenden Suffixe der Platz nicht reicht'],
-      eng: ['für alle fehlenden Mods noch Platz ist', 'für die fehlenden Mods der Platz nicht reicht'],
-      voll: ['noch ein Platz frei ist', magisch ? 'beide Plätze belegt sind' : 'alle Plätze belegt sind'],
-      fp1: ['kein Präfix-Platz frei ist', 'ein Präfix-Platz frei ist'], fp2: ['höchstens ein Präfix-Platz frei ist', 'mindestens zwei Präfix-Plätze frei sind'],
-      fs1: ['kein Suffix-Platz frei ist', 'ein Suffix-Platz frei ist'], fs2: ['höchstens ein Suffix-Platz frei ist', 'mindestens zwei Suffix-Plätze frei sind'],
-      fr1: ['kein störender Mod drauf ist', 'ein störender Mod drauf ist'], fr2: ['höchstens ein störender Mod drauf ist', 'mindestens zwei störende Mods drauf sind'],
-      fr3: ['höchstens zwei störende Mods drauf sind', 'mindestens drei störende Mods drauf sind'], fr4: ['höchstens drei störende Mods drauf sind', 'mindestens vier störende Mods drauf sind'],
-      jp1: ['kein störendes Präfix drauf ist', 'ein störendes Präfix drauf ist'], jp2: ['höchstens ein störendes Präfix drauf ist', 'mindestens zwei störende Präfixe drauf sind'],
-      js1: ['kein störendes Suffix drauf ist', 'ein störendes Suffix drauf ist'], js2: ['höchstens ein störendes Suffix drauf ist', 'mindestens zwei störende Suffixe drauf sind'],
-      blk: ['kein Wunsch-Mod eine zu niedrige Stufe hat', 'ein Wunsch-Mod in zu niedriger Stufe drauf ist'],
-      ent: ['der Gegenstand noch nicht entweiht ist', 'der Gegenstand schon entweiht ist'], entF: ['kein störender entweihter Mod drauf ist', 'der entweihte Mod ein störender ist'],
-      her: ['noch kein Essenz-Mod drauf ist', 'schon ein Essenz-Mod drauf ist'], bru: ['noch kein Mod brüchig ist', 'schon ein Mod brüchig ist'],
-      res: ['kein anderer Elementarwiderstand in guter Stufe drauf ist', 'ein anderer Elementarwiderstand in guter Stufe drauf ist'],
-      sb: ['der Mod mit dem niedrigsten Level ein Wunsch-Mod ist', 'der Mod mit dem niedrigsten Level ein störender ist'],
+      engP: ['there is room for the missing prefixes', 'there is not enough room for the missing prefixes'],
+      engS: ['there is room for the missing suffixes', 'there is not enough room for the missing suffixes'],
+      eng: ['there is still room for all missing mods', 'there is not enough room for the missing mods'],
+      voll: ['a slot is still free', magisch ? 'both slots are taken' : 'all slots are taken'],
+      fp1: ['no prefix slot is free', 'a prefix slot is free'], fp2: ['at most one prefix slot is free', 'at least two prefix slots are free'],
+      fs1: ['no suffix slot is free', 'a suffix slot is free'], fs2: ['at most one suffix slot is free', 'at least two suffix slots are free'],
+      fr1: ['there is no unwanted mod', 'there is an unwanted mod'], fr2: ['there is at most one unwanted mod', 'there are at least two unwanted mods'],
+      fr3: ['there are at most two unwanted mods', 'there are at least three unwanted mods'], fr4: ['there are at most three unwanted mods', 'there are at least four unwanted mods'],
+      jp1: ['there is no unwanted prefix', 'there is an unwanted prefix'], jp2: ['there is at most one unwanted prefix', 'there are at least two unwanted prefixes'],
+      js1: ['there is no unwanted suffix', 'there is an unwanted suffix'], js2: ['there is at most one unwanted suffix', 'there are at least two unwanted suffixes'],
+      blk: ['no target mod is stuck in a tier that is too low', 'a target mod is on it in a tier that is too low'],
+      ent: ['the item is not desecrated yet', 'the item is already desecrated'], entF: ['there is no unwanted desecrated mod', 'the desecrated mod is an unwanted one'],
+      her: ['there is no crafted mod yet', 'there is already a crafted mod'], bru: ['no mod is fractured yet', 'a mod is already fractured'],
+      res: ['there is no other elemental resistance in a good tier', 'there is another elemental resistance in a good tier'],
+      sb: ['the mod with the lowest mod level is a target mod', 'the mod with the lowest mod level is an unwanted one'],
     };
     return T[k][w ? 1 : 0];
   }
@@ -122,5 +121,5 @@
     return aus;
   }
 
-  W.POE2A = { etappen, regeln, merkmale, satz, zahl };
+  W.POE2A = { etappen, regeln, merkmale, satz };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

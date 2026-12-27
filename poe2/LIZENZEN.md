@@ -1,32 +1,31 @@
-# Quellen und Lizenzen der PoE2 Schmiede
+# Sources and licences of PoE2 Forge
 
-**Inoffizielles Fan-Projekt.** Nicht mit Grinding Gear Games verbunden, nicht von ihnen geprüft oder unterstützt.
-Path of Exile und Path of Exile 2 sind Marken von Grinding Gear Games.
+**Unofficial fan project.** Not affiliated with Grinding Gear Games, not reviewed or endorsed by them.
+Path of Exile and Path of Exile 2 are trademarks of Grinding Gear Games.
 
-Die App ist kostenlos, ohne Werbung und **nicht kommerziell**. Das muss auch so bleiben: Ein Teil der Daten darf nur so
-benutzt werden (siehe erste Zeile der Tabelle).
+The app is free, has no ads and is **not commercial**. It has to stay that way: part of the data may only be used like that
+(see the first row of the table).
 
-| Teil | Herkunft | Lizenz |
+| Part | Origin | Licence |
 | --- | --- | --- |
-| Mod-Gewichte, garantierte Mods von Essenzen/Legierungen/Emotionen, Runenformen: `daten/craft.js`, `daten/passive.js`, `daten/rezepte.js` | [PoE2DB](https://poe2db.tw/us/), als Datei zusammengestellt von [AffixSmith](https://github.com/ThirstyFishX/affixsmith) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de) |
-| Spieltexte (Deutsch und Englisch), Mods, Basen, Gemmen, Passive: alle Dateien in `daten/` außer `preise.js` | © Grinding Gear Games, aus den Spieldateien ausgelesen von [RePoE-fork](https://github.com/repoe-fork/poe2) | Rechte bei Grinding Gear Games |
-| Gegenstands- und Gemmenbilder: `bilder/*.webp`, `quellen/bilder_dazu/` | © Grinding Gear Games, ebenfalls über RePoE-fork; 68 Bilder, die dort fehlen, über [Poe2Crafting](https://github.com/MarioKoestl/Poe2Crafting) | Rechte bei Grinding Gear Games |
-| Zeilen der Unikate, empfohlene Gemmen, Such-Kennungen der Handelsseite: `daten/unikate.js`, `daten/gemmen.js`, `daten/handel.js` | [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT, Text unten |
-| Preise: `daten/preise.js`, `daten/verlauf.js` | [poe.ninja](https://poe.ninja/poe2/economy) und der Währungstausch des Spiels, abgerufen über die öffentlichen Preislisten von [poe2-prices](https://github.com/reyfrankie4-maker/poe2-prices) und [poe2_htc](https://github.com/Dboire9/poe2_htc); einzelne ältere Preise von Hand (`quellen/preise_hand.js`) | nur die Preisangaben selbst, kein Programmcode |
-| Schriften Marcellus (© 2012 Brian J. Bonislawsky DBA Astigmatic) und Alegreya Sans (© 2013 The Alegreya Sans Project Authors): `schrift/*.woff2` | [Marcellus](https://fonts.google.com/specimen/Marcellus), [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) | SIL Open Font License 1.1, Text in `schrift/OFL.txt` |
-| Programm (`*.html`, `*.js`, `*.css` in diesem Ordner), Wegweiser-Texte, App-Symbol | eigens für diese App geschrieben und gezeichnet | wie der Rest des Projekts |
+| Mod weights, guaranteed mods of essences, alloys and emotions, rune shapes: `daten/craft.js`, `daten/passive.js`, `daten/rezepte.js` | [PoE2DB](https://poe2db.tw/us/), compiled into one file by [AffixSmith](https://github.com/ThirstyFishX/affixsmith) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
+| Game texts, mods, bases, gems, passives, trees: all files in `daten/` except `preise.js` | © Grinding Gear Games, read from the game files by [RePoE-fork](https://github.com/repoe-fork/poe2) | All rights with Grinding Gear Games |
+| Item and gem images: `bilder/*.webp`, `quellen/bilder_dazu/` | © Grinding Gear Games, also via RePoE-fork; 68 images that are missing there via [Poe2Crafting](https://github.com/MarioKoestl/Poe2Crafting) | All rights with Grinding Gear Games |
+| Lines of the uniques, recommended supports, search ids of the trade site, details of the trees: `daten/unikate.js`, `daten/gemmen.js`, `daten/handel.js`, `daten/baum.js` | [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) | MIT, text below |
+| Prices: `daten/preise.js`, `daten/verlauf.js` | [poe.ninja](https://poe.ninja/poe2/economy) and the in-game currency exchange, fetched from the public price lists of [poe2-prices](https://github.com/reyfrankie4-maker/poe2-prices) and [poe2_htc](https://github.com/Dboire9/poe2_htc); a few older prices by hand (`quellen/preise_hand.js`) | only the prices themselves, no program code |
+| Fonts Marcellus (© 2012 Brian J. Bonislawsky DBA Astigmatic) and Alegreya Sans (© 2013 The Alegreya Sans Project Authors): `schrift/*.woff2` | [Marcellus](https://fonts.google.com/specimen/Marcellus), [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) | SIL Open Font License 1.1, text in `schrift/OFL.txt` |
+| Program (`*.html`, `*.js`, `*.css` in this folder), guide texts, app icon | written and drawn for this app | same as the rest of the project |
 
-**Änderungen an den PoE2DB-Daten:** nur benötigte Felder behalten, über die Mod-Kennungen mit deutschen Spieltexten
-verknüpft, in eine kürzere Form gebracht. Fehlende Gewichte sind als Schätzung gekennzeichnet (negative Zahl).
-Die drei oben genannten Dateien stehen deshalb ebenfalls unter CC BY-NC-SA 3.0: Nennung der Quelle, keine kommerzielle
-Nutzung, geänderte Fassungen nur unter derselben Lizenz.
+**Changes to the PoE2DB data:** only the fields needed were kept, linked to the game texts by mod id and brought into a shorter
+form. Missing weights are marked as estimates (negative number). The three files named above are therefore under CC BY-NC-SA 3.0
+as well: name the source, no commercial use, changed versions only under the same licence.
 
-**Kampagne** (`daten/kampagne.js`, `quellen/kampagne.py`): selbst geschrieben. Namen und Bilder aus den Spieldaten (© Grinding Gear
-Games), Orte und Werte abgeglichen mit PoE2DB, PoExile, ConquestCapped, PoE2Box, Outputlag, games.gg und PoE2 Atlas (Dezember 2026).
+**Campaign** (`daten/kampagne.js`, `quellen/kampagne.py`): written for this app. Names and images from the game data (© Grinding Gear
+Games), places and values checked against PoE2DB, PoExile, ConquestCapped, PoE2Box, Outputlag, games.gg and PoE2 Atlas (December 2026).
 
-Nur zum Vergleichen und Nachprüfen benutzt, kein Programmcode übernommen: Craft of Exile, POE2_HTC, poe2brain, Craftbench.
+Only used for comparing and checking, no program code taken: Craft of Exile, POE2_HTC, poe2brain, Craftbench.
 
-## MIT-Lizenztexte
+## MIT licence texts
 
 **AffixSmith** – Copyright (c) 2026 ThirstyFishX and the Affixsmith contributors
 **Path of Building Community** – Copyright (c) 2016 David Gowor

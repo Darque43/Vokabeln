@@ -1,7 +1,8 @@
-# PoE2 Schmiede
+# PoE2 Forge
 
 Web-App für **Path of Exile 2** (Datenstand Version 1.0.1). Du wählst den Gegenstand, den du haben willst, und die App sagt dir
 Schritt für Schritt, wie du ihn am günstigsten herstellst. Dazu gibt es ein Nachschlagewerk für fast alles rund ums Craften.
+Die App spricht Englisch, mit denselben Namen wie das Spiel. Suche, Wunschfeld und eingefügte Gegenstände verstehen auch Deutsch.
 Läuft im Browser, auch ohne Internet, ohne Anmeldung. Gespeichert wird nur auf dem eigenen Gerät. Auf der privaten Seite bei Claude
 liegt der eigene Stand zusätzlich dort, nur für einen selbst lesbar, und ist auf Handy und PC gleich.
 
@@ -10,8 +11,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 ## Was die App kann
 
 - **Craften:** Gegenstandsart und Basis wählen, Itemlevel einstellen, Wunsch-Mods mit Stufe antippen (oder eine der fertigen
-  Vorlagen nehmen). Die App berechnet den günstigsten Weg: Kosten im Schnitt und im Pechfall, wie oft das eigene Budget reicht,
-  Zahl der Basen, Anleitung für jeden Zwischenstand, Einkaufsliste. Einzelne Währungen lassen sich ausschließen, „Weg anpassen“ zeigt, was billiger geht.
+  Vorlagen nehmen, oder den Wunsch als Satz eintippen). Die App berechnet den günstigsten Weg: Kosten im Schnitt und im Pechfall, wie oft das eigene Budget reicht,
+  Zahl der Basen, Anleitung für jeden Zwischenstand, Einkaufsliste. Einzelne Währungen lassen sich ausschließen, „Adjust the plan“ zeigt, was billiger geht.
   Fertige Suchen für die offizielle Handelsseite zeigen, ob Kaufen billiger wäre.
 - **Begleiten:** Die App nennt immer genau den nächsten Schritt. Du tippst an, was im Spiel herausgekommen ist, und bekommst den
   nächsten. Geht etwas schief, steht dort auch, ob sich Weitermachen lohnt. Ein angefangener Gegenstand lässt sich eintragen.
@@ -24,13 +25,12 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Kampagne:** Alle dauerhaften Belohnungen (Waffenset-Punkte, Wille, Widerstände, Aszendenz, Werkbänke) zum Abhaken, für mehrere
   Charaktere, mit Gebiet, Boss und Schritten.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
-- **Mehr:** Was ist neu, Preisverlauf und wer teurer oder billiger wurde, eigene Preise eintragen, deutsche oder englische Namen,
-  billiger oder schneller Weg.
+- **Mehr:** Was ist neu, Preisverlauf und wer teurer oder billiger wurde, eigene Preise eintragen, billiger oder schneller Weg.
 
 ## Was man wissen muss
 
 - Das Spiel verrät die Chancen der Mods nicht. Die App benutzt Schätzwerte der Community (PoE2DB). Preise sind Richtwerte und
-  unter „Mehr → Preise“ änderbar. Alle Annahmen stehen in [quellen/REGELN.md](quellen/REGELN.md).
+  unter „More → Adjust prices“ änderbar. Alle Annahmen stehen in [quellen/REGELN.md](quellen/REGELN.md).
 - Äxte, Klauen und Flegel fehlen beim Craften, weil es sie im Spiel noch nicht gibt.
 
 ## Aufbau
@@ -44,7 +44,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `ablage.js` | gleicht den Speicher auf der privaten Seite mit Claude ab |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
-| `wunsch.js` | macht aus einem Satz wie „Ring mit Leben und Feuerwiderstand“ Basis und Wunsch-Mods |
+| `wunsch.js` | macht aus einem Satz wie „ring with life and fire resistance“ Basis und Wunsch-Mods, deutsch oder englisch |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |

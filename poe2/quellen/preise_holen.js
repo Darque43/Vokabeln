@@ -31,7 +31,7 @@ for (const d of ['waehrung', 'gemmen', 'unikate']) require(path.join(ORT, 'daten
 const D = globalThis.POE2D;
 const alt = (() => { try { require(ZIEL); return D.preise; } catch (e) { return null; } })();
 const bekannt = new Set([...D.waehrung.liste.filter((x) => !x[8]).map((x) => x[0]), ...D.waehrung.runen.map((x) => x[0]), ...D.gemmen.map((x) => x[0])]);
-const unikate = new Set(D.unikate.map((x) => x[0])), deutsch = new Map([...D.waehrung.liste, ...D.waehrung.runen, ...D.gemmen].map((x) => [x[0], x[1]]));
+const unikate = new Set(D.unikate.map((x) => x[0]));
 
 /** Auf drei zählende Stellen runden: 0,268 · 14,4 · 3 710 */
 const rund = (n) => Number(Number(n).toPrecision(3));
@@ -99,7 +99,7 @@ if (!a && alt && alt.unikate && !neueLiga) Object.assign(uni, alt.unikate);
 /* ---- Prüfungen: lieber die alte Datei behalten als Unsinn hineinschreiben */
 const alarm = [];
 if (Object.keys(liste).length < 60) alarm.push(`nur ${Object.keys(liste).length} Preise bekommen`);
-if (!(divine >= 5 && divine <= 20000)) alarm.push(`Göttliche Sphäre kostet angeblich ${divine} ex`);
+if (!(divine >= 5 && divine <= 20000)) alarm.push(`Divine Orb kostet angeblich ${divine} ex`);
 const wichtig = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Orb of Alchemy', 'Chaos Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb', 'Orb of Annulment', 'Fracturing Orb', 'Vaal Orb'];
 for (const n of wichtig) if (!liste[n]) alarm.push(`kein Preis für ${n}`);
 if (alt && !neueLiga) {
@@ -109,9 +109,9 @@ if (alt && !neueLiga) {
 
 /* ---- Bericht */
 const bewegt = alt && !neueLiga ? Object.keys(liste).filter((n) => gut(alt.liste[n]) && liste[n] !== alt.liste[n] && (liste[n] >= 1 || alt.liste[n] >= 1)).map((n) => ({ n, v: alt.liste[n], j: liste[n], f: liste[n] / alt.liste[n] })).sort((x, y) => nah(y.f, 1) - nah(x.f, 1)) : [], wechsel = bewegt.filter((x) => x.f >= 1.5 || x.f <= 1 / 1.5);
-const inWorten = (x) => `  ${deutsch.get(x.n) || x.n} (${x.n}): ${x.v} → ${x.j} ex, ${x.f >= 1 ? '+' : '−'}${Math.round(Math.abs(x.f - 1) * 100)} %`;
+const inWorten = (x) => `  ${x.n}: ${x.v} → ${x.j} ex, ${x.f >= 1 ? '+' : '−'}${Math.round(Math.abs(x.f - 1) * 100)} %`;
 console.log(`Liga ${liga}${neueLiga ? ` – NEUE LIGA, vorher ${alt.liga}` : ''}, Stand ${stand}`);
-console.log(`Göttliche Sphäre: ${alt ? alt.divine + ' → ' : ''}${divine} ex`);
+console.log(`Divine Orb: ${alt ? alt.divine + ' → ' : ''}${divine} ex`);
 console.log(`${Object.keys(liste).length} frische Preise, ${Object.keys(altListe).length} ältere, ${Object.keys(uni).length} Unikate mit Preis`);
 if (wechsel.length) console.log(`Deutlich verändert (${wechsel.length}):\n` + wechsel.slice(0, 15).map(inWorten).join('\n'));
 else if (bewegt.length) console.log(`Keine großen Sprünge, ${bewegt.length} Preise leicht bewegt. Am stärksten:\n` + bewegt.slice(0, 3).map(inWorten).join('\n'));

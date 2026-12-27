@@ -1,13 +1,11 @@
-/* PoE2 Schmiede – Grundgerüst der Oberfläche: Speicher, Preise, Bilder, Fenster, Navigation, Rechner-Anbindung.
+/* PoE2 Forge – Grundgerüst der Oberfläche: Speicher, Preise, Bilder, Fenster, Navigation, Rechner-Anbindung.
    Jede Ansicht (craften.js, nachschlagen.js, ueben.js, mehr.js) meldet sich mit APP.ansicht(...) an. */
 (function (W) {
   'use strict';
   const D = W.POE2D, C = D.craft, R = W.POE2R, DOK = W.document;
   const $ = (s, w) => (w || DOK).querySelector(s), $$ = (s, w) => [...(w || DOK).querySelectorAll(s)];
   const esc = (t) => String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
-  /** Spieltexte schreiben auch auf Deutsch „8.5%“. Hier steht überall sonst ein Komma, also auch dort. */
-  const komma = (t) => (einst.sprache === 'de' ? t.replace(/(\d)\.(\d)/g, '$1,$2') : t);
-  const br = (t) => komma(esc(t)).replace(/\n/g, '<br>');
+  const br = (t) => esc(t).replace(/\n/g, '<br>');
   /** Zum Suchen: klein, ohne Umlautpunkte, Bindestriche und Apostrophe („Chaosimpfung“ findet „Chaos-Impfung“). */
   const norm = (t) => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/([a-z])-(?=[a-z])/g, '$1').replace(/(\d),(?=\d)/g, '$1.');
   const worte = (t) => norm(t).split(/\s+/).filter(Boolean);
@@ -23,27 +21,27 @@
   };
   /** Kommt ein neuer Stand von einem anderen Gerät, liest jeder Teil der App seinen neu ein. */
   const hoerer = [], beiFremd = (namen, f) => hoerer.push([namen, f]), fremd = (l) => { for (const [n, f] of hoerer) if (n.some((k) => l.includes(k))) f(l); };
-  const VORGABE = { sprache: 'de', klick: 0.5, ruestung: '' }, einst = Object.assign({}, VORGABE, speicher.lies('einst', {}));
+  const VORGABE = { klick: 0.5, ruestung: '' }, einst = Object.assign({}, VORGABE, speicher.lies('einst', {}));
   beiFremd(['einst'], () => Object.assign(einst, VORGABE, speicher.lies('einst', {})));
   /** Was dem Plan ein Handgriff „wert“ ist, in ex. Mehr = lieber teurer als viele Klicks. */
-  const KLICK = [[0, 'wenig kosten'], [0.5, 'ausgewogen sein'], [2, 'schnell gehen']];
+  const KLICK = [[0, 'low cost'], [0.5, 'balanced'], [2, 'few clicks']];
   const setze = (k, w) => { einst[k] = w; speicher.schreib('einst', einst); };
 
   /* ---------------------------------------------------------------- Zahlen und Preise */
-  const nf = (n, k) => n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: k === undefined ? 1 : k });
-  /** Eingabe wie „2,5“ in eine Zahl umwandeln. */
-  const zahl = (t) => { const n = parseFloat(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
+  const nf = (n, k) => n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: k === undefined ? 1 : k });
+  /** Eingabe in eine Zahl umwandeln: „2.5“, „1,200“, und weil deutsche Tastaturen ein Komma anbieten, auch „2,5“. */
+  const zahl = (t) => { const n = parseFloat(String(t).replace(/\s/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
   const rund = (n) => (n >= 1000 ? Math.round(n / 10) * 10 : n >= 100 ? Math.round(n) : n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
-  const pz = (x) => (x >= 0.9995 ? '100' : x >= 0.1 ? nf(100 * x, 0) : x >= 0.01 ? nf(100 * x, 1) : x > 0 ? nf(100 * x, 2) : '0') + '\u00a0%'; // geschütztes Leerzeichen: Zahl und Zeichen bleiben zusammen
-  /** „26.12.2026“ aus einem Zeitstempel (oder fertigen Datum). */
-  const datum = (s) => (/^\d\d?\.\d/.test(s) ? s : new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }));
-  const uhrzeit = (s) => (/^\d\d?\.\d/.test(s) ? '' : `, ${new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`);
+  const pz = (x) => (x >= 0.9995 ? '100' : x >= 0.1 ? nf(100 * x, 0) : x >= 0.01 ? nf(100 * x, 1) : x > 0 ? nf(100 * x, 2) : '0') + '%';
+  /** „26 Dec 2026“ aus einem Zeitstempel */
+  const datum = (s) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const uhrzeit = (s) => `, ${new Date(s).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
   let eigene = speicher.lies('preise', {});
   beiFremd(['preise'], () => { eigene = speicher.lies('preise', {}); });
   const preise = {
     stand: datum(D.preise.stand), standGenau: datum(D.preise.stand) + uhrzeit(D.preise.stand), liga: D.preise.liga, tage: () => (Date.now() - Date.parse(D.preise.stand)) / 864e5,
     /** Woher der Preis kommt, als kurzer Text. */
-    woher: (q) => ({ eigen: 'eigener Preis', liste: 'Richtwert', alt: 'älterer Richtwert', geschaetzt: 'grob geschätzt' })[q.art],
+    woher: (q) => ({ eigen: 'your own price', liste: 'market price', alt: 'older market price', geschaetzt: 'rough estimate' })[q.art],
     /** Preis fürs Nachschlagen oder null, wenn keiner bekannt ist. */
     bekannt: (n) => { const q = W.POE2W.preis(n, eigene); return q.art === 'geschaetzt' ? null : q.ex; },
     /** Unikat: [[Basis, ex, Angebote], …], übliche Fassung zuerst. */
@@ -58,17 +56,15 @@
   };
   { const alt = speicher.lies('divine', 0); if (alt > 0) { if (alt !== 340 && !eigene['Divine Orb']) preise.setze('Divine Orb', alt); speicher.weg('divine'); } } // früher extra gespeichert, 340 war der Richtwert
   /** Betrag in ex, ab einer Göttlichen Sphäre in div. */
-  const geld = (ex) => (ex >= preise.divine() ? nf(ex / preise.divine(), ex / preise.divine() >= 10 ? 0 : 1) + '\u00a0div' : ex > 0 && ex < 0.05 ? 'unter\u00a00,1\u00a0ex' : nf(rund(ex)) + '\u00a0ex');
+  const geld = (ex) => (ex >= preise.divine() ? nf(ex / preise.divine(), ex / preise.divine() >= 10 ? 0 : 1) + '\u00a0div' : ex > 0 && ex < 0.05 ? 'under\u00a00.1\u00a0ex' : nf(rund(ex)) + '\u00a0ex');
 
   /* ---------------------------------------------------------------- Namen und Bilder */
   const wNr = new Map(D.waehrung.liste.map((x, i) => [x[0], i])), rNr = new Map(D.waehrung.runen.map((x, i) => [x[0], i])), bNr = new Map(C.basen.map((x, i) => [x[0], i]));
   const eintrag = (en) => (wNr.has(en) ? D.waehrung.liste[wNr.get(en)] : rNr.has(en) ? D.waehrung.runen[rNr.get(en)] : null);
-  const zuerst = (en, de) => (einst.sprache === 'en' ? en : de || en), danach = (en, de) => (einst.sprache === 'en' ? de : en);
-  /** Hauptname einer Währung in der gewählten Sprache. */
-  const nm = (en) => { const x = eintrag(en); return x ? zuerst(x[0], x[1]) : en; };
-  const neben = (en) => { const x = eintrag(en); return x && x[0] !== x[1] ? danach(x[0], x[1]) : ''; };
-  const modText = (i) => komma(zuerst(C.mods[i][R.TEN], C.mods[i][R.TDE]));
-  const famText = (f) => zuerst(f.en, f.de);
+  /* Die App spricht Englisch wie das Spiel des Nutzers. Die deutschen Namen in den Daten bleiben: Suche, Wunschfeld und eingefügte Gegenstände verstehen beides. */
+  const nm = (en) => en; // Schlüssel ist überall der englische Name
+  const modText = (i) => C.mods[i][R.TEN];
+  const famText = (f) => f.en;
 
   const SPALTEN = 24, reihen = {};
   const zaehle = (blatt, l) => { reihen[blatt] = Math.ceil((l.reduce((m, x) => Math.max(m, x), 0) + 1) / SPALTEN); };
@@ -85,8 +81,8 @@
   C.basen.forEach((x) => { if (x[5] >= 0 && !x[6] && !x[7] && (!artBild[x[2]] || x[3] >= artBild[x[2]][0])) artBild[x[2]] = [x[3], x[5]]; });
   const basisBild = (b, px) => { const x = C.basen[b]; return x[5] >= 0 ? bild('basen', x[5], px) : artBild[x[2]] ? bild('basen', artBild[x[2]][1], px).replace('class="bild', 'class="bild blass') : bild('basen', -1, px, x[2] === 'TrapTool' ? ic.falle : ic.kiste); };
 
-  const KLASSE = { Buckler: 'Faustschilde', TowerAugmentation: 'Tafeln', Coin: 'Münzen' };
-  const klasse = (k) => zuerst(C.klassen[k][1], KLASSE[k] || C.klassen[k][0]);
+  const KLASSE = { TowerAugmentation: 'Tablets', Coin: 'Coins' }; // im Spiel steht hier die Einzahl
+  const klasse = (k) => KLASSE[k] || C.klassen[k][1];
 
   /* ---------------------------------------------------------------- Zeichen (selbst gezeichnet) */
   const s = (d, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${d}</svg>`;
@@ -110,7 +106,7 @@
   function sheet({ titel, klasse: kl, bei, zu }) {
     const d = DOK.createElement('dialog');
     d.className = 'fenster' + (kl ? ' ' + kl : '');
-    d.innerHTML = `<div class="fkopf"><h2>${titel || ''}</h2><button class="rund" data-tu="zu" aria-label="Schließen">${ic.zu}</button></div><div class="finhalt"></div>`;
+    d.innerHTML = `<div class="fkopf"><h2>${titel || ''}</h2><button class="rund" data-tu="zu" aria-label="Close">${ic.zu}</button></div><div class="finhalt"></div>`;
     DOK.body.append(d);
     const f = { el: d, inhalt: $('.finhalt', d), titel: (t) => { $('h2', d).innerHTML = t; }, zu() { if (d.isConnected) schliesse(f); } };
     fenster.push(f);
@@ -180,7 +176,7 @@
       el.append(t.content);
       if (bis < daten.length) {
         const k = DOK.createElement('button');
-        k.className = 'nachladen'; k.type = 'button'; k.textContent = `Weitere ${Math.min(n, daten.length - bis)} von ${nf(daten.length - bis, 0)} anzeigen`;
+        k.className = 'nachladen'; k.type = 'button'; k.textContent = `Show ${Math.min(n, daten.length - bis)} more of ${nf(daten.length - bis, 0)}`;
         k.addEventListener('click', mehr);
         el.append(k);
         if ('IntersectionObserver' in W) { const b = new IntersectionObserver((x) => { if (x[0].isIntersecting) { b.disconnect(); mehr(); } }, { rootMargin: '600px' }); b.observe(k); }
@@ -193,13 +189,13 @@
   const geladen = {};
   const lade = (datei) => geladen[datei] || (geladen[datei] = new Promise((ok, fehl) => {
     const e = DOK.createElement('script');
-    e.src = datei; e.onload = () => ok(); e.onerror = () => { delete geladen[datei]; e.remove(); fehl(new Error('Konnte nicht laden: ' + datei)); };
+    e.src = datei; e.onload = () => ok(); e.onerror = () => { delete geladen[datei]; e.remove(); fehl(new Error('Could not load: ' + datei)); };
     DOK.head.append(e);
   }));
   const daten = async (...n) => {
     await Promise.all(n.map((x) => (D[x] ? null : lade(`daten/${x}.js`))));
     if (D.unikate && !reihen.unikate) zaehle('unikate', D.unikate.map((x) => x[5]));
-    if (D.gemmen && !reihen.gemmen) zaehle('gemmen', D.gemmen.map((x) => x[13]));
+    if (D.gemmen && !reihen.gemmen) zaehle('gemmen', D.gemmen.map((x) => x[12]));
     if (D.kampagne && !reihen.kampagne) zaehle('kampagne', D.kampagne.liste.flatMap((x) => [x.b, ...(x.wahl || []).map((y) => y.b)]));
   };
 
@@ -213,7 +209,7 @@
       const nein = () => { if (arbeiter) return; direkt = true; try { w && w.terminate(); } catch (e) { /* egal */ } ok(); };
       try { w = new Worker('rechner.js'); } catch (e) { nein(); return; }
       const uhr = setTimeout(nein, 15000);
-      w.onerror = (e) => { if (!arbeiter) { clearTimeout(uhr); nein(); } else for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error(e.message || 'Rechner-Fehler')); } };
+      w.onerror = (e) => { if (!arbeiter) { clearTimeout(uhr); nein(); } else for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error(e.message || 'Calculator error')); } };
       w.onmessage = (n) => {
         const d = n.data;
         if (d.bereit) { clearTimeout(uhr); arbeiter = w; ok(); return; }
@@ -238,7 +234,7 @@
     return new Promise((ok, fehl) => { const nr = ++laufNr; offen.set(nr, { ok, fehl, melde }); arbeiter.postMessage({ nr, befehl, daten: d }); });
   }
   /** Laufende Rechnung abbrechen (der Rechner vergisst dabei seinen Plan). */
-  rechne.halt = () => { if (arbeiter) { arbeiter.terminate(); arbeiter = null; start = null; } for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error('abgebrochen')); } };
+  rechne.halt = () => { if (arbeiter) { arbeiter.terminate(); arbeiter = null; start = null; } for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error('cancelled')); } };
 
   /* ---------------------------------------------------------------- Navigation über #namen */
   const ansichten = new Map();
@@ -269,7 +265,7 @@
   new MutationObserver((l) => new Set(l.filter((m) => m.addedNodes.length && m.target.isConnected).map((m) => m.target)).forEach(mittig)).observe(DOK.body, { childList: true, subtree: true });
 
   W.APP = {
-    D, C, R, $, $$, esc, br, komma, norm, worte, speicher, beiFremd, fremd, einst, KLICK, setze, nf, zahl, rund, pz, preise, datum, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
+    D, C, R, $, $$, esc, br, norm, worte, speicher, beiFremd, fremd, einst, KLICK, setze, nf, zahl, rund, pz, preise, datum, geld, eintrag, wNr, rNr, bNr, nm, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
     sheet, meldung, rolle, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
     NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
   };

@@ -2,7 +2,7 @@
 """Baut die Datendateien der App (poe2/daten/*.js) aus den freien Quellen.
 
 Aufruf:  python3 -I daten_bauen.py REPOE AFFIXSMITH POB EXILEMCP ZIEL ICONLISTE
-  REPOE       Ordner repoe-fork/poe2 (Spieldaten, Englisch und Deutsch)
+  REPOE       Ordner repoe-fork/poe2 (Spieldaten; die App zeigt Englisch, deutsche Namen und Mod-Texte dienen nur der Suche und dem Einlesen)
   AFFIXSMITH  Ordner thirstyfishx/affixsmith (Mod-Gewichte aus PoE2DB, CC BY-NC-SA 3.0)
   POB         Ordner PathOfBuildingCommunity/PathOfBuilding-PoE2 (Unikate, Kennungen der Handelsseite)
   EXILEMCP    Ordner grayslawson/exile-mcp (Liste der handelbaren Gegenstaende)
@@ -19,6 +19,7 @@ from statistics import median
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
+import baum as baeume  # noqa: E402
 import kampagne as kamp  # noqa: E402
 from handel import Handelsliste  # noqa: E402
 from spieltexte import Uebersetzung, ZeilenUebersetzer, einzeilig, lade, rein, schablone, zahl  # noqa: E402
@@ -305,11 +306,18 @@ craft = {
 
 # ---------------------------------------------------------------- Waehrung
 W_KAT = OrderedDict([
-    ('grund', 'Grundwährung'), ('omen', 'Omen'), ('essenz', 'Essenzen'), ('legierung', 'Legierungen'), ('gebein', 'Abgrund-Gebeine'),
-    ('spur', 'Schmiedespuren & Blutviolen'), ('emotion', 'Flüssige Emotionen'), ('qualitaet', 'Qualität & Katalysatoren'),
-    ('fassung', 'Fassungen'), ('verderbnis', 'Verderbnis (Vaal)'), ('fluss', 'Flussmittel'), ('verisium', 'Verisium & Runenschmieden'),
-    ('gemme', 'Ungeschnittene Gemmen'), ('schluessel', 'Schlüssel & Fragmente'), ('expedition', 'Expedition'), ('sonst', 'Sonstiges'),
+    ('grund', 'Basic currency'), ('omen', 'Omens'), ('essenz', 'Essences'), ('legierung', 'Alloys'), ('gebein', 'Abyssal bones'),
+    ('spur', 'Forgemarks & Bloodvials'), ('emotion', 'Liquid Emotions'), ('qualitaet', 'Quality & Catalysts'),
+    ('fassung', 'Sockets'), ('verderbnis', 'Corruption (Vaal)'), ('fluss', 'Flux'), ('verisium', 'Verisium & runeforging'),
+    ('gemme', 'Uncut gems'), ('schluessel', 'Keys & fragments'), ('expedition', 'Expedition'), ('sonst', 'Other'),
 ])
+# Kurzwoerter der Spieler, unter denen man diese Waehrung auch findet
+SPITZNAME = {
+    'Orb of Transmutation': 'transmute trans', 'Orb of Augmentation': 'aug', 'Orb of Alchemy': 'alch', 'Exalted Orb': 'ex exalt slam', 'Divine Orb': 'div', 'Chaos Orb': 'c',
+    'Orb of Annulment': 'annul', 'Orb of Chance': 'chance', 'Vaal Orb': 'corrupt', 'Fracturing Orb': 'fracture', "Gemcutter's Prism": 'gcp', "Blacksmith's Whetstone": 'whetstone quality',
+    "Armourer's Scrap": 'scrap quality', "Arcanist's Etcher": 'etcher quality', "Glassblower's Bauble": 'bauble quality', "Hinekora's Lock": 'lock foresee', 'Mirror of Kalandra': 'mirror copy',
+    'Scroll of Wisdom': 'identify wisdom', 'Omen of Light': 'desecrated annul', "Artificer's Orb": 'socket',
+}
 GRUND = ['Orb of Transmutation', 'Greater Orb of Transmutation', 'Perfect Orb of Transmutation', 'Orb of Augmentation', 'Greater Orb of Augmentation',
          'Perfect Orb of Augmentation', 'Regal Orb', 'Greater Regal Orb', 'Perfect Regal Orb', 'Orb of Alchemy', 'Exalted Orb', 'Greater Exalted Orb',
          'Perfect Exalted Orb', 'Chaos Orb', 'Greater Chaos Orb', 'Perfect Chaos Orb', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Orb of Chance',
@@ -339,6 +347,12 @@ EXTRA = {
 ALT = ['Omen of Sinistral Alchemy', 'Omen of Dextral Alchemy', 'Omen of Sinistral Coronation', 'Omen of Dextral Coronation', 'Omen of Corruption',
        'Omen of Greater Annulment', 'Omen of Answered Prayers', 'Omen of Homogenising Exaltation', 'Omen of Homogenising Coronation',
        'Omen of Chaotic Rarity', 'Omen of Chaotic Quantity', 'Omen of Chaotic Monsters', 'Omen of Chaotic Effectiveness']
+
+
+def nutzung(t):
+    """'Right click this item then left click a rare item to apply it.' -> 'Use it on a rare item.'"""
+    t = re.sub(r'Right click this item then left click (?:on )?(.+?) to apply it\.', r'Use it on \1.', en(t))
+    return re.sub(r'\s*Shift click to unstack\.?', '', t)
 
 
 def w_kat(n, quelle):
@@ -392,13 +406,13 @@ for n, quelle in nur_namen.items():
         fehlt.append(n)
         continue
     it, g = en_items[pfad], de_items.get(pfad) or en_items[pfad]
-    pe, pd = it['properties'], g['properties']
-    liste.append([n, de(g['name']), w_kat(n, quelle), de(pd.get('description')), en(pe.get('description')), de(pd.get('directions')),
+    pe = it['properties']
+    liste.append([n, de(g['name']), w_kat(n, quelle), next((w for k, w in SPITZNAME.items() if n == k or n in ('Greater ' + k, 'Perfect ' + k)), ''), en(pe.get('description')), nutzung(pe.get('directions')),
                   pe.get('stack_size') or 0, bild_von(pfad, 'waehrung'), 1 if n in ALT else 0])
 print('Währung', len(liste), 'fehlt', fehlt, Counter(x[2] for x in liste))
 
 # ---------------------------------------------------------------- Runen, Seelenkerne, Idole
-en_aug, de_aug = lade(f'{EN}/augments.json'), lade(f'{DE}/augments.json')
+en_aug = lade(f'{EN}/augments.json')
 runen = []
 for pfad, a in en_aug.items():
     it = en_items.get(pfad)
@@ -407,19 +421,17 @@ for pfad, a in en_aug.items():
     n = it['name']
     if n not in augment_namen:
         continue
-    g = de_aug.get(pfad) or a
     wirk = []
     for kat, v in a['categories'].items():
-        gv = g['categories'].get(kat) or v
-        ziel = gv.get('target') or kat  # mal Text, mal Liste
-        wirk.append([' / '.join(de(x) for x in ([ziel] if isinstance(ziel, str) else ziel)), '\n'.join(de(x) for x in gv.get('stat_text') or []),
-                     '\n'.join(en(x) for x in v.get('stat_text') or [])])
-    runen.append([n, de(de_items[pfad]['name']), de(g.get('type_name') or ''), en(a.get('type_name') or ''), a.get('required_level') or 0,
-                  de(str(g.get('limit') or '')), bild_von(pfad, 'waehrung'), wirk])
+        ziel = v.get('target') or kat  # mal Text, mal Liste
+        wirk.append([' / '.join(en(x) for x in ([ziel] if isinstance(ziel, str) else ziel)), '\n'.join(en(x) for x in v.get('stat_text') or [])])
+    runen.append([n, de(de_items[pfad]['name']), en(a.get('type_name') or ''), '', a.get('required_level') or 0,
+                  en(str(a.get('limit') or '')), bild_von(pfad, 'waehrung'), wirk])
 ohne = augment_namen - {r[0] for r in runen}
 print('Runen & Co', len(runen), 'ohne Eintrag', len(ohne), list(ohne)[:5], Counter(r[2] for r in runen).most_common(12))
 
-# ---------------------------------------------------------------- Unikate (Texte aus Path of Building, uebersetzt ueber Spielvorlagen)
+# ---------------------------------------------------------------- Unikate (Texte aus Path of Building)
+# Die deutschen Spielvorlagen dienen nur noch dazu, auf mehrere Zeilen verteilte Mods zu erkennen: Passt eine Vorlage erst verbunden, gehoeren sie zusammen.
 VORLAGEN = ['stat_descriptions.json', 'skill_stat_descriptions.json', 'gem_stat_descriptions.json', 'passive_skill_stat_descriptions.json',
             'atlas_stat_descriptions.json', 'map_stat_descriptions.json', 'sanctum_relic_stat_descriptions.json']
 zu_deutsch = ZeilenUebersetzer(f'{EN}/stat_translations', f'{DE}/stat_translations', None, None, VORLAGEN, en_mods, de_mods)
@@ -457,7 +469,7 @@ def uebersetze(z):
     return None
 
 
-unikate, unuebersetzt = [], Counter()
+unikate = []
 zeilen_gesamt = 0
 uni_dir = f'{POB}/src/Data/Uniques'
 for datei in sorted(os.listdir(uni_dir)):
@@ -518,9 +530,7 @@ for datei in sorted(os.listdir(uni_dir)):
                     a = einzeilig('\n'.join(teile), '\n'.join(teile))
                     nr += k
             zeilen_gesamt += 1
-            if not d:
-                unuebersetzt[a] += 1
-            ausgabe.append([d or '', a, (1 if i else 0) + (2 if v else 0)])
+            ausgabe.append([a, (1 if i else 0) + (2 if v else 0)])
         pfad = item_pfad(basis)
         klasse = en_items[pfad]['item_class'] if pfad else ''
         dds = uni_bild.get(name)
@@ -542,16 +552,7 @@ def unikat_dazu(name, basis, zeilen, quelle=''):
     pfad = item_pfad(basis)
     ausgabe = []
     for a, art in zeilen:
-        d = uebersetze(a)
-        if not d and '\n' in a:  # mehrere Mods in einem: Zeile fuer Zeile
-            einz = [uebersetze(x.strip()) for x in a.split('\n')]
-            d = '\n'.join(einz) if all(einz) else uebersetze(re.sub(r'\s*\n\s*', ' ', a))
-        m = re.fullmatch(r'(Small|Notable) Passive Skills in Radius also grant (.+)', a)
-        if not d and m and uebersetze(m.group(2)):
-            d = f'{"Kleine" if m.group(1) == "Small" else "Bedeutende"} Passive im Radius gewähren auch: {uebersetze(m.group(2))}'
-        if not d:
-            unuebersetzt[a] += 1
-        ausgabe.append([d or '', a, art])
+        ausgabe.append([a, art])
     unikate.append([name, uni_de.get(name, name), en_items[pfad]['item_class'] if pfad else '', basis, en_name_zu_de.get(basis, basis), B['unikate'](uni_bild.get(name)), ausgabe,
                     (en_items[pfad].get('requirements') or {}).get('level') or en_items[pfad]['drop_level'] if pfad else 0, quelle])
 
@@ -567,13 +568,13 @@ unikat_dazu('Loreweave', 'Ornate Ringmail', [(einzeln[k][0], 0) for k in ('Uniqu
             'UniqueAdditionalGemQuality1BigRange', 'UniqueIncreasedCastSpeed2BigRange', 'UniqueMaximumResistancesOverride1BigRange') if k in einzeln]
             + [('\n'.join(z), 2) for k, z in einzeln.items() if k.startswith('UniqueLoreweave') and not k.endswith('BigRange')])
 unikat_dazu('Flesh Crucible', 'Diamond', [(z[0], 2) for k, z in einzeln.items() if k.startswith('UniqueVivisectionPrice')], "Drops from Atziri's Vault in Vaal Temple")
-unikate[-1][6].append(['Dazu ein zufälliger Schlüsselstein', 'Plus one random Keystone', 0])
+unikate[-1][6].append(['Plus one random Keystone', 0])
 unikat_dazu('From Nothing', 'Diamond', [], 'Drops from The King in the Mists in Crux of Nothingness')
-unikate[-1][6].append(['Passive im Radius eines zufälligen Schlüsselsteins lassen sich zuweisen, ohne mit deinem Baum verbunden zu sein', 'Passives in Radius of a random Keystone can be Allocated without being connected to your tree', 0])
+unikate[-1][6].append(['Passives in Radius of a random Keystone can be Allocated without being connected to your tree', 0])
 unikat_dazu('Prism of Belief', 'Diamond', [], 'Drops from Arbiter of Ash in The Burning Monolith')
-unikate[-1][6].append(['+(1-3) zur Stufe aller Gemmen einer zufälligen Fertigkeit', '+(1-3) to Level of all Skills of one random kind', 0])
+unikate[-1][6].append(['+(1-3) to Level of all Skills of one random kind', 0])
 unikat_dazu('Megalomaniac', 'Diamond', [], 'Drops from Kosis, The Revelation')
-unikate[-1][6].append(['Weist zwei oder drei zufällige bedeutende Passive zu', 'Allocates two or three random Notable Passives', 0])
+unikate[-1][6].append(['Allocates two or three random Notable Passives', 0])
 # Was es sonst noch gibt (Tafeln, Relikte, ganz Neues), aber ohne freie Angaben zu den Werten
 haben, uebrig = {u[0] for u in unikate}, sorted((n, b) for b, l in cd['uniques'].items() for n in l)
 for n, b in uebrig:
@@ -582,13 +583,13 @@ for n, b in uebrig:
 print('Unikate ohne bekannte Werte:', [u[0] for u in unikate if not u[6]])
 schon = set()
 unikate = [u for u in unikate if not (u[0] + u[3] in schon or schon.add(u[0] + u[3]))]
-print('Unikate', len(unikate), 'Zeilen', zeilen_gesamt, 'nicht übersetzt', sum(unuebersetzt.values()), 'ohne Bild', sum(1 for u in unikate if u[5] < 0),
+print('Unikate', len(unikate), 'Zeilen', zeilen_gesamt, 'ohne Bild', sum(1 for u in unikate if u[5] < 0),
       'ohne dt. Namen', sum(1 for u in unikate if u[0] not in uni_de))
 
 # ---------------------------------------------------------------- Gemmen
 en_gem, de_gem = lade(f'{EN}/skill_gems.json'), lade(f'{DE}/skill_gems.json')
-en_sk, de_sk = lade(f'{EN}/skills.json'), lade(f'{DE}/skills.json')
-de_gt = {k: de(v) for k, v in lade(f'{DE}/gem_tags.json').items() if v}
+en_sk = lade(f'{EN}/skills.json')
+en_gt = {k: en(v) for k, v in lade(f'{EN}/gem_tags.json').items() if v}
 gemmen, gem_nr = [], {}
 # Die Spieldaten enthalten viele Platzhalter; echt ist, was auch Path of Building als Gemme fuehrt.
 pob_gem = open(f'{POB}/src/Data/Gems.lua', encoding='utf-8').read()
@@ -602,44 +603,41 @@ for pfad, g in en_gem.items():
         continue
     gem_da.add((n, g['gem_type']))
     d = de_gem.get(pfad) or g
-    sk = next((s for s in g['grants_skills'] if s in de_sk), None)
-    ds, es = de_sk.get(sk) or {}, en_sk.get(sk) or {}
-    akt, eakt = ds.get('active_skill') or {}, es.get('active_skill') or {}
-    besch = de(d.get('support_text') or akt.get('description') or '')
-    ebesch = en(g.get('support_text') or eakt.get('description') or '')
+    sk = next((s for s in g['grants_skills'] if s in en_sk), None)
+    es = en_sk.get(sk) or {}
+    besch = en(g.get('support_text') or (es.get('active_skill') or {}).get('description') or '')
     werte, stufe = [], 0
-    for ss in ds.get('stat_sets') or []:
+    for ss in es.get('stat_sets') or []:
         pl = ss.get('per_level') or {}
         k = '20' if '20' in pl else (max(pl, key=int) if pl else None)
         if k:
             stufe = max(stufe, int(k))
         for t in list(((ss.get('static') or {}).get('stat_text') or {}).values()) + (list((pl[k].get('stat_text') or {}).values()) if k else []):
-            for z in de(t).split('\n'):
+            for z in en(t).split('\n'):
                 if z and z not in werte:
                     werte.append(z)
     kosten = ''
-    pl = ds.get('per_level') or {}
+    pl = es.get('per_level') or {}
     if '20' in pl and pl['20'].get('costs'):
         kosten = ', '.join(f'{v} {k}' for k, v in pl['20']['costs'].items())
     gem_nr[pfad] = len(gemmen)
     art = {'active': 'f', 'spirit': 'w', 'support': 'u'}[g['gem_type']]
-    gemmen.append([n, de(d['base_item']['display_name']), art, g['color'] or '', [de_gt[t] for t in g['tags'] if t in de_gt and t not in ('grants_active_skill', 'support')],
-                   besch, ebesch, g.get('crafting_level') or 0, round((ds.get('cast_time') or 0) / 1000, 2), kosten, werte[:14], stufe,
-                   [de(x) for x in d.get('crafting_types') or []], B['gemmen'](g.get('icon_dds_file')), 1 if g.get('is_lineage') else 0, pfad])
+    gemmen.append([n, de(d['base_item']['display_name']), art, g['color'] or '', [en_gt[t] for t in g['tags'] if t in en_gt and t not in ('grants_active_skill', 'support')],
+                   besch, g.get('crafting_level') or 0, round((es.get('cast_time') or 0) / 1000, 2), kosten, werte[:14], stufe,
+                   [en(x) for x in g.get('crafting_types') or []], B['gemmen'](g.get('icon_dds_file')), 1 if g.get('is_lineage') else 0, pfad])
 for g in gemmen:
     pfad = g.pop()
     emp = [gem_nr[p] for p in (en_gem[pfad].get('recommended_supports') or []) if p in gem_nr]
     g.append(emp[:12])
-print('Gemmen', len(gemmen), Counter(g[2] for g in gemmen), 'ohne Bild', sum(1 for g in gemmen if g[13] < 0))
+print('Gemmen', len(gemmen), Counter(g[2] for g in gemmen), 'ohne Bild', sum(1 for g in gemmen if g[12] < 0))
 
 # ---------------------------------------------------------------- Glossar
 glossar = []
-for k, v in de_kw.items():
+for k, v in en_kw.items():
     if not v.get('term') or not v.get('definition') or 'DNT' in v['definition'] or 'DNT' in v['term']:
         continue
     d = v['definition'].replace('\r', '').strip()
-    e = en_kw.get(k) or v
-    glossar.append([k, de(v['term']), en(e['term']), re.sub(r'\n{3,}', '\n\n', d)])
+    glossar.append([k, en(v['term']), de((de_kw.get(k) or v).get('term') or v['term']), re.sub(r'\n{3,}', '\n\n', d)])
 print('Glossar', len(glossar))
 
 # ---------------------------------------------------------------- Passive
@@ -647,7 +645,6 @@ baum_en = lade(f'{EN}/passive_skill_trees/Default.json')['passives']
 baum_de = lade(f'{DE}/passive_skill_trees/Default.json')['passives']
 aszen_de, aszen_en = lade(f'{DE}/ascendancies.json'), lade(f'{EN}/ascendancies.json')
 STAT = ['passive_skill_stat_descriptions.json', 'stat_descriptions.json', 'skill_stat_descriptions.json', 'passive_skill_aura_stat_descriptions.json']
-ue_de = Uebersetzung(f'{DE}/stat_translations', 'German', None, STAT)
 ue_en = Uebersetzung(f'{EN}/stat_translations', 'English', None, STAT)
 rezepte = {n['n']: n['e'] for n in cd['notables']}
 passive, ohne_text = [], 0
@@ -655,57 +652,45 @@ for h, k in baum_en.items():
     if not (k['is_notable'] or k['is_keystone']) or not k['name'] or 'DNT' in k['name']:
         continue
     g = baum_de.get(h) or k
-    zd, ze = ue_de.zeilen(k['stats']), ue_en.zeilen(k['stats'])
-    if not zd:
+    ze = ue_en.zeilen(k['stats'])
+    if not ze:
         ohne_text += 1
         if not k['is_keystone']:
             continue
     asz = k.get('ascendancy') or ''
-    passive.append([k['name'], de(g['name']), 'k' if k['is_keystone'] else 'a' if asz else 'n', '\n'.join(zd), '\n'.join(ze), asz,
+    passive.append([k['name'], de(g['name']), 'k' if k['is_keystone'] else 'a' if asz else 'n', '\n'.join(ze), asz,
                     rezepte.get(k['name'], []) if not asz else []])
 eindeutig = {}
 for p in passive:
-    eindeutig.setdefault((p[0], p[5], p[3]), p)
+    eindeutig.setdefault((p[0], p[4], p[3]), p)
 passive = list(eindeutig.values())
-print('Passive', len(passive), Counter(p[2] for p in passive), 'ohne Text', ohne_text, 'mit Rezept', sum(1 for p in passive if p[6]), 'von', len(rezepte))
+print('Passive', len(passive), Counter(p[2] for p in passive), 'ohne Text', ohne_text, 'mit Rezept', sum(1 for p in passive if p[5]), 'von', len(rezepte))
 asz_namen = {}
 for k, a in aszen_en.items():
-    g = aszen_de.get(k) or a
     n = a.get('name') or ''
-    asz_namen[k] = [de(g.get('name') or n), en(n)]
+    asz_namen[k] = [en(n), de((aszen_de.get(k) or a).get('name') or n)]
 print(list(asz_namen.items())[:6])
 
 # ---------------------------------------------------------------- Rezepte
 werkbank = [[r['r'], r['i']] for r in cd['bench']]
 runenformen = [[r['n'], r['q'], r['l'], r['r'], 1 if r.get('quest') else 0] for r in cd['runeshapes']]
 einzig = [[r['r'], r['u'], r['b'], r['c']] for r in cd['forge'] if r['u']]
-namen = {}
-for n in sorted({r[0] for r in werkbank} | {i[0] for r in werkbank for i in r[1]} | {r[0] for r in runenformen} | {r[0] for r in einzig} | {r[2] for r in einzig} | {c[0] for r in einzig for c in r[3]} | {c[0] for r in cd['forge'] for c in r['c']}):
-    if n in en_name_zu_de:
-        namen[n] = en_name_zu_de[n]
-# Runen auf den Verisium-Relikten heißen in den Spieltexten „… Rune“ und haben eigene deutsche Namen
-rune_de = {}
-for k, x in en_kw.items():
-    if re.fullmatch(r'.+ Rune', x.get('term') or '') and (de_kw.get(k) or {}).get('term'):
-        rune_de.setdefault(x['term'][:-5], de_kw[k]['term'])
-runennamen = {n: rune_de.get(n, n) for r in runenformen for n in r[3]}
-print('Relikt-Runen', len(runennamen), 'ohne deutschen Namen', [n for n, d in runennamen.items() if n == d])
-print('Rezepte', len(werkbank), len(runenformen), len(einzig), 'Namen', len(namen))
+print('Rezepte', len(werkbank), len(runenformen), len(einzig))
 
 # ---------------------------------------------------------------- Dauerhafte Belohnungen der Kampagne (quellen/kampagne.py)
-en_orte, de_orte = lade(f'{EN}/world_areas.json'), lade(f'{DE}/world_areas.json')
+en_orte = lade(f'{EN}/world_areas.json')
 aufgabe = {}
 for pfad in sorted(en_items, key=len, reverse=True):  # bei gleicher Kennung gilt der kuerzeste Pfad
     aufgabe[pfad.rsplit('/', 1)[-1]] = pfad
 
 
 def k_ort(g):
-    return [en(en_orte[g]['name']), de(de_orte[g]['name'])]
+    return en(en_orte[g]['name'])
 
 
 def k_text(t):
-    t = re.sub(r'\{g:(\w+)\}', lambda m: '{%s|%s}' % tuple(k_ort(m.group(1))), t)
-    return re.sub(r'\{i:(\w+)\}', lambda m: '{%s|%s}' % (en(en_items[aufgabe[m.group(1)]]['name']), de(de_items[aufgabe[m.group(1)]]['name'])), t)
+    t = re.sub(r'\{g:(\w+)\}', lambda m: '{%s}' % k_ort(m.group(1)), t)
+    return re.sub(r'\{i:(\w+)\}', lambda m: '{%s}' % en(en_items[aufgabe[m.group(1)]]['name']), t)
 
 
 def k_bild(b):
@@ -735,6 +720,17 @@ except KeyError as e:  # Ort oder Gegenstand heisst jetzt anders: der Rest der D
     print('Kampagne fehlt in den Spieldaten:', e)
 
 
+# ---------------------------------------------------------------- Karten: Passivbaum, Aszendenzen, Atlas, Genesis-Baum
+try:
+    karten, ohne, fehlt = baeume.baue(EN, DE, POB, lambda o, s, dateien: Uebersetzung(f'{o}/stat_translations', s, None, dateien), zu_deutsch, rein)
+    print('Baum', {k: len(m['n']) for k, m in karten['karten'].items()}, len(karten['texte']), 'Texte,', len(karten['klassen']), 'Klassen,', len(karten['anders']), 'klassenabhaengig,', len(ohne), 'Knoten ohne Text')
+    if fehlt:
+        print('Baum ohne deutschen Namen oder Zusatz:', len(fehlt), '|', ' | '.join(fehlt[:6]))
+except (KeyError, IndexError, ValueError, OSError) as e:  # Aufbau hat sich geaendert: die alte Karte bleibt, der Rest wird frisch
+    karten = None
+    print('Baum fehlt:', repr(e))
+
+
 def schreibe(datei, schluessel, daten, kopf):
     text = json.dumps(daten, ensure_ascii=False, separators=(',', ':'))
     text = text.replace('\u2028', ' ').replace('\u2029', ' ')
@@ -754,7 +750,9 @@ schreibe('unikate.js', 'unikate', unikate, GGG + ' Unikat-Zeilen: Path of Buildi
 schreibe('gemmen.js', 'gemmen', gemmen, GGG)
 schreibe('glossar.js', 'glossar', glossar, GGG)
 schreibe('passive.js', 'passive', {'asz': asz_namen, 'liste': passive}, CC)
-schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenformen, 'einzig': einzig, 'namen': namen, 'runen': runennamen}, CC)
+schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenformen, 'einzig': einzig}, CC)
+if karten:
+    schreibe('baum.js', 'baum', karten, GGG + ' Klassenabhaengige Knoten: Path of Building (PoE2), MIT.')
 if kampagne:
     schreibe('kampagne.js', 'kampagne', {'akte': kamp.AKTE, 'liste': kampagne}, GGG + ' Belohnungen von Hand gepflegt in quellen/kampagne.py.')
 with open(ICONLISTE, 'w', encoding='utf-8') as f:
@@ -762,6 +760,3 @@ with open(ICONLISTE, 'w', encoding='utf-8') as f:
 print({n: len(b.liste) for n, b in B.items()})
 with open(ICONLISTE + '.ohne_bild.txt', 'w', encoding='utf-8') as f:
     f.write('\n'.join(sorted(OHNE_BILD)) + '\n')
-with open(ICONLISTE + '.unuebersetzt.txt', 'w', encoding='utf-8') as f:
-    for z, n in unuebersetzt.most_common():
-        f.write(f'{n}\t{z}\n')

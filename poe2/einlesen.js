@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Gegenstand prüfen: Text aus dem Spiel einfügen oder ein Foto zeigen. Die App sagt, wie gut jeder Mod ist, was noch geht
+/* PoE2 Forge – Gegenstand prüfen: Text aus dem Spiel einfügen oder ein Foto zeigen. Die App sagt, wie gut jeder Mod ist, was noch geht
    und rechnet auf Wunsch von genau diesem Gegenstand aus weiter. Das Lesen selbst macht leser.js. */
 (function (W) {
   'use strict';
@@ -23,38 +23,38 @@
   }
 
   /** Passt der Wert nicht zum Mod, wie es ihn heute gibt (alter Fund, verderbt), steht lieber der eingelesene Text da. */
-  const modText = (m) => (m.ausser && m.roh ? m.roh : R.textMitWert({ i: m.i, v: m.v }, A.einst.sprache));
+  const modText = (m) => (m.ausser && m.roh ? m.roh : R.textMitWert({ i: m.i, v: m.v }));
   function modZeile(m, n) {
-    const x = familie(m.i), q = m.ausser ? null : wurf(m), zusatz = [m.d ? 'entweiht' : '', m.f ? 'brüchig' : '', m.c ? 'hergestellt' : '', q === null ? '' : `Wurf ${A.nf(100 * q, 0)} %${m.geteilt ? ' (geschätzt)' : ''}`, m.ausser ? 'Wert passt nicht zur heutigen Stufe' : ''].filter(Boolean).join(' · ');
+    const x = familie(m.i), q = m.ausser ? null : wurf(m), zusatz = [m.d ? 'desecrated' : '', m.f ? 'fractured' : '', m.c ? 'crafted' : '', q === null ? '' : `Roll ${A.nf(100 * q, 0)}%${m.geteilt ? ' (estimated)' : ''}`, m.ausser ? 'value does not match the current tier' : ''].filter(Boolean).join(' · ');
     return `<button class="wunsch geprueft${x && stark(x) ? ' stark' : ''}" data-tu="gmod" data-n="${n}"><span class="wtext"><b class="t">${x ? G.stufe(x.s) : ''}</b><span class="zt"><span>${br(modText(m))}</span>${zusatz ? `<small>${esc(zusatz)}</small>` : ''}${q === null ? '' : `<i class="balken" style="--p:${Math.max(2, 100 * q).toFixed(0)}%"></i>`}</span></span></button>`;
   }
   function karte() {
     const it = L.alsGegenstand(g), h = R.hoechst(it), imp = g.implizit.concat(g.extra);
-    const seite = (a, t) => { const l = g.mods.map((m, n) => [m, n]).filter(([m]) => m.a === a), v = g.verdeckt.filter((x) => x === a).length, frei = Math.max(0, h[a] - l.length - v); return `<section class="seite"><h2>${t}<small>${l.length + v} von ${h[a]}</small></h2>${l.map(([m, n]) => modZeile(m, n)).join('')}${v ? '<p class="mod frei">Verdeckter entweihter Mod. Enthülle ihn am Seelenbrunnen.</p>' : ''}${frei ? `<p class="mod frei">${frei === 1 ? 'Ein Platz' : frei + ' Plätze'} frei</p>` : ''}</section>`; };
-    return `<article class="item r${g.r}"><header class="ikopf"><span class="ibild">${A.basisBild(g.b, 64)}</span><div><h1>${esc(g.r === 2 && g.basisName ? g.name : G.basisName(g.b))}</h1><p>${g.r === 2 && g.basisName ? esc(G.basisName(g.b)) + ' · ' : ''}${['Weiß', 'Blau (magisch)', 'Gelb (selten)'][g.r]}${g.ilvl ? ` · Itemlevel ${g.ilvl}` : ''}${g.guete ? ` · Qualität ${g.guete} %` : ''}${g.verderbt ? ' · <b class="rot">verderbt</b>' : ''}${g.gespiegelt ? ' · <b class="rot">gespiegelt</b>' : ''}${g.geheiligt ? ' · geheiligt' : ''}</p></div></header>
-      ${imp.length ? `<div class="iimp">${imp.map((z) => `<p>${br(z)}</p>`).join('')}</div>` : ''}${g.r ? seite('p', 'Präfixe') + seite('s', 'Suffixe') : ''}</article>`;
+    const seite = (a, t) => { const l = g.mods.map((m, n) => [m, n]).filter(([m]) => m.a === a), v = g.verdeckt.filter((x) => x === a).length, frei = Math.max(0, h[a] - l.length - v); return `<section class="seite"><h2>${t}<small>${l.length + v} of ${h[a]}</small></h2>${l.map(([m, n]) => modZeile(m, n)).join('')}${v ? '<p class="mod frei">Hidden desecrated mod. Reveal it at the Well of Souls.</p>' : ''}${frei ? `<p class="mod frei">${frei === 1 ? 'One slot' : frei + ' slots'} free</p>` : ''}</section>`; };
+    return `<article class="item r${g.r}"><header class="ikopf"><span class="ibild">${A.basisBild(g.b, 64)}</span><div><h1>${esc(g.r === 2 && g.basisName ? g.name : G.basisName(g.b))}</h1><p>${g.r === 2 && g.basisName ? esc(G.basisName(g.b)) + ' · ' : ''}${['White', 'Blue (magic)', 'Yellow (rare)'][g.r]}${g.ilvl ? ` · Item level ${g.ilvl}` : ''}${g.guete ? ` · Quality ${g.guete}%` : ''}${g.verderbt ? ' · <b class="rot">corrupted</b>' : ''}${g.gespiegelt ? ' · <b class="rot">mirrored</b>' : ''}${g.geheiligt ? ' · sanctified' : ''}</p></div></header>
+      ${imp.length ? `<div class="iimp">${imp.map((z) => `<p>${br(z)}</p>`).join('')}</div>` : ''}${g.r ? seite('p', 'Prefixes') + seite('s', 'Suffixes') : ''}</article>`;
   }
 
   /** Was heißt das? Kurze Sätze, wichtigster zuerst. */
   function fazit() {
     const l = [], it = L.alsGegenstand(g), frei = R.frei(it), zu = g.verderbt || g.gespiegelt || g.fest || g.geheiligt, x = g.mods.map((m) => familie(m.i)).filter(Boolean), gut = x.filter(stark), platz = frei.p + frei.s;
-    if (g.unident) return ['Noch nicht identifiziert. Erst danach stehen seine Mods fest.'];
-    if (!g.r) return ['Weiß und ohne Mods, also eine saubere Grundlage zum Craften.'];
-    if (x.length) l.push(gut.length === x.length ? (x.length === 1 ? '<b>Der Mod ist stark.</b>' : `<b>Alle ${x.length} Mods sind stark.</b>`) : gut.length ? `<b>${gut.length} von ${x.length} Mods ${gut.length === 1 ? 'ist' : 'sind'} stark:</b> ${gut.map((y) => esc(G.kurzname(y.f))).join(', ')}.` : '<b>Kein Mod ist in einer der besten Stufen.</b>');
-    if (zu) l.push(g.geheiligt ? 'Er ist geheiligt und lässt sich nicht mehr verändern.' : g.verderbt ? 'Er ist verderbt und lässt sich nicht mehr verändern. Runen in freien Fassungen gehen noch.' : 'Er lässt sich nicht mehr verändern.');
+    if (g.unident) return ['Not identified yet. You only know its mods after that.'];
+    if (!g.r) return ['White and without mods, so a clean base for crafting.'];
+    if (x.length) l.push(gut.length === x.length ? (x.length === 1 ? '<b>The mod is strong.</b>' : `<b>All ${x.length} mods are strong.</b>`) : gut.length ? `<b>${gut.length} of ${x.length} mods ${gut.length === 1 ? 'is' : 'are'} strong:</b> ${gut.map((y) => esc(G.kurzname(y.f))).join(', ')}.` : '<b>No mod is in one of the best tiers.</b>');
+    if (zu) l.push(g.geheiligt ? 'It is sanctified and cannot be changed any more.' : g.verderbt ? 'It is corrupted and cannot be changed any more. Runes in empty sockets still work.' : 'It cannot be changed any more.');
     else {
-      if (g.verdeckt.length) l.push('Ein entweihter Mod ist noch verdeckt. Enthülle ihn am Seelenbrunnen und kopiere den Gegenstand dann noch einmal.');
-      if (platz) l.push(`Platz ist noch für ${[frei.p ? `${frei.p === 1 ? 'ein Präfix' : frei.p + ' Präfixe'}` : '', frei.s ? `${frei.s === 1 ? 'ein Suffix' : frei.s + ' Suffixe'}` : ''].filter(Boolean).join(' und ')}.`); else l.push('Alle Plätze sind belegt. Für einen neuen Mod muss erst ein anderer weg.');
+      if (g.verdeckt.length) l.push('A desecrated mod is still hidden. Reveal it at the Well of Souls, then copy the item again.');
+      if (platz) l.push(`There is still room for ${[frei.p ? `${frei.p === 1 ? 'one prefix' : frei.p + ' prefixes'}` : '', frei.s ? `${frei.s === 1 ? 'one suffix' : frei.s + ' suffixes'}` : ''].filter(Boolean).join(' and ')}.`); else l.push('All slots are taken. Another mod has to go before a new one can come.');
       const q = g.mods.filter((m) => !m.ausser).map((m) => [m, wurf(m), familie(m.i)]).filter(([, w, y]) => w !== null && w < 0.3 && y && stark(y));
-      if (q.length) l.push(`${q.length === 1 ? `Bei ${esc(G.kurzname(q[0][2].f))} liegt der Wert` : 'Bei einigen starken Mods liegen die Werte'} weit unten. ${G.chip('Divine Orb')} würfelt alle Zahlen neu.`);
+      if (q.length) l.push(`${q.length === 1 ? `For ${esc(G.kurzname(q[0][2].f))} the value is` : 'For some strong mods the values are'} very low. ${G.chip('Divine Orb')} rerolls all numbers.`);
     }
     return l;
   }
   function meldungen() {
     const l = [];
-    if (!g.sicher && g.mods.length) l.push('Zu diesen Werten passen mehrere Kombinationen von Mods, gezeigt ist die wahrscheinlichste. Mit Strg + Alt + C kopiert ist es eindeutig.');
-    if (g.gestreckt) l.push('Manche Werte liegen über ihrer Stufe. Das kommt von Qualität, Verderben oder Heiligen.');
-    if (g.rest.length) l.push(`Kennt die App nicht, vielleicht gibt es das im Spiel nicht mehr: ${g.rest.map((z) => `„${esc(z)}“`).join(', ')}`);
+    if (!g.sicher && g.mods.length) l.push('Several combinations of mods match these values, and the most likely one is shown. If you copy the item with Ctrl + Alt + C, it is unambiguous.');
+    if (g.gestreckt) l.push('Some values are above their tier. That comes from quality, corruption or sanctifying.');
+    if (g.rest.length) l.push(`The app does not know this, maybe it is no longer in the game: ${g.rest.map((z) => `“${esc(z)}”`).join(', ')}`);
     return l.map((t) => `<p class="hinweis">${t}</p>`).join('');
   }
 
@@ -62,41 +62,41 @@
     if (!S.text.trim()) return '';
     g = L.lies(S.text, S.hand);
     if (g.art === 'unikat') { zeigeUnikat(); return '<div id="g-unikat"></div>'; }
-    if (g.art === 'waehrung' || g.art === 'gemme') { const n = nachName(g.name); return n ? `<div class="liste">${W.POE2N.zeile('waehrung', n)}</div>` : `<p class="leerh">„${esc(g.name)}“ ist kein Gegenstand mit Mods. <button class="link" data-tu="gsuche">Nachschlagen</button></p>`; }
-    if (g.art === 'ohneBasis') return `<div class="kasten"><h2>Welche Basis ist es?</h2><p>${g.name ? `„${esc(g.name)}“ steht nicht in der Liste der Basen.` : 'Im Text steht kein Name.'} Wähle sie aus, dann geht es weiter.</p><button class="haupt" data-tu="gbasis">Basis wählen</button></div>`;
-    if (g.art !== 'gegenstand' || g.b < 0) return `<p class="fehler">${ic.achtung}Das sieht nicht nach einem Gegenstand aus Path of Exile 2 aus. Kopiere ihn im Spiel mit Strg + Alt + C.</p>`;
+    if (g.art === 'waehrung' || g.art === 'gemme') { const n = nachName(g.name); return n ? `<div class="liste">${W.POE2N.zeile('waehrung', n)}</div>` : `<p class="leerh">“${esc(g.name)}” is not an item with mods. <button class="link" data-tu="gsuche">Look it up</button></p>`; }
+    if (g.art === 'ohneBasis') return `<div class="kasten"><h2>Which base is it?</h2><p>${g.name ? `“${esc(g.name)}” is not in the list of bases.` : 'There is no name in the text.'} Choose it and you can go on.</p><button class="haupt" data-tu="gbasis">Choose a base</button></div>`;
+    if (g.art !== 'gegenstand' || g.b < 0) return `<p class="fehler">${ic.achtung}This does not look like an item from Path of Exile 2. Copy it in the game with Ctrl + Alt + C.</p>`;
     const zu = g.verderbt || g.gespiegelt || g.fest || g.geheiligt || g.unident || g.verdeckt.length || A.NICHT_IM_SPIEL.has(g.k), K = W.POE2C, P = K.P(), passt = !zu && P && P.w.length && C.basen[P.b][4] === C.basen[g.b][4], gut = g.mods.filter((m) => { const x = familie(m.i); return x && stark(x); });
     const heutig = (l) => l.filter((m) => !m.ausser), alle = H.aehnlich(g.b, heutig(g.mods)), nur = gut.length && gut.length < g.mods.length ? H.aehnlich(g.b, heutig(gut)) : '';
     return `${karte()}${meldungen()}
-      <section class="kasten"><h2>${g.r ? 'So gut ist er' : 'Was du damit machen kannst'}</h2><ul class="wliste">${fazit().map((t) => `<li>${t}</li>`).join('')}</ul>
-        ${g.ilvl ? '' : `<div class="feld"><label for="g-ilvl">Im Text fehlt das Itemlevel. Weißt du es?</label><span class="mitex"><input id="g-ilvl" type="text" inputmode="numeric" placeholder="82"></span></div>`}
-        <div class="knoepfe">${zu ? '' : `<button class="haupt" data-tu="gweiter">${g.r ? 'Damit weitercraften' : 'Damit craften'}</button>`}${passt ? '<button class="knopf" data-tu="gplan">Für deinen Plan benutzen</button>' : ''}${g.r && !g.unident ? `<button class="knopf" data-tu="gueben">${ic.wuerfel}Im Simulator ausprobieren</button>` : ''}</div>
-        ${g.mods.length ? '<p class="klein">T1 ist die beste Stufe. „Wurf“ sagt, wie nah der Wert am Höchstwert seiner Stufe liegt. Tippe einen Mod an, um alle Stufen zu sehen.</p>' : ''}</section>
-      ${alle ? `<section class="kasten"><h2>Was ist er wert?</h2><p>Die Suche auf der Handelsseite ist schon ausgefüllt. Sie verlangt etwas niedrigere Werte, als deiner hat.</p><div class="knoepfe">${H.link(alle, nur ? 'Mit allen Mods' : 'Ähnliche im Handel suchen')}${H.link(nur, 'Nur mit den starken Mods')}</div><p class="klein">Öffnet pathofexile.com. Kommen dort keine Treffer, melde dich erst an oder nimm einen Filter heraus.</p></section>` : ''}`;
+      <section class="kasten"><h2>${g.r ? 'How good it is' : 'What you can do with it'}</h2><ul class="wliste">${fazit().map((t) => `<li>${t}</li>`).join('')}</ul>
+        ${g.ilvl ? '' : `<div class="feld"><label for="g-ilvl">The text has no item level. Do you know it?</label><span class="mitex"><input id="g-ilvl" type="text" inputmode="numeric" placeholder="82"></span></div>`}
+        <div class="knoepfe">${zu ? '' : `<button class="haupt" data-tu="gweiter">${g.r ? 'Keep crafting it' : 'Craft with it'}</button>`}${passt ? '<button class="knopf" data-tu="gplan">Use it for your plan</button>' : ''}${g.r && !g.unident ? `<button class="knopf" data-tu="gueben">${ic.wuerfel}Try it in the simulator</button>` : ''}</div>
+        ${g.mods.length ? '<p class="klein">T1 is the best tier. “Roll” says how close the value is to the highest value of its tier. Tap a mod to see all tiers.</p>' : ''}</section>
+      ${alle ? `<section class="kasten"><h2>What is it worth?</h2><p>The search on the trade site is already filled in. It asks for slightly lower values than yours has.</p><div class="knoepfe">${H.link(alle, nur ? 'With all mods' : 'Find similar items on the trade site')}${H.link(nur, 'Only with the strong mods')}</div><p class="klein">Opens pathofexile.com. If it finds nothing there, log in first or remove a filter.</p></section>` : ''}`;
   }
   /** Unikate stehen in einer eigenen Datei, die erst geladen wird. */
   async function zeigeUnikat() {
     const name = L.glatt(g.name);
     try { await A.daten('unikate'); } catch (e) { return; }
     const z = $('#g-unikat'), n = A.D.unikate.findIndex((x) => L.glatt(x[0]) === name || L.glatt(x[1]) === name);
-    if (z) z.innerHTML = n < 0 ? `<p class="leerh">Das Unikat „${esc(g.name)}“ kennt die App noch nicht.</p>` : `<p class="unter">Das ist ein Unikat. Seine Mods sind fest, nur die Zahlen schwanken.</p><div class="liste">${W.POE2N.zeile('unikat', n)}</div>`;
+    if (z) z.innerHTML = n < 0 ? `<p class="leerh">The app does not know the unique “${esc(g.name)}” yet.</p>` : `<p class="unter">This is a unique. Its mods are fixed, only the numbers vary.</p><div class="liste">${W.POE2N.zeile('unikat', n)}</div>`;
   }
   const nachName = (t) => { const n = L.glatt(t); for (const m of [A.wNr, A.rNr]) for (const en of m.keys()) { const x = A.eintrag(en); if (L.glatt(x[0]) === n || L.glatt(x[1]) === n) return en; } return ''; };
 
   /* ---------------------------------------------------------------- Ansicht */
-  const HILFE = `<details class="ghilfe"><summary>So kommst du an den Text${ic.runter}</summary><ol class="wliste"><li><b>Am PC:</b> Im Spiel die Maus über den Gegenstand halten und <b>Strg + Alt + C</b> drücken. Dann hier in das Feld tippen und einfügen. Strg + C geht auch, ist aber ungenauer.</li><li><b>Spielst du auf der Konsole oder nutzt die App am Handy?</b> <span id="g-fotohilfe"></span></li><li>Deutsch und Englisch gehen beide.</li></ol></details>`;
+  const HILFE = `<details class="ghilfe"><summary>How to get the text${ic.runter}</summary><ol class="wliste"><li><b>On PC:</b> In the game, hold the mouse over the item and press <b>Ctrl + Alt + C</b>. Then tap into the field here and paste. Ctrl + C works too, but is less exact.</li><li><b>Playing on console, or using the app on your phone?</b> <span id="g-fotohilfe"></span></li><li>English and German item text both work.</li></ol></details>`;
   function fotoTeil() {
     const h = $('#g-fotohilfe'), z = $('#g-foto');
-    if (h) h.textContent = claude ? 'Fotografiere den Gegenstand mit seinen Mods vom Bildschirm und wähle das Foto aus.' : 'Schick dir den Text selbst, zum Beispiel als Nachricht, und füge ihn hier ein.';
+    if (h) h.textContent = claude ? 'Take a photo of the item with its mods on the screen and choose it here.' : 'Send the text to yourself, for example as a message, and paste it here.';
     if (!z) return;
-    z.innerHTML = foto ? `<div class="rechnet"><p><b>Claude liest das Foto …</b></p><progress aria-label="Das Foto wird gelesen"></progress><button class="knopf" data-tu="gfotohalt">Abbrechen</button></div>`
-      : claude ? `<div class="datei"><input id="g-datei" type="file" accept="image/*"><label class="knopf" for="g-datei">${ic.bild}Foto auswählen</label></div><p class="klein">Das Foto geht an Claude und zählt zu deiner Claude-Nutzung.</p>` : '';
+    z.innerHTML = foto ? `<div class="rechnet"><p><b>Claude is reading the photo …</b></p><progress aria-label="Reading the photo"></progress><button class="knopf" data-tu="gfotohalt">Cancel</button></div>`
+      : claude ? `<div class="datei"><input id="g-datei" type="file" accept="image/*"><label class="knopf" for="g-datei">${ic.bild}Choose a photo</label></div><p class="klein">The photo is sent to Claude and counts towards your Claude usage.</p>` : '';
   }
   function zeichne() {
-    el().innerHTML = `<div class="spalte"><button class="zurueck" data-tu="gzurueck">${ic.links}Craften</button><h1>Gegenstand prüfen</h1>
-      <p class="unter">Füge den Text eines Gegenstands ein. Die App sagt, wie gut er ist und wie es weitergeht.</p>
-      <div class="feld"><label for="g-text">Text aus dem Spiel</label><textarea id="g-text" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Gegenstandsklasse: Ringe&#10;Seltenheit: Selten&#10;…">${esc(S.text)}</textarea></div>
-      <div class="knoepfe"><button class="knopf" data-tu="gbeispiel">Beispiel zeigen</button><button class="knopf" data-tu="gleer">${ic.weg}Leeren</button></div><div id="g-foto"></div>
+    el().innerHTML = `<div class="spalte"><button class="zurueck" data-tu="gzurueck">${ic.links}Craft</button><h1>Check an item</h1>
+      <p class="unter">Paste the text of an item. The app tells you how good it is and what to do next.</p>
+      <div class="feld"><label for="g-text">Text from the game</label><textarea id="g-text" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Item Class: Rings&#10;Rarity: Rare&#10;…">${esc(S.text)}</textarea></div>
+      <div class="knoepfe"><button class="knopf" data-tu="gbeispiel">Show an example</button><button class="knopf" data-tu="gleer">${ic.weg}Clear</button></div><div id="g-foto"></div>
       ${HILFE}<div id="g-erg" aria-live="polite"></div></div>`;
     $('#g-text').addEventListener('input', (e) => { S = { text: e.target.value.slice(0, 20000), hand: {} }; merke(); clearTimeout(uhr); uhr = setTimeout(pruefe, 250); });
     fotoTeil();
@@ -117,52 +117,52 @@
 
   /* ---------------------------------------------------------------- Beispiel: ein echter Ring aus den Spieldaten */
   function beispiel() {
-    const de = A.einst.sprache !== 'en', b = A.bNr.get('Amethyst Ring'), pool = C.basen[b][4], rnd = R.zufall(4711), l = [];
+    const b = A.bNr.get('Amethyst Ring'), pool = C.basen[b][4], rnd = R.zufall(4711), l = [];
     for (const [art, muster, t] of [['p', /^\+# to maximum Life$/, 2], ['p', /^\+# to maximum Mana$/, 7], ['s', /^\+#% to Fire Resistance$/, 2], ['s', /^\+#% to Cold Resistance$/, 4], ['s', /^\+# to Dexterity$/, 6]]) { const f = R.familien(pool).find((x) => x.art === art && muster.test(x.en)); if (f) l.push([art, f.stufen[Math.min(t, f.stufen.length) - 1]]); }
-    return [de ? 'Gegenstandsklasse: Ringe' : 'Item Class: Rings', de ? 'Seltenheit: Selten' : 'Rarity: Rare', de ? 'Greifenschlinge' : 'Gale Loop', C.basen[b][de ? 1 : 0], '--------', de ? 'Gegenstandsstufe: 82' : 'Item Level: 82', '--------', ...String(C.basen[b][8][de ? 'id' : 'ie']).split('\n').map((z) => z.replace(R.SPANNE, (_, x) => x) + ' (implicit)'), '--------',
-      ...l.flatMap(([a, s]) => [`{ ${de ? (a === 'p' ? 'Präfix-Modifikator' : 'Suffix-Modifikator') : a === 'p' ? 'Prefix Modifier' : 'Suffix Modifier'} "${C.mods[s.i][de ? R.NDE : R.NEN]}" (${de ? 'Level' : 'Tier'}: ${s.t}) }`, R.textMitWert({ i: s.i }, de ? 'de' : 'en', rnd)])].join('\n');
+    return ['Item Class: Rings', 'Rarity: Rare', 'Gale Loop', C.basen[b][0], '--------', 'Item Level: 82', '--------', ...String(C.basen[b][8].ie).split('\n').map((z) => z.replace(R.SPANNE, (_, x) => x) + ' (implicit)'), '--------',
+      ...l.flatMap(([a, s]) => [`{ ${a === 'p' ? 'Prefix' : 'Suffix'} Modifier "${C.mods[s.i][R.NEN]}" (Tier: ${s.t}) }`, R.textMitWert({ i: s.i }, rnd)])].join('\n');
   }
 
   /* ---------------------------------------------------------------- Foto: Claude schreibt den Text ab, der Leser prüft ihn dann wie jeden anderen */
   const AUFTRAG = `The picture shows one item from the game Path of Exile 2, usually a photo of a screen. Write down its text exactly in the format the game uses when an item is copied. Keep the language of the picture (German or English). Answer with that text only, no comments, no code fence.
 
-Format (German example):
-Gegenstandsklasse: Ringe
-Seltenheit: Selten
+Format (English example):
+Item Class: Rings
+Rarity: Rare
 <item name>
 <base name>
 --------
-Qualität: +20% (augmented)
+Quality: +20% (augmented)
 --------
-Gegenstandsstufe: 82
+Item Level: 82
 --------
-+10% zu Chaoswiderstand (implicit)
++10% to Chaos Resistance (implicit)
 --------
-+95 zu maximalem Leben
-+32% zu Feuerwiderstand (fractured)
++95 to maximum Life
++32% to Fire Resistance (fractured)
 --------
-Verderbt
+Corrupted
 
 Rules:
-- English items use: Item Class, Rarity (Normal, Magic, Rare, Unique), Quality, Item Level, Corrupted.
+- German items use: Gegenstandsklasse, Seltenheit (Normal, Magisch, Selten, Einzigartig), Qualität, Gegenstandsstufe, Verderbt.
 - Rarity follows the colour of the name: white = Normal, blue = Magic, yellow = Rare, orange = Unique. A magic item has one line for name and base together.
 - One modifier per line. If the picture wraps a long modifier, join it into one line. Copy every number exactly as shown.
 - Mark lines with (implicit), (enchant), (rune), (desecrated), (fractured) or (crafted) when the picture shows that they are of that kind. Lines from socketed runes get (rune).
-- If the picture shows prefix, suffix, modifier name or tier, put it before the line like this: { Präfix-Modifikator "Name" (Level: 3) } or { Prefix Modifier "Name" (Tier: 3) }.
+- If the picture shows prefix, suffix, modifier name or tier, put it before the line like this: { Prefix Modifier "Name" (Tier: 3) } or { Präfix-Modifikator "Name" (Level: 3) }.
 - Leave out lines that are not in the picture, such as the item level. Never invent values.
-- If there is no Path of Exile 2 item in the picture, answer only: KEIN GEGENSTAND`;
+- If there is no Path of Exile 2 item in the picture, answer only: NO ITEM`;
   /** Fotos vom Handy sind riesig: verkleinern spart Zeit und Nutzung. */
   async function kleiner(datei) {
     const u = URL.createObjectURL(datei);
     try {
-      const b = await new Promise((ok, nein) => { const x = new Image(); x.onload = () => ok(x); x.onerror = () => nein(new Error('Das Bild lässt sich nicht öffnen.')); x.src = u; });
+      const b = await new Promise((ok, nein) => { const x = new Image(); x.onload = () => ok(x); x.onerror = () => nein(new Error('The image cannot be opened.')); x.src = u; });
       const f = Math.min(1, 1800 / Math.max(b.naturalWidth, b.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(b.naturalWidth * f)); c.height = Math.max(1, Math.round(b.naturalHeight * f));
       c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
-      return await new Promise((ok, nein) => c.toBlob((x) => (x ? ok(x) : nein(new Error('Das Bild lässt sich nicht umwandeln.'))), 'image/jpeg', 0.88));
+      return await new Promise((ok, nein) => c.toBlob((x) => (x ? ok(x) : nein(new Error('The image cannot be converted.'))), 'image/jpeg', 0.88));
     } finally { URL.revokeObjectURL(u); }
   }
-  const FEHLER = { not_granted: 'Ohne deine Erlaubnis kann Claude das Foto nicht lesen.', rate_limited: 'Deine Claude-Nutzung ist gerade ausgeschöpft. Versuch es später noch einmal.' };
+  const FEHLER = { not_granted: 'Claude cannot read the photo without your permission.', rate_limited: 'Your Claude usage is used up for now. Try again later.' };
   async function liesFoto(datei) {
     if (!datei || !claude || foto) return;
     const halt = new AbortController(), meins = { halt };
@@ -171,9 +171,9 @@ Rules:
       const bild = await kleiner(datei), r = await claude(AUFTRAG, { images: [bild], signal: halt.signal, modelTier: 'default' });
       if (foto !== meins) return;
       const t = String((r && r.text) || '').replace(/^```\w*\n?|```\s*$/g, '').trim();
-      if (!t || /KEIN GEGENSTAND/.test(t)) A.meldung('Auf dem Foto ist kein Gegenstand zu erkennen.'); else setzeText(t);
+      if (!t || /^\W*NO ITEM\b/i.test(t)) A.meldung('No item can be recognised in the photo.'); else setzeText(t);
     } catch (e) {
-      if (foto === meins && !halt.signal.aborted) A.meldung(FEHLER[e && e.code] || (e && e.code ? 'Claude konnte das Foto nicht lesen. Versuch es noch einmal.' : (e && e.message) || 'Das hat nicht geklappt.'));
+      if (foto === meins && !halt.signal.aborted) A.meldung(FEHLER[e && e.code] || (e && e.code ? 'Claude could not read the photo. Try again.' : (e && e.message) || 'That did not work.'));
     } finally { if (foto === meins) { foto = null; fotoTeil(); } }
   }
   el().addEventListener('change', (e) => { if (e.target.id === 'g-datei') { const d = e.target.files[0]; e.target.value = ''; liesFoto(d); } });
@@ -195,8 +195,8 @@ Rules:
     const K = W.POE2C;
     if (!g.mods.length) { K.starte(g.b, [], g.ilvl || 82, g.r ? start() : null); return; }
     const vor = g.mods.map((m) => { const x = familie(m.i); return !!(x && stark(x)); });
-    A.sheet({ titel: 'Welche Mods willst du behalten?', bei(e, f) {
-      e.innerHTML = `<p class="unter">Danach wählst du, was noch dazukommen soll. Alle anderen dürfen ersetzt werden.</p><div class="liste">${g.mods.map((m, n) => { const x = familie(m.i); return `<label class="haken zeile"><input type="checkbox" value="${n}"${vor[n] ? ' checked' : ''}><span class="zt"><b>${br(modText(m))}</b><small>${m.a === 'p' ? 'Präfix' : 'Suffix'}${x ? ' · ' + G.stufe(x.s) : ''}</small></span></label>`; }).join('')}</div><button class="haupt" data-tu="ok">Weiter</button>`;
+    A.sheet({ titel: 'Which mods do you want to keep?', bei(e, f) {
+      e.innerHTML = `<p class="unter">Next you choose what should be added. All other mods may be replaced.</p><div class="liste">${g.mods.map((m, n) => { const x = familie(m.i); return `<label class="haken zeile"><input type="checkbox" value="${n}"${vor[n] ? ' checked' : ''}><span class="zt"><b>${br(modText(m))}</b><small>${m.a === 'p' ? 'Prefix' : 'Suffix'}${x ? ' · ' + G.stufe(x.s) : ''}</small></span></label>`; }).join('')}</div><button class="haupt" data-tu="ok">Continue</button>`;
       A.tippt(e, { ok() { const l = [...e.querySelectorAll('input:checked')].map((x) => g.mods[+x.value]); f.zu(); K.starte(g.b, wuensche(l), ilvlFuer(l), start()); } });
     } });
   }
@@ -208,7 +208,7 @@ Rules:
     gleer() { setzeText(''); $('#g-text').focus(); },
     gfotohalt() { if (foto) { foto.halt.abort(); foto = null; fotoTeil(); } },
     gbasis() {
-      A.sheet({ titel: 'Welche Art?', bei(e, f) {
+      A.sheet({ titel: 'Which type?', bei(e, f) {
         e.innerHTML = G.artKacheln(true);
         const nimm = (b) => { S.hand.b = b; merke(); pruefe(true); };
         A.tippt(e, { art(z) { const k = z.dataset.k, l = G.basenVon(k); f.zu(); if (l.length === 1) nimm(l[0]); else G.basisWahl(k, nimm); } });

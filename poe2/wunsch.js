@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Wunsch lesen: macht aus „Ring mit 100 Leben und Feuerwiderstand“ Gegenstandsart, Basis, Itemlevel und Wunsch-Mods.
+/* PoE2 Forge – Wunsch lesen: macht aus „Ring mit 100 Leben und Feuerwiderstand“ Gegenstandsart, Basis, Itemlevel und Wunsch-Mods.
    Deutsch, Englisch und die üblichen Kurzformen, auch diktiert oder mit kleinen Tippfehlern. Ohne Oberfläche, damit es sich einzeln prüfen lässt. */
 (function (W) {
   'use strict';
@@ -155,10 +155,10 @@
     let best = null;
     for (const pool of poolListe) for (const f of R.familien(pool)) {
       if (f.quelle === 'baum' || f.quelle === 'rune' || (f.art !== 'p' && f.art !== 's')) continue;
-      if (!heuhaufen.has(f.en)) heuhaufen.set(f.en, ' ' + flach(`${T.KURZ[f.en] || ''} ${f.de} ${f.en}`).replace(/[^a-z0-9]+/g, ' ') + ' ');
+      if (!heuhaufen.has(f.en)) heuhaufen.set(f.en, ['', T.KURZ[f.en], T.KURZDE[f.en], f.de, f.en, ''].filter((x) => x !== undefined).map((x) => flach(x).replace(/[^a-z0-9]+/g, ' ').trim()).join(' | '));
       const t = heuhaufen.get(f.en);
       if (!w.every((x) => t.includes(' ' + x) || (x.length > 5 && t.includes(x)))) continue;
-      const wert = f.en.length - (t.startsWith(' ' + w.join(' ')) ? 80 : 0) + (f.quelle === 'normal' ? 0 : 60) + (w.every((x) => t.includes(' ' + x)) ? 0 : 20);
+      const wert = f.en.length - (t.includes('| ' + w.join(' ')) ? 80 : 0) + (f.quelle === 'normal' ? 0 : 60) + (w.every((x) => t.includes(' ' + x)) ? 0 : 20);
       if (!best || wert < best[0]) best = [wert, f.en];
     }
     return best && best[1];

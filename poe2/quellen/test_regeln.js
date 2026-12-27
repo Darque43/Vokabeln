@@ -33,7 +33,7 @@ test('Transmutation, Mehrung und König', () => {
     assert.ok(R.geht(it, 'Orb of Augmentation')); assert.ok(R.geht(it, 'Exalted Orb'));
     mach(it, 'Orb of Transmutation'); assert.equal(it.r, 1); assert.equal(it.mods.length, 1);
     mach(it, 'Orb of Augmentation'); assert.equal(it.mods.length, 2); assert.notEqual(it.mods[0].a, it.mods[1].a);
-    assert.match(R.geht(it, 'Orb of Augmentation'), /Platz/);
+    assert.match(R.geht(it, 'Orb of Augmentation'), /No free slot/);
     const vor = it.mods.map((m) => m.i);
     mach(it, 'Regal Orb'); assert.equal(it.r, 2); assert.equal(it.mods.length, 3); assert.deepEqual(it.mods.slice(0, 2).map((m) => m.i), vor);
     pruefe(it, 'König');
@@ -45,7 +45,7 @@ test('Alchemie gibt vier Mods, Erhabenheit füllt bis sechs', () => {
     const it = selten('Vile Robe');
     assert.equal(it.mods.length, 4);
     mach(it, 'Exalted Orb'); mach(it, 'Greater Exalted Orb'); assert.equal(it.mods.length, 6);
-    assert.match(R.geht(it, 'Exalted Orb'), /belegt/);
+    assert.match(R.geht(it, 'Exalted Orb'), /slots are taken/);
     pruefe(it, 'voll');
   }
 });
@@ -62,7 +62,7 @@ test('Omen lenken Seite und Anzahl', () => {
     pruefe(it, 'Omen');
   }
   assert.ok(zwei > 20);
-  assert.match(R.geht(selten('Sapphire Ring'), 'Chaos Orb', ['Omen of Light']), /Omen/);
+  assert.match(R.geht(selten('Sapphire Ring'), 'Chaos Orb', ['Omen of Light']), /omen/);
 });
 
 test('Schnitzen entfernt den Mod mit dem niedrigsten Level', () => {
@@ -83,7 +83,7 @@ test('Mindest-Modlevel: darunter nur die höchste Stufe einer Mod-Art', () => {
       }
     }
   }
-  assert.match(R.geht(R.neu(basis('Vile Robe'), 40), 'Greater Orb of Transmutation'), /Itemlevel 44/);
+  assert.match(R.geht(R.neu(basis('Vile Robe'), 40), 'Greater Orb of Transmutation'), /item level 44/);
 });
 
 test('Gezogene Mods haben die berechneten Chancen', () => {
@@ -99,10 +99,10 @@ test('Essenzen: magisch wird selten, perfekte ersetzen, nur ein hergestellter Mo
   let gesperrt = 0;
   for (let x = 0; x < 300; x++) {
     const it = R.neu(basis('Vile Robe'), 82);
-    assert.match(R.geht(it, 'Greater Essence of the Body'), /magisch/);
+    assert.match(R.geht(it, 'Greater Essence of the Body'), /magic first/);
     mach(it, 'Orb of Transmutation');
     const grund = R.geht(it, 'Greater Essence of the Body');
-    if (grund) { gesperrt++; assert.match(grund, /Gruppe/); continue; }
+    if (grund) { gesperrt++; assert.match(grund, /same group/); continue; }
     const e = mach(it, 'Greater Essence of the Body');
     assert.equal(it.r, 2); assert.equal(it.mods.length, 2); assert.ok(e.neu[0].c); assert.match(M(e.neu[0])[8], /Life/);
     pruefe(it, 'Essenz');
@@ -113,7 +113,7 @@ test('Essenzen: magisch wird selten, perfekte ersetzen, nur ein hergestellter Mo
     if (R.geht(it, 'Perfect Essence of the Body')) continue;
     mach(it, 'Perfect Essence of the Body');
     assert.equal(it.mods.length, n);
-    assert.match(R.geht(it, 'Perfect Essence of the Body'), /hergestellter Mod/);
+    assert.match(R.geht(it, 'Perfect Essence of the Body'), /crafted mod/);
     pruefe(it, 'perfekte Essenz');
   }
 });
@@ -122,11 +122,11 @@ test('Brüchige Mods bleiben für immer', () => {
   for (let x = 0; x < 200; x++) {
     const it = R.neu(basis('Vile Robe'), 82);
     mach(it, 'Orb of Transmutation'); mach(it, 'Regal Orb');
-    assert.match(R.geht(it, 'Fracturing Orb'), /4 Mods/);
+    assert.match(R.geht(it, 'Fracturing Orb'), /4 mods/);
     while (it.mods.length < 5) mach(it, 'Exalted Orb');
     const fest = mach(it, 'Fracturing Orb').fest.i;
     for (let y = 0; y < 25; y++) { mach(it, 'Chaos Orb'); if (it.mods.length > 1) mach(it, 'Orb of Annulment'); mach(it, 'Exalted Orb'); assert.ok(it.mods.some((m) => m.f && m.i === fest)); pruefe(it, 'brüchig'); }
-    assert.match(R.geht(it, 'Fracturing Orb'), /schon ein Mod/);
+    assert.match(R.geht(it, 'Fracturing Orb'), /already fractured/);
   }
 });
 
@@ -137,19 +137,19 @@ test('Entweihung: drei verschiedene Vorschläge auf der richtigen Seite', () => 
     mach(it, 'Preserved Collarbone', ['Omen of Dextral Necromancy']);
     const m = it.mods.find((y) => y.offen);
     assert.equal(m.a, 's');
-    assert.match(R.geht(it, 'Chaos Orb'), /Seelenbrunnen/);
+    assert.match(R.geht(it, 'Chaos Orb'), /Well of Souls/);
     const o = R.optionen(it, m, rnd);
     assert.equal(o.length, 3); assert.equal(new Set(o).size, 3);
     const nur = new Set(C.pools[it.pool].d || []);
     for (const i of o) { assert.equal(C.mods[i][1], 's'); alle++; if (nur.has(i)) eigene++; }
     R.enthuelle(it, m, o[0]); pruefe(it, 'entweiht');
-    assert.match(R.geht(it, 'Preserved Collarbone'), /schon entweiht/);
+    assert.match(R.geht(it, 'Preserved Collarbone'), /already desecrated/);
     mach(it, 'Orb of Annulment', ['Omen of Light']); assert.ok(!it.mods.some((y) => y.d));
   }
   assert.ok(Math.abs(eigene / alle - R.ENTWEIHT_ANTEIL) < 0.04, `Anteil ${eigene / alle}`);
-  assert.match(R.geht(selten('Sapphire Ring'), 'Preserved Rib'), /Gegenstandsart/);
+  assert.match(R.geht(selten('Sapphire Ring'), 'Preserved Rib'), /type of item/);
   assert.match(R.geht(selten('Sapphire Ring'), 'Gnawed Collarbone'), /64/);
-  assert.match(R.geht(selten('Vile Robe'), 'Preserved Rib', ['Omen of the Liege']), /Lord-Omen/);
+  assert.match(R.geht(selten('Vile Robe'), 'Preserved Rib', ['Omen of the Liege']), /Lord omens/);
 });
 
 test('Flussmittel wandeln einen Widerstand in dieselbe Stufe um, nie doppelt', () => {
@@ -157,8 +157,8 @@ test('Flussmittel wandeln einen Widerstand in dieselbe Stufe um, nie doppelt', (
   let n = 0;
   for (let x = 0; x < 3000; x++) {
     const it = selten('Vile Robe'), res = it.mods.filter((m) => R.RES.some((r) => M(m)[3].includes(g(r))));
-    if (it.mods.some((m) => M(m)[3].includes(g('FireResistance')))) { assert.match(R.geht(it, 'Blazing Flux'), /schon/); continue; }
-    if (!res.some((m) => M(m)[3].includes(g('ColdResistance')) || M(m)[3].includes(g('LightningResistance')))) { assert.match(R.geht(it, 'Blazing Flux'), /Kein passender/); continue; }
+    if (it.mods.some((m) => M(m)[3].includes(g('FireResistance')))) { assert.match(R.geht(it, 'Blazing Flux'), /already has/); continue; }
+    if (!res.some((m) => M(m)[3].includes(g('ColdResistance')) || M(m)[3].includes(g('LightningResistance')))) { assert.match(R.geht(it, 'Blazing Flux'), /no matching/); continue; }
     const zahl = it.mods.length, e = mach(it, 'Blazing Flux'), stufe = (i) => { const r = R.RES.find((y) => C.mods[i][3].includes(g(y))); return R.widerstandStufe(it.pool, i, r); };
     assert.equal(it.mods.length, zahl); assert.ok(M(e.neu[0])[3].includes(g('FireResistance')));
     assert.equal(stufe(e.neu[0].i), stufe(e.weg[0].i)); pruefe(it, 'Flussmittel'); n++;
@@ -170,7 +170,7 @@ test('Vaal-Sphäre sperrt den Gegenstand', () => {
   const zahl = {};
   for (let x = 0; x < 2000; x++) {
     const it = selten('Vile Robe'), e = mach(it, 'Vaal Orb');
-    assert.ok(it.verderbt); assert.match(R.geht(it, 'Exalted Orb'), /verderbt/);
+    assert.ok(it.verderbt); assert.match(R.geht(it, 'Exalted Orb'), /corrupted/);
     const k = it.fassungPlus ? 'fassung' : it.enchant.length ? 'enchant' : e.weg.length ? 'mods' : 'nichts';
     zahl[k] = (zahl[k] || 0) + 1; pruefe(it, 'Vaal');
   }
@@ -180,9 +180,9 @@ test('Vaal-Sphäre sperrt den Gegenstand', () => {
 test('Fläschchen und Phiolen werden nicht selten', () => {
   for (const k of ['LifeFlask', 'ManaFlask', 'UtilityFlask']) {
     const b = C.basen.findIndex((x) => x[2] === k && x[7] === 0), it = R.neu(b, 82);
-    assert.match(R.geht(it, 'Orb of Alchemy'), /nicht selten/);
+    assert.match(R.geht(it, 'Orb of Alchemy'), /cannot become rare/);
     mach(it, 'Orb of Transmutation');
-    assert.match(R.geht(it, 'Regal Orb'), /nicht selten/);
+    assert.match(R.geht(it, 'Regal Orb'), /cannot become rare/);
   }
 });
 
@@ -197,12 +197,12 @@ test('Zufällige Folgen auf zufälligen Basen verletzen keine Regel', () => {
   const namen = [...new Set(Object.keys(R.WIRKUNG).concat(C.gwt))], omen = Object.keys(R.OMEN);
   const basen = C.basen.map((x, i) => [x, i]).filter(([x]) => x[7] === 0 && !['Map', 'Relic', 'TowerAugmentation', 'Coin'].includes(x[2])).map(([, i]) => i);
   let getan = 0;
-  const ende = Date.now() + 8000;
+  const ende = Date.now() + 8000; // Das Mal des Abgründigen Fürsten zählt nicht als bleibend: Ein Gebein verbraucht es auch, wenn es brüchig ist
   for (let x = 0; x < 6000 && Date.now() < ende; x++) {
     const it = R.neu(basen[Math.floor(rnd() * basen.length)], 1 + Math.floor(rnd() * 86));
     for (let y = 0; y < 40; y++) {
       const w = namen[Math.floor(rnd() * namen.length)], o = rnd() < 0.3 ? [omen[Math.floor(rnd() * omen.length)]] : [];
-      const vor = it.mods.filter((m) => m.f).map((m) => m.i), grund = R.geht(it, w, o), e = R.mache(it, w, o, rnd);
+      const vor = it.mods.filter((m) => m.f && !/^EssenceAbyss/.test(M(m)[0])).map((m) => m.i), grund = R.geht(it, w, o), e = R.mache(it, w, o, rnd);
       if (grund) { assert.equal(e.fehler, grund); continue; }
       if (e.fehler) continue;
       getan++;

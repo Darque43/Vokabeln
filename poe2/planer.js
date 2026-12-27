@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Planer: findet den günstigsten Weg zu den gewünschten Mods.
+/* PoE2 Forge – Planer: findet den günstigsten Weg zu den gewünschten Mods.
 
    Idee: Der Gegenstand wird auf das reduziert, was zählt – welche Wunsch-Mods drauf sind (fehlt / da / zu niedrige
    Stufe blockiert), wie viele fremde Präfixe und Suffixe stören und ob schon ein hergestellter, entweihter oder
@@ -47,7 +47,7 @@
         const f = fams.find((x) => x.fam === z.fam && x.art === z.art);
         const ok = new Set(f.stufen.filter((s) => s.l >= (z.min || 0) && (z.mod === undefined || s.i === z.mod)).map((s) => s.i));
         const gruppen = new Set([...ok].flatMap((i) => c.mods[i][GRP]));
-        return { f, ok, gruppen, a: f.art === 'p' ? 0 : 1, kurz: z.kurz || f.de, stufen: f.stufen.filter((s) => ok.has(s.i)) };
+        return { f, ok, gruppen, a: f.art === 'p' ? 0 : 1, kurz: z.kurz || f.en, stufen: f.stufen.filter((s) => ok.has(s.i)) };
       });
       this.n = this.ziele.length;
     }

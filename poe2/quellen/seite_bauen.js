@@ -11,13 +11,13 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { dateien } = require('./version_setzen.js');
 const ORT = path.join(__dirname, '..'), SLUG = '53ac4cb5-3a90-4192-96dc-8708398cb6a7';
 const NICHT = new Set(['manifest.webmanifest', 'symbol-512.png']), DAZU = ['LIZENZEN.md', 'schrift/OFL.txt'];
-const BESCHREIBUNG = 'Crafting-Helfer und Nachschlagewerk für Path of Exile 2 auf Deutsch. Man wählt Gegenstand, Basis, Itemlevel und Wunsch-Mods, die App berechnet den günstigsten Weg und sagt Schritt für Schritt, welche Währung als Nächstes kommt. Gegenstand prüfen: Text oder Foto aus dem Spiel einlesen und damit weitercraften. Dazu eine Suche über Mods, Basen, Währungen, Omen, Runen, Unikate, Gemmen und Passive mit Preisen sowie ein Simulator. Dunkles Schmiede-Design. Auch: Crafting Planner, Item Check, Craft of Exile.';
+const BESCHREIBUNG = 'Crafting helper and reference for Path of Exile 2. Pick an item, base, item level and target mods and the app works out the cheapest way, then tells you step by step which currency comes next. Item check: read an item from text or a photo and keep crafting with it. Search for mods, bases, currency, omens, runes, uniques, gems and passives with prices, plus a simulator. Dark forge look. Also: PoE2 Schmiede, crafting planner, Craft of Exile.';
 
 function seite() {
   let s = fs.readFileSync(path.join(ORT, 'index.html'), 'utf8');
   const ers = (a, b) => { if (s.split(a).length !== 2) throw new Error('nicht genau einmal in index.html: ' + a.slice(0, 60)); s = s.replace(a, () => b); };
   if (BESCHREIBUNG.length >= 600 || /["<>&]/.test(BESCHREIBUNG)) throw new Error('Beschreibung zu lang oder mit Sonderzeichen');
-  ers('<title>PoE2 Schmiede</title>', `<title>PoE2 Schmiede</title>\n<meta name="claude:search" content="${BESCHREIBUNG}">`);
+  ers('<title>PoE2 Forge</title>', `<title>PoE2 Forge</title>\n<meta name="claude:search" content="${BESCHREIBUNG}">`);
   ers(', viewport-fit=cover', '');
   for (const z of s.match(/<meta name="apple-mobile[^>]*>\n/g)) ers(z, '');
   ers('<link rel="manifest" href="manifest.webmanifest">\n', '');

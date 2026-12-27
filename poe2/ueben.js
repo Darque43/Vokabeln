@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Üben: Simulator mit den echten Regeln. Nichts hier kostet etwas im Spiel.
+/* PoE2 Forge – Üben: Simulator mit den echten Regeln. Nichts hier kostet etwas im Spiel.
    Am Handy liegt die Währungsleiste fest unten, der Gegenstand darüber; am Rechner stehen beide nebeneinander. */
 (function (W) {
   'use strict';
@@ -18,7 +18,7 @@
   const merke = () => A.speicher.schreib('ueben', U && Object.assign({}, U, { it: G.sichern(U.it) }));
 
   /* ---------------------------------------------------------------- Welche Währungen passen auf diese Art? */
-  const KATS = { plan: 'Dein Plan', grund: 'Sphären', essenz: 'Essenzen', legierung: 'Legierungen', gebein: 'Knochen', fluss: 'Flussmittel', spur: 'Schmiedespuren', emotion: 'Emotionen', omen: 'Omen' };
+  const KATS = { plan: 'Your plan', grund: 'Orbs', essenz: 'Essences', legierung: 'Alloys', gebein: 'Bones', fluss: 'Flux', spur: 'Forgemarks', emotion: 'Emotions', omen: 'Omens' };
   const KATVON = { gebein: 'gebein', fluss: 'fluss', spur: 'spur', viole: 'spur' }, NICHT_MAGISCH = ['regal', 'alch', 'exalt', 'chaos', 'bruch', 'fluss'];
   let palSpeicher = { schl: '', p: null };
   function palette(it) {
@@ -48,45 +48,45 @@
   }
   function modZeile(m, n) {
     const it = U.it, neu = U.neu && U.neu.includes(n) ? ' neu' : '';
-    if (m.i < 0) return `<p class="mod verdeckt${neu}"><span>${m.offen ? 'Verdeckter entweihter Mod' : 'Markierung'}</span></p>`;
+    if (m.i < 0) return `<p class="mod verdeckt${neu}"><span>${m.offen ? 'Hidden desecrated mod' : 'Mark'}</span></p>`;
     const s = stufeVonMod(it, m.i), gut = rat && rat.treffer && rat.treffer[n];
-    const inh = `<span>${br(R.textMitWert(m, A.einst.sprache, rnd))}</span><small>${[m.c ? 'hergestellt' : '', m.d ? 'entweiht' : '', m.f ? 'brüchig' : '', s ? G.stufe(s) : '', `Modlevel ${C.mods[m.i][R.LVL]}`].filter(Boolean).join(' · ')}</small>`;
+    const inh = `<span>${br(R.textMitWert(m, rnd))}</span><small>${[m.c ? 'crafted' : '', m.d ? 'desecrated' : '', m.f ? 'fractured' : '', s ? G.stufe(s) : '', `Mod level ${C.mods[m.i][R.LVL]}`].filter(Boolean).join(' · ')}</small>`;
     const kl = `mod${m.f ? ' bruechig' : m.d ? ' entweiht' : ''}${neu}${gut === 1 ? ' gut' : gut === 2 ? ' knapp' : ''}`;
     return spur && !m.f && (spur.art !== 'viole' || m.a === 's') ? `<label class="${kl} wahl"><input type="${spur.art === 'viole' ? 'radio' : 'checkbox'}" name="spur" value="${n}"${spur.wahl.has(n) ? ' checked' : ''}>${inh}</label>` : `<p class="${kl}">${gut === 1 ? ic.ja : ''}${inh}</p>`;
   }
   function karte() {
     const it = U.it, h = R.hoechst(it), i = G.implizit(it.b);
-    const seite = (a, t) => { const l = it.mods.map((m, n) => [m, n]).filter(([m]) => m.a === a); return `<div class="seite"><h2>${t}<small>${l.length} von ${h[a]}</small></h2>${l.map(([m, n]) => modZeile(m, n)).join('')}</div>`; };
-    return `<article class="item r${it.r}"><header class="ikopf"><span class="ibild">${A.basisBild(it.b, 64)}</span><div><h1>${esc(G.basisName(it.b))}</h1><p>${['Weiß', 'Blau (magisch)', 'Gelb (selten)'][it.r]} · Itemlevel ${it.ilvl}${it.verderbt ? ' · <b class="rot">verderbt</b>' : ''}${it.heilig ? ' · geheiligt' : ''}</p></div></header>${i ? `<p class="iimp">${br(i)}</p>` : ''}${it.enchant.map((x) => `<p class="iimp">${br(A.modText(x))}</p>`).join('')}
-      ${it.r ? `<div class="zweiseiten">${seite('p', 'Präfixe')}${seite('s', 'Suffixe')}</div>` : '<p class="klein">Noch keine Mods. Fang mit einer Umwandlungssphäre an.</p>'}</article>`;
+    const seite = (a, t) => { const l = it.mods.map((m, n) => [m, n]).filter(([m]) => m.a === a); return `<div class="seite"><h2>${t}<small>${l.length} of ${h[a]}</small></h2>${l.map(([m, n]) => modZeile(m, n)).join('')}</div>`; };
+    return `<article class="item r${it.r}"><header class="ikopf"><span class="ibild">${A.basisBild(it.b, 64)}</span><div><h1>${esc(G.basisName(it.b))}</h1><p>${['White', 'Blue (magic)', 'Yellow (rare)'][it.r]} · Item level ${it.ilvl}${it.verderbt ? ' · <b class="rot">corrupted</b>' : ''}${it.heilig ? ' · sanctified' : ''}</p></div></header>${i ? `<p class="iimp">${br(i)}</p>` : ''}${it.enchant.map((x) => `<p class="iimp">${br(A.modText(x))}</p>`).join('')}
+      ${it.r ? `<div class="zweiseiten">${seite('p', 'Prefixes')}${seite('s', 'Suffixes')}</div>` : '<p class="klein">No mods yet. Start with an Orb of Transmutation.</p>'}</article>`;
   }
 
   /* ---------------------------------------------------------------- Währungsleiste */
   const planPasst = () => { const p = K.P(); return !!(p && p.w.length && p.plan && p.plan.moeglich && p.schl === K.schluessel(p) && p.b === U.it.b && p.ilvl === U.it.ilvl && K.themen(p) === (U.it.themen || '')); };
   const orb = (n, aus) => `<button class="orb${aus ? ' aus' : ''}" data-tu="nimm" data-n="${esc(n)}">${A.wBild(n, 44)}<span>${esc(nm(n))}</span></button>`;
   function leiste(pal) {
-    if (brunnen) return `<h2>Seelenbrunnen: Nimm einen</h2><div class="antworten">${brunnen.l.map((i, n) => { const s = stufeVonMod(U.it, i); return `<button class="antwort" data-tu="brunnen" data-n="${n}"><span>${br(A.modText(i))}</span><small class="pzt">${s ? G.stufe(s) + ' · ' : ''}Modlevel ${C.mods[i][R.LVL]}${R.lordVon(i) ? ' · von ' + R.lordVon(i) : ''}</small></button>`; }).join('')}</div>${brunnen.echo ? `<button class="knopf" data-tu="echo">${ic.neu}Einmal neu würfeln</button>` : ''}`;
-    if (spur) return `<h2>${spur.art === 'viole' ? 'Welches Suffix soll weg?' : 'Welche Mods sollen weg?'}</h2><p class="klein">Tippe sie oben auf dem Gegenstand an. ${spur.art === 'viole' ? 'An die Stelle kommt ein Blutmal.' : 'Dafür kommen neue, brüchige Mods auf derselben Seite.'}</p><div class="knoepfe"><button class="haupt" data-tu="umschmieden"${spur.wahl.size ? '' : ' disabled'}>Umschmieden</button><button class="knopf" data-tu="spurweg">Abbrechen</button></div>`;
+    if (brunnen) return `<h2>Well of Souls: pick one</h2><div class="antworten">${brunnen.l.map((i, n) => { const s = stufeVonMod(U.it, i); return `<button class="antwort" data-tu="brunnen" data-n="${n}"><span>${br(A.modText(i))}</span><small class="pzt">${s ? G.stufe(s) + ' · ' : ''}Mod level ${C.mods[i][R.LVL]}${R.lordVon(i) ? ' · from ' + R.lordVon(i) : ''}</small></button>`; }).join('')}</div>${brunnen.echo ? `<button class="knopf" data-tu="echo">${ic.neu}Reroll once</button>` : ''}`;
+    if (spur) return `<h2>${spur.art === 'viole' ? 'Which suffix should go?' : 'Which mods should go?'}</h2><p class="klein">Tap them on the item above. ${spur.art === 'viole' ? 'A Bloodmark takes its place.' : 'New fractured mods on the same side replace them.'}</p><div class="knoepfe"><button class="haupt" data-tu="umschmieden"${spur.wahl.size ? '' : ' disabled'}>Reforge</button><button class="knopf" data-tu="spurweg">Cancel</button></div>`;
     const arten = Object.keys(KATS).filter((k) => (k === 'plan' ? planPasst() : pal[k]));
     if (!arten.includes(kat)) kat = arten[0];
-    const chips = `<div class="chips"><button class="frag" data-tu="modus" aria-pressed="${erklaeren}" aria-label="Antippen erklärt, statt zu benutzen">${ic.info}</button>${arten.map((k) => `<button data-tu="kat" data-k="${k}" aria-pressed="${k === kat}">${KATS[k]}${k === 'omen' && omen.size ? ` (${omen.size} aktiv)` : ''}</button>`).join('')}</div>`;
+    const chips = `<div class="chips"><button class="frag" data-tu="modus" aria-pressed="${erklaeren}" aria-label="Tapping explains instead of using">${ic.info}</button>${arten.map((k) => `<button data-tu="kat" data-k="${k}" aria-pressed="${k === kat}">${KATS[k]}${k === 'omen' && omen.size ? ` (${omen.size} active)` : ''}</button>`).join('')}</div>`;
     let inh;
-    if (kat === 'plan') inh = '<div id="rat"><div class="rechnet"><progress aria-label="Ich rechne"></progress></div></div>';
+    if (kat === 'plan') inh = '<div id="rat"><div class="rechnet"><progress aria-label="Calculating"></progress></div></div>';
     else if (kat === 'omen') inh = `<div class="orbs" data-kat="omen">${pal.omen.map((o) => `<button class="orb breit" data-tu="omen" data-n="${esc(o)}" aria-pressed="${omen.has(o)}">${A.wBild(o, 40)}<span>${esc(nm(o))}</span></button>`).join('')}</div>`;
     else {
       // Was gerade geht, steht vorn. Alles andere ist blass; Antippen sagt, warum es nicht geht.
       const ja = [], nein = [];
       for (const n of pal[kat]) if (R.geht(U.it, n, passendeOmen(n))) nein.push(orb(n, true)); else ja.push(orb(n, false));
-      inh = `<div class="orbs" data-kat="${kat}">${pal[kat].length > 8 && kat !== 'grund' ? `<button class="orb" data-tu="liste"><span class="lupe">${ic.lupe}</span><span>Liste mit Wirkung</span></button>` : ''}${ja.join('')}${nein.join('')}</div>`;
+      inh = `<div class="orbs" data-kat="${kat}">${pal[kat].length > 8 && kat !== 'grund' ? `<button class="orb" data-tu="liste"><span class="lupe">${ic.lupe}</span><span>List with effects</span></button>` : ''}${ja.join('')}${nein.join('')}</div>`;
     }
-    return `${U.meld ? `<p class="meld">${U.meld}</p>` : ''}${erklaeren ? '<p class="klein">Tippe etwas an, um es nachzuschlagen.</p>' : ''}${chips}${inh}`;
+    return `${U.meld ? `<p class="meld">${U.meld}</p>` : ''}${erklaeren ? '<p class="klein">Tap something to look it up.</p>' : ''}${chips}${inh}`;
   }
 
   function zeichne() {
     const e = el(), alt = $('.orbs', e), x = alt && alt.dataset.kat === kat ? alt.scrollLeft : 0, it = U.it;
-    e.innerHTML = `<div class="spalte ueben"><button class="zurueck" data-tu="andere">${ic.links}Anderer Gegenstand</button><div class="zaehler"><span><b>${geld(U.kosten)}</b> verbraucht</span><span><b>${U.basen}</b>. Basis</span><button class="knopf" data-tu="undo"${zurueck.length ? '' : ' disabled'}>${ic.zurueck}Rückgängig</button></div>
-      <div class="werk"><div class="editor">${karte()}<div class="knoepfe"><button class="knopf" data-tu="neu">${ic.neu}Neue Basis</button><button class="knopf" data-tu="chancen"${it.verderbt || it.heilig ? ' disabled' : ''}>Was kann kommen?</button></div></div>
-      <section class="leiste-unten" aria-label="Währungen">${leiste(palette(it))}</section></div></div>`;
+    e.innerHTML = `<div class="spalte ueben"><button class="zurueck" data-tu="andere">${ic.links}Other item</button><div class="zaehler"><span><b>${geld(U.kosten)}</b> spent</span><span>Base <b>${U.basen}</b></span><button class="knopf" data-tu="undo"${zurueck.length ? '' : ' disabled'}>${ic.zurueck}Undo</button></div>
+      <div class="werk"><div class="editor">${karte()}<div class="knoepfe"><button class="knopf" data-tu="neu">${ic.neu}New base</button><button class="knopf" data-tu="chancen"${it.verderbt || it.heilig ? ' disabled' : ''}>What can I get?</button></div></div>
+      <section class="leiste-unten" aria-label="Currency">${leiste(palette(it))}</section></div></div>`;
     if ($('.orbs', e)) $('.orbs', e).scrollLeft = x;
     if (kat === 'plan' && !brunnen && !spur) zeigeRat();
   }
@@ -97,8 +97,8 @@
     A.sheet({ titel: KATS[kat], bei(e, f) {
       let suche = '';
       const wirkt = (n) => { const g = R.garantierte(U.it.pool, n); return g.length ? [...new Set(g.map((i) => br(A.modText(i))))].join('<br>') : esc(T.tipp(n) || ''); };
-      const zeig = () => { const w = A.worte(suche), t = l.filter((n) => { const x = A.norm(nm(n) + ' ' + n + ' ' + wirkt(n)); return w.every((y) => x.includes(y)); }); $('.liste', e).innerHTML = t.map((n) => { const g = R.geht(U.it, n, passendeOmen(n)); return `<button class="zeile" data-tu="nimm" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(nm(n))}</b><small class="imp">${wirkt(n)}</small>${g ? `<small>${esc(g)}</small>` : ''}</span></button>`; }).join('') || '<p class="leerh">Nichts gefunden.</p>'; };
-      e.innerHTML = `<label class="suchfeld">${ic.lupe}<input type="search" placeholder="Name oder Wirkung" autocomplete="off"></label><div class="liste"></div>`;
+      const zeig = () => { const w = A.worte(suche), t = l.filter((n) => { const x = A.norm(nm(n) + ' ' + n + ' ' + wirkt(n)); return w.every((y) => x.includes(y)); }); $('.liste', e).innerHTML = t.map((n) => { const g = R.geht(U.it, n, passendeOmen(n)); return `<button class="zeile" data-tu="nimm" data-n="${esc(n)}">${A.wBild(n, 44)}<span class="zt"><b>${esc(nm(n))}</b><small class="imp">${wirkt(n)}</small>${g ? `<small>${esc(g)}</small>` : ''}</span></button>`; }).join('') || '<p class="leerh">Nothing found.</p>'; };
+      e.innerHTML = `<label class="suchfeld">${ic.lupe}<input type="search" placeholder="Name or effect" autocomplete="off"></label><div class="liste"></div>`;
       $('input', e).addEventListener('input', (x) => { suche = x.target.value; zeig(); });
       A.tippt(e, { nimm(z) { if (nimm(z.dataset.n)) f.zu(); } });
       zeig();
@@ -117,9 +117,9 @@
       rat = r;
       const alt = $('.item', el());
       if (alt) alt.outerHTML = karte(); // Treffer farbig zeigen
-      z.innerHTML = r.fertig ? '<p><b>Alle Wunsch-Mods sind drauf.</b></p><div class="knoepfe"><button class="knopf" data-tu="spiel" data-z="-1">Noch einmal von vorn spielen</button></div>'
-        : `${G.aktionHtml(r.akt, K.planFuerText(), true)}${r.akt ? K.folge(Object.assign({ a: r.akt }, r.chance), r.treffer.includes(1)) : ''}<div class="knoepfe zwei"><button class="haupt" data-tu="spiel" data-z="1">Machen</button><button class="knopf" data-tu="spiel" data-z="20000">Bis zum Ziel</button></div>`;
-    } catch (e) { if (z.isConnected) z.innerHTML = '<p class="klein">Der Rechner antwortet gerade nicht.</p>'; }
+      z.innerHTML = r.fertig ? '<p><b>All target mods are on it.</b></p><div class="knoepfe"><button class="knopf" data-tu="spiel" data-z="-1">Play it again from the start</button></div>'
+        : `${G.aktionHtml(r.akt, K.planFuerText(), true)}${r.akt ? K.folge(Object.assign({ a: r.akt }, r.chance), r.treffer.includes(1)) : ''}<div class="knoepfe zwei"><button class="haupt" data-tu="spiel" data-z="1">Do it</button><button class="knopf" data-tu="spiel" data-z="20000">Play to the end</button></div>`;
+    } catch (e) { if (z.isConnected) z.innerHTML = '<p class="klein">The calculation is not responding right now.</p>'; }
   }
   async function spiele(n) {
     if (laeuft) return;
@@ -133,15 +133,15 @@
       U.it = r.it; U.kosten += r.kosten; U.basen += r.basen; rat = null;
       const l = r.zuege[r.zuege.length - 1], basis = l && l.neu === true;
       U.neu = l && !basis ? l.neu.map((m) => U.it.mods.findIndex((x) => x.i === m.i)) : [];
-      U.meld = n === 1 && l ? (basis ? 'Weggelegt und eine neue Basis genommen.' : berichte(l.w, l.weg, l.neu)) : r.fertig ? `<b>Geschafft:</b> insgesamt ${geld(U.kosten)} und ${U.basen} ${U.basen === 1 ? 'Basis' : 'Basen'}. Im Schnitt sind es ${geld(K.P().plan.probe.mittel)}.` : '';
+      U.meld = n === 1 && l ? (basis ? 'Put it aside and took a new base.' : berichte(l.w, l.weg, l.neu)) : r.fertig ? `<b>Done:</b> in total ${geld(U.kosten)} and ${U.basen} ${U.basen === 1 ? 'base' : 'bases'}. The average is ${geld(K.P().plan.probe.mittel)}.` : '';
       merke(); zeichne();
-    } catch (e) { A.meldung('Das hat nicht geklappt.'); } finally { laeuft = false; }
+    } catch (e) { A.meldung('That did not work.'); } finally { laeuft = false; }
   }
 
   /* ---------------------------------------------------------------- Benutzen */
   const schnapp = () => JSON.stringify({ it: U.it, kosten: U.kosten, basen: U.basen });
-  const name = (m) => (m.i >= 0 ? `„${esc(A.modText(m.i).replace(/\n/g, ' / '))}“` : 'ein verdeckter Mod');
-  const berichte = (w, weg, neu, text) => `<b>${esc(nm(w))}:</b> ${[weg.length ? `weg ${weg.map(name).join(', ')}` : '', neu.length ? `neu ${neu.map(name).join(', ')}` : '', text ? esc(text) : ''].filter(Boolean).join('; ') || 'benutzt'}`;
+  const name = (m) => (m.i >= 0 ? `“${esc(A.modText(m.i).replace(/\n/g, ' / '))}”` : 'a hidden mod');
+  const berichte = (w, weg, neu, text) => `<b>${esc(nm(w))}:</b> ${[weg.length ? `removed ${weg.map(name).join(', ')}` : '', neu.length ? `added ${neu.map(name).join(', ')}` : '', text ? esc(text) : ''].filter(Boolean).join('; ') || 'used'}`;
   /** Zug auf eine Währung: erklären, begründen, warum es nicht geht, oder benutzen. true = benutzt */
   function nimm(n) {
     if (erklaeren) { W.POE2N.zeigeWaehrung(n); return false; }
@@ -159,7 +159,7 @@
     U.kosten += A.preise.ex(n) + o.reduce((s, x) => s + A.preise.ex(x), 0);
     for (const x of o) omen.delete(x);
     U.neu = e.neu.map((m) => it.mods.indexOf(m)); if (e.fest) U.neu.push(it.mods.indexOf(e.fest));
-    U.meld = e.fest ? `<b>${esc(nm(n))}:</b> ${name(e.fest)} ist jetzt brüchig.` : berichte(n, e.weg, e.neu, e.text);
+    U.meld = e.fest ? `<b>${esc(nm(n))}:</b> ${name(e.fest)} is now fractured.` : berichte(n, e.weg, e.neu, e.text);
     rat = null;
     pruefeBrunnen(); merke(); zeichne();
   }
@@ -182,14 +182,14 @@
     const it = R.kopie(U.it), h = R.hoechst(it, 1), magisch = it.r === 0 || (it.r === 1 && it.mods.length < h.p + h.s);
     if (it.r === 0) it.r = 1; else if (it.r === 1 && !magisch) it.r = 2;
     const mins = magisch ? [0, 44, 70] : [0, 35, 50];
-    A.sheet({ titel: 'Was kann kommen?', bei(e) {
+    A.sheet({ titel: 'What can I get?', bei(e) {
       let x = 0, art = '';
       const zeig = () => {
         const l = R.chancenNormal(it, mins[x]), nach = new Map();
         for (const y of l) { const m = C.mods[y.i]; if (art && m[R.ART] !== art) continue; const k = m[R.FAM] + m[R.ART]; if (!nach.has(k)) nach.set(k, { p: 0, art: m[R.ART], l: [] }); const f = nach.get(k); f.p += y.p; f.l.push(y); }
         const f = [...nach.values()].sort((a, b) => b.p - a.p);
-        e.innerHTML = `<div class="seg" role="group" aria-label="Sphäre">${['Einfache', 'Größere', 'Perfekte'].map((t, n) => `<button data-tu="min" data-n="${n}" aria-pressed="${n === x}">${t}</button>`).join('')}</div><div class="chips">${[['', 'Alle'], ['p', 'Präfixe'], ['s', 'Suffixe']].map(([v, t]) => `<button data-tu="art" data-v="${v}" aria-pressed="${v === art}">${t}</button>`).join('')}</div>
-          ${f.length ? `<div class="liste">${f.map((y) => { const b = y.l.sort((c, d) => C.mods[d.i][R.LVL] - C.mods[c.i][R.LVL]); return `<div class="posten chance"><span class="zt"><span>${br(A.modText(b[0].i))}</span><small>${y.art === 'p' ? 'Präfix' : 'Suffix'}${b.length > 1 ? `, beste von ${b.length} Stufen: ${pz(b[0].p)}` : ''}</small><i class="balken" style="--p:${(100 * y.p / f[0].p).toFixed(1)}%"></i></span><span class="betrag">${pz(y.p)}</span></div>`; }).join('')}</div>` : '<p class="leerh">Alle Plätze sind belegt. Erst wenn ein Mod verschwindet, kann ein neuer kommen.</p>'}<p class="klein">Schätzwerte der Community. Das Spiel verrät die echten Chancen nicht.</p>`;
+        e.innerHTML = `<div class="seg" role="group" aria-label="Orb">${['Basic', 'Greater', 'Perfect'].map((t, n) => `<button data-tu="min" data-n="${n}" aria-pressed="${n === x}">${t}</button>`).join('')}</div><div class="chips">${[['', 'All'], ['p', 'Prefixes'], ['s', 'Suffixes']].map(([v, t]) => `<button data-tu="art" data-v="${v}" aria-pressed="${v === art}">${t}</button>`).join('')}</div>
+          ${f.length ? `<div class="liste">${f.map((y) => { const b = y.l.sort((c, d) => C.mods[d.i][R.LVL] - C.mods[c.i][R.LVL]); return `<div class="posten chance"><span class="zt"><span>${br(A.modText(b[0].i))}</span><small>${y.art === 'p' ? 'Prefix' : 'Suffix'}${b.length > 1 ? `, best of ${b.length} tiers: ${pz(b[0].p)}` : ''}</small><i class="balken" style="--p:${(100 * y.p / f[0].p).toFixed(1)}%"></i></span><span class="betrag">${pz(y.p)}</span></div>`; }).join('')}</div>` : '<p class="leerh">All slots are taken. A new mod can only come once another one is gone.</p>'}<p class="klein">Community estimates. The game does not reveal the real chances.</p>`;
       };
       A.tippt(e, { min(z) { x = +z.dataset.n; zeig(); }, art(z) { art = z.dataset.v; zeig(); } });
       zeig();
@@ -197,7 +197,7 @@
   }
 
   function auswahl() {
-    el().innerHTML = `<div class="spalte"><h1>Üben ohne Risiko</h1><p class="unter">Benutze hier jede Währung, so oft du willst. Der Simulator hält sich an die Regeln des Spiels.</p>${G.artKacheln()}</div>`;
+    el().innerHTML = `<div class="spalte"><h1>Practice without risk</h1><p class="unter">Use any currency here as often as you like. The simulator follows the rules of the game.</p>${G.artKacheln()}</div>`;
   }
   A.ansicht('ueben', 'ueben', () => { if (U) { if (!brunnen) pruefeBrunnen(); zeichne(); } else auswahl(); });
   A.tippt(el(), {
@@ -212,7 +212,7 @@
     liste() { listeFenster(); },
     umschmieden() { const s = spur, wahl = [...s.wahl].map((n) => U.it.mods[n]); spur = null; benutze(s.n, wahl); },
     spurweg() { spur = null; zeichne(); },
-    brunnen(z) { const m = U.it.mods.find((x) => x.offen), i = brunnen.l[+z.dataset.n]; R.enthuelle(U.it, m, i); brunnen = null; U.neu = [U.it.mods.indexOf(m)]; U.meld = `<b>Seelenbrunnen:</b> neu ${name(m)}`; merke(); zeichne(); },
+    brunnen(z) { const m = U.it.mods.find((x) => x.offen), i = brunnen.l[+z.dataset.n]; R.enthuelle(U.it, m, i); brunnen = null; U.neu = [U.it.mods.indexOf(m)]; U.meld = `<b>Well of Souls:</b> added ${name(m)}`; merke(); zeichne(); },
     echo() { const m = U.it.mods.find((x) => x.offen); m.offen.echo = false; pruefeBrunnen(); merke(); zeichne(); },
     chancen() { chancen(); },
     spiel(z) { spiele(+z.dataset.z); },

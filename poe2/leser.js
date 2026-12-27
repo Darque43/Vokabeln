@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Leser: macht aus dem kopierten Text eines Gegenstands (Strg+C im Spiel, deutsch oder englisch) wieder Mods.
+/* PoE2 Forge – Leser: macht aus dem kopierten Text eines Gegenstands (Strg+C im Spiel, deutsch oder englisch) wieder Mods.
    Mit Strg+Alt+C nennt das Spiel zu jedem Mod Seite und Namen, dann ist alles eindeutig. Ohne diese Angaben stehen nur die Werte da,
    gleiche Werte zweier Mods sogar zusammengezählt. Dann sucht der Leser die wahrscheinlichste Kombination von Mods, die genau das ergibt. */
 (function (W) {

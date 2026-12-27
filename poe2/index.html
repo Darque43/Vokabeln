@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PoE2 Schmiede</title>
-<meta name="description" content="Path of Exile 2: Wunsch-Gegenstand wählen und den günstigsten Weg dorthin Schritt für Schritt bekommen. Dazu alle Mods, Basen, Währungen, Unikate, Gemmen und Passiven zum Nachschlagen, auf Deutsch und Englisch.">
+<title>PoE2 Forge</title>
+<meta name="description" content="Path of Exile 2: pick the item you want and get the cheapest way to craft it, step by step. Plus every mod, base, currency, unique, gem and passive to look up.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4a1518">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PoE2 Schmiede">
+<meta name="apple-mobile-web-app-title" content="PoE2 Forge">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="symbol-192.png" type="image/png">
@@ -19,23 +19,23 @@
 </head>
 <body>
 <header class="kopf">
-  <a class="marke" href="#craften"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21h27c-.8 6-5.2 9.6-11.4 10.3V35l5.4 6H15l5.4-6v-3.7C14.2 30.6 9 27.8 7 21z" fill="currentColor"/><path d="M24 4.5 29 10l-5 5.5L19 10z" fill="var(--rune)"/></svg><span>PoE2 Schmiede</span></a>
-  <nav class="tabs" aria-label="Bereiche">
-    <a href="#craften" data-tab="craften"><i data-ic="amboss"></i><span>Craften</span></a>
-    <a href="#nachschlagen" data-tab="nachschlagen"><i data-ic="lupe"></i><span>Nachschlagen</span></a>
-    <a href="#ueben" data-tab="ueben"><i data-ic="wuerfel"></i><span>Üben</span></a>
-    <a href="#mehr" data-tab="mehr"><i data-ic="mehr"></i><span>Mehr</span></a>
+  <a class="marke" href="#craften"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21h27c-.8 6-5.2 9.6-11.4 10.3V35l5.4 6H15l5.4-6v-3.7C14.2 30.6 9 27.8 7 21z" fill="currentColor"/><path d="M24 4.5 29 10l-5 5.5L19 10z" fill="var(--rune)"/></svg><span>PoE2 Forge</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#craften" data-tab="craften"><i data-ic="amboss"></i><span>Craft</span></a>
+    <a href="#nachschlagen" data-tab="nachschlagen"><i data-ic="lupe"></i><span>Look up</span></a>
+    <a href="#ueben" data-tab="ueben"><i data-ic="wuerfel"></i><span>Practice</span></a>
+    <a href="#mehr" data-tab="mehr"><i data-ic="mehr"></i><span>More</span></a>
   </nav>
 </header>
 <main>
-  <p id="laedt" class="leerh">Die Schmiede wird angeheizt …</p>
+  <p id="laedt" class="leerh">Heating up the forge …</p>
   <section id="v-craften" hidden></section>
   <section id="v-nachschlagen" hidden></section>
   <section id="v-ueben" hidden></section>
   <section id="v-mehr" hidden></section>
 </main>
 <div id="meldung" role="status" aria-live="polite"></div>
-<noscript><p class="leerh">Diese App braucht JavaScript.</p></noscript>
+<noscript><p class="leerh">This app needs JavaScript.</p></noscript>
 <script src="daten/craft.js"></script>
 <script src="daten/waehrung.js"></script>
 <script src="daten/preise.js"></script>

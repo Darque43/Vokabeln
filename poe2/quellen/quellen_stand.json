@@ -7,7 +7,7 @@
   },
   "affixsmith": {
    "projekt": "ThirstyFishX/affixsmith",
-   "commit": "a559cfc9be09ac9e8549c6504c5184dc445663dd"
+   "commit": "5e074bd81842ba26d12699e4b865c43d8affb778"
   },
   "pob": {
    "projekt": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
@@ -24,6 +24,5 @@
   "unikate": "97868b4af133b213",
   "gemmen": "63a68aee90ffac77",
   "kampagne": "5d34472553e68801"
- },
- "unuebersetzt": 98
+ }
 }

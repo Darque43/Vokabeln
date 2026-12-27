@@ -93,7 +93,7 @@ test('Kampagne: Namen eingesetzt, Bilder da, Summen wie im Spiel', () => {
   assert.equal(new Set(l.map((x) => x.id)).size, l.length); assert.equal(l.length, 40);
   l.forEach((x, i) => {
     assert.ok(akte.includes(x.a) && (!i || x.a >= l[i - 1].a), x.id + ': Akt'); assert.ok(x.t || Object.keys(x.r).length, x.id + ': kein Titel'); assert.ok(x.tu.length && x.wer && (x.o || x.a === 7), x.id);
-    for (const t of [x.wer, ...x.tu, x.tipp || '', x.fest || '', ...(x.wahl || []).map((y) => y.t)]) assert.ok(!/[{}<>|]/.test(t.replace(/\{[^{}|<>]+\|[^{}|<>]+\}/g, '').replace(/<[^<>{}|]+>/g, '')), `${x.id}: ${t}`);
+    for (const t of [x.wer, ...x.tu, x.tipp || '', x.fest || '', ...(x.wahl || []).map((y) => y.t)]) assert.ok(!/[{}<>|]/.test(t.replace(/\{[^{}|<>]+\}/g, '')), `${x.id}: ${t}`);
     for (const b of [x.b, ...(x.wahl || []).map((y) => y.b).filter((y) => y >= 0)]) { assert.ok(Number.isInteger(b) && b >= 0, x.id); bilder.add(b); }
     if (x.wahl) assert.ok(x.wahl.length > 1 && x.fest, x.id + ': Wahl ohne Hinweis');
     if (x.rezept) assert.equal((D.rezepte.runenformen.find((y) => y[0] === x.rezept) || [0, 0, 0, []])[3].length, 10, x.id);
@@ -108,14 +108,13 @@ test('Unikate: Klasse, Basis und Werte sind sauber', () => {
   for (const x of D.unikate) {
     assert.ok(x[2] && x[3], x[0] + ' ohne Klasse oder Basis');
     if (!x[6].length) leer.push(x[0]);
-    for (const [d, e] of x[6]) {
+    for (const [e] of x[6]) {
       assert.ok(e && !/^(Version|Variant|League|Source|Base Type|Selected|Implicits|LevelReq)\b|[{}]|<|\[/.test(e), `${x[0]}: ${e}`);
       assert.ok(!basen.has(e), `${x[0]}: Basis „${e}“ steht bei den Mods`);
-      assert.ok(!/[{}<[]/.test(d), `${x[0]}: ${d}`);
     }
   }
   assert.ok(D.unikate.length >= 525 && leer.length <= 25, `${D.unikate.length} Unikate, ohne Werte: ${leer.join(', ')}`);
-  assert.equal(new Set(D.unikate.map((x) => x[0] + '|' + x[3] + '|' + x[6].map((y) => y[1]))).size, D.unikate.length, 'doppelte Unikate');
+  assert.equal(new Set(D.unikate.map((x) => x[0] + '|' + x[3] + '|' + x[6].map((y) => y[0]))).size, D.unikate.length, 'doppelte Unikate');
 });
 test('Handelsseite: fast jeder craftbare Mod ist dort suchbar', () => {
   const gesehen = new Set(), ohne = new Set(); let n = 0;
@@ -129,18 +128,18 @@ test('Handelsseite: fast jeder craftbare Mod ist dort suchbar', () => {
   for (const l of D.handel.fam) for (const e of l || []) if (e) { assert.match(e[0], /^\d{0,2}$/); assert.ok(e.length % 2 && e.length > 2 && e.slice(1).every(Number.isInteger)); }
 });
 test('Handelsseite: Adressen enthalten Liga, Basis und Mindestwerte', () => {
-  globalThis.APP = { C, R, D, preise: { liga: P.liga }, einst: { sprache: 'de' }, esc: (t) => t, ic: {} };
+  globalThis.APP = { C, R, D, preise: { liga: P.liga }, esc: (t) => t, ic: {} };
   require('../handel.js');
   const H = globalThis.POE2H, b = C.basen.findIndex((x) => x[0] === 'Vile Robe'), lies = (u) => { const x = new URL(u); assert.match(x.pathname, new RegExp('^/trade2/search/poe2/' + encodeURIComponent(P.liga) + '$')); return [x.host, JSON.parse(x.searchParams.get('q')).query]; };
   const mod = (r) => ({ i: C.mods.findIndex((m) => r.test(m[R.TEN])) }), leben = mod(/^\+\(180-199\) to maximum Life$/), feuer = mod(/^\+\(31-35\)% to Fire Resistance$/), schaden = mod(/^Adds \d+ to \d+ Physical Damage to Attacks$|^Adds \(\d+-\d+\) to \(\d+-\d+\) Physical Damage$/);
   let [h, q] = lies(H.fertig(b, [leben, feuer]));
-  assert.equal(h, 'de.pathofexile.com'); assert.equal(q.filters.type_filters.filters.category.option, 'armour.chest'); assert.equal(q.stats.length, 2);
+  assert.equal(h, 'www.pathofexile.com'); assert.equal(q.filters.type_filters.filters.category.option, 'armour.chest'); assert.equal(q.stats.length, 2);
   assert.deepEqual(q.stats.map((x) => x.filters[0].value.min), [180, 31]); assert.ok(q.stats[0].filters.every((x) => /^(explicit|desecrated|fractured|crafted)\.stat_\d+$/.test(x.id)));
-  [h, q] = lies(H.fertig(b, [leben], true)); assert.equal(q.type, C.basen[b][1]); assert.ok(!q.filters.type_filters.filters.category);
+  [h, q] = lies(H.fertig(b, [leben], true)); assert.equal(q.type, 'Vile Robe'); assert.ok(!q.filters.type_filters.filters.category);
   // „Fügt 5 bis 10 Schaden hinzu“ sucht die Handelsseite über den Mittelwert
   const z = C.mods[schaden.i][R.TEN].match(/\d+(?=-|\)? )|\d+/g).map(Number); [h, q] = lies(H.fertig(b, [schaden])); assert.ok(q.stats[0].filters[0].value.min >= z[0], C.mods[schaden.i][R.TEN]);
-  APP.einst.sprache = 'en'; [h, q] = lies(H.basis(b, 82)); assert.equal(h, 'www.pathofexile.com'); assert.equal(q.type, 'Vile Robe'); assert.equal(q.filters.type_filters.filters.ilvl.min, 82);
-  APP.einst.sprache = 'de'; [h, q] = lies(H.unikat(D.unikate.find((x) => x[0] === 'Headhunter'))); assert.equal(q.name, 'Kopfjäger'); assert.equal(q.type, 'Robuster Gürtel');
+  [h, q] = lies(H.basis(b, 82)); assert.equal(q.type, 'Vile Robe'); assert.equal(q.filters.type_filters.filters.ilvl.min, 82);
+  [h, q] = lies(H.unikat(D.unikate.find((x) => x[0] === 'Headhunter'))); assert.equal(q.name, 'Headhunter'); assert.equal(q.type, 'Heavy Belt');
   for (const x of C.basen) if (!x[7]) assert.ok(H.ART[x[2]] || !R.familien(x[4]).length || /Axe|Flail|Claw|FishingRod|Trap|Coin/.test(x[2]), 'Handelsseite kennt die Art nicht: ' + x[2]); // Coin: nur eine Basis, Suche über den Namen
 });
 test('Jede Währung, die der Planer benutzt, gibt es im Nachschlagewerk', () => {

@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Adressen für die offizielle Handelsseite (pathofexile.com/trade2).
+/* PoE2 Forge – Adressen für die offizielle Handelsseite (pathofexile.com/trade2).
    Die App fragt dort nichts ab. Sie baut nur eine Adresse mit fertig ausgefüllten Suchfeldern, die der Spieler selbst öffnet. */
 (function (W) {
   'use strict';
@@ -41,12 +41,10 @@
     });
   }
 
-  /** Die deutsche Handelsseite kennt nur deutsche Namen, die englische nur englische. */
-  function adresse(q, englisch) {
+  function adresse(q) {
     const suche = Object.assign({ status: { option: 'securable' }, stats: [{ type: 'and', filters: [] }] }, q);
-    return `https://${englisch ? 'www' : 'de'}.pathofexile.com/trade2/search/poe2/${encodeURIComponent(A.preise.liga)}?q=${encodeURIComponent(JSON.stringify({ query: suche, sort: { price: 'asc' } }))}`;
+    return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(A.preise.liga)}?q=${encodeURIComponent(JSON.stringify({ query: suche, sort: { price: 'asc' } }))}`;
   }
-  const englisch = () => A.einst.sprache === 'en';
   const typ = (o) => ({ type_filters: { filters: o } });
 
   W.POE2H = {
@@ -55,21 +53,21 @@
     fertig(b, w, genau) {
       const g = w.flatMap((x) => gruppen(x.i)), art = genau ? '' : ART[C.basen[b][2]], selten = { rarity: { option: 'nonunique' } };
       if (!g.length) return '';
-      return adresse(art ? { stats: g, filters: typ(Object.assign({ category: { option: art } }, selten)) } : { stats: g, type: C.basen[b][englisch() ? 0 : 1], filters: typ(selten) }, englisch());
+      return adresse(art ? { stats: g, filters: typ(Object.assign({ category: { option: art } }, selten)) } : { stats: g, type: C.basen[b][0], filters: typ(selten) });
     },
     /** Ähnliche Gegenstände zum Preisvergleich: gleiche Art, dieselben Mods, mindestens 85 % der Werte. mods = vom Leser */
     aehnlich(b, mods) {
       const s = mods.flatMap((m) => gruppen(m.i, mindestens(m))), art = ART[C.basen[b][2]];
       if (!s.length) return '';
-      return adresse(art ? { stats: s, filters: typ({ category: { option: art }, rarity: { option: 'nonunique' } }) } : { stats: s, type: C.basen[b][englisch() ? 0 : 1], filters: typ({ rarity: { option: 'nonunique' } }) }, englisch());
+      return adresse(art ? { stats: s, filters: typ({ category: { option: art }, rarity: { option: 'nonunique' } }) } : { stats: s, type: C.basen[b][0], filters: typ({ rarity: { option: 'nonunique' } }) });
     },
     /** Welche Wünsche kennt die Handelsseite nicht? */
     ohne: (w) => w.filter((x) => !gruppen(x.i).length),
     /** Weiße Basis zum Craften. */
-    basis: (b, ilvl) => adresse({ type: C.basen[b][englisch() ? 0 : 1], filters: Object.assign(typ(Object.assign({ rarity: { option: 'normal' } }, ilvl > 1 ? { ilvl: { min: ilvl } } : {})), { misc_filters: { filters: { corrupted: { option: 'false' } } } }) }, englisch()),
-    /** Unikat: [nameEn, nameDe, klasse, basisEn, basisDe]. Neue Unikate haben manchmal noch keinen deutschen Namen. */
-    unikat(x) { const e = englisch() || x[0] === x[1]; return adresse({ name: x[e ? 0 : 1], type: x[e ? 3 : 4], filters: typ({ rarity: { option: 'unique' } }) }, e); },
-    gemme(x) { const e = englisch() || x[0] === x[1]; return adresse({ type: x[e ? 0 : 1] }, e); },
+    basis: (b, ilvl) => adresse({ type: C.basen[b][0], filters: Object.assign(typ(Object.assign({ rarity: { option: 'normal' } }, ilvl > 1 ? { ilvl: { min: ilvl } } : {})), { misc_filters: { filters: { corrupted: { option: 'false' } } } }) }),
+    /** Unikat: [nameEn, nameDe, klasse, basisEn, …] */
+    unikat: (x) => adresse({ name: x[0], type: x[3], filters: typ({ rarity: { option: 'unique' } }) }),
+    gemme: (x) => adresse({ type: x[0] }),
     /** Knopf oder Textlink zur Handelsseite, in einem neuen Tab. Eingebettet öffnet der Rahmen Links selbst außerhalb und erlaubt kein target. */
     link: (u, text, kl) => (u ? `<a class="${kl || 'knopf'}" href="${A.esc(u)}"${W.top === W ? ' target="_blank"' : ''} rel="noopener">${text}${A.ic.extern}</a>` : ''),
   };

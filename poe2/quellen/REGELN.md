@@ -35,7 +35,7 @@ Umgesetzt in `../regeln.js`. Hier steht, was belegt ist, was geschätzt ist und 
   einmal je Gegenstand und nicht, wenn schon ein brüchiger Mod drauf ist. Blutviolen ersetzen ein Suffix durch ein Blutmal.
 - Seit 1.0 gibt es zwei Werkbänke, die leicht verwechselt werden. Die **Umschmiedewerkbank** (Reforging Bench, Akt 1, Varric) ist
   nur für Schmiedespuren und Blutviolen da. Die Rezepte „3 zu 1“ laufen an der **Forgemaster’s Bench** (Akt 3, Oswald), die vor
-  1.0 Reforging Bench hieß. Ihr deutscher Name fehlt in den Spieldaten; die App nennt sie „Werkbank des Schmiedemeisters“.
+  1.0 Reforging Bench hieß.
 - Vaalsphäre: vier etwa gleich wahrscheinliche Ausgänge (nichts, 1–3 Mods getauscht, Verderbnis-Verzauberung, Fassung).
 
 ## Geschätzt

@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Crafting-Regeln (Stand 1.0.1).
+/* PoE2 Forge – Crafting-Regeln (Stand 1.0.1).
    Läuft im Browser, im Web Worker und in Node. Braucht daten/craft.js.
    Quellen und offene Punkte: siehe quellen/REGELN.md */
 (function (W) {
@@ -286,77 +286,77 @@
   /** null, wenn die Währung benutzt werden kann, sonst der Grund auf Deutsch. */
   function geht(it, name, omen) {
     const w = wirkung(name), z = omenDaten(omen), k = it.k;
-    if (!w) return 'unbekannte Währung';
-    if (it.verderbt) return 'Der Gegenstand ist verderbt und kann nicht mehr verändert werden.';
-    if (it.heilig) return 'Der Gegenstand ist geheiligt und kann nicht mehr verändert werden.';
-    for (const n of omen || []) if (!OMEN[n] || OMEN[n].bei !== w.art || (w.art === 'garantie' && w.auf)) return 'Dieses Omen wirkt hier nicht.';
-    if (w.fuer && !w.fuer(k)) return 'Passt nicht auf diese Gegenstandsart.';
-    if (w.min && it.ilvl < w.min) return `Braucht Itemlevel ${w.min} oder höher.`;
-    if (w.max && it.ilvl > w.max) return `Geht nur bis Itemlevel ${w.max}.`;
-    if (it.mods.some((m) => m.offen) && w.art !== 'annul') return 'Erst den entweihten Mod am Seelenbrunnen enthüllen.';
+    if (!w) return 'unknown currency';
+    if (it.verderbt) return 'This item is corrupted and cannot be changed any more.';
+    if (it.heilig) return 'This item is sanctified and cannot be changed any more.';
+    for (const n of omen || []) if (!OMEN[n] || OMEN[n].bei !== w.art || (w.art === 'garantie' && w.auf)) return 'This omen does nothing here.';
+    if (w.fuer && !w.fuer(k)) return 'Does not work on this type of item.';
+    if (w.min && it.ilvl < w.min) return `Needs item level ${w.min} or higher.`;
+    if (w.max && it.ilvl > w.max) return `Only works up to item level ${w.max}.`;
+    if (it.mods.some((m) => m.offen) && w.art !== 'annul') return 'Reveal the desecrated mod at the Well of Souls first.';
     const f = frei(it);
     switch (w.art) {
-      case 'trans': return it.r === 0 ? null : 'Nur für normale (weiße) Gegenstände.';
-      case 'aug': return it.r !== 1 ? 'Nur für magische (blaue) Gegenstände.' : f.p + f.s ? null : 'Kein Platz mehr frei.';
-      case 'regal': return NUR_MAGISCH.has(k) ? 'Dieser Gegenstand kann nicht selten werden.' : it.r === 1 ? null : 'Nur für magische (blaue) Gegenstände.';
-      case 'alch': return NUR_MAGISCH.has(k) ? 'Dieser Gegenstand kann nicht selten werden.' : it.r <= 1 ? null : 'Nur für normale oder magische Gegenstände.';
+      case 'trans': return it.r === 0 ? null : 'Only for normal (white) items.';
+      case 'aug': return it.r !== 1 ? 'Only for magic (blue) items.' : f.p + f.s ? null : 'No free slot left.';
+      case 'regal': return NUR_MAGISCH.has(k) ? 'This item cannot become rare.' : it.r === 1 ? null : 'Only for magic (blue) items.';
+      case 'alch': return NUR_MAGISCH.has(k) ? 'This item cannot become rare.' : it.r <= 1 ? null : 'Only for normal or magic items.';
       case 'exalt':
-        if (it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
-        return (z.seite ? f[z.seite] : f.p + f.s) ? null : z.seite ? `Kein ${z.seite === 'p' ? 'Präfix' : 'Suffix'}-Platz frei.` : 'Alle Plätze sind belegt.';
+        if (it.r !== 2) return 'Only for rare (yellow) items.';
+        return (z.seite ? f[z.seite] : f.p + f.s) ? null : z.seite ? `No ${z.seite === 'p' ? 'prefix' : 'suffix'} slot is free.` : 'All slots are taken.';
       case 'chaos':
-        if (it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
-        return entfernbar(it, z.seite).length ? null : 'Kein Mod, der entfernt werden kann.';
+        if (it.r !== 2) return 'Only for rare (yellow) items.';
+        return entfernbar(it, z.seite).length ? null : 'There is no mod that can be removed.';
       case 'annul':
-        if (it.r === 0) return 'Der Gegenstand hat keine Mods.';
-        if (z.licht) return it.mods.some((m) => m.d && !m.f) ? null : 'Kein entweihter Mod drauf.';
-        return entfernbar(it, z.seite).length ? null : 'Kein Mod, der entfernt werden kann.';
+        if (it.r === 0) return 'This item has no mods.';
+        if (z.licht) return it.mods.some((m) => m.d && !m.f) ? null : 'There is no desecrated mod.';
+        return entfernbar(it, z.seite).length ? null : 'There is no mod that can be removed.';
       case 'divine':
-        if (z.heilig && it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
-        return it.mods.length ? null : 'Der Gegenstand hat keine Mods.';
+        if (z.heilig && it.r !== 2) return 'Only for rare (yellow) items.';
+        return it.mods.length ? null : 'This item has no mods.';
       case 'bruch': {
-        if (it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
-        if (it.mods.some((m) => m.f)) return 'Es ist schon ein Mod brüchig.';
+        if (it.r !== 2) return 'Only for rare (yellow) items.';
+        if (it.mods.some((m) => m.f)) return 'A mod is already fractured.';
         const n = it.mods.filter((m) => !m.d).length;
-        return n >= 4 ? null : `Braucht mindestens 4 Mods, die brüchig werden können (jetzt ${n}).`;
+        return n >= 4 ? null : `Needs at least 4 mods that can be fractured (now ${n}).`;
       }
       case 'vaal': return null;
       case 'fluss': {
         const c = D(), g = (n) => c.gruppen.indexOf(n);
-        if (it.r === 0) return 'Nur für magische oder seltene Gegenstände.';
-        if (gruppeBelegt(it, [g(w.auf)])) return 'Diesen Widerstand hat der Gegenstand schon.';
-        if (!widerstandStufen(it.pool, w.auf).length) return 'Diesen Widerstand gibt es hier nicht.';
-        return it.mods.some((m) => !m.f && m.i >= 0 && w.von.some((v) => c.mods[m.i][GRP].includes(g(v)))) ? null : 'Kein passender Widerstand drauf.';
+        if (it.r === 0) return 'Only for magic or rare items.';
+        if (gruppeBelegt(it, [g(w.auf)])) return 'This item already has that resistance.';
+        if (!widerstandStufen(it.pool, w.auf).length) return 'That resistance does not exist here.';
+        return it.mods.some((m) => !m.f && m.i >= 0 && w.von.some((v) => c.mods[m.i][GRP].includes(g(v)))) ? null : 'There is no matching resistance.';
       }
       case 'garantie': {
         const l = garantierte(it.pool, name);
-        if (!l.length) return 'Wirkt auf diese Gegenstandsart nicht.';
+        if (!l.length) return 'Does nothing on this type of item.';
         const mods = D().mods;
         if (w.auf) {
-          if (NUR_MAGISCH.has(k)) return 'Dieser Gegenstand kann nicht selten werden.';
-          if (it.r !== 1) return it.r === 0 ? 'Erst magisch machen (Umwandlungssphäre).' : 'Nur für magische (blaue) Gegenstände.';
-          return l.some((i) => !gruppeBelegt(it, mods[i][GRP])) ? null : 'Ein Mod aus derselben Gruppe ist schon drauf.';
+          if (NUR_MAGISCH.has(k)) return 'This item cannot become rare.';
+          if (it.r !== 1) return it.r === 0 ? 'Make it magic first (Orb of Transmutation).' : 'Only for magic (blue) items.';
+          return l.some((i) => !gruppeBelegt(it, mods[i][GRP])) ? null : 'A mod of the same group is already on it.';
         }
-        if (it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
-        if (gemacht(it) >= 1 + it.extraHerstellung) return 'Es ist schon ein hergestellter Mod drauf (Essenz/Legierung) – nur einer ist erlaubt.';
-        return l.some((i) => wegFuer(it, i, z.seite).length) ? null : 'Kein Mod, der dafür Platz machen kann.';
+        if (it.r !== 2) return 'Only for rare (yellow) items.';
+        if (gemacht(it) >= 1 + it.extraHerstellung) return 'There is already a crafted mod (essence or alloy), and only one is allowed.';
+        return l.some((i) => wegFuer(it, i, z.seite).length) ? null : 'There is no mod that can make room for it.';
       }
       case 'gebein': {
-        if (it.r !== 2) return 'Nur für seltene (gelbe) Gegenstände.';
-        if (it.mods.some((m) => m.d)) return 'Der Gegenstand ist schon entweiht.';
+        if (it.r !== 2) return 'Only for rare (yellow) items.';
+        if (it.mods.some((m) => m.d)) return 'This item is already desecrated.';
         if (it.mods.some(istMal)) return null;
-        if (z.lord && !(wq(k) || istSchmuck(k))) return 'Lord-Omen wirken nur auf Waffen, Köcher und Schmuck.';
-        if (z.seite && !f[z.seite] && !entfernbar(it, z.seite).length) return 'Auf dieser Seite kann kein Platz gemacht werden.';
-        return f.p + f.s || entfernbar(it).length ? null : 'Kein Platz für einen entweihten Mod.';
+        if (z.lord && !(wq(k) || istSchmuck(k))) return 'Lord omens only work on weapons, quivers and jewellery.';
+        if (z.seite && !f[z.seite] && !entfernbar(it, z.seite).length) return 'No room can be made on this side.';
+        return f.p + f.s || entfernbar(it).length ? null : 'No room for a desecrated mod.';
       }
       case 'spur':
-        if (it.mods.some((m) => m.f)) return 'Es ist schon ein brüchiger Mod drauf.';
-        return it.mods.length ? null : 'Kein Mod, der ersetzt werden kann.';
+        if (it.mods.some((m) => m.f)) return 'There is already a fractured mod.';
+        return it.mods.length ? null : 'There is no mod that can be replaced.';
       case 'viole':
-        if (it.mods.some((m) => m.f)) return 'Es ist schon ein brüchiger Mod drauf.';
-        if (!(D().pools[it.pool].b || []).some((i) => D().mods[i][LVL] <= it.ilvl)) return 'Dafür gibt es hier keine Blutmale (Itemlevel 65 nötig).';
-        return it.mods.some((m) => m.a === 's') ? null : 'Kein Suffix, der ersetzt werden kann.';
+        if (it.mods.some((m) => m.f)) return 'There is already a fractured mod.';
+        if (!(D().pools[it.pool].b || []).some((i) => D().mods[i][LVL] <= it.ilvl)) return 'There are no Bloodmarks for this here (needs item level 65).';
+        return it.mods.some((m) => m.a === 's') ? null : 'There is no suffix that can be replaced.';
     }
-    return 'nicht unterstützt';
+    return 'not supported';
   }
 
   /** Welche Mods entfernt werden könnten, damit der garantierte Mod i Platz hat. */
@@ -397,13 +397,13 @@
         aus.weg.push(nimmWeg(it, irgendeins(z.licht ? it.mods.filter((m) => m.d && !m.f) : entfernbar(it, z.seite), rnd)));
         break;
       case 'divine':
-        if (z.heilig) { it.heilig = true; it.faktor = 0.78 + rnd() * 0.44; aus.text = `Alle Werte × ${Math.round(it.faktor * 100)} % – der Gegenstand ist jetzt geheiligt.`; } else if (z.implizit) aus.text = 'Die Werte der impliziten Mods sind neu gewürfelt.';
+        if (z.heilig) { it.heilig = true; it.faktor = 0.78 + rnd() * 0.44; aus.text = `All values × ${Math.round(it.faktor * 100)} %. The item is now sanctified.`; } else if (z.implizit) aus.text = 'The values of the implicit mods have been rerolled.';
         else for (const m of it.mods) if (!m.f) delete m.v;
         break;
       case 'bruch': { const m = irgendeins(it.mods.filter((x) => !x.d), rnd); m.f = true; aus.fest = m; break; }
       case 'fluss': {
         const g = (n) => c.gruppen.indexOf(n), l = it.mods.filter((m) => !m.f && m.i >= 0 && w.von.some((v) => c.mods[m.i][GRP].includes(g(v)))), m = irgendeins(l, rnd), i = umwandeln(it.pool, it.ilvl, m.i, w.auf);
-        if (i < 0) return { fehler: 'Diesen Widerstand gibt es hier nicht.' };
+        if (i < 0) return { fehler: 'That resistance does not exist here.' };
         // Der Mod bleibt an seinem Platz: hergestellt oder entweiht bleibt er auch danach (Annahme)
         aus.weg.push({ i: m.i, a: m.a }); m.i = i; m.u = true; delete m.v; aus.neu.push(m);
         break;
@@ -465,7 +465,7 @@
   function vaal(it, rnd, aus) {
     it.verderbt = true;
     const c = D(), cor = c.pools[it.pool].c || [];
-    if (NUR_MAGISCH.has(it.k)) { const q = Math.floor(rnd() * 21) - 10; aus.text = `Verderbt: Qualität ${q >= 0 ? '+' : ''}${q} % (höchstens 23 %).`; return; }
+    if (NUR_MAGISCH.has(it.k)) { const q = Math.floor(rnd() * 21) - 10; aus.text = `Corrupted: quality ${q >= 0 ? '+' : ''}${q} % (at most 23%).`; return; }
     const wege = ['nichts', 'mods', 'enchant'];
     if (!SCHMUCK.has(it.k) && it.k !== 'Jewel' && it.k !== 'Quiver' && it.k !== 'Sceptre') wege.push('fassung');
     const weg = irgendeins(wege, rnd);
@@ -476,8 +476,8 @@
         const m = irgendeins(l, rnd); aus.weg.push(nimmWeg(it, m));
         const i = ziehe(it, 0, null, rnd); if (i >= 0) aus.neu.push(legeDazu(it, i));
       }
-      aus.text = `Verderbt: ${aus.weg.length} Mod${aus.weg.length === 1 ? '' : 's'} ausgetauscht.`;
-    } else if (weg === 'enchant' && cor.length) { const i = irgendeins(cor, rnd); it.enchant.push(i); aus.text = 'Verderbt: Verderbnis-Verzauberung erhalten.'; aus.enchant = i; } else if (weg === 'fassung') { it.fassungPlus = 1; aus.text = 'Verderbt: eine zusätzliche Fassung!'; } else aus.text = 'Verderbt: sonst ist nichts passiert.';
+      aus.text = `Corrupted: ${aus.weg.length} mod${aus.weg.length === 1 ? '' : 's'} replaced.`;
+    } else if (weg === 'enchant' && cor.length) { const i = irgendeins(cor, rnd); it.enchant.push(i); aus.text = 'Corrupted: got a corruption enchantment.'; aus.enchant = i; } else if (weg === 'fassung') { it.fassungPlus = 1; aus.text = 'Corrupted: an extra socket!'; } else aus.text = 'Corrupted: nothing else happened.';
   }
 
   /* ---------------------------------------------------------------- Seelenbrunnen */
@@ -515,10 +515,10 @@
     }
     return m.v;
   }
-  /** Modtext mit gewürfelten Werten (sprache 'de' oder 'en'). */
-  function textMitWert(m, sprache, rnd) {
+  /** Modtext mit gewürfelten Werten. deutsch: für den Leser, der auch deutsche Gegenstände versteht. */
+  function textMitWert(m, rnd, deutsch) {
     const v = werte(m, rnd).slice();
-    return D().mods[m.i][sprache === 'en' ? TEN : TDE].replace(SPANNE, (g) => { const n = v.findIndex((x) => x[0] === g); if (n < 0) return g; const w = v[n][1]; v.splice(n, 1); return String(w); });
+    return D().mods[m.i][deutsch ? TDE : TEN].replace(SPANNE, (g) => { const n = v.findIndex((x) => x[0] === g); if (n < 0) return g; const w = v[n][1]; v.splice(n, 1); return String(w); });
   }
 
   /* ---------------------------------------------------------------- Mod-Arten (Familien) mit Stufen und Quellen */
@@ -560,7 +560,7 @@
       f.schl = f.fam + f.art;
       aus.push(f);
     }
-    aus.sort((a, b) => RANG.indexOf(a.quelle) - RANG.indexOf(b.quelle) || b.gewicht - a.gewicht || a.de.localeCompare(b.de));
+    aus.sort((a, b) => RANG.indexOf(a.quelle) - RANG.indexOf(b.quelle) || b.gewicht - a.gewicht || a.en.localeCompare(b.en));
     famSpeicher.set(pool, aus);
     return aus;
   }

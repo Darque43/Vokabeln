@@ -1,8 +1,8 @@
 {
-  "name": "PoE2 Schmiede",
-  "short_name": "PoE2 Schmiede",
-  "description": "Path of Exile 2: Wunsch-Gegenstand wählen und den günstigsten Weg dorthin Schritt für Schritt bekommen. Dazu alles zum Nachschlagen.",
-  "lang": "de",
+  "name": "PoE2 Forge",
+  "short_name": "PoE2 Forge",
+  "description": "Path of Exile 2: pick the item you want and get the cheapest way to craft it, step by step. Plus everything to look up.",
+  "lang": "en",
   "id": "./",
   "start_url": "./",
   "scope": "./",

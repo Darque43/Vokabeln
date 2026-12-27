@@ -27,15 +27,14 @@ if (process.argv[2] === '--abzug') {
   for (const t of TABELLEN) Object.assign(globalThis.POE2D, F.kopie(F.lies(path.resolve(process.argv[3], t + '.js'))));
   require('../regeln.js');
   const D = globalThis.POE2D, C = D.craft, R = globalThis.POE2R, aus = {}, je = (l, ohne) => Object.fromEntries(l.map((x) => [x[0], JSON.stringify(x.filter((_, i) => i && !(ohne || []).includes(i)))]));
-  const name = Object.fromEntries([...C.basen, ...D.waehrung.liste, ...D.waehrung.runen, ...D.unikate, ...D.gemmen].map((x) => [x[0], x[1] || x[0]]));
   aus.basen = Object.fromEntries(C.basen.map((x) => [x[0], JSON.stringify([x[1], x[2], x[3], x[6], x[7], x[8]])]));
   aus.mods = {}; aus.chancen = {};
   for (const m of C.mods) aus.mods[m[0]] = JSON.stringify([m[R.ART], m[R.LVL], m[R.TEN], m[R.TDE]]);
   const pool = {}; for (const b of C.basen) (pool[b[4]] = pool[b[4]] || []).push(b[0]);
   for (const p of Object.keys(pool)) for (const f of R.familien(+p)) for (const s of f.stufen) aus.chancen[`${pool[p][0]}: ${C.mods[s.i][0]} ${s.q}`] = JSON.stringify([s.w, s.l, s.gar || 0]);
-  aus.waehrung = je(D.waehrung.liste, [7]); aus.runen = je(D.waehrung.runen, [6]); aus.unikate = je(D.unikate, [5]); aus.gemmen = je(D.gemmen, [13]);
+  aus.waehrung = je(D.waehrung.liste, [7]); aus.runen = je(D.waehrung.runen, [6]); aus.unikate = je(D.unikate, [5]); aus.gemmen = je(D.gemmen, [12]);
   aus.passive = je(D.passive.liste); aus.glossar = je(D.glossar); aus.werkbank = je(D.rezepte.werkbank);
-  process.stdout.write(JSON.stringify({ tabellen: aus, name }));
+  process.stdout.write(JSON.stringify({ tabellen: aus }));
   process.exitCode = 0;
   return;
 }
@@ -73,17 +72,18 @@ function vergleiche(alt, neu) {
   }
   return l;
 }
-/** Ein Satz für die Seite „Was ist neu“. Nur, was Spielern etwas sagt. */
-function satz(l, name) {
+/** Ein englischer Satz für die Seite „What's new“. Nur, was Spielern etwas sagt. */
+const WORT = { unikate: ['unique', 'uniques'], waehrung: ['currency item', 'currency items'], runen: ['rune', 'runes'], gemmen: ['gem', 'gems'], basen: ['base', 'bases'], mods: ['mod', 'mods'], passive: ['passive', 'passives'] };
+function satz(l) {
   const teil = [];
   for (const x of l) {
-    if (['chancen', 'glossar', 'werkbank'].includes(x.t)) continue;
-    const [e, m] = TITEL[x.t], z = (n) => `${n} ${n === 1 ? e : m}`, namen = x.t !== 'mods' && x.t !== 'passive' && x.dazu.length <= 4 ? ` (${x.dazu.map((n) => name[n] || n).join(', ')})` : '';
-    if (x.dazu.length) teil.push(`${z(x.dazu.length)} neu${namen}`);
-    if (x.anders.length) teil.push(`${z(x.anders.length)} geändert`);
-    if (x.weg.length) teil.push(`${z(x.weg.length)} entfernt`);
+    if (!WORT[x.t]) continue;
+    const z = (n, was) => `${n} ${was} ${WORT[x.t][n === 1 ? 0 : 1]}`, namen = x.t !== 'mods' && x.t !== 'passive' && x.dazu.length <= 4 ? ` (${x.dazu.join(', ')})` : '';
+    if (x.dazu.length) teil.push(z(x.dazu.length, 'new') + namen);
+    if (x.anders.length) teil.push(z(x.anders.length, 'changed'));
+    if (x.weg.length) teil.push(z(x.weg.length, 'removed'));
   }
-  if (!teil.length && l.some((x) => x.t === 'chancen')) teil.push('Mod-Chancen angepasst');
+  if (!teil.length && l.some((x) => x.t === 'chancen')) teil.push('Mod chances adjusted');
   return teil.length ? teil.join(', ') + '.' : '';
 }
 
@@ -137,7 +137,6 @@ function vonDerSeite(ordner) {
       if (kurz !== stand.quellen.repoe.fassung.split('.').slice(0, 3).join('.')) sage('*** NEUE SPIELVERSION: Patchnotizen lesen und REGELN.md, regeln.js und texte.js abgleichen. ***');
       for (const x of l) sage(`  ${TITEL[x.t][1]}: ${x.von} → ${x.auf}, ${x.dazu.length} neu, ${x.anders.length} geändert, ${x.weg.length} weg` + [['neu', x.dazu], ['geändert', x.anders], ['weg', x.weg]].filter(([, y]) => y.length).map(([w, y]) => `\n    ${w}: ${y.slice(0, 12).join(' | ')}${y.length > 12 ? ' …' : ''}`).join(''));
       if (!l.length) sage('  inhaltlich unverändert');
-      const uebersetzt = bilder + '.unuebersetzt.txt'; if (fs.existsSync(uebersetzt)) { const n = fs.readFileSync(uebersetzt, 'utf8').split('\n').filter(Boolean).length; sage(`  ohne deutschen Text: ${n} Zeilen (vorher ${stand.unuebersetzt}), siehe ${uebersetzt}`); stand.unuebersetzt = n; }
       for (const t of DAZU) if (!fs.existsSync(path.join(neu, t + '.js'))) sage(`  ${t}.js ließ sich nicht bauen und bleibt, wie sie war: ${(bericht.match(/^Kampagne fehlt.*$/m) || [''])[0]}`);
       for (const t of [...TABELLEN, ...DAZU.filter((n) => fs.existsSync(path.join(neu, n + '.js')))]) { const d = t + '.js', x = fs.readFileSync(path.join(neu, d)); if (!x.equals(fs.readFileSync(path.join(DATEN, d)))) { fs.writeFileSync(path.join(DATEN, d), x); geaendert = true; } }
       /* Bilderbögen: die Nummern der Bilder stehen in den Daten, also immer zusammen erneuern */
@@ -146,8 +145,8 @@ function vonDerSeite(ordner) {
       Object.assign(stand.bilder, summen);
       for (const k of Object.keys(QUELLEN)) stand.quellen[k] = { projekt: QUELLEN[k].projekt, commit: commits[k] };
       stand.quellen.repoe.fassung = fassung;
-      const s = satz(l, b.name);
-      if (s) trageEin({ d: heute, art: 'spiel', t: `Spieldaten ${kurz}`, x: s });
+      const s = satz(l);
+      if (s) trageEin({ d: heute, art: 'spiel', t: `Game data ${kurz}`, x: s });
       fs.writeFileSync(path.join(arbeit, 'bau.txt'), bericht);
       fs.writeFileSync(STAND, JSON.stringify(stand, null, 1) + '\n');
     } catch (e) { baufehler = e.message; }

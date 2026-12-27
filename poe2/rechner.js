@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Rechner: nimmt Aufträge der Oberfläche an und fragt den Planer.
+/* PoE2 Forge – Rechner: nimmt Aufträge der Oberfläche an und fragt den Planer.
    Läuft als Web Worker, damit die Seite beim Rechnen flüssig bleibt. Wo keine Worker erlaubt sind, lädt die Seite
    diese Datei selbst und ruft POE2W.bearbeite direkt auf. */
 (function (W) {

@@ -1,21 +1,21 @@
-/* PoE2 Schmiede – Bausteine, die mehrere Ansichten brauchen: Gegenstand wählen, Mod-Liste mit Stufen, Aktionen in Worten. */
+/* PoE2 Forge – Bausteine, die mehrere Ansichten brauchen: Gegenstand wählen, Mod-Liste mit Stufen, Aktionen in Worten. */
 (function (W) {
   'use strict';
   const A = W.APP, { C, D, R, $, $$, esc, br, ic, nm, pz, geld } = A;
 
   const GRUPPEN = [
-    ['Rüstung', ['Body Armour', 'Helmet', 'Gloves', 'Boots']],
-    ['Schmuck', ['Ring', 'Amulet', 'Belt']],
-    ['Nebenhand', ['TowerShield', 'Targe', 'CrestShield', 'Buckler', 'Focus', 'Quiver']],
-    ['Einhandwaffen', ['One Hand Sword', 'One Hand Mace', 'Spear', 'Dagger', 'Wand', 'Sceptre', 'One Hand Axe', 'Claw', 'Flail']],
-    ['Zweihandwaffen', ['Two Hand Sword', 'Two Hand Mace', 'Warstaff', 'Staff', 'Bow', 'Crossbow', 'Talisman', 'TrapTool', 'Two Hand Axe']],
-    ['Juwelen, Fläschchen, Karten', ['Jewel', 'LifeFlask', 'ManaFlask', 'UtilityFlask', 'Map', 'TowerAugmentation', 'Relic']],
+    ['Armour', ['Body Armour', 'Helmet', 'Gloves', 'Boots']],
+    ['Jewellery', ['Ring', 'Amulet', 'Belt']],
+    ['Off-hand', ['TowerShield', 'Targe', 'CrestShield', 'Buckler', 'Focus', 'Quiver']],
+    ['One-handed weapons', ['One Hand Sword', 'One Hand Mace', 'Spear', 'Dagger', 'Wand', 'Sceptre', 'One Hand Axe', 'Claw', 'Flail']],
+    ['Two-handed weapons', ['Two Hand Sword', 'Two Hand Mace', 'Warstaff', 'Staff', 'Bow', 'Crossbow', 'Talisman', 'TrapTool', 'Two Hand Axe']],
+    ['Jewels, flasks, maps', ['Jewel', 'LifeFlask', 'ManaFlask', 'UtilityFlask', 'Map', 'TowerAugmentation', 'Relic']],
   ];
   /* Kurze Einzahl für die Kacheln */
-  const EINZAHL = { 'Body Armour': 'Körperrüstung', Helmet: 'Helm', Gloves: 'Handschuhe', Boots: 'Stiefel', Ring: 'Ring', Amulet: 'Amulett', Belt: 'Gürtel', TowerShield: 'Turmschild', Targe: 'Tartsche', CrestShield: 'Wappenschild', Buckler: 'Faustschild', Focus: 'Fokus', Quiver: 'Köcher', 'One Hand Sword': 'Schwert', 'One Hand Mace': 'Streitkolben', Spear: 'Speer', Dagger: 'Dolch', Wand: 'Zauberstab', Sceptre: 'Zepter', 'One Hand Axe': 'Axt', Claw: 'Klaue', Flail: 'Flegel', 'Two Hand Sword': 'Schwert', 'Two Hand Mace': 'Streitkolben', Warstaff: 'Kampfstab', Staff: 'Stab', Bow: 'Bogen', Crossbow: 'Armbrust', Talisman: 'Talisman', TrapTool: 'Falle', 'Two Hand Axe': 'Axt', Jewel: 'Juwel', LifeFlask: 'Lebens&shy;fläschchen', ManaFlask: 'Mana&shy;fläschchen', UtilityFlask: 'Phiole', Map: 'Wegstein', TowerAugmentation: 'Tafel', Relic: 'Relikt', Coin: 'Münze' };
-  const einzahl = (k) => (A.einst.sprache === 'en' ? C.klassen[k][1].replace(/^(One|Two) Hand /, '') : EINZAHL[k] || C.klassen[k][0]);
+  const EINZAHL = { 'Body Armour': 'Body Armour', Helmet: 'Helmet', Gloves: 'Gloves', Boots: 'Boots', Ring: 'Ring', Amulet: 'Amulet', Belt: 'Belt', TowerShield: 'Tower Shield', Targe: 'Targe', CrestShield: 'Crest Shield', Buckler: 'Buckler', Focus: 'Focus', Quiver: 'Quiver', 'One Hand Sword': 'Sword', 'One Hand Mace': 'Mace', Spear: 'Spear', Dagger: 'Dagger', Wand: 'Wand', Sceptre: 'Sceptre', 'One Hand Axe': 'Axe', Claw: 'Claw', Flail: 'Flail', 'Two Hand Sword': 'Sword', 'Two Hand Mace': 'Mace', Warstaff: 'Quarterstaff', Staff: 'Staff', Bow: 'Bow', Crossbow: 'Crossbow', Talisman: 'Talisman', TrapTool: 'Trap', 'Two Hand Axe': 'Axe', Jewel: 'Jewel', LifeFlask: 'Life Flask', ManaFlask: 'Mana Flask', UtilityFlask: 'Charm', Map: 'Waystone', TowerAugmentation: 'Tablet', Relic: 'Relic', Coin: 'Coin' };
+  const einzahl = (k) => EINZAHL[k] || C.klassen[k][1];
 
-  const AR = { S: 'Rüstung', G: 'Ausweichwert', I: 'Energieschild', SG: 'Rüstung und Ausweichwert', SI: 'Rüstung und Energieschild', GI: 'Ausweichwert und Energieschild', SGI: 'Alle drei Werte' };
+  const AR = { S: 'Armour', G: 'Evasion', I: 'Energy Shield', SG: 'Armour & Evasion', SI: 'Armour & Energy Shield', GI: 'Evasion & Energy Shield', SGI: 'All three defences' };
 
   /** Kacheln aller Gegenstandsarten. */
   function artKacheln(alle) {
@@ -25,78 +25,84 @@
   /** Grundwerte einer Basis als kurze Zeile. */
   function basisWerte(b) {
     const e = C.basen[b][8], l = [];
-    if (e.ru) l.push('Rüstung ' + e.ru); if (e.aw) l.push('Ausweichwert ' + e.aw); if (e.es) l.push('Energieschild ' + e.es); if (e.wa) l.push('Runenschutz ' + e.wa); if (e.bl) l.push('Block ' + e.bl + ' %');
-    if (e.ph) l.push(`Schaden ${e.ph[0]}–${e.ph[1]}`); if (e.kr) l.push(`Kritisch ${A.nf(e.kr)} %`); if (e.at) l.push(`${A.nf(e.at, 2)} Angriffe/s`);
-    if (e.le) l.push(`${e.le} Leben`); if (e.ma) l.push(`${e.ma} Mana`); if (e.la) l.push(`${e.la[0]} von ${e.la[1]} Füllungen`); if (e.da) l.push(`${A.nf(e.da)} s`);
+    if (e.ru) l.push('Armour ' + e.ru); if (e.aw) l.push('Evasion ' + e.aw); if (e.es) l.push('Energy Shield ' + e.es); if (e.wa) l.push('Runic Ward ' + e.wa); if (e.bl) l.push('Block ' + e.bl + '%');
+    if (e.ph) l.push(`Damage ${e.ph[0]}–${e.ph[1]}`); if (e.kr) l.push(`Crit ${A.nf(e.kr)}%`); if (e.at) l.push(`${A.nf(e.at, 2)} attacks/s`);
+    if (e.le) l.push(`${e.le} Life`); if (e.ma) l.push(`${e.ma} Mana`); if (e.la) l.push(`${e.la[0]} of ${e.la[1]} charges`); if (e.da) l.push(`${A.nf(e.da)} s`);
     return l;
   }
-  const bedarf = (b) => { const a = C.basen[b][8].an || [0, 0, 0]; return [['Str', a[0]], ['Ges', a[1]], ['Int', a[2]]].filter((x) => x[1]).map((x) => `${x[1]} ${x[0]}`); };
-  const implizit = (b) => { const e = C.basen[b][8]; return A.zuerst(e.ie || '', e.id || ''); };
-  const basisName = (b) => { const x = C.basen[b]; return A.zuerst(x[0], x[1]); };
+  const bedarf = (b) => { const a = C.basen[b][8].an || [0, 0, 0]; return [['Str', a[0]], ['Dex', a[1]], ['Int', a[2]]].filter((x) => x[1]).map((x) => `${x[1]} ${x[0]}`); };
+  const implizit = (b) => { const e = C.basen[b][8]; return e.ie || ''; };
+  const basisName = (b) => C.basen[b][0];
 
   /** Alle wählbaren Basen einer Art, beste zuerst. */
   function basenVon(k, ar, sorte) {
-    return C.basen.map((x, i) => i).filter((i) => { const x = C.basen[i]; return x[2] === k && x[7] === 0 && x[6] === (sorte || 0) && (!ar || x[8].ar === ar); }).sort((x, y) => C.basen[y][3] - C.basen[x][3] || C.basen[x][1].localeCompare(C.basen[y][1]));
+    return C.basen.map((x, i) => i).filter((i) => { const x = C.basen[i]; return x[2] === k && x[7] === 0 && x[6] === (sorte || 0) && (!ar || x[8].ar === ar); }).sort((x, y) => C.basen[y][3] - C.basen[x][3] || C.basen[x][0].localeCompare(C.basen[y][0]));
   }
 
   /** Fenster: Basis aussuchen. fertig(b) bekommt die Nummer. */
   function basisWahl(k, fertig, jetzt) {
-    A.sheet({ titel: 'Welche Basis?', bei(el, f) {
+    A.sheet({ titel: 'Which base?', bei(el, f) {
       const arten = [...new Set(basenVon(k).map((i) => C.basen[i][8].ar).filter(Boolean))], hatRunen = basenVon(k, null, 1).length > 0;
       const st = { ar: jetzt !== undefined && C.basen[jetzt][2] === k ? C.basen[jetzt][8].ar || '' : arten.length > 1 ? '' : arten[0] || '', sorte: 0, alt: false, suche: '' };
       const zeichne = () => {
         let l = basenVon(k, st.ar, st.sorte);
         const n = A.worte(st.suche);
-        if (n.length) l = basenVon(k, '', st.sorte).filter((i) => { const t = A.norm(C.basen[i][0] + ' ' + C.basen[i][1] + ' ' + (C.basen[i][8].id || '')); return n.every((x) => t.includes(x)); });
+        if (n.length) l = basenVon(k, '', st.sorte).filter((i) => { const t = A.norm(C.basen[i][0] + ' ' + C.basen[i][1] + ' ' + (C.basen[i][8].id || '') + ' ' + (C.basen[i][8].ie || '')); return n.every((x) => t.includes(x)); });
         // Niedrige Basen nur auf Wunsch – aber bei Schmuck ist das Level egal
         const grenze = R.SCHMUCK.has(k) || k === 'Jewel' || k === 'Quiver' || R.NUR_MAGISCH.has(k) || k === 'Wand' || k === 'Staff' || k === 'Sceptre' || k === 'Relic' ? 0 : 60, viele = l.filter((i) => C.basen[i][3] >= grenze);
         const kurz = !st.alt && !n.length && viele.length >= 3 && viele.length < l.length;
         const zeige = kurz ? viele : l;
-        $('.bl', el).innerHTML = `${arten.length > 1 && !n.length ? `<div class="chips">${[''].concat(arten).map((a) => `<button data-tu="ar" data-a="${a}" aria-pressed="${st.ar === a}">${a ? AR[a] : 'Alle'}</button>`).join('')}</div>` : ''}
-          ${hatRunen ? `<div class="chips">${['Normal', 'Runengeschmiedet'].map((t, s) => `<button data-tu="sorte" data-s="${s}" aria-pressed="${st.sorte === s}">${t}</button>`).join('')}</div>` : ''}
-          <div class="liste">${zeige.map(basisZeile).join('') || '<p class="leerh">Nichts gefunden.</p>'}</div>
-          ${kurz ? `<button class="nachladen" data-tu="alt">Auch ${l.length - viele.length} Basen unter Level ${grenze} zeigen</button>` : ''}`;
+        $('.bl', el).innerHTML = `${arten.length > 1 && !n.length ? `<div class="chips">${[''].concat(arten).map((a) => `<button data-tu="ar" data-a="${a}" aria-pressed="${st.ar === a}">${a ? AR[a] : 'All'}</button>`).join('')}</div>` : ''}
+          ${hatRunen ? `<div class="chips">${['Normal', 'Runeforged'].map((t, s) => `<button data-tu="sorte" data-s="${s}" aria-pressed="${st.sorte === s}">${t}</button>`).join('')}</div>` : ''}
+          <div class="liste">${zeige.map(basisZeile).join('') || '<p class="leerh">Nothing found.</p>'}</div>
+          ${kurz ? `<button class="nachladen" data-tu="alt">Also show ${l.length - viele.length} bases below level ${grenze}</button>` : ''}`;
       };
-      el.innerHTML = `<label class="suchfeld">${ic.lupe}<input id="basis-suche" type="search" placeholder="Name oder Eigenschaft" autocomplete="off"></label><div class="bl"></div>`;
+      el.innerHTML = `<label class="suchfeld">${ic.lupe}<input id="basis-suche" type="search" placeholder="Name or property" autocomplete="off"></label><div class="bl"></div>`;
       $('#basis-suche', el).addEventListener('input', (e) => { st.suche = e.target.value.trim(); zeichne(); });
       A.tippt(el, { ar(z) { st.ar = z.dataset.a; zeichne(); }, sorte(z) { st.sorte = +z.dataset.s; zeichne(); }, alt() { st.alt = true; zeichne(); }, basis(z) { f.zu(); fertig(+z.dataset.b); } });
       zeichne();
     } });
   }
   function basisZeile(b) {
-    const x = C.basen[b], w = basisWerte(b), i = implizit(b), fe = x[8].fe ? A.zuerst(x[8].fe.join(', '), x[8].fd.join(', ')) : '';
-    return `<button class="zeile" data-tu="basis" data-b="${b}">${A.basisBild(b, 52)}<span class="zt"><b>${esc(basisName(b))}</b><small>${[`Level ${x[3]}`].concat(w.slice(0, 4)).join(' · ')}</small>${fe ? `<small class="imp">Fertigkeit: ${esc(fe)}</small>` : ''}${i ? `<small class="imp">${br(i)}</small>` : ''}</span></button>`;
+    const x = C.basen[b], w = basisWerte(b), i = implizit(b), fe = x[8].fe ? x[8].fe.join(', ') : '';
+    return `<button class="zeile" data-tu="basis" data-b="${b}">${A.basisBild(b, 52)}<span class="zt"><b>${esc(basisName(b))}</b><small>${[`Level ${x[3]}`].concat(w.slice(0, 4)).join(' · ')}</small>${fe ? `<small class="imp">Skill: ${esc(fe)}</small>` : ''}${i ? `<small class="imp">${br(i)}</small>` : ''}</span></button>`;
   }
 
   /* ---------------------------------------------------------------- Mod-Liste mit Stufen */
-  const QUELLE = { normal: '', essenz: 'nur Essenz', legierung: 'nur Legierung', emotion: 'nur Emotion', entweiht: 'nur entweiht', blut: 'nur Blutviole', rune: 'nur mit Rune', riss: 'nur Riss', baum: 'nur Genesis-Baum' };
-  const QTITEL = { essenz: 'Nur durch eine Essenz', legierung: 'Nur durch eine Legierung', emotion: 'Nur durch eine flüssige Emotion', entweiht: 'Nur durch Entweihen am Seelenbrunnen', blut: 'Blutmale (nur mit einer Blutviole)', rune: 'Nur, solange eine Themen-Rune eingesetzt ist', riss: 'Riss-Mods (verändertes Schlüsselbein)', baum: 'Nur auf Gegenständen vom Genesis-Baum' };
-  const KAT = { leben: 'Leben', widerstand: 'Widerstand', verteidigung: 'Verteidigung', schaden: 'Schaden', phys: 'Physisch', feuer: 'Feuer', kaelte: 'Kälte', blitz: 'Blitz', chaos: 'Chaos', tempo: 'Tempo', krit: 'Kritisch', gemme: 'Fertigkeitsstufen', kreatur: 'Kreaturen', mana: 'Mana', attribut: 'Attribute', sonst: 'Sonstiges' };
+  const QUELLE = { normal: '', essenz: 'Essence only', legierung: 'Alloy only', emotion: 'Liquid Emotion only', entweiht: 'Desecrated only', blut: 'Bloodvial only', rune: 'Rune only', riss: 'Breach only', baum: 'Genesis Tree only' };
+  const QTITEL = { essenz: 'Only from an Essence', legierung: 'Only from an Alloy', emotion: 'Only from a Liquid Emotion', entweiht: 'Only by desecrating at the Well of Souls', blut: 'Only from a Bloodvial', rune: 'Only while a themed Rune is socketed', riss: 'Breach mods (Altered Collarbone)', baum: 'Only on items from the Genesis Tree' };
+  const KAT = { leben: 'Life', widerstand: 'Resistance', verteidigung: 'Defences', schaden: 'Damage', phys: 'Physical', feuer: 'Fire', kaelte: 'Cold', blitz: 'Lightning', chaos: 'Chaos', tempo: 'Speed', krit: 'Critical', gemme: 'Skill Levels', kreatur: 'Minions', mana: 'Mana', attribut: 'Attributes', sonst: 'Other' };
   const THEMA = { destruction: "Thrud's Might", berserking: "Vorana's Carnage", soul: "Medved's Tending", chronomancy: "Uhtred's Sidereus", decay: "Katla's Gloom", marksman: "Kolr's Hunt" };
 
-  /** Kurzer Name einer Mod-Art für Sätze und Knöpfe, z. B. „Leben“ statt „+# zu maximalem Leben“. */
-  const kurzSpeicher = new Map();
-  function kurzname(f, sprache) {
-    const en = (sprache || A.einst.sprache) === 'en', schl = (en ? 'e' : 'd') + f.en;
-    if (kurzSpeicher.has(schl)) return kurzSpeicher.get(schl);
-    let t;
-    if (en) t = f.en.split(' / ').map((x) => x.replace(/^Adds # to # /, 'Added ').replace(/^[-+#% ]+/, '').replace(/^(to|increased|more) /, '').replace(/#%? ?/g, '')).join(' + ');
-    else if (W.POE2T.KURZ[f.en]) t = W.POE2T.KURZ[f.en];
-    else {
-      const teile = f.en.split(' / '), de = f.de.split(' / ');
-      const kurz = de.map((x, n) => (teile.length === de.length && W.POE2T.KURZ[teile[n]]) || x.replace(/^Fügt Angriffen # bis # (.*) hinzu$/, '$1 für Angriffe').replace(/^Fügt # bis # (.*) hinzu$/, '$1').replace(/^[-+#% ]+/, '').replace(/^(zu|zur|zum) /, '')
-        .replace(/^(erhöhte[rsn]?|vergrößerte[rsn]?|beschleunigte[rsn]?|verlängerte[rsn]?) /, '').replace(/# bis # /g, '').replace(/\+#%? zu (allen |maximalem )?/g, 'mehr ').replace(/\+?#%? ?/g, '').replace(/  +/g, ' ').trim());
-      t = kurz.length > 1 && kurz.some((x) => x.length > 34) ? kurz[0] + ' …' : kurz.join(' + ');
-      t = t.replace(/^maximalem (Leben|Mana)/, 'maximales $1').replace(/^maximalem /, 'maximaler ').replace(/^maximaler (Anzahl|Blockchance|Qualität|Dunkelheit)/, 'maximale $1').replace(/^maximalen /, 'maximale ');
-      t = t.charAt(0).toUpperCase() + t.slice(1);
-    }
+  /** Kurzer Name einer Mod-Art für Sätze und Knöpfe, z. B. „Life“ statt „+# to maximum Life“. */
+  const kurzSpeicher = new Map(), KURZREGELN = [
+    [/^Damage Penetrates #% (.+?) Resistances?$/, '$1 Penetration'], [/^#% chance when you gain an? (.+?) Charge to gain an additional .+$/, 'Extra $1 Charge'], [/^Causes #% increased (.+)$/, '$1'],
+    [/^(.+? Skills?) (?:have|deal|gain) (?:\+?#%? (?:increased )?)?(.+)$/, (_, a, b) => a.replace(/Skills$/, 'Skill') + ' ' + b], [/^\+?#% of (.+)$/, '$1'], [/^Break #% increased Armour$/, 'Armour Break'], [/^You can apply \+?# (.+?) on targets$/, '$1'], [/^\+?# metres to (.+)$/, '$1'], [/^(Herald|Banner|Grenade) (.+)$/, '$1 $2'],
+    [/^Adds # to # (.+?) [Dd]amage(?: to Attacks)?$/, 'Added $1 Damage'], [/^(?:Leeches|Leech) #% of Physical(?: Attack)? Damage as (Life|Mana)$/, '$1 Leech'], [/^Gain #% of (.+?) as [Ee]xtra (.+)$/, 'Extra $2 from $1'],
+    [/^\+?# to (?:the )?Level of all (.+?) Skills$/, '+$1 Skill Levels'], [/^\+?# to Level of (.+)$/, '+Level of $1'], [/^Minions (?:have|deal|gain) (?:\+?#%? (?:increased|to) )?(.+)$/, 'Minion $1'], [/^Allies in your Presence (?:have|deal|gain|Regenerate) (?:\+?#%? (?:increased|to|of) )?(.+)$/, 'Ally $1'],
+    [/^(?:Companions|Your Companion) (?:have|deal|has) (?:\+?#%? (?:increased|to) )?(.+)$/, 'Companion $1'], [/^-?#%? (reduced|less) (.+)$/, '$1 $2'], [/^\+?#%? (?:increased|more|to) (.+)$/, '$1'], [/^\+?#%? (.+)$/, '$1'],
+  ];
+  function kurzname(f) {
+    let t = kurzSpeicher.get(f.en);
+    if (t) return t;
+    const K = W.POE2T.KURZ;
+    const teil = (x) => {
+      if (K[x]) return K[x];
+      const radius = /^(Notable|Small) Passive Skills in Radius also grant (.+)$/.exec(x);
+      if (radius) return radius[1] + ' passives in radius: ' + teil(radius[2]);
+      for (const [r, e] of KURZREGELN) if (r.test(x)) { x = x.replace(r, e); break; }
+      return x.replace(/ equal to #% of /g, ' from ').replace(/(\w) \+?#% of /g, '$1 ').replace(/ for # seconds?(?= |$)/g, '').replace(/ # (?:seconds?|times)(?= |$)/g, '').replace(/ (per|by) #%? (?=\S)/g, ' $1 ').replace(/ (?:for|of|by|per|every|an additional|up to) #%?(?= |$)/g, (y) => (/additional/.test(y) ? ' additional' : '')).replace(/[+-]?#%? ?/g, '').replace(/ {2,}/g, ' ').replace('Skill Skill', 'Skill').trim();
+    };
+    const l = f.en.split(' / ').map(teil);
+    t = K[f.en] || (l.length > 1 && l.some((x) => x.length > 34) ? l[0] + ' …' : l.join(' + '));
+    t = t.charAt(0).toUpperCase() + t.slice(1);
     if (t.length > 60) t = t.slice(0, 58).replace(/[ ,+]+\S*$/, '') + ' …';
-    kurzSpeicher.set(schl, t);
+    kurzSpeicher.set(f.en, t);
     return t;
   }
 
   /** Bezeichnung einer Stufe: T1 = beste. */
-  const stufe = (s) => (s.t > 0 ? 'T' + s.t : s.gar.length ? 'fest' : '–');
+  const stufe = (s) => (s.t > 0 ? 'T' + s.t : s.gar.length ? 'fixed' : '–');
 
   /** Chance je Wurf für eine Mod-Art ab Level min: Anteil unter allen Mods derselben Seite. */
   function anteil(pool, ilvl, f, min, themen) {
@@ -117,23 +123,23 @@
       const alle = fams(), l = alle.filter(passt), kats = [...new Set(alle.map((f) => f.kat))].sort((a, b) => Object.keys(KAT).indexOf(a) - Object.keys(KAT).indexOf(b));
       const teile = new Map();
       for (const f of l) { const k = f.quelle === 'normal' ? (st.art ? 'normal' : f.art) : f.quelle; if (!teile.has(k)) teile.set(k, []); teile.get(k).push(f); }
-      $('.ml', el).innerHTML = `<div class="chips">${[''].concat(kats).map((k) => `<button data-tu="kat" data-k="${k}" aria-pressed="${st.kat === k}">${k ? KAT[k] : 'Alle'}</button>`).join('')}</div>` + ([...teile].map(([k, x]) => `${QTITEL[k] ? `<h3 class="gruppe">${QTITEL[k]}</h3>` : k === 'normal' ? '' : `<h3 class="gruppe">${k === 'p' ? 'Präfixe' : 'Suffixe'}</h3>`}<div class="liste">${x.map(zeile).join('')}</div>`).join('') || '<p class="leerh">Kein Mod gefunden.</p>');
+      $('.ml', el).innerHTML = `<div class="chips">${[''].concat(kats).map((k) => `<button data-tu="kat" data-k="${k}" aria-pressed="${st.kat === k}">${k ? KAT[k] : 'All'}</button>`).join('')}</div>` + ([...teile].map(([k, x]) => `${QTITEL[k] ? `<h3 class="gruppe">${QTITEL[k]}</h3>` : k === 'normal' ? '' : `<h3 class="gruppe">${k === 'p' ? 'Prefixes' : 'Suffixes'}</h3>`}<div class="liste">${x.map(zeile).join('')}</div>`).join('') || '<p class="leerh">No mod found.</p>');
     };
     const zeile = (f) => {
       const grund = o.gesperrt ? o.gesperrt(f) : '', offen = st.offen === f.schl, moeglich = f.stufen.filter((s) => s.l <= o.ilvl), g = f.quelle === 'normal' ? anteil(o.pool, o.ilvl, f, 0, o.themen) : 0;
-      const w = f.quelle === 'baum' ? 'lässt sich nicht craften' : !moeglich.length ? `erst ab Itemlevel ${f.stufen[f.stufen.length - 1].l}` : grund;
-      return `<div class="modart${offen ? ' offen' : ''}${w ? ' aus' : ''}"><button class="zeile" data-tu="auf" data-f="${f.schl}" aria-expanded="${offen}"><span class="zt"><b>${esc(A.famText(f))}</b><small>${[st.art ? '' : f.art === 'p' ? 'Präfix' : 'Suffix', w ? esc(w) : '', QUELLE[f.quelle] && !w ? QUELLE[f.quelle] : '', f.quelle === 'normal' && !w ? pz(g) + ' je Wurf' : '', f.lord ? 'von ' + f.lord : ''].filter(Boolean).join(' · ')}</small></span><i class="pf">${ic.runter}</i></button>${offen ? stufen(f, w) : ''}</div>`;
+      const w = f.quelle === 'baum' ? 'cannot be crafted' : !moeglich.length ? `needs item level ${f.stufen[f.stufen.length - 1].l}` : grund;
+      return `<div class="modart${offen ? ' offen' : ''}${w ? ' aus' : ''}"><button class="zeile" data-tu="auf" data-f="${f.schl}" aria-expanded="${offen}"><span class="zt"><b>${esc(A.famText(f))}</b><small>${[st.art ? '' : f.art === 'p' ? 'Prefix' : 'Suffix', w ? esc(w) : '', QUELLE[f.quelle] && !w ? QUELLE[f.quelle] : '', f.quelle === 'normal' && !w ? pz(g) + ' per roll' : '', f.lord ? 'from ' + f.lord : ''].filter(Boolean).join(' · ')}</small></span><i class="pf">${ic.runter}</i></button>${offen ? stufen(f, w) : ''}</div>`;
     };
     const stufen = (f, w) => {
-      const extra = f.quelle === 'rune' ? `<p class="hinweis">Vorher einsetzen: ${f.themen.map((t) => chip(THEMA[t])).join(' oder ')}</p>` : '';
+      const extra = f.quelle === 'rune' ? `<p class="hinweis">Socket first: ${f.themen.map((t) => chip(THEMA[t])).join(' or ')}</p>` : '';
       return `<div class="stufen">${extra}${f.stufen.map((s) => {
         const zu = s.l > o.ilvl, q = s.q === 'normal' ? anteil(o.pool, o.ilvl, f, s.l, o.themen) : 0;
         const woher = [s.q !== 'normal' && !s.gar.length ? QUELLE[s.q] : '', s.gar.length ? s.gar.map((x) => esc(nm(x))).join(', ') : ''].filter(Boolean).join(' · ');
-        const inh = `<b class="t">${stufe(s)}</b><span class="zt"><span>${br(A.modText(s.i))}</span><small>${[`Modlevel ${s.l}`, q && !zu ? `${stufe(s)} oder besser: ${pz(q)}${s.gesch ? ' (geschätzt)' : ''}` : '', woher].filter(Boolean).join(' · ')}</small></span>`;
+        const inh = `<b class="t">${stufe(s)}</b><span class="zt"><span>${br(A.modText(s.i))}</span><small>${[`Mod level ${s.l}`, q && !zu ? `${stufe(s)} or better: ${pz(q)}${s.gesch ? ' (estimate)' : ''}` : '', woher].filter(Boolean).join(' · ')}</small></span>`;
         return o.wahl && !w ? `<button class="stufe${s.i === o.gewaehlt ? ' gewaehlt' : ''}" data-tu="wahl" data-f="${f.schl}" data-i="${s.i}"${zu ? ' disabled' : ''}>${inh}</button>` : `<div class="stufe${zu ? ' aus' : ''}">${inh}</div>`;
-      }).join('')}${o.crafte && !w ? `<button class="knopf" data-tu="crafte" data-f="${f.schl}">Diesen Mod craften</button>` : ''}</div>`;
+      }).join('')}${o.crafte && !w ? `<button class="knopf" data-tu="crafte" data-f="${f.schl}">Craft this mod</button>` : ''}</div>`;
     };
-    el.innerHTML = `${o.vortext || ''}<label class="suchfeld">${ic.lupe}<input id="mod-suche" type="search" placeholder="Mod suchen, z. B. Leben" autocomplete="off"></label>${o.art ? '' : `<div class="seg" role="group" aria-label="Seite">${[['', 'Beide'], ['p', 'Präfixe'], ['s', 'Suffixe']].map(([a, t]) => `<button data-tu="seite" data-a="${a}" aria-pressed="${a === ''}">${t}</button>`).join('')}</div>`}<div class="ml"></div>`;
+    el.innerHTML = `${o.vortext || ''}<label class="suchfeld">${ic.lupe}<input id="mod-suche" type="search" placeholder="Search mods, e.g. life" autocomplete="off"></label>${o.art ? '' : `<div class="seg" role="group" aria-label="Side">${[['', 'Both'], ['p', 'Prefixes'], ['s', 'Suffixes']].map(([a, t]) => `<button data-tu="seite" data-a="${a}" aria-pressed="${a === ''}">${t}</button>`).join('')}</div>`}<div class="ml"></div>`;
     $('#mod-suche', el).addEventListener('input', (e) => { st.suche = e.target.value.trim(); zeichne(); });
     A.tippt(el, {
       kat(z) { st.kat = z.dataset.k; zeichne(); },
@@ -154,34 +160,34 @@
   const mitChips = (html) => html.replace(/\{([^{}]+)\}/g, (_, n) => chip(n.replace(/&#39;/g, "'")));
 
   /* ---------------------------------------------------------------- Aktionen in Worten */
-  const SEITE = ['Mod', 'Präfix', 'Suffix'];
+  const SEITE = ['mod', 'prefix', 'suffix'];
   /** plan = Antwort des Rechners (ziele …) */
   function tat(a, plan) {
-    const z = (n) => `„${plan.ziele[n].text || plan.ziele[n].kurz}“`;
-    const gar = (w) => { const l = [...new Set((a.wege || []).map((x) => (x.z >= 0 ? z(x.z) : 'einen anderen Mod')))]; return l.join(' oder '); };
+    const z = (n) => `“${plan.ziele[n].text || plan.ziele[n].kurz}”`;
+    const gar = () => [...new Set((a.wege || []).map((x) => (x.z >= 0 ? z(x.z) : 'a different mod')))].join(' or ');
     switch (a.typ) {
-      case 'TRANS': return 'Aus Weiß wird Blau, mit einem zufälligen Mod.';
-      case 'AUG': return 'Gibt den zweiten Mod auf der freien Seite.';
-      case 'REGAL': return 'Aus Blau wird Gelb, ein zufälliger Mod kommt dazu.';
-      case 'ALCH': return 'Aus Weiß oder Blau wird Gelb mit vier neuen Mods.';
-      case 'AUF': return `Aus Blau wird Gelb, sicher dazu kommt ${gar()}.`;
-      case 'EXALT': return a.zwei ? `Zwei zufällige ${a.seite ? (a.seite === 1 ? 'Präfixe' : 'Suffixe') : 'Mods'} kommen dazu.` : `Ein zufällige${a.seite === 0 ? 'r Mod' : a.seite === 1 ? 's Präfix' : 's Suffix'} kommt dazu.`;
-      case 'CHAOS': return `Ein zufällige${a.seite === 0 ? 'r Mod' : a.seite === 1 ? 's Präfix' : 's Suffix'} verschwindet, ein neuer Mod kommt.`;
-      case 'SCHNITZ': return 'Der Mod mit dem niedrigsten Modlevel verschwindet, ein neuer kommt.';
-      case 'ANNUL': return `Ein zufällige${a.seite === 0 ? 'r Mod' : a.seite === 1 ? 's Präfix' : 's Suffix'} verschwindet.`;
-      case 'LICHT': return 'Entfernt genau den entweihten Mod.';
-      case 'BRUCH': return 'Ein zufälliger Mod wird für immer fest. Trifft es einen störenden: neue Basis.';
-      case 'GARANT': return `Ein zufällige${!a.seite ? 'r Mod' : a.seite === 1 ? 's Präfix' : 's Suffix'} verschwindet, sicher dazu kommt ${gar()}.`;
-      case 'KNOCHEN': return `Gibt einen verdeckten Mod${a.seite ? ` als ${SEITE[a.seite]}` : ''}. Am Seelenbrunnen einen von drei Vorschlägen nehmen${a.echo ? ', notfalls einmal neu würfeln' : ''}.`;
-      case 'VIOLE': return `Ein störendes Suffix ersetzen. Mit Glück kommt ${z(a.ziel)}.`;
-      case 'FLUSS': return `Ein anderer Elementarwiderstand wird zu ${z(a.ziel)}, gleiche Stufe.`;
+      case 'TRANS': return 'Makes a normal item magic, with one random mod.';
+      case 'AUG': return 'Adds a second random mod on the free side.';
+      case 'REGAL': return 'Makes it rare and adds one random mod.';
+      case 'ALCH': return 'Makes it rare, with four new random mods.';
+      case 'AUF': return `Makes it rare and is guaranteed to add ${gar()}.`;
+      case 'EXALT': return a.zwei ? `Adds two random ${['mods', 'prefixes', 'suffixes'][a.seite]}.` : `Adds one random ${SEITE[a.seite]}.`;
+      case 'CHAOS': return `Removes one random ${SEITE[a.seite]}, then adds a new random mod.`;
+      case 'SCHNITZ': return 'Removes the mod with the lowest mod level, then adds a new random mod.';
+      case 'ANNUL': return `Removes one random ${SEITE[a.seite]}.`;
+      case 'LICHT': return 'Removes exactly the desecrated mod.';
+      case 'BRUCH': return 'Locks one random mod for good. If it locks an unwanted one, take a new base.';
+      case 'GARANT': return `Removes one random ${SEITE[a.seite || 0]} and is guaranteed to add ${gar()}.`;
+      case 'KNOCHEN': return `Adds a hidden desecrated ${SEITE[a.seite || 0]}. At the Well of Souls, pick one of three options${a.echo ? '. If none fits, reroll them once' : ''}.`;
+      case 'VIOLE': return `Replaces an unwanted suffix. With luck you get ${z(a.ziel)}.`;
+      case 'FLUSS': return `Turns a different elemental resistance into ${z(a.ziel)} of the same tier.`;
     }
     return '';
   }
   /** Bild(er), Name und Omen einer Aktion. klein = ohne Beschreibung. */
   function aktionHtml(a, plan, klein) {
-    if (!a) return `<div class="tat"><span class="tbild">${ic.neu}</span><div class="ttext"><b>Neue Basis nehmen</b>${klein ? '' : '<span>Diesen Gegenstand weglegen oder verkaufen und von vorn anfangen.</span>'}</div></div>`;
-    return `<div class="tat"><button class="tbild" data-tu="waehrung" data-n="${esc(a.w)}" aria-label="${esc(nm(a.w))} nachschlagen">${A.wBild(a.w, 44)}</button><div class="ttext">${a.o.length ? `<span class="omen">Zuerst aktivieren: ${a.o.map((o) => chip(o)).join(' ')}</span>` : ''}<b>${esc(nm(a.w))}</b>${A.neben(a.w) ? `<small>${esc(A.neben(a.w))}</small>` : ''}${klein ? '' : `<span>${esc(tat(a, plan))}</span>`}</div></div>`;
+    if (!a) return `<div class="tat"><span class="tbild">${ic.neu}</span><div class="ttext"><b>Take a new base</b>${klein ? '' : '<span>Put this item aside or sell it, then start over.</span>'}</div></div>`;
+    return `<div class="tat"><button class="tbild" data-tu="waehrung" data-n="${esc(a.w)}" aria-label="Look up ${esc(nm(a.w))}">${A.wBild(a.w, 44)}</button><div class="ttext">${a.o.length ? `<span class="omen">Activate first: ${a.o.map((o) => chip(o)).join(' ')}</span>` : ''}<b>${esc(nm(a.w))}</b>${klein ? '' : `<span>${esc(tat(a, plan))}</span>`}</div></div>`;
   }
 
   /* Gegenstände speichern: mit der Kennung der Mods statt ihrer Nummer, denn die Nummern ändern sich mit neuen Spieldaten. */

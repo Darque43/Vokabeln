@@ -1,4 +1,4 @@
-/* PoE2 Schmiede – Ablage: sichert auf der privaten Seite den eigenen Stand zusätzlich bei Claude.
+/* PoE2 Forge – Ablage: sichert auf der privaten Seite den eigenen Stand zusätzlich bei Claude.
    Der Browser-Speicher einer eingebetteten Seite kann auf iPhones nach dem Schließen weg sein, und Handy und PC hätten sonst
    verschiedene Stände. Ohne Claude (eigene Adresse, offline) bleibt alles nur im Browser.
 
@@ -129,7 +129,7 @@
   async function leere() {
     if (sammlung) {
       for (let n = 0; laeuft && n < 50; n++) await new Promise((r) => setTimeout(r, 100));
-      if (!sicher || laeuft) throw new Error('gerade nicht erreichbar');
+      if (!sicher || laeuft) throw new Error('not reachable right now');
       laeuft = true;
       try { for (const g of NAMEN) if (dort[g] && !leer(dort[g].d)) { merke(g, { v: dort[g].v, t: Date.now() }); await setze(g, {}, abdruck({})); } } finally { laeuft = false; }
     }
@@ -172,10 +172,10 @@
 
   /* ---------------------------------------------------------------- Auskunft für „Mehr“ */
   function text() {
-    if (lage === 'an') return `Gemerktes, Haken, eigene Preise und laufende Begleitungen werden bei Claude gesichert. Nur du siehst sie, und sie sind auf jedem Gerät da, auf dem du diese Seite öffnest.${zuletzt ? ` Zuletzt gesichert um ${new Date(zuletzt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr.` : ''}`;
-    if (lage === 'fern') return 'Dein Stand lässt sich gerade nicht bei Claude sichern. Bis es wieder geht, bleibt er nur in diesem Browser.';
-    if (lage === 'sucht') return 'Dein Stand wird mit Claude abgeglichen …';
-    return 'Gemerktes, Haken, eigene Preise und Einstellungen bleiben nur in diesem Browser.';
+    if (lage === 'an') return `Saved items, ticks, your own prices and running guides are saved with Claude. Only you can see them, and they are there on every device where you open this page.${zuletzt ? ` Last saved at ${new Date(zuletzt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : ''}`;
+    if (lage === 'fern') return 'Your data cannot be saved with Claude right now. Until that works again, it only stays in this browser.';
+    if (lage === 'sucht') return 'Syncing your data with Claude …';
+    return 'Saved items, ticks, your own prices and settings only stay in this browser.';
   }
   function stelle(l) { lage = l; const e = DOK.getElementById('ablage'); if (e) e.textContent = text(); }
 

@@ -31,13 +31,13 @@ function schreibe(it, s, genau, rnd) {
   aus.push('--------', de ? '10% erhöhte Rüstung (rune)' : '10% increased Armour (rune)');
   if (it.mods.length) aus.push('--------');
   if (genau) for (const m of it.mods) {
-    const x = C.mods[m.i], t = R.familien(it.pool).flatMap((f) => f.stufen).find((q) => q.i === m.i).t, v = R.werte(m, rnd), text = R.textMitWert(m, s, rnd).split('\n'), vor = x[de ? R.TDE : R.TEN].split('\n');
+    const x = C.mods[m.i], t = R.familien(it.pool).flatMap((f) => f.stufen).find((q) => q.i === m.i).t, v = R.werte(m, rnd), text = R.textMitWert(m, rnd, s === 'de').split('\n'), vor = x[de ? R.TDE : R.TEN].split('\n');
     aus.push(de ? `{ ${m.a === 'p' ? 'Präfix' : 'Suffix'}-Modifikator "${x[R.NDE]}" (Level: ${t}) — Leben }` : `{ ${m.a === 'p' ? 'Prefix' : 'Suffix'} Modifier "${x[R.NEN]}" (Tier: ${t}) — Life }`);
     vor.forEach((z, n) => { let k = 0; const werte = text[n].match(/\d+(?:\.\d+)?/g) || [], alle = [...z.matchAll(/\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/g)]; aus.push(z.replace(/\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/g, (g) => { const w = werte[k++]; return g.startsWith('(') ? w + g : w; }) + zeichen(m)); assert.ok(alle.length === werte.length || v); });
   } else {
     // Gleiche Zeilen zählt das Spiel zusammen
     const zeilen = new Map();
-    for (const m of it.mods) for (const z of R.textMitWert(m, s, rnd).split('\n')) { const t = L.vorlage(z), e = zeilen.get(t.t); if (e) { e.v = e.v.map((x, n) => x + t.v[n][0]); e.m.push(m); } else zeilen.set(t.t, { z, v: t.v.map((x) => x[0]), m: [m] }); }
+    for (const m of it.mods) for (const z of R.textMitWert(m, rnd, s === 'de').split('\n')) { const t = L.vorlage(z), e = zeilen.get(t.t); if (e) { e.v = e.v.map((x, n) => x + t.v[n][0]); e.m.push(m); } else zeilen.set(t.t, { z, v: t.v.map((x) => x[0]), m: [m] }); }
     const l = [...zeilen.values()].map((e) => { let n = 0; return e.z.replace(/[+-]?\d+(?:\.\d+)?/g, (g) => (g.startsWith('+') ? '+' : '') + Math.round(e.v[n++] * 100) / 100) + (e.m.length === 1 ? zeichen(e.m[0]) : ''); });
     for (let n = l.length - 1; n > 0; n--) { const j = Math.floor(rnd() * (n + 1)); [l[n], l[j]] = [l[j], l[n]]; }
     aus.push(...l);
@@ -56,7 +56,7 @@ for (const genau of [true, false]) test(genau ? 'Mit Angaben zu den Mods ist all
     const it = wuerfle(k, rnd), s = x % 2 ? 'de' : 'en', text = schreibe(it, s, genau, rnd), g = L.lies(text);
     n++;
     assert.equal(g.art, 'gegenstand', text); assert.ok(g.b === it.b || (C.basen[g.b][1] === C.basen[it.b][1] && C.basen[g.b][4] === it.pool), `Basis: ${text}`); assert.equal(g.ilvl, it.ilvl); assert.equal(g.r, it.r); assert.equal(g.en, s === 'en');
-    if (genau && gleich(it, g)) for (const m of g.mods) { const soll = it.mods.find((y) => y.i === m.i); assert.equal(R.textMitWert(m, 'de'), R.textMitWert(soll, 'de'), 'Werte bleiben erhalten\n' + text); assert.ok(!m.d === !soll.d && !m.f === !soll.f, text); }
+    if (genau && gleich(it, g)) for (const m of g.mods) { const soll = it.mods.find((y) => y.i === m.i); assert.equal(R.textMitWert(m, null, true), R.textMitWert(soll, null, true), 'Werte bleiben erhalten\n' + text); assert.ok(!m.d === !soll.d && !m.f === !soll.f, text); }
     if (gleich(it, g) || gleichwertig(it, g)) gut++; else { if (!g.sicher) unsicher++; daneben.push(`${k}: soll ${it.mods.map((m) => C.mods[m.i][R.ID])} ist ${g.mods.map((m) => C.mods[m.i][R.ID])} rest ${g.rest.join(' | ')}`); }
   }
   console.log(`# ${gut} von ${n} richtig, ${unsicher} der übrigen als unsicher gemeldet`);

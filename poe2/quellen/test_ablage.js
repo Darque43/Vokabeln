@@ -50,13 +50,13 @@ it('Ein neues Gerät hat gleich alles, offene Seiten ziehen nach', () => mitGera
   assert.equal(await a.locator('.neuband').count(), 0, 'beim allerersten Öffnen ist nichts neu');
   await baue(a, 'Ring'); await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=0'); await a.check('.kampagne input >> nth=2');
   await a.evaluate(() => { APP.preise.setze('Chaos Orb', 7.5); APP.setze('sprache', 'en'); });
-  await X.bis((d) => d.schmiede && d.schmiede.d.bau.w.length && d.kampagne && Object.keys(d.kampagne.d.kampagne.c[0].f).length === 2 && d.einstellungen && d.einstellungen.d.preise['Chaos Orb'] === 7.5 && d.einstellungen.d.einst.sprache === 'en', 'Stand vom ersten Gerät');
+  await X.bis((d) => d.schmiede && d.schmiede.d.bau.w.length && d.kampagne && Object.keys(d.kampagne.d.kampagne.c[0].f).length === 2 && d.einstellungen && (d.einstellungen.d.preise || {})['Chaos Orb'] === 7.5 && (d.einstellungen.d.einst || {}).sprache === 'en', 'Stand vom ersten Gerät');
   assert.deepEqual([...X.pfade], ['data/users/u_test']);
-  await auf(a, 'mehr'); assert.match(await a.innerText('#ablage'), /bei Claude gesichert.*Zuletzt gesichert um \d\d:\d\d Uhr/);
+  await auf(a, 'mehr'); assert.match(await a.innerText('#ablage'), /saved with Claude.*Last saved at \d\d:\d\d\./);
 
   // Neues Gerät: alles da, schon beim ersten Bild, und es schreibt selbst nichts
   const vorher = X.n, b = await X.geraet();
-  assert.equal(await b.locator('.neuband').count(), 0); assert.match(await b.innerText('#v-craften'), /Zuletzt bearbeitet/);
+  assert.equal(await b.locator('.neuband').count(), 0); assert.match(await b.innerText('#v-craften'), /Last edited/);
   assert.equal(await b.evaluate(() => APP.preise.ex('Chaos Orb')), 7.5); assert.equal(await b.evaluate(() => APP.einst.sprache), 'en');
   await auf(b, 'kampagne'); assert.equal(await b.locator('.kampagne input:checked').count(), 2);
   await b.waitForTimeout(1500); assert.equal(X.n, vorher, 'nur öffnen schreibt nichts');
@@ -89,7 +89,7 @@ it('Offline auf beiden Geräten geändert: nichts geht verloren', () => mitGerae
   const b = await X.geraet(); await b.waitForTimeout(300); a.netz = b.netz = false;
   await auf(b, 'kampagne'); await b.check('.kampagne input >> nth=1'); await baue(b, 'Gloves');
   await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=2'); await baue(a, 'Belt', true); await auf(a, 'mehr');
-  await a.waitForFunction(() => /lässt sich gerade nicht/.test(document.querySelector('#ablage').textContent)); assert.equal(X.docs.gemerkt.d.projekte.length, 1);
+  await a.waitForFunction(() => /cannot be saved with Claude right now/.test(document.querySelector('#ablage').textContent)); assert.equal(X.docs.gemerkt.d.projekte.length, 1);
   // Beide wieder da: erst b, dann a (a hat zuletzt etwas geändert)
   for (const p of [b, a]) { p.netz = true; await p.reload(); await p.waitForFunction(() => APP.jetzt()); await p.waitForTimeout(2600); }
   const art = (l) => [...new Set(l.map((x) => x.b))].length;
@@ -107,7 +107,7 @@ it('Alter Stand im Browser wird übernommen, Fehler stören nicht', () => mitGer
   await a.waitForFunction(() => APP.speicher.lies('projekte', null) === null); await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=0'); await auf(a, 'ueben'); assert.equal(await liest(a, 'fremd'), null);
   await X.bis((d) => d.kampagne.d.kampagne.c && Object.keys(d.kampagne.d.kampagne.c[0].f).length === 1, 'Haken nach kaputtem Eintrag');
   // Nicht erlaubt: weiter nur im Browser, ohne weitere Versuche
-  X.code = 'invalid_argument'; await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=1'); await auf(a, 'mehr'); await a.waitForFunction(() => /nur in diesem Browser/.test(document.querySelector('#ablage').textContent));
+  X.code = 'invalid_argument'; await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=1'); await auf(a, 'mehr'); await a.waitForFunction(() => /only stays? in this browser/.test(document.querySelector('#ablage').textContent));
   assert.equal(Object.keys((await liest(a, 'kampagne')).c[0].f).length, 2);
   // Ohne Netz öffnet sich die App trotzdem bald und zeigt den eigenen Stand
   X.code = null; a.netz = false; await a.goto(X.u + '#kampagne'); const t0 = Date.now(); await a.reload(); await a.waitForFunction(() => APP.jetzt() && document.querySelectorAll('.kampagne input:checked').length === 2); assert.ok(Date.now() - t0 < 5000);
@@ -116,10 +116,10 @@ it('Alter Stand im Browser wird übernommen, Fehler stören nicht', () => mitGer
 it('Alles löschen gilt überall', () => mitGeraeten(async (X) => {
   const a = await X.geraet(); await baue(a, 'Ring', true); await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=0'); await a.evaluate(() => APP.preise.setze('Chaos Orb', 7.5));
   await X.bis((d) => d.gemerkt && d.kampagne && d.einstellungen && d.einstellungen.d.preise, 'Ausgangsstand');
-  const b = await X.geraet(); assert.match(await b.innerText('#v-craften'), /Gemerkt/);
-  a.netz = false; await auf(a, 'mehr'); await a.click('[data-tu=frag]'); assert.match(await a.innerText('#loeschen'), /auf allen Geräten/); await a.click('[data-tu=loesche]'); await a.waitForFunction(() => /geht gerade nicht/.test(document.querySelector('#meldung').textContent)); assert.equal((await liest(a, 'projekte')).length, 1, 'ohne Netz bleibt alles, sonst käme es wieder');
+  const b = await X.geraet(); assert.match(await b.innerText('#v-craften'), /Saved/);
+  a.netz = false; await auf(a, 'mehr'); await a.click('[data-tu=frag]'); assert.match(await a.innerText('#loeschen'), /on all devices/); await a.click('[data-tu=loesche]'); await a.waitForFunction(() => /does not work right now/.test(document.querySelector('#meldung').textContent)); assert.equal((await liest(a, 'projekte')).length, 1, 'ohne Netz bleibt alles, sonst käme es wieder');
   a.netz = true; await a.click('[data-tu=frag]'); await a.click('[data-tu=loesche]'); await a.waitForFunction(() => APP.jetzt() === 'craften');
-  await X.bis((d) => ['gemerkt', 'kampagne', 'schmiede'].every((g) => !Object.keys(d[g].d).length), 'leere Ablage'); await b.waitForFunction(() => !/Gemerkt|Zuletzt bearbeitet/.test(document.querySelector('#v-craften').innerText));
+  await X.bis((d) => ['gemerkt', 'kampagne', 'schmiede'].every((g) => !Object.keys(d[g].d).length), 'leere Ablage'); await b.waitForFunction(() => !/Saved|Last edited/.test(document.querySelector('#v-craften').innerText));
   for (const p of [a, b]) { assert.equal(await p.evaluate(() => APP.preise.eigene()['Chaos Orb']), undefined); await auf(p, 'kampagne'); assert.equal(await p.locator('.kampagne input:checked').count(), 0); assert.equal(await liest(p, 'bau'), null); }
 }));
 });
