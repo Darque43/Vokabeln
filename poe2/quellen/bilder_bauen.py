@@ -13,8 +13,8 @@ REPOE, LISTE, ZIEL = sys.argv[1:4]
 NUR = sys.argv[4:]
 DAZU = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bilder_dazu')
 SPALTEN = 24
-GROESSE = {'basen': 84, 'waehrung': 64, 'unikate': 84, 'gemmen': 56}
-GUETE = {'basen': 62, 'waehrung': 68, 'unikate': 62, 'gemmen': 58}
+GROESSE = {'basen': 84, 'waehrung': 64, 'unikate': 84, 'gemmen': 56, 'kampagne': 84}
+GUETE = {'basen': 62, 'waehrung': 68, 'unikate': 62, 'gemmen': 58, 'kampagne': 66}
 
 os.makedirs(ZIEL, exist_ok=True)
 with open(LISTE, encoding='utf-8') as f:

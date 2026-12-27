@@ -19,6 +19,7 @@ from statistics import median
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
+import kampagne as kamp  # noqa: E402
 from handel import Handelsliste  # noqa: E402
 from spieltexte import Uebersetzung, ZeilenUebersetzer, einzeilig, lade, rein, schablone, zahl  # noqa: E402
 
@@ -89,7 +90,7 @@ class Bilder:
         return self.idx[p]
 
 
-B = {n: Bilder(n) for n in ('basen', 'waehrung', 'unikate', 'gemmen')}
+B = {n: Bilder(n) for n in ('basen', 'waehrung', 'unikate', 'gemmen', 'kampagne')}
 
 
 def bild_von(pfad, sammlung):
@@ -691,6 +692,48 @@ runennamen = {n: rune_de.get(n, n) for r in runenformen for n in r[3]}
 print('Relikt-Runen', len(runennamen), 'ohne deutschen Namen', [n for n, d in runennamen.items() if n == d])
 print('Rezepte', len(werkbank), len(runenformen), len(einzig), 'Namen', len(namen))
 
+# ---------------------------------------------------------------- Dauerhafte Belohnungen der Kampagne (quellen/kampagne.py)
+en_orte, de_orte = lade(f'{EN}/world_areas.json'), lade(f'{DE}/world_areas.json')
+aufgabe = {}
+for pfad in sorted(en_items, key=len, reverse=True):  # bei gleicher Kennung gilt der kuerzeste Pfad
+    aufgabe[pfad.rsplit('/', 1)[-1]] = pfad
+
+
+def k_ort(g):
+    return [en(en_orte[g]['name']), de(de_orte[g]['name'])]
+
+
+def k_text(t):
+    t = re.sub(r'\{g:(\w+)\}', lambda m: '{%s|%s}' % tuple(k_ort(m.group(1))), t)
+    return re.sub(r'\{i:(\w+)\}', lambda m: '{%s|%s}' % (en(en_items[aufgabe[m.group(1)]]['name']), de(de_items[aufgabe[m.group(1)]]['name'])), t)
+
+
+def k_bild(b):
+    if not b:
+        return -1
+    nr = B['kampagne'](f'Art/2DItems/{b}.dds') if '/' in b else bild_von(aufgabe.get(b) or item_pfad(b), 'kampagne')
+    if nr < 0:
+        raise KeyError(f'Bild {b}')
+    return nr
+
+
+def k_eintrag(x):
+    y = {'id': x['id'], 'a': x['a'], 'o': k_ort(x['g']) if x['g'] else None, 'b': k_bild(x['b']), 'r': x['r'], 'wer': k_text(x['wer']), 'tu': [k_text(z) for z in x.get('tu', kamp.SEGEN)]}
+    y.update({k: k_text(x[k]) for k in ('t', 'fest', 'tipp') if k in x})
+    y.update({k: x[k] for k in ('art', 'rezept', 'mehr') if k in x})
+    if 'wahl' in x:
+        y['wahl'] = [{'t': k_text(t), 'b': k_bild(b), 'r': r} for t, b, r in x['wahl']]
+    return {k: v for k, v in y.items() if v is not None}
+
+
+try:
+    kampagne = [k_eintrag(x) for x in kamp.BELOHNUNGEN]
+    print('Kampagne', len(kampagne), 'Belohnungen')
+except KeyError as e:  # Ort oder Gegenstand heisst jetzt anders: der Rest der Daten soll trotzdem frisch werden
+    kampagne = None
+    del B['kampagne']
+    print('Kampagne fehlt in den Spieldaten:', e)
+
 
 def schreibe(datei, schluessel, daten, kopf):
     text = json.dumps(daten, ensure_ascii=False, separators=(',', ':'))
@@ -712,6 +755,8 @@ schreibe('gemmen.js', 'gemmen', gemmen, GGG)
 schreibe('glossar.js', 'glossar', glossar, GGG)
 schreibe('passive.js', 'passive', {'asz': asz_namen, 'liste': passive}, CC)
 schreibe('rezepte.js', 'rezepte', {'werkbank': werkbank, 'runenformen': runenformen, 'einzig': einzig, 'namen': namen, 'runen': runennamen}, CC)
+if kampagne:
+    schreibe('kampagne.js', 'kampagne', {'akte': kamp.AKTE, 'liste': kampagne}, GGG + ' Belohnungen von Hand gepflegt in quellen/kampagne.py.')
 with open(ICONLISTE, 'w', encoding='utf-8') as f:
     json.dump({n: b.liste for n, b in B.items()}, f)
 print({n: len(b.liste) for n, b in B.items()})

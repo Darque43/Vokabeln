@@ -191,7 +191,7 @@
 <h3>Vorsicht bei mehreren Widerständen</h3>
 <p>Das Flussmittel nimmt <b>einen zufälligen</b> passenden Widerstand. Sind schon zwei drauf, kann es den falschen treffen. Hat der Gegenstand den Ziel-Widerstand schon, geht es gar nicht.</p>` },
     { id: 'schmiedespuren', t: 'Schmiedespuren und Blutviolen', k: 'Mods an der Umschmiedewerkbank ersetzen', x: `
-<p>Mit <b>Schmiedespuren</b> markierst du Mods, die weg sollen. An der Umschmiedewerkbank werden sie durch neue zufällige Mods auf derselben Seite ersetzt. Die neuen sind <b>brüchig</b>, bleiben also für immer.</p>
+<p>Mit <b>Schmiedespuren</b> markierst du Mods, die weg sollen. An der Umschmiedewerkbank werden sie durch neue zufällige Mods auf derselben Seite ersetzt. Die neuen sind <b>brüchig</b>, bleiben also für immer. Die Werkbank bekommst du in Akt 1 über eine Aufgabe von Varric.</p>
 <ul><li>Waffen und Köcher: {Crimson Iron} (bis Itemlevel 64), {Sanguine Iron} (Mods ab 35), {Sovereign Iron} (ab 50)</li><li>Rüstungen und Gürtel: {Scarlet Hide}, {Incurable Hide}, {Undying Hide}</li><li>Amulette und Ringe: {Vermilion Gold}, {Auric Gold}, {Eternal Gold}</li><li>Juwelen: {Raw Bloodstone}</li></ul>
 <p>Das geht nur <b>einmal je Gegenstand</b> und nicht, wenn schon ein brüchiger Mod drauf ist. Es ist also der allerletzte Versuch: gut für Gegenstände mit ein oder zwei schlechten Mods. Der Planer rechnet Schmiedespuren nicht mit ein, im Übungs-Simulator kannst du sie ausprobieren.</p>
 <p><b>Blutviolen</b> ersetzen ein Suffix deiner Wahl durch ein Blutmal, einen besonders starken Mod. Ab Itemlevel 65, eins je Gegenstand.</p>` },

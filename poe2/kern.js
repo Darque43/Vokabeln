@@ -85,6 +85,7 @@
   const s = (d, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${d}</svg>`;
   const ic = {
     amboss: s('<path d="M7 9h13c-.4 3-2.6 4.6-5.5 4.9V16l2.5 3H8l2.3-3v-2.2C7.2 13.5 4.5 12 3.5 9H7"/><path d="M12 2.5v3M8.5 3.5l1 2.2M15.5 3.5l-1 2.2"/>'),
+    karte: s('<path d="m3.5 6 5.5-2 6 2 5.5-2v14L15 20l-6-2-5.5 2z"/><path d="M9 4v14M15 6v14"/>'),
     lupe: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'),
     buch: s('<path d="M4 5.5C6.5 4 9.5 4 12 5.5v14c-2.5-1.5-5.5-1.5-8 0zM20 5.5c-2.5-1.5-5.5-1.5-8 0v14c2.5-1.5 5.5-1.5 8 0z"/>'),
     wuerfel: s('<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'),
@@ -192,6 +193,7 @@
     await Promise.all(n.map((x) => (D[x] ? null : lade(`daten/${x}.js`))));
     if (D.unikate && !reihen.unikate) zaehle('unikate', D.unikate.map((x) => x[5]));
     if (D.gemmen && !reihen.gemmen) zaehle('gemmen', D.gemmen.map((x) => x[13]));
+    if (D.kampagne && !reihen.kampagne) zaehle('kampagne', D.kampagne.liste.flatMap((x) => [x.b, ...(x.wahl || []).map((y) => y.b)]));
   };
 
   /* ---------------------------------------------------------------- Rechner: Web Worker, notfalls direkt auf der Seite */

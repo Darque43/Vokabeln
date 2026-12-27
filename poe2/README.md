@@ -20,6 +20,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Nachschlagen:** Mods mit allen Stufen und Chancen, Basen, Währungen, Essenzen, Omen, Knochen, Runen, Unikate, Gemmen, Passive
   mit Salbungen, Spielbegriffe, Rezepte und Grundlagen. Mit Preisen für Währungen, Runen, Unikate und besondere Gemmen.
   Eine Suche über alles, deutsch und englisch.
+- **Kampagne:** Alle dauerhaften Belohnungen (Waffenset-Punkte, Wille, Widerstände, Aszendenz, Werkbänke) zum Abhaken, für mehrere
+  Charaktere, mit Gebiet, Boss und Schritten.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
 - **Mehr:** Was ist neu, Preisverlauf und wer teurer oder billiger wurde, eigene Preise eintragen, deutsche oder englische Namen,
   billiger oder schneller Weg.
@@ -40,7 +42,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `kern.js`, `gemeinsam.js` | Speicher, Preise, Bilder, Fenster, Auswahllisten |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
-| `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
+| `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 

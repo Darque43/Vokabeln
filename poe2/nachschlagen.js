@@ -37,7 +37,7 @@
 
   /* ---------------------------------------------------------------- Fenster mit Einzelheiten */
   const verweise = {
-    waehrung: (z) => zeigeWaehrung(z.dataset.n), basisinfo: (z) => zeigeBasis(+z.dataset.b), unikat: (z) => zeigeUnikat(+z.dataset.n), gemme: (z) => zeigeGemme(+z.dataset.n), passiv: (z) => zeigePassiv(+z.dataset.n), begriff: (z) => zeigeBegriff(z.dataset.n), artikel: (z) => zeigeArtikel(z.dataset.id), modinfo: (z) => zeigeMod(z.dataset.n),
+    waehrung: (z) => zeigeWaehrung(z.dataset.n), basisinfo: (z) => zeigeBasis(+z.dataset.b), unikat: (z) => zeigeUnikat(+z.dataset.n), gemme: (z) => zeigeGemme(+z.dataset.n), passiv: (z) => zeigePassiv(+z.dataset.n), begriff: (z) => zeigeBegriff(z.dataset.n), artikel: (z) => zeigeArtikel(z.dataset.id), kampagne: (z) => W.POE2K.oeffne(z.dataset.id), modinfo: (z) => zeigeMod(z.dataset.n),
     crafte(z) { const b = +z.dataset.b; W.POE2C.starte(b, []); },
     crafteMod(z) { const l = varianten(z.dataset.k).find((v) => v.pool === +z.dataset.p), f = R.familien(+z.dataset.p).find((x) => x.schl === z.dataset.f), s = f.stufen.find((x) => x.i === +z.dataset.i); W.POE2C.starte(besteBasis(l.l), [{ f, i: s.i }]); },
   };
@@ -104,7 +104,7 @@
       if (i) i.addEventListener('change', () => { const w = A.zahl(i.value); A.preise.setze(n, Number.isNaN(w) ? null : w); i.value = A.nf(A.preise.ex(n), 2); geaendert = true; info(); A.meldung('Preis gespeichert.'); });
       A.daten('rezepte').then(() => {
         const l = D.rezepte.werkbank.filter(([z, zu]) => z === n || zu.some(([y]) => y === n)), t = $('#tausch', e);
-        if (t && l.length) t.innerHTML = `<h3>An der Umschmiedewerkbank</h3>${l.slice(0, 6).map(werkbankZeile).join('')}`;
+        if (t && l.length) t.innerHTML = `<h3>An der Werkbank des Schmiedemeisters</h3>${l.slice(0, 6).map(werkbankZeile).join('')}`;
       }).catch(() => {});
     } });
     return f;
@@ -213,8 +213,9 @@
     unikate: { t: 'Unikate', d: 'Alle einzigartigen Gegenstände', laden: ['unikate'], bild: () => A.bild('basen', A.artBild.Amulet[1], 40), daten: () => D.unikate.map((_, i) => i), text: (i) => { const x = D.unikate[i]; return [x[0] + ' ' + x[1], x[3] + ' ' + x[4] + ' ' + x[6].map((y) => y[0] + ' ' + y[1]).join(' ')]; }, zeile: Z.unikat },
     gemmen: { t: 'Gemmen', d: 'Fertigkeiten, Wille, Unterstützungen', laden: ['gemmen'], bild: () => A.wBild('Uncut Skill Gem (Level 20)', 40), daten: () => D.gemmen.map((_, i) => i), text: (i) => { const x = D.gemmen[i]; return [x[0] + ' ' + x[1], x[4].join(' ') + ' ' + x[5] + ' ' + x[6]]; }, zeile: Z.gemme },
     passive: { t: 'Passive und Salbungen', d: 'Schlüsselsteine, Aszendenzen, Rezepte für Amulette', laden: ['passive'], bild: () => A.wBild('Concentrated Liquid Isolation', 40), daten: () => D.passive.liste.map((_, i) => i).filter((i) => { const x = D.passive.liste[i]; return kein(x[0]) && (!x[5] || kein(D.passive.asz[x[5]][1])); }), text: (i) => { const x = D.passive.liste[i]; return [x[0] + ' ' + x[1], x[3] + ' ' + x[4] + (x[5] ? ' ' + D.passive.asz[x[5]].join(' ') : '') + ' ' + x[6].map((y) => y + ' ' + nm(y)).join(' ')]; }, zeile: Z.passiv },
+    kampagne: { t: 'Kampagne', d: 'Dauerhafte Belohnungen zum Abhaken', laden: ['kampagne'], bild: () => ic.karte, daten: () => D.kampagne.liste.map((x) => x.id), text: (id) => W.POE2K.text(id), zeile: (id) => W.POE2K.zeile(id) },
     glossar: { t: 'Begriffe', d: 'Was bedeutet dieses Wort im Spiel?', laden: ['glossar'], bild: () => ic.buch, daten: () => D.glossar.map((_, i) => i).filter((i) => kein(D.glossar[i][1] + D.glossar[i][2])), text: (i) => { const x = D.glossar[i]; return [x[1] + ' ' + x[2], ohneMarke(x[3])]; }, zeile: Z.begriff },
-    rezepte: { t: 'Rezepte', d: 'Umschmiedewerkbank, Runenformen, Verisium-Amboss', laden: ['rezepte'], bild: () => A.wBild('Verisium', 40) },
+    rezepte: { t: 'Rezepte', d: 'Werkbank, Runenformen, Verisium-Amboss', laden: ['rezepte'], bild: () => A.wBild('Verisium', 40) },
     wissen: { t: 'Grundlagen', d: 'Craften einfach erklärt', laden: [], bild: () => ic.info, daten: () => T.ARTIKEL, text: (a) => [a.t + ' ' + a.k, a.x.replace(/<[^>]+>|[{}]/g, ' ')], zeile: Z.artikel },
   };
   /** Suchverzeichnis eines Bereichs: [Eintrag, Name, alles] – einmal gebaut, dann behalten. */
@@ -246,10 +247,10 @@
     const w = worte(suchtext), z = $('#treffer'), meins = ++suchNr;
     if (!z) return;
     if (suchtext.trim().length < 2) { z.innerHTML = `<div class="liste bereiche">${Object.entries(BEREICHE).map(([k, b]) => `<a class="zeile" href="#${k}"><span class="bbild">${b.bild()}</span><span class="zt"><b>${b.t}</b><small>${b.d}</small></span><i class="pf">${ic.rechts}</i></a>`).join('')}</div>`; return; }
-    if (!D.gemmen || !D.unikate || !D.glossar || !D.passive) { z.innerHTML = '<div class="rechnet"><progress aria-label="Lade"></progress></div>'; try { await A.daten('unikate', 'gemmen', 'glossar', 'passive'); } catch (e) { /* dann eben ohne */ } }
+    if (!D.gemmen || !D.unikate || !D.glossar || !D.passive || !D.kampagne) { z.innerHTML = '<div class="rechnet"><progress aria-label="Lade"></progress></div>'; try { await A.daten('unikate', 'gemmen', 'glossar', 'passive', 'kampagne'); } catch (e) { /* dann eben ohne */ } }
     if (meins !== suchNr || !z.isConnected) return;
     let html = '';
-    for (const k of ['waehrung', 'mods', 'basen', 'unikate', 'gemmen', 'runen', 'passive', 'glossar', 'wissen']) {
+    for (const k of ['waehrung', 'mods', 'basen', 'unikate', 'gemmen', 'runen', 'passive', 'kampagne', 'glossar', 'wissen']) {
       if (BEREICHE[k].laden.some((x) => !D[x])) continue;
       const l = finde(k, w);
       if (l.length) html += `<h2 class="mitlink">${BEREICHE[k].t}${l.length > 5 ? `<button class="link" data-tu="alle" data-k="${k}">Alle ${A.nf(l.length, 0)}</button>` : ''}</h2><div class="liste">${l.slice(0, 5).map(BEREICHE[k].zeile).join('')}</div>`;
@@ -319,13 +320,13 @@
     zeig();
   });
 
-  /* Rezepte: Umschmiedewerkbank, Runenformen, Verisium-Amboss */
+  /* Rezepte: Werkbank des Schmiedemeisters (Forgemaster's Bench, vor 1.0 Reforging Bench), Runenformen, Verisium-Amboss */
   const rez = { art: 'werkbank', suche: '' };
   A.ansicht('rezepte', 'nachschlagen', async (e) => {
     e.innerHTML = `<div class="spalte">${kopf('Rezepte')}<div class="rechnet"><progress aria-label="Lade"></progress></div></div>`;
     try { await A.daten('rezepte', 'unikate'); } catch (x) { return; }
     if (A.jetzt() !== 'rezepte') return;
-    const X = D.rezepte, ARTEN = { werkbank: ['Umschmiedewerkbank', 'Drei gleichwertige Gegenstände werden zu einem neuen.'], runenformen: ['Runenformen', 'Belohnungen der Expedition: Lege die Runen in dieser Reihenfolge.'], einzig: ['Unikate verbessern', 'Am Verisium-Amboss bekommt ein Unikat eine bessere Basis.'] };
+    const X = D.rezepte, ARTEN = { werkbank: ['Werkbank', 'An der Werkbank des Schmiedemeisters (Forgemaster’s Bench, ab Akt 3) machst du aus mehreren Gegenständen einen neuen, oft 3 zu 1.'], runenformen: ['Runenformen', 'Belohnungen der Expedition: Lege die Runen in dieser Reihenfolge.'], einzig: ['Unikate verbessern', 'Am Verisium-Amboss bekommt ein Unikat eine bessere Basis.'] };
     const zeile = { werkbank: werkbankZeile, runenformen: (y) => `<div class="rezept">${y[1] > 1 ? y[1] + '× ' : ''}${rTeil(y[0], 1)}<small>${y[2] ? `Gebietslevel ${y[2][0]}${y[2][1] ? ' bis ' + y[2][1] : ' und höher'}` : ''}${y[4] ? ' · aus einer Aufgabe' : ''}</small><p>${y[3].map((r) => esc(A.zuerst(r, X.runen[r]))).join(', ')}</p></div>`, einzig: (y) => `<div class="rezept"><b class="fu">${esc(uName(y[1]))}</b><small>${esc(rName(y[2]))} ${ic.rechts} ${esc(rName(y[0]))}</small><p>${y[3].map(([n, m]) => rTeil(n, m)).join(' ')}</p></div>` };
     const uNr = new Map(D.unikate.map((x, i) => [x[0], i])), uName = (n) => (uNr.has(n) ? A.zuerst(n, D.unikate[uNr.get(n)][1]) : n);
     const text = { werkbank: (y) => rName(y[0]) + ' ' + y[0] + ' ' + y[1].map(([n]) => n + ' ' + rName(n)).join(' '), runenformen: (y) => y[0] + ' ' + rName(y[0]) + ' ' + y[3].map((r) => r + ' ' + X.runen[r]).join(' '), einzig: (y) => y.slice(0, 3).join(' ') + ' ' + uName(y[1]) + ' ' + rName(y[0]) };
@@ -340,16 +341,18 @@
   });
 
   A.tippt(el(), Object.assign({}, verweise, {
-    alle(z) { const k = z.dataset.k; if (k === 'mods') { alleMods(); return; } Object.assign(zust(k), { suche: suchtext, f1: '', f2: '' }); A.vergissLage(k); A.gehe(k); },
+    alle(z) { const k = z.dataset.k; if (k === 'mods' || k === 'kampagne') { alleIm(k); return; } Object.assign(zust(k), { suche: suchtext, f1: '', f2: '' }); A.vergissLage(k); A.gehe(k); },
     bteuer() { const s = zust(bereich.k); s.teuer = !s.teuer; bereich.zeig(); },
     bchip(z) { const s = zust(bereich.k); s.f2 = z.dataset.v; if (bereich.k === 'passive') s.f1 = ''; bereich.zeig(); },
     mvar(z) { modAnsicht.pool = +z.dataset.p; modAnsicht.zeig(); }, milvl(z) { modAnsicht.ilvl = Math.max(1, Math.min(100, modAnsicht.ilvl + +z.dataset.d)); modAnsicht.zeig(); },
     rez(z) { rez.art = z.dataset.k; rez.zeig(); },
   }));
-  function alleMods() { const l = finde('mods', worte(suchtext)); A.sheet({ titel: 'Mods: ' + esc(suchtext), bei(e) { e.innerHTML = '<div class="liste"></div>'; A.tippt(e, verweise); A.liste($('.liste', e), l, Z.mod, 40); } }); }
+  function alleIm(k) { const l = finde(k, worte(suchtext)); A.sheet({ titel: `${BEREICHE[k].t}: ${esc(suchtext)}`, bei(e) { e.innerHTML = '<div class="liste"></div>'; A.tippt(e, verweise); A.liste($('.liste', e), l, BEREICHE[k].zeile, 40); } }); }
 
   /** Von außen: Übersicht mit einem Suchwort öffnen. */
   const suche = (t) => { suchtext = t; A.vergissLage('nachschlagen'); A.gehe('nachschlagen'); };
 
-  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
+  const zeigeRezepte = (art) => { rez.art = art; rez.suche = ''; A.vergissLage('rezepte'); A.gehe('rezepte'); };
+
+  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeRezepte, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -3,7 +3,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { R, C } = require('./hilfe.js'), F = require('./fortschreiben.js'), ORT = path.join(__dirname, '..');
-for (const d of ['waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel', 'neues', 'verlauf']) require(`../daten/${d}.js`);
+for (const d of ['waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel', 'kampagne', 'neues', 'verlauf']) require(`../daten/${d}.js`);
 require('../rechner.js');
 const D = globalThis.POE2D, P = D.preise, preis = globalThis.POE2W.preis;
 const waehrung = new Set(D.waehrung.liste.map((x) => x[0]).concat(D.waehrung.runen.map((x) => x[0]))), gemmen = new Set(D.gemmen.map((x) => x[0])), unikate = new Set(D.unikate.map((x) => x[0]));
@@ -86,6 +86,21 @@ test('Preisverlauf und Neuigkeiten passen zu den Preisen und zur App', () => {
     assert.match(x.d, /^20\d\d-\d\d-\d\d$/); assert.ok(['app', 'spiel'].includes(x.art) && x.t && x.x, x.t); assert.ok(!i || x.d <= D.neues[i - 1].d, 'neueste zuerst: ' + x.t);
     if (x.h) assert.ok(seiten.has(x.h.split('/')[0]), 'Seite gibt es nicht: ' + x.h);
   });
+});
+
+test('Kampagne: Namen eingesetzt, Bilder da, Summen wie im Spiel', () => {
+  const K = D.kampagne, l = K.liste, akte = K.akte.map((x) => x[0]), summe = {}, bilder = new Set();
+  assert.equal(new Set(l.map((x) => x.id)).size, l.length); assert.equal(l.length, 40);
+  l.forEach((x, i) => {
+    assert.ok(akte.includes(x.a) && (!i || x.a >= l[i - 1].a), x.id + ': Akt'); assert.ok(x.t || Object.keys(x.r).length, x.id + ': kein Titel'); assert.ok(x.tu.length && x.wer && (x.o || x.a === 7), x.id);
+    for (const t of [x.wer, ...x.tu, x.tipp || '', x.fest || '', ...(x.wahl || []).map((y) => y.t)]) assert.ok(!/[{}<>|]/.test(t.replace(/\{[^{}|<>]+\|[^{}|<>]+\}/g, '').replace(/<[^<>{}|]+>/g, '')), `${x.id}: ${t}`);
+    for (const b of [x.b, ...(x.wahl || []).map((y) => y.b).filter((y) => y >= 0)]) { assert.ok(Number.isInteger(b) && b >= 0, x.id); bilder.add(b); }
+    if (x.wahl) assert.ok(x.wahl.length > 1 && x.fest, x.id + ': Wahl ohne Hinweis');
+    if (x.rezept) assert.equal((D.rezepte.runenformen.find((y) => y[0] === x.rezept) || [0, 0, 0, []])[3].length, 10, x.id);
+    for (const [k, n] of Object.entries(x.r)) summe[k] = (summe[k] || 0) + n;
+  });
+  assert.equal(bilder.size, Math.max(...bilder) + 1);
+  assert.deepEqual(summe, { kalt: 10, punkte: 25, wille: 110, leben: 20, asz: 8, phiole: 1, blitz: 20, feuer: 10, manap: 10, lebenp: 10, ele: 5 });
 });
 
 test('Unikate: Klasse, Basis und Werte sind sauber', () => {

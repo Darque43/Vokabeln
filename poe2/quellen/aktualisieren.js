@@ -11,6 +11,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto'), { 
 const ORT = path.join(__dirname, '..'), DATEN = path.join(ORT, 'daten'), STAND = path.join(__dirname, 'quellen_stand.json');
 const F = require('./fortschreiben.js');
 const TABELLEN = ['craft', 'waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel'];
+const DAZU = ['kampagne']; // wird mitgebaut, aber nicht verglichen; fehlt darin ein Name, bleibt die alte Datei
 
 /** Nur die Dateien, die daten_bauen.py und bilder_bauen.py lesen. */
 const QUELLEN = {
@@ -137,11 +138,12 @@ function vonDerSeite(ordner) {
       for (const x of l) sage(`  ${TITEL[x.t][1]}: ${x.von} → ${x.auf}, ${x.dazu.length} neu, ${x.anders.length} geändert, ${x.weg.length} weg` + [['neu', x.dazu], ['geändert', x.anders], ['weg', x.weg]].filter(([, y]) => y.length).map(([w, y]) => `\n    ${w}: ${y.slice(0, 12).join(' | ')}${y.length > 12 ? ' …' : ''}`).join(''));
       if (!l.length) sage('  inhaltlich unverändert');
       const uebersetzt = bilder + '.unuebersetzt.txt'; if (fs.existsSync(uebersetzt)) { const n = fs.readFileSync(uebersetzt, 'utf8').split('\n').filter(Boolean).length; sage(`  ohne deutschen Text: ${n} Zeilen (vorher ${stand.unuebersetzt}), siehe ${uebersetzt}`); stand.unuebersetzt = n; }
-      for (const t of TABELLEN) { const d = t + '.js', x = fs.readFileSync(path.join(neu, d)); if (!x.equals(fs.readFileSync(path.join(DATEN, d)))) { fs.writeFileSync(path.join(DATEN, d), x); geaendert = true; } }
+      for (const t of DAZU) if (!fs.existsSync(path.join(neu, t + '.js'))) sage(`  ${t}.js ließ sich nicht bauen und bleibt, wie sie war: ${(bericht.match(/^Kampagne fehlt.*$/m) || [''])[0]}`);
+      for (const t of [...TABELLEN, ...DAZU.filter((n) => fs.existsSync(path.join(neu, n + '.js')))]) { const d = t + '.js', x = fs.readFileSync(path.join(neu, d)); if (!x.equals(fs.readFileSync(path.join(DATEN, d)))) { fs.writeFileSync(path.join(DATEN, d), x); geaendert = true; } }
       /* Bilderbögen: die Nummern der Bilder stehen in den Daten, also immer zusammen erneuern */
       const listen = JSON.parse(fs.readFileSync(bilder, 'utf8')), summen = Object.fromEntries(Object.keys(listen).map((k) => [k, summe(JSON.stringify(listen[k]))])), faellig = Object.keys(listen).filter((k) => ALLES || summen[k] !== stand.bilder[k]);
       if (faellig.length) { lauf('python3', ['-I', '-B', path.join(__dirname, 'bilder_bauen.py'), o('repoe'), bilder, path.join(ORT, 'bilder'), ...faellig]); sage(`Bilder neu: ${faellig.join(', ')}`); geaendert = true; }
-      stand.bilder = summen;
+      Object.assign(stand.bilder, summen);
       for (const k of Object.keys(QUELLEN)) stand.quellen[k] = { projekt: QUELLEN[k].projekt, commit: commits[k] };
       stand.quellen.repoe.fassung = fassung;
       const s = satz(l, b.name);

@@ -21,6 +21,9 @@ verknüpft, in eine kürzere Form gebracht. Fehlende Gewichte sind als Schätzun
 Die drei oben genannten Dateien stehen deshalb ebenfalls unter CC BY-NC-SA 3.0: Nennung der Quelle, keine kommerzielle
 Nutzung, geänderte Fassungen nur unter derselben Lizenz.
 
+**Kampagne** (`daten/kampagne.js`, `quellen/kampagne.py`): selbst geschrieben. Namen und Bilder aus den Spieldaten (© Grinding Gear
+Games), Orte und Werte abgeglichen mit PoE2DB, PoExile, ConquestCapped, PoE2Box, Outputlag, games.gg und PoE2 Atlas (Dezember 2026).
+
 Nur zum Vergleichen und Nachprüfen benutzt, kein Programmcode übernommen: Craft of Exile, POE2_HTC, poe2brain, Craftbench.
 
 ## MIT-Lizenztexte

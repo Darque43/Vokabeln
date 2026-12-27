@@ -49,7 +49,7 @@ main { padding: 20px calc(var(--rand) + env(safe-area-inset-right)) 0 calc(var(-
 
 /* Bilder aus den Bildbögen */
 .bild { display: grid; place-items: center; width: var(--s); height: var(--s); flex: none; background-color: var(--kachel); background-repeat: no-repeat; border-radius: 5px; color: var(--matt); }
-.b-basen { background-image: url(bilder/basen.webp); } .b-waehrung { background-image: url(bilder/waehrung.webp); } .b-unikate { background-image: url(bilder/unikate.webp); } .b-gemmen { background-image: url(bilder/gemmen.webp); }
+.b-basen { background-image: url(bilder/basen.webp); } .b-waehrung { background-image: url(bilder/waehrung.webp); } .b-unikate { background-image: url(bilder/unikate.webp); } .b-gemmen { background-image: url(bilder/gemmen.webp); } .b-kampagne { background-image: url(bilder/kampagne.webp); }
 .blass { filter: saturate(.5) opacity(.75); }
 .wchip .bild, .kette .bild, .orb .bild, .tbild .bild { background-color: transparent; }
 
@@ -160,6 +160,13 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .folge { font-size: 16px; color: var(--tinte); }
 .wliste { list-style: none; display: grid; gap: 12px; } .wliste li { line-height: 1.6; }
 .gesperrt { line-height: 2.2; }
+
+/* Kampagne */
+.kstand { display: flex; align-items: center; gap: 12px; } .kstand progress { flex: 1; min-width: 0; } .kstand b { white-space: nowrap; }
+.ksummen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .ksummen button { display: grid; gap: 2px; min-height: 56px; padding: 7px 10px; align-content: center; background: var(--karte); border: 1px solid transparent; border-radius: 6px; line-height: 1.2; } .ksummen b { font-size: 20px; } .ksummen b small { font-weight: 400; } .ksummen span { font-size: 15px; color: var(--matt); overflow-wrap: anywhere; } .ksummen [aria-pressed=true] { background: var(--runentief); border-color: var(--rune); }
+.kampagne label { display: grid; place-items: center; align-self: stretch; width: 56px; flex: none; cursor: pointer; } .kampagne input { width: 26px; height: 26px; margin: 0; accent-color: var(--rune); } .erledigt .zeile { opacity: .6; } #k-liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.kschritte { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .kschritte > li::marker { color: var(--matt); } .krunen { columns: 160px; column-gap: 24px; padding: 6px 0 0 1.6em; font-weight: 500; } .krunen li { break-inside: avoid; padding: 2px 0; }
+.kwahl { display: grid; gap: 8px; } .kwahl .stufe { align-items: center; } .kwahl .bild { background-color: transparent; }
 
 /* Begleiter */
 .zaehler { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; } .zaehler b { font-size: 19px; } .zaehler .knopf { margin-left: auto; }
