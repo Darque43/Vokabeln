@@ -1,6 +1,7 @@
 /* Was ist neu, neueste zuerst, auf Englisch. Spieldaten trägt quellen/aktualisieren.js ein, Neues in der App von Hand.
    d = Tag, art = app | spiel, t = Titel, x = Text, h = Seite dazu */
 (globalThis.POE2D = globalThis.POE2D || {}).neues = [
+{"d":"2026-12-27","art":"app","t":"Tree maps","x":"The passive tree, all ascendancies, the atlas tree and the Genesis tree as maps. Search by name or effect, tap a passive and the app takes the shortest way. Your trees stay saved.","h":"baum"},
 {"d":"2026-12-27","art":"app","t":"Cheaper crafting plans","x":"The planner now uses Forgemarks at the Reforging Bench and calculates every plan exactly. Many plans got cheaper, most of all below item level 65.","h":"craften"},
 {"d":"2026-12-27","art":"app","t":"Can you save by buying?","x":"Every plan shows which half-finished items are worth buying and up to which price, with a ready-made search. You can also compare tiers, ways and a safe shopping list.","h":"craften"},
 {"d":"2026-12-27","art":"app","t":"Everything in English","x":"The app now uses the same names and mod texts as the English game. German words still work in the wish field and in the search.","h":"craften"},

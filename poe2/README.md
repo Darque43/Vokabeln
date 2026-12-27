@@ -22,6 +22,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Nachschlagen:** Mods mit allen Stufen und Chancen, Basen, Währungen, Essenzen, Omen, Knochen, Runen, Unikate, Gemmen, Passive
   mit Salbungen, Spielbegriffe, Rezepte und Grundlagen. Mit Preisen für Währungen, Runen, Unikate und besondere Gemmen.
   Eine Suche über alles, deutsch und englisch.
+- **Karte:** Passivbaum, alle Aszendenzen, Atlasbaum und Genesis-Baum zum Zoomen. Suchen nach Name oder Wirkung, den kürzesten Weg
+  zu einem Passiven nehmen und wieder zurückgeben, Punkte und Summe aller Werte ansehen. Je Klasse bleibt ein eigener Baum gespeichert.
 - **Kampagne:** Alle dauerhaften Belohnungen (Waffenset-Punkte, Wille, Widerstände, Aszendenz, Werkbänke) zum Abhaken, für mehrere
   Charaktere, mit Gebiet, Boss und Schritten.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
@@ -46,6 +48,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
 | `wunsch.js` | macht aus einem Satz wie „ring with life and fire resistance“ Basis und Wunsch-Mods, deutsch oder englisch |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
+| `baumwerk.js`, `karte.js` | Wege und Punkte auf den Bäumen berechnen; Bäume zeichnen, suchen, planen |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 

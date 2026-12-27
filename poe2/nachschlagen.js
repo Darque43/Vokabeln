@@ -36,7 +36,7 @@
 
   /* ---------------------------------------------------------------- Fenster mit Einzelheiten */
   const verweise = {
-    waehrung: (z) => zeigeWaehrung(z.dataset.n), basisinfo: (z) => zeigeBasis(+z.dataset.b), unikat: (z) => zeigeUnikat(+z.dataset.n), gemme: (z) => zeigeGemme(+z.dataset.n), passiv: (z) => zeigePassiv(+z.dataset.n), begriff: (z) => zeigeBegriff(z.dataset.n), artikel: (z) => zeigeArtikel(z.dataset.id), kampagne: (z) => W.POE2K.oeffne(z.dataset.id), modinfo: (z) => zeigeMod(z.dataset.n),
+    waehrung: (z) => zeigeWaehrung(z.dataset.n), basisinfo: (z) => zeigeBasis(+z.dataset.b), unikat: (z) => zeigeUnikat(+z.dataset.n), gemme: (z) => zeigeGemme(+z.dataset.n), passiv: (z) => zeigePassiv(+z.dataset.n), aufkarte: (z) => aufKarte(+z.dataset.n), begriff: (z) => zeigeBegriff(z.dataset.n), artikel: (z) => zeigeArtikel(z.dataset.id), kampagne: (z) => W.POE2K.oeffne(z.dataset.id), modinfo: (z) => zeigeMod(z.dataset.n),
     crafte(z) { const b = +z.dataset.b; W.POE2C.starte(b, []); },
     crafteMod(z) { const l = varianten(z.dataset.k).find((v) => v.pool === +z.dataset.p), f = R.familien(+z.dataset.p).find((x) => x.schl === z.dataset.f), s = f.stufen.find((x) => x.i === +z.dataset.i); W.POE2C.starte(besteBasis(l.l), [{ f, i: s.i }]); },
   };
@@ -171,8 +171,10 @@
     await A.daten('passive');
     const x = D.passive.liste[n];
     fenster(x[0], `<p class="klein">${PART[x[2]]}${x[4] ? ' · ' + esc(D.passive.asz[x[4]][0]) : ''}</p><div class="iuni blau">${x[3].split('\n').map((t) => `<p>${br(t)}</p>`).join('')}</div>
-      ${x[5].length ? `<h3>Amulet anointing</h3><p>These three liquid emotions give an amulet this passive:</p><p class="rezept">${x[5].map((y) => rTeil(y, 1)).join(' ')}</p>` : ''}`);
+      ${x[5].length ? `<h3>Amulet anointing</h3><p>These three liquid emotions give an amulet this passive:</p><p class="rezept">${x[5].map((y) => rTeil(y, 1)).join(' ')}</p>` : ''}
+      <button class="knopf" data-tu="aufkarte" data-n="${n}">${ic.karte}Show on the map</button>`);
   }
+  async function aufKarte(n) { try { await A.daten('baum'); } catch (e) { /* die Karte sagt es selbst */ } const x = D.passive.liste[n]; W.POE2I.zu({ name: x[0], blatt: x[2] === 'a' ? 's' : 'p', von: x[4] ? D.passive.asz[x[4]][0] : '' }); }
   let begriffe = null;
   const markiert = (t) => esc(t).replace(/\[([^\]|]+)\|([^\]]+)\]/g, (_, k, x) => (begriffe.has(k) ? `<button class="link" data-tu="begriff" data-n="${k}">${x}</button>` : x)).replace(/\[([^\]]+)\]/g, (_, k) => (begriffe.has(k) ? `<button class="link" data-tu="begriff" data-n="${k}">${k}</button>` : k)).replace(/\n/g, '<br>');
   async function zeigeBegriff(k) {
@@ -243,7 +245,7 @@
   async function sucheAlles() {
     const w = worte(suchtext), z = $('#treffer'), meins = ++suchNr;
     if (!z) return;
-    if (suchtext.trim().length < 2) { z.innerHTML = `<div class="liste bereiche">${Object.entries(BEREICHE).map(([k, b]) => `<a class="zeile" href="#${k}"><span class="bbild">${b.bild()}</span><span class="zt"><b>${b.t}</b><small>${b.d}</small></span><i class="pf">${ic.rechts}</i></a>`).join('')}</div>`; return; }
+    if (suchtext.trim().length < 2) { z.innerHTML = `<div class="liste bereiche">${Object.entries(BEREICHE).map(([k, b]) => `<a class="zeile" href="#${k}"><span class="bbild">${b.bild()}</span><span class="zt"><b>${b.t}</b><small>${b.d}</small></span><i class="pf">${ic.rechts}</i></a>${k === 'passive' ? `<a class="zeile" href="#baum"><span class="bbild">${ic.baum}</span><span class="zt"><b>Tree maps</b><small>Passive tree, ascendancies, atlas and Genesis tree</small></span><i class="pf">${ic.rechts}</i></a>` : ''}`).join('')}</div>`; return; }
     if (!D.gemmen || !D.unikate || !D.glossar || !D.passive || !D.kampagne) { z.innerHTML = '<div class="rechnet"><progress aria-label="Loading"></progress></div>'; try { await A.daten('unikate', 'gemmen', 'glossar', 'passive', 'kampagne'); } catch (e) { /* dann eben ohne */ } }
     if (meins !== suchNr || !z.isConnected) return;
     let html = '';

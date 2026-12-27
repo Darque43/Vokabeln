@@ -42,9 +42,9 @@ const wuerfel = (saat) => () => { saat = (saat * 1103515245 + 12345) & 0x7ffffff
 describe('Im Browser', { skip: chromium ? false : 'Playwright fehlt', concurrency: 4 }, () => {
 
 it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSeite(async (p) => {
-  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues']) {
+  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues']) {
     await p.evaluate((x) => { location.hash = x; }, h);
-    await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > 80 && !v.querySelector('progress:not([value])'); }, h);
+    await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > (x === 'baum' ? 40 : 80) && !v.querySelector('progress:not([value])'); }, h);
     await breite(p, h); await nurEnglisch(p, h);
   }
 }));
@@ -117,6 +117,32 @@ it('Kampagne: abhaken, Wahl, Summen, Filter, mehrere Charaktere', () => mitSeite
   await p.click('[data-id=meisterbank].zeile'); await p.click('dialog [data-tu=kmehr]'); await p.waitForFunction(() => APP.jetzt() === 'rezepte' && document.querySelector('#r-liste .rezept')); assert.match(await p.innerText('.unter'), /Forgemaster/);
   await p.goto(u + '#nachschlagen'); await p.fill('#alles-suche', 'crowbell'); await p.waitForSelector('#treffer [data-tu=kampagne]'); await p.click('#treffer [data-tu=kampagne]'); await p.waitForSelector('dialog[open] .kschritte');
   await p.click('dialog [data-tu=kbegriff]'); await p.waitForFunction(() => /Weapon Set Passive Skill Points/.test([...document.querySelectorAll('dialog[open]')].pop().innerText));
+}));
+
+it('Baumkarte: Klasse wählen, suchen, Weg nehmen und zurückgeben, zu Besuch auf fremden Karten', () => mitSeite(async (p, u) => {
+  const zu = () => p.waitForFunction(() => !document.querySelector('dialog[open]')), pille = () => p.innerText('#ba-pille');
+  const stand = () => p.evaluate(() => { const s = POE2I.stand(), l = s.schau || s.Z; return { karte: s.K && s.K.name, n: s.genommen.size, name: s.gewaehlt < 0 ? '' : POE2V.text(s.K, s.gewaehlt, { klasse: l.k, asz: l.a })[0], k: s.Z.k, a: s.Z.a }; });
+  /** Tippt auf den gewählten Knoten, dort wo er gezeichnet ist. */
+  const ort = (nr) => p.evaluate((n) => { const s = POE2I.stand(), r = document.querySelector('#ba-bild').getBoundingClientRect(), i = n < 0 ? s.gewaehlt : n; return [r.left + r.width / 2 + (s.K.x[i] - s.sicht.x) * s.sicht.s, r.top + r.height / 2 + (s.K.y[i] - s.sicht.y) * s.sicht.s]; }, nr);
+  await p.goto(u + '#baum'); await p.waitForFunction(() => window.POE2I && POE2I.stand().K && document.querySelector('#ba-bild')); assert.match(await pille(), /Pick your class/);
+  await p.click('#ba-pille button'); await p.waitForSelector('dialog[open] .helden'); await breite(p, 'Klassen'); await nurEnglisch(p, 'Klassen'); assert.ok(await p.locator('dialog [data-tu=wer]').count() > 35);
+  await p.click('dialog [data-tu=wer]:text-is("Deadeye")'); await zu(); assert.match(await pille(), /^0 of 123 points/);
+  // suchen, durchblättern, nehmen
+  await p.click('#ba-suche'); await p.waitForSelector('#ba-helfer:not([hidden]) button'); await breite(p, 'Vorschläge'); await p.fill('#ba-suche', 'eagle eye'); await p.waitForSelector('#ba-treffer [data-tu=naechster]'); await p.click('#ba-treffer [data-tu=naechster]');
+  await p.waitForSelector('#ba-info:not([hidden]) [data-tu=nimm]'); assert.equal((await stand()).name, 'Eagle Eye'); const punkte = +(await p.innerText('#ba-info [data-tu=nimm]')).match(/\d+/)[0]; assert.ok(punkte > 3 && punkte < 40);
+  await p.click('#ba-info [data-tu=nimm]'); await p.waitForSelector('#ba-info [data-tu=weg]'); assert.match(await pille(), new RegExp(`^${punkte} of 123`)); await breite(p, 'genommen');
+  await p.reload(); await p.waitForFunction((n) => window.POE2I && POE2I.stand().genommen.size === n, punkte); assert.match(await pille(), new RegExp(`^${punkte} of 123`), 'bleibt gespeichert');
+  await p.click('#ba-pille button'); await p.waitForSelector('dialog[open] .summen'); assert.match(await p.innerText('dialog[open]'), /Eagle Eye[^]*Everything added up[^]*Accuracy/); await breite(p, 'Überblick'); await nurEnglisch(p, 'Überblick');
+  // Zeile im Überblick führt hin; ein Tipp daneben schließt, ein Tipp auf den Knoten öffnet wieder
+  await p.click('dialog [data-tu=hin]:has(b:text-is("Eagle Eye"))'); await zu(); await p.waitForSelector('#ba-info [data-tu=weg]'); await p.waitForTimeout(650); const [x, y] = await ort(-1), nr = await p.evaluate(() => POE2I.stand().gewaehlt);
+  await p.click('#ba-info [data-tu=infozu]'); assert.equal((await stand()).name, ''); await p.touchscreen.tap(...await ort(nr)); assert.equal((await stand()).name, 'Eagle Eye', `getippt bei ${x}, ${y}`);
+  await p.click('#ba-info [data-tu=weg]'); assert.equal((await stand()).n, punkte - 1);
+  // die anderen Karten
+  for (const [b, karte] of [['s', 'Ranger1'], ['a', 'a'], ['g', 'g'], ['p', 'p']]) { await p.click(`[data-tu=blatt][data-v=${b}]`); await p.waitForFunction((k) => POE2I.stand().K.name === k, karte); await breite(p, b); await nurEnglisch(p, b); for (const w of ['rein', 'raus', 'alles']) await p.click(`[data-tu=${w}]`); }
+  // aus dem Nachschlagen: ein Passiver einer fremden Aszendenz öffnet deren Karte nur zu Besuch
+  const von = async (name) => { await p.goto(u + '#nachschlagen'); await p.fill('#alles-suche', name); await p.click(`#treffer [data-tu=passiv]:has(b:text-is("${name}"))`); await p.click('dialog[open] [data-tu=aufkarte]'); await p.waitForFunction((n) => { const s = window.POE2I.stand(); return APP.jetzt() === 'baum' && s.gewaehlt >= 0 && POE2D.baum.texte[s.K.text[s.gewaehlt]][0] === n; }, name); await breite(p, name); };
+  await von('Altered Flesh'); assert.match(await pille(), /Infernalist\s+just looking/); assert.equal(await p.locator('#ba-info [data-tu=nimm]').count(), 0); assert.equal((await stand()).a, 'Ranger1'); await p.click('#ba-pille [data-tu=schauzu]'); assert.equal((await stand()).karte, 'p');
+  await von('Chaos Inoculation'); assert.match(await pille(), new RegExp(`^${punkte - 1} of 123`)); await p.waitForSelector('#ba-info [data-tu=nimm]');
 }));
 
 it('Suche findet auf Deutsch und Englisch, Fenster lassen sich öffnen', () => mitSeite(async (p, u) => {

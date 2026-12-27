@@ -32,7 +32,7 @@ ul, ol { margin: 0; padding: 0; }
 .kopf { position: sticky; top: 0; z-index: 5; background: var(--band); padding: env(safe-area-inset-top) calc(var(--rand) + env(safe-area-inset-right)) 0 calc(var(--rand) + env(safe-area-inset-left)); display: flex; align-items: center; gap: 24px; }
 .marke { display: flex; align-items: center; gap: 10px; height: 52px; font: 400 21px/1 var(--titel); color: var(--tinte); text-decoration: none; white-space: nowrap; }
 .marke svg { width: 30px; height: 30px; }
-.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); background: #2b1e21; border-top: 1px solid var(--linie); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr); background: #2b1e21; border-top: 1px solid var(--linie); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .tabs a { height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; line-height: 1; color: var(--matt); text-decoration: none; }
 .tabs a[aria-current] { color: var(--rune); }
 .tabs a:focus-visible { outline-offset: -4px; }
@@ -225,6 +225,25 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
   .spalte.begleiter { max-width: 1080px; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 16px 24px; } .begleiter > .zurueck, .begleiter > .zaehler { grid-column: 1 / -1; } .begleiter > .verlauf { grid-column: 1; } #meldung { bottom: 28px; }
   .kacheln { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 }
+/* Baumkarte: füllt alles zwischen Kopf und Leiste, hier wird nicht gerollt, sondern die Karte geschoben */
+.baumseite { position: fixed; z-index: 3; inset: calc(52px + env(safe-area-inset-top)) 0 calc(var(--nav) + 1px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; background: var(--grund); }
+.baumkopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px calc(var(--rand) + env(safe-area-inset-right)) 10px calc(var(--rand) + env(safe-area-inset-left)); } .baumkopf .seg button { padding: 6px 4px; font-size: 16px; min-height: 42px; }
+.baumzeile { display: flex; gap: 8px; } .baumzeile .suchfeld { flex: 1; min-width: 0; } .baumzeile .suchfeld input { min-height: 44px; } .baumzeile .knopf { flex: none; max-width: 50%; line-height: 1.15; } .baumzeile .knopf svg { width: 18px; height: 18px; color: var(--matt); }
+.baumfeld { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #140e10; border-top: 1px solid var(--linie); }
+.baumfeld canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; } .baumfeld canvas:active { cursor: grabbing; } .baumfeld canvas:focus-visible { outline-offset: -3px; }
+.baumoben { position: absolute; left: 10px; top: 10px; display: grid; gap: 8px; justify-items: start; max-width: calc(100% - 74px); } .baumoben > div:empty { display: none; } .baumoben > div { min-width: 0; max-width: 100%; }
+.baumpille, .baumsuche, .baumschau { background: rgb(37 27 30 / .94); border: 1px solid var(--linie); border-radius: 22px; min-height: 44px; } .baumpille { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 16px; font-weight: 500; } .baumpille svg { width: 16px; height: 16px; color: var(--matt); }
+.baumsuche { display: inline-flex; align-items: center; } .baumsuche span { padding: 0 16px; } .anzahl { min-height: 44px; padding: 0 6px; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--matt); text-underline-offset: 4px; } .baumsuche .rund { width: 42px; height: 42px; color: var(--rune); }
+.baumschau { display: flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 4px 6px 14px; } .baumschau b { line-height: 1.2; } .baumschau .knopf { flex: none; }
+.baumknoepfe { position: absolute; right: 10px; top: 10px; display: grid; border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; background: rgb(37 27 30 / .94); } .baumknoepfe button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--tinte); } .baumknoepfe button + button { border-top: 1px solid var(--linie); }
+.chips.baumhelfer { position: absolute; z-index: 2; inset: 0 0 auto; padding: 12px var(--rand); background: rgb(25 18 20 / .97); border-bottom: 1px solid var(--linie); max-height: 100%; overflow-y: auto; }
+.bauminfo { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; max-height: 64%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px calc(var(--rand) + env(safe-area-inset-right)) 14px calc(var(--rand) + env(safe-area-inset-left)); background: var(--karte); border-top: 1px solid var(--linie); } .bauminfo .knopf { justify-self: start; } .bauminfo .rezept { padding: 0; }
+.ikopf2 { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; } .ikopf2 .rund { margin: -6px -10px 0 0; } .ikopf2 h2 { font-size: 21px; } .bauminfo .iuni { gap: 3px; }
+.wahlen { list-style: none; display: grid; gap: 8px; } .wahlen li { padding: 8px 12px; background: var(--feld); border-radius: 6px; } .wahlen b, .wahlen span { display: block; } .wahlen span { color: var(--blau); }
+.baumleer { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; } .baumleer .haupt { width: auto; }
+.helden { display: grid; gap: 14px; } .helden h3 { margin-bottom: 6px; } .summen { list-style: none; display: grid; gap: 6px; color: var(--blau); line-height: 1.35; }
+@media (min-width: 900px) { .baumseite { inset: 56px 0 0; } .baumkopf { grid-template-columns: 420px minmax(0, 560px); } .bauminfo { left: auto; right: 16px; bottom: 16px; width: 380px; border: 1px solid var(--linie); border-radius: 8px; } }
+
 /* Was ist neu, Preisverlauf */
 .neuband { display: flex; align-items: center; gap: 4px; background: var(--runentief); border-radius: 6px; padding: 2px 4px 2px 14px; } .neuband .zt { flex: 1; min-height: 52px; align-content: center; } .neuband small { color: #bfe3e4; } .neuband .rund { color: #d5f7f8; }
 .neuliste { list-style: none; display: grid; gap: 14px; } .neuliste li { display: grid; gap: 2px; justify-items: start; } .neuliste a { font-weight: 700; padding: 10px 0; margin: -10px 0; }

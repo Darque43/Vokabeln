@@ -16,7 +16,7 @@ const lauf = (dateien, env) => new Promise((fertig) => {
   });
 });
 (async () => {
-  const a = await Promise.all([lauf(['test_daten.js', 'test_regeln.js', 'test_texte.js', 'test_leser.js', 'test_wunsch.js']), lauf(['test_planer.js']), lauf(['test_klassen.js'], { TEIL: '0/2' }), lauf(['test_klassen.js'], { TEIL: '1/2' })]);
+  const a = await Promise.all([lauf(['test_daten.js', 'test_regeln.js', 'test_texte.js', 'test_leser.js', 'test_wunsch.js', 'test_baum.js']), lauf(['test_planer.js']), lauf(['test_klassen.js'], { TEIL: '0/2' }), lauf(['test_klassen.js'], { TEIL: '1/2' })]);
   a.push(...await Promise.all([lauf(['test_oberflaeche.js'], { ARTEN: kurz ? '' : 'alle' }), lauf(['test_ablage.js'])]));
   process.exit(a.every(Boolean) ? 0 : 1);
 })();

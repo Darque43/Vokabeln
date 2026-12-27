@@ -722,10 +722,10 @@ except KeyError as e:  # Ort oder Gegenstand heisst jetzt anders: der Rest der D
 
 # ---------------------------------------------------------------- Karten: Passivbaum, Aszendenzen, Atlas, Genesis-Baum
 try:
-    karten, ohne, fehlt = baeume.baue(EN, DE, POB, lambda o, s, dateien: Uebersetzung(f'{o}/stat_translations', s, None, dateien), zu_deutsch, rein)
-    print('Baum', {k: len(m['n']) for k, m in karten['karten'].items()}, len(karten['texte']), 'Texte,', len(karten['klassen']), 'Klassen,', len(karten['anders']), 'klassenabhaengig,', len(ohne), 'Knoten ohne Text')
+    karten, ohne, fehlt = baeume.baue(EN, POB, lambda dateien: Uebersetzung(f'{EN}/stat_translations', 'English', None, dateien), rein)
+    print('Baum', {k: len(m['n']) // 5 for k, m in karten['karten'].items()}, len(karten['texte']), 'Texte,', len(karten['klassen']), 'Klassen,', len(karten['anders']), 'klassenabhaengig,', len(ohne), 'Knoten ohne Text')
     if fehlt:
-        print('Baum ohne deutschen Namen oder Zusatz:', len(fehlt), '|', ' | '.join(fehlt[:6]))
+        print('Baum ohne Zusatz:', len(fehlt), '|', ' | '.join(fehlt[:6]))
 except (KeyError, IndexError, ValueError, OSError) as e:  # Aufbau hat sich geaendert: die alte Karte bleibt, der Rest wird frisch
     karten = None
     print('Baum fehlt:', repr(e))

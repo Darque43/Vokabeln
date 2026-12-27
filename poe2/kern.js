@@ -98,6 +98,8 @@
     zurueck: s('<path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2" transform="translate(0 -3)"/>'), neu: s('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3v4.5H15"/>'),
     stift: s('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'), stern: s('<path d="M7 4h10v16l-5-4-5 4z"/>'), sternvoll: s('<path d="M7 4h10v16l-5-4-5 4z" fill="currentColor"/>'),
     achtung: s('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>'), info: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>'), schloss: s('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    ganz: s('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), baum: s('<circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="5.5" r="1.8"/><circle cx="19" cy="5.5" r="1.8"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="18.5" r="1.8"/><path d="m6.4 6.8 3.7 3.6M17.6 6.8l-3.7 3.6M6.4 17.2l3.7-3.6M17.6 17.2l-3.7-3.6"/>'),
+    pokal: s('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H3.8c0 3 1.2 4.7 3.6 5M17 5.5h3.2c0 3-1.2 4.7-3.6 5M12 14v5M8.5 20h7"/>'),
     los: s('<path d="M8 5v14l11-7z"/>'), bild: s('<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3.5-4 4.5 4.5"/>'), liste: s('<path d="M5 4h14v16H5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>'), extern: s('<path d="M13 5h6v6M19 5l-8.5 8.5M10 6H5v13h13v-5"/>'), weg: s('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'), kiste: s('<path d="M4 9h16v10H4zM4 9l2-4h12l2 4M10 12h4"/>'), falle: s('<path d="M4 18h16M5 18l1.5-5L9 16l3-6 3 6 2.5-3L19 18"/>'), raus: s('<path d="M14 4h6v6M20 4l-9 9M17 14v5H5V7h5"/>'),
   };
 
