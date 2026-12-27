@@ -66,7 +66,7 @@
   const orb = (n, aus) => `<button class="orb${aus ? ' aus' : ''}" data-tu="nimm" data-n="${esc(n)}">${A.wBild(n, 44)}<span>${esc(nm(n))}</span></button>`;
   function leiste(pal) {
     if (brunnen) return `<h2>Well of Souls: pick one</h2><div class="antworten">${brunnen.l.map((i, n) => { const s = stufeVonMod(U.it, i); return `<button class="antwort" data-tu="brunnen" data-n="${n}"><span>${br(A.modText(i))}</span><small class="pzt">${s ? G.stufe(s) + ' · ' : ''}Mod level ${C.mods[i][R.LVL]}${R.lordVon(i) ? ' · from ' + R.lordVon(i) : ''}</small></button>`; }).join('')}</div>${brunnen.echo ? `<button class="knopf" data-tu="echo">${ic.neu}Reroll once</button>` : ''}`;
-    if (spur) return `<h2>${spur.art === 'viole' ? 'Which suffix should go?' : 'Which mods should go?'}</h2><p class="klein">Tap them on the item above. ${spur.art === 'viole' ? 'A Bloodmark takes its place.' : 'New fractured mods on the same side replace them.'}</p><div class="knoepfe"><button class="haupt" data-tu="umschmieden"${spur.wahl.size ? '' : ' disabled'}>Reforge</button><button class="knopf" data-tu="spurweg">Cancel</button></div>`;
+    if (spur) return `<h2>${spur.art === 'viole' ? 'Which suffix should go?' : 'Which mods should go?'}</h2><p class="klein">Tap them on the item above. ${spur.art === 'viole' ? 'A Bloodmark takes its place.' : 'New fractured mods on the same side replace them. Each mod costs one Forgemark.'}</p><div class="knoepfe"><button class="haupt" data-tu="umschmieden"${spur.wahl.size ? '' : ' disabled'}>Reforge</button><button class="knopf" data-tu="spurweg">Cancel</button></div>`;
     const arten = Object.keys(KATS).filter((k) => (k === 'plan' ? planPasst() : pal[k]));
     if (!arten.includes(kat)) kat = arten[0];
     const chips = `<div class="chips"><button class="frag" data-tu="modus" aria-pressed="${erklaeren}" aria-label="Tapping explains instead of using">${ic.info}</button>${arten.map((k) => `<button data-tu="kat" data-k="${k}" aria-pressed="${k === kat}">${KATS[k]}${k === 'omen' && omen.size ? ` (${omen.size} active)` : ''}</button>`).join('')}</div>`;
@@ -156,7 +156,7 @@
     const it = U.it, o = passendeOmen(n), vor = schnapp(), e = R.mache(it, n, o, rnd, wahl);
     if (e.fehler) { A.meldung(e.fehler); zeichne(); return; }
     zurueck.push(vor); if (zurueck.length > 80) zurueck.shift();
-    U.kosten += A.preise.ex(n) + o.reduce((s, x) => s + A.preise.ex(x), 0);
+    U.kosten += A.preise.ex(n) * (artVon(n) === 'spur' && wahl ? wahl.length : 1) + o.reduce((s, x) => s + A.preise.ex(x), 0);
     for (const x of o) omen.delete(x);
     U.neu = e.neu.map((m) => it.mods.indexOf(m)); if (e.fest) U.neu.push(it.mods.indexOf(e.fest));
     U.meld = e.fest ? `<b>${esc(nm(n))}:</b> ${name(e.fest)} is now fractured.` : berichte(n, e.weg, e.neu, e.text);

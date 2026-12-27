@@ -202,7 +202,7 @@ it('Gegenstand einlesen, weitercraften, begleiten und üben', () => mitSeite(asy
   await p.click('[data-tu=dazu][data-a=p]'); await p.fill('dialog .suchfeld input', 'evasion'); await p.waitForTimeout(300); await p.click('dialog .modart .zeile'); await p.click('dialog .stufe >> nth=3');
   await p.click('[data-tu=rechne]'); await p.waitForSelector('#von-hier .haupt', { timeout: 40000 }); await breite(p, 'von hier aus');
   const text = await p.innerText('#von-hier'); assert.match(text, /new base/);
-  await p.reload(); await p.waitForSelector('#von-hier .haupt', { timeout: 40000 }); assert.equal(await p.innerText('#von-hier'), text, 'bleibt nach dem Neuladen');
+  await p.reload(); await p.waitForSelector('#von-hier .haupt', { timeout: 2000 }); assert.equal(await p.innerText('#von-hier'), text, 'bleibt nach dem Neuladen und muss nicht neu rechnen');
   await p.click('#von-hier [data-tu=ueben]'); await p.waitForFunction(() => APP.jetzt() === 'ueben'); assert.equal(await p.locator('.ueben .zweiseiten .mod').count(), 5);
   await p.reload(); await p.waitForSelector('.ueben .zweiseiten .mod'); assert.equal(await p.locator('.ueben .zweiseiten .mod').count(), 5, 'Simulator behält den Gegenstand');
   await p.goto(u + '#bauen'); await p.waitForSelector('#von-hier [data-tu=vonHier]'); await p.click('#von-hier [data-tu=vonHier]'); await p.waitForSelector('#schritt .antwort, #schritt [data-tu=vonvorn]'); assert.equal(await p.locator('.begleiter .item .mod.gut').count(), 2);
@@ -235,16 +235,43 @@ it('Foto eines Gegenstands: Knopf erscheint nur mit Claude, Abbrechen und Fehler
   await p.setInputFiles('#g-datei', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('kein Bild') }); await p.waitForFunction(() => /cannot be opened/.test(document.body.innerText)); await p.waitForSelector('#g-datei', { state: 'attached' });
 }));
 
+it('Bauplan: halbfertig kaufen, Wege vergleichen, sicher einkaufen, umschmieden', () => mitSeite(async (p) => {
+  await p.fill('#wunsch textarea', 'Vile Robe item level 64 with life t5, fire resistance t4 and cold resistance t4'); await p.click('#wunsch-da .haupt'); await p.waitForSelector('p.gross', { timeout: 40000 });
+  // Halbfertig kaufen: Seltenheit, Basis und Höchstpreis stehen in der Suche, bei „alles außer einem“ auch der freie Platz
+  const suchen = await p.evaluate(() => [...document.querySelectorAll('#kaufen .liste .posten')].map((x) => ({ t: x.innerText, q: JSON.parse(new URL(x.querySelector('a').href).searchParams.get('q')).query })));
+  assert.ok(suchen.length >= 3, suchen.length + ' Vorschläge');
+  for (const { t, q } of suchen) {
+    const wert = +t.match(/worth up to ([\d.,]+)\sex/)[1].replace(',', ''), selten = /^Rare/.test(t), f = q.stats.flatMap((x) => x.filters);
+    assert.equal(q.type, 'Vile Robe'); assert.equal(q.filters.type_filters.filters.rarity.option, selten ? 'rare' : 'magic'); assert.ok(q.filters.type_filters.filters.ilvl.min > 1);
+    assert.ok(Math.abs(q.filters.trade_filters.filters.price.max - wert) <= 1 + 0.05 * wert, t); assert.equal(f.some((x) => /number_of_empty_(prefix|suffix)_mods/.test(x.id)), selten); assert.ok(f.length >= 1);
+  }
+  // Wege und Stufen: füllen sich von selbst, „Apply“ übernimmt und rechnet neu
+  await p.waitForFunction(() => !/…/.test(document.querySelector('#anpassen').innerText), null, { timeout: 60000 }); await breite(p, 'Vergleich'); await nurEnglisch(p, 'Vergleich');
+  const kosten = await p.evaluate(() => [...document.querySelectorAll('#wege small')].map((x) => parseFloat(x.innerText)));
+  assert.equal(kosten.length, 3); assert.ok(kosten[0] <= kosten[2] * 1.05, 'günstig ist nicht teurer als wenige Klicks: ' + kosten); assert.equal(await p.locator('#leiter .gewaehlt').count(), 1);
+  const vor = parseFloat(await p.innerText('p.gross')); await p.click('#leiter [data-tu=stufen] >> nth=-1'); await p.waitForFunction((v) => { const x = document.querySelector('p.gross'); return x && parseFloat(x.innerText) < v; }, vor, { timeout: 40000 });
+  // Einkauf für 9 von 10 Versuchen: ganze Mengen und mehr als im Schnitt
+  const summe = () => p.evaluate(() => [...document.querySelectorAll('#einkauf .betrag')].reduce((s, x) => s + (parseFloat(x.innerText) || 0), 0)), schnitt = await summe();
+  await p.click('[data-tu=vorrat][data-v="1"]'); assert.ok(await summe() > schnitt); assert.match(await p.innerText('#einkauf'), /in total/); assert.ok(!/one in/.test(await p.innerText('#einkauf'))); await breite(p, 'Einkauf'); await nurEnglisch(p, 'Einkauf');
+  // Begleitung beim Umschmieden: zwei Suffixe markieren, der Widerstand bleibt; beide neuen Mods sind danach fest
+  await p.evaluate(() => { location.hash = 'craften'; }); await p.fill('#wunsch textarea', 'Vile Robe item level 64 with life t5, fire resistance t4 and cold resistance t4'); await p.click('#wunsch-da .haupt'); await p.waitForSelector('p.gross', { timeout: 40000 });
+  await p.evaluate(() => POE2B.starte(false, { r: 2, mods: [{ a: 0, z: 0, ok: true }, { a: 1, z: -1, res: true }, { a: 1, z: -1 }, { a: 1, z: -1 }] })); await p.waitForSelector('#schritt .antwort');
+  const schritt = await p.innerText('#schritt'); assert.match(schritt, /Scarlet Hide × 2/); assert.match(schritt, /Mark Other suffix × 2\. Leave Other elemental resistance as it is/); assert.match(schritt, /risk that you need a new base/); await breite(p, 'Umschmieden'); await nurEnglisch(p, 'Umschmieden');
+  await p.click('#frage .antwort:has-text("Fire Resistance") >> nth=0'); await p.waitForFunction(() => /And the second one/.test(document.querySelector('#frage').innerText)); await p.click('#frage .antwort:has-text("Other suffix")');
+  await p.waitForFunction(() => /Chilling Flux/.test(document.querySelector('#schritt').innerText)); assert.match(await p.innerText('#schritt'), /Then it is done/);
+  assert.equal((await p.innerText('.begleiter .item')).match(/fractured/g).length, 2); assert.ok(Math.abs(await p.evaluate(() => APP.speicher.lies('begleiter').kosten - 2 * APP.preise.ex('Scarlet Hide'))) < 1e-9);
+}));
+
 it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {
   await p.click('[data-k="Boots"]'); await p.waitForSelector('dialog[open]'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
   await p.click('[data-k="Boots"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.waitForFunction(() => location.hash === '#bauen');
   await p.click('[data-tu=vorlage] >> nth=0'); await p.click('[data-tu=rechne]'); await p.waitForSelector('p.gross', { timeout: 40000 });
   const vor = await p.textContent('p.gross');
   for (const l of await p.locator('a[href*="pathofexile.com/trade2"]').all()) { const q = JSON.parse(new URL(await l.getAttribute('href')).searchParams.get('q')); assert.ok(q.query.type || q.query.stats[0].filters.length); assert.equal(await l.getAttribute('target'), '_blank'); }
-  assert.equal(await p.locator('a[href*="pathofexile.com/trade2"]').count(), 3, 'Handel: weiße Basis, alle Basen, nur diese Basis');
+  assert.equal(await p.locator('a[href*="pathofexile.com/trade2"]').count() - await p.locator('#kaufen .liste a').count(), 3, 'Handel: weiße Basis, alle Basen, nur diese Basis');
   await p.fill('#f-budget', '0,01'); assert.match(await p.textContent('#budget-text'), /Almost never/); await p.fill('#f-budget', '99999999'); assert.match(await p.textContent('#budget-text'), /Almost always/);
   await p.fill('#f-budget', (await p.evaluate(() => POE2C.P().plan.probe.median / (document.querySelector('[data-tu=budgetEinheit]').textContent === 'div' ? APP.preise.divine() : 1))).toFixed(2).replace('.', ',')); assert.match(await p.textContent('#budget-text'), /about (4[89]|5[0-2]) out of 100/);
-  for (const e of await p.locator('.etappe').all()) { const t = await e.innerText(); if (/^(White base|(Magic|Rare), no target mod yet)/.test(t)) assert.ok(!/another target mod|more target mods/.test(t), 'Ohne Treffer gibt es keinen „weiteren“ Wunsch-Mod: ' + t); }
+  for (const e of await p.locator('.etappe').all()) { const t = await e.textContent(); if (/^(White base|(Magic|Rare), no target mod yet)/.test(t)) assert.ok(!/another target mod|more target mods/.test(t), 'Ohne Treffer gibt es keinen „weiteren“ Wunsch-Mod: ' + t); }
   await p.reload(); await p.waitForSelector('p.gross'); assert.equal(await p.textContent('p.gross'), vor, 'Plan bleibt nach dem Neuladen');
   await p.click('[data-tu=begleiten]'); await p.waitForSelector('#schritt .antwort'); await p.click('#schritt .antwort >> nth=0'); await p.waitForSelector('[data-tu=rueckgaengig]:not([disabled])'); await p.waitForSelector('#schritt .antwort');
   const stand = await p.innerText('.begleiter .item');

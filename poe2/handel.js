@@ -61,6 +61,14 @@
       if (!s.length) return '';
       return adresse(art ? { stats: s, filters: typ({ category: { option: art }, rarity: { option: 'nonunique' } }) } : { stats: s, type: C.basen[b][0], filters: typ({ rarity: { option: 'nonunique' } }) });
     },
+    /** Halbfertig: magischer (r = 1) oder seltener Gegenstand dieser Basis mit den Wünschen w, höchstens max Erhabene Sphären teuer.
+        frei: Auf dieser Seite ('p' oder 's') muss noch ein Platz offen sein. */
+    halb(b, w, r, ilvl, max, frei) {
+      if (w.some((x) => !gruppen(x.i).length)) return '';
+      const s = w.flatMap((x) => gruppen(x.i));
+      if (frei) s.push({ type: 'and', filters: [{ id: `pseudo.pseudo_number_of_empty_${frei === 'p' ? 'prefix' : 'suffix'}_mods`, disabled: false, value: { min: 1 } }] });
+      return adresse({ stats: s, type: C.basen[b][0], filters: Object.assign(typ({ rarity: { option: r === 1 ? 'magic' : 'rare' }, ilvl: { min: ilvl } }), { misc_filters: { filters: { corrupted: { option: 'false' } } }, trade_filters: { filters: { price: { max } } } }) });
+    },
     /** Welche Wünsche kennt die Handelsseite nicht? */
     ohne: (w) => w.filter((x) => !gruppen(x.i).length),
     /** Weiße Basis zum Craften. */

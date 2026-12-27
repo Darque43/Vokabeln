@@ -32,7 +32,9 @@ Umgesetzt in `../regeln.js`. Hier steht, was belegt ist, was geschätzt ist und 
 ## Von der Community bestätigt
 
 - Schmiedespuren ersetzen an der Umschmiedewerkbank ausgesuchte Mods durch neue brüchige auf **derselben** Seite; das geht nur
-  einmal je Gegenstand und nicht, wenn schon ein brüchiger Mod drauf ist. Blutviolen ersetzen ein Suffix durch ein Blutmal.
+  einmal je Gegenstand und nicht, wenn schon ein brüchiger Mod drauf ist. Jede Spur markiert **einen** Mod. Die einfachen gehen
+  bis Itemlevel 64, große ziehen Mods ab Level 35, perfekte ab 50. Wer den entweihten Mod markiert, kann danach neu entweihen.
+  Blutviolen ersetzen ein Suffix durch ein Blutmal.
 - Seit 1.0 gibt es zwei Werkbänke, die leicht verwechselt werden. Die **Umschmiedewerkbank** (Reforging Bench, Akt 1, Varric) ist
   nur für Schmiedespuren und Blutviolen da. Die Rezepte „3 zu 1“ laufen an der **Forgemaster’s Bench** (Akt 3, Oswald), die vor
   1.0 Reforging Bench hieß.
@@ -67,13 +69,23 @@ Umgesetzt in `../regeln.js`. Hier steht, was belegt ist, was geschätzt ist und 
   erkennt sie an ihrer Kennung in den Spieldaten; `nur_unikat` in `daten_bauen.py` markiert sie.
 - **Nicht mehr erhältliche Omen** schlägt der Planer nie vor: homogenisierende Erhabenheit und Krönung, Verderbtheit, links- und
   rechtsseitige Krönung und Alchemie, große Annullierung, erhörte Gebete und die vier Chaos-Omen aus Version 0.4.
-- Schmiedespuren im Planer: Ihr Ergebnis ist zufällig und nur einmal möglich, sie stehen aber im Simulator zur Verfügung.
+- Schmiedespuren ohne bekannten Preis (für Juwelen) verplant die App nicht, denn ein Schätzwert wäre hier zu gewagt.
 
 ## So rechnet der Planer (`../planer.js`)
 
 1. Ein Gegenstand wird auf das Wesentliche verkleinert: jeder Wunsch-Mod *fehlt / ist da / zu niedrige Stufe*, Zahl der
-   fremden Präfixe und Suffixe, hergestellter, entweihter und brüchiger Mod.
+   fremden Präfixe und Suffixe, hergestellter, entweihter und brüchiger Mod. Brüchig kann ein Wunsch-Mod sein, ein fremder Mod
+   je Seite, der noch Platz lässt, oder beides zugleich (nach dem Umschmieden). Mit mehr fremden brüchigen Mods gilt der
+   Gegenstand als verloren.
 2. Für jeden Zustand wird die im Schnitt günstigste nächste Währung berechnet (Markow-Entscheidungsprozess mit „weg damit,
    neue Basis“ als Ausweg). Jeder Handgriff zählt zusätzlich ein wenig (Einstellung „Der Plan soll“).
+   Gelöst wird das mit Politik-Iteration: Plan wählen, seine Kosten **exakt** ausrechnen, verbessern, bis nichts mehr besser
+   wird. Exakt heißt: Zustände, die sich gegenseitig erreichen, werden als Gruppe gemeinsam gelöst (Gauß, große Gruppen mit
+   Gauß-Seidel bis zur Ruhe). Eine ungefähre Rechnung reicht nicht – sie hat Pläne geliefert, die sich im Kreis drehen.
+   Aus demselben Grund tauschen Flussmittel zwei Wunsch-Widerstände nur in eine Richtung: hin zu dem, der schwerer zu bekommen ist.
 3. Danach spielt der Simulator aus `regeln.js` den fertigen Plan bis zu einige tausend Mal mit **allen** echten Mods durch.
    **Die angezeigten Kosten stammen aus dieser Probe.** Sie liegen 0–15 % neben der verkleinerten Rechnung aus Schritt 2.
+4. „Halbfertig kaufen“ vergleicht diese Kosten mit den Restkosten ab dem halbfertigen Gegenstand. Vorsichtshalber gilt der
+   schlechtere von zwei Fällen: alle übrigen Plätze frei, oder auf allen, die man nicht braucht, sitzt ein störender Mod.
+5. „Reicht in 9 von 10 Fällen“ nimmt von jeder Währung dasselbe Quantil des Verbrauchs und erhöht es so lange, bis in 90 % der
+   Probeläufe wirklich alles zusammen gereicht hat.

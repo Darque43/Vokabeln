@@ -200,41 +200,49 @@
   };
 
   /* ---------------------------------------------------------------- Rechner: Web Worker, notfalls direkt auf der Seite */
-  let arbeiter = null, direkt = false, laufNr = 0;
-  const offen = new Map();
-  function starteArbeiter() {
-    return new Promise((ok) => {
-      if (direkt || typeof Worker === 'undefined') { direkt = true; ok(); return; }
-      let w;
-      const nein = () => { if (arbeiter) return; direkt = true; try { w && w.terminate(); } catch (e) { /* egal */ } ok(); };
-      try { w = new Worker('rechner.js'); } catch (e) { nein(); return; }
-      const uhr = setTimeout(nein, 15000);
-      w.onerror = (e) => { if (!arbeiter) { clearTimeout(uhr); nein(); } else for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error(e.message || 'Calculator error')); } };
-      w.onmessage = (n) => {
-        const d = n.data;
-        if (d.bereit) { clearTimeout(uhr); arbeiter = w; ok(); return; }
-        const x = offen.get(d.nr);
-        if (!x) return;
-        if ('stand' in d) { x.melde && x.melde(d.stand); return; }
-        offen.delete(d.nr);
-        if (d.fehler) x.fehl(new Error(d.fehler)); else x.ok(d.antwort);
-      };
-    });
-  }
-  let start = null;
-  /** Auftrag an den Rechner. melde(0..1) bekommt den Fortschritt. */
-  async function rechne(befehl, d, melde) {
-    if (!arbeiter && !direkt) await (start || (start = starteArbeiter()));
-    if (direkt) {
-      await lade('planer.js'); await lade('anleitung.js');
-      if (melde) melde(0.05);
-      await new Promise((r) => setTimeout(r, 40));
-      return W.POE2W.bearbeite(befehl, JSON.parse(JSON.stringify(d || {})));
+  let direkt = false;
+  function macheRechner() {
+    let arbeiter = null, laufNr = 0;
+    const offen = new Map();
+    function starteArbeiter() {
+      return new Promise((ok) => {
+        if (direkt || typeof Worker === 'undefined') { direkt = true; ok(); return; }
+        let w;
+        const nein = () => { if (arbeiter) return; direkt = true; try { w && w.terminate(); } catch (e) { /* egal */ } ok(); };
+        try { w = new Worker('rechner.js'); } catch (e) { nein(); return; }
+        const uhr = setTimeout(nein, 15000);
+        w.onerror = (e) => { if (!arbeiter) { clearTimeout(uhr); nein(); } else for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error(e.message || 'Calculator error')); } };
+        w.onmessage = (n) => {
+          const d = n.data;
+          if (d.bereit) { clearTimeout(uhr); arbeiter = w; ok(); return; }
+          const x = offen.get(d.nr);
+          if (!x) return;
+          if ('stand' in d) { x.melde && x.melde(d.stand); return; }
+          offen.delete(d.nr);
+          if (d.fehler) x.fehl(new Error(d.fehler)); else x.ok(d.antwort);
+        };
+      });
     }
-    return new Promise((ok, fehl) => { const nr = ++laufNr; offen.set(nr, { ok, fehl, melde }); arbeiter.postMessage({ nr, befehl, daten: d }); });
+    let start = null;
+    /** Auftrag an den Rechner. melde(0..1) bekommt den Fortschritt. */
+    async function rechne(befehl, d, melde) {
+      if (!arbeiter && !direkt) await (start || (start = starteArbeiter()));
+      if (direkt) {
+        await lade('planer.js'); await lade('anleitung.js');
+        if (melde) melde(0.05);
+        await new Promise((r) => setTimeout(r, 40));
+        return W.POE2W.bearbeite(befehl, JSON.parse(JSON.stringify(d || {})));
+      }
+      return new Promise((ok, fehl) => { const nr = ++laufNr; offen.set(nr, { ok, fehl, melde }); arbeiter.postMessage({ nr, befehl, daten: d }); });
+    }
+    /** Laufende Rechnung abbrechen (der Rechner vergisst dabei seinen Plan). */
+    rechne.halt = () => { if (arbeiter) { arbeiter.terminate(); arbeiter = null; start = null; } for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error('cancelled')); } };
+    /** Läuft er wirklich nebenher? Ohne Web Worker würde eine lange Rechnung die Seite blockieren. */
+    rechne.nebenher = async () => { if (!arbeiter && !direkt) await (start || (start = starteArbeiter())); return !direkt; };
+    return rechne;
   }
-  /** Laufende Rechnung abbrechen (der Rechner vergisst dabei seinen Plan). */
-  rechne.halt = () => { if (arbeiter) { arbeiter.terminate(); arbeiter = null; start = null; } for (const [n, x] of offen) { offen.delete(n); x.fehl(new Error('cancelled')); } };
+  /** rechne kennt den aktuellen Plan. neben rechnet Vergleiche im Hintergrund und darf jederzeit abgebrochen werden. */
+  const rechne = macheRechner(), neben = macheRechner();
 
   /* ---------------------------------------------------------------- Navigation über #namen */
   const ansichten = new Map();
@@ -266,7 +274,7 @@
 
   W.APP = {
     D, C, R, $, $$, esc, br, norm, worte, speicher, beiFremd, fremd, einst, KLICK, setze, nf, zahl, rund, pz, preise, datum, geld, eintrag, wNr, rNr, bNr, nm, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
-    sheet, meldung, rolle, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
+    sheet, meldung, rolle, tippt, liste, lade, daten, rechne, neben, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
     NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

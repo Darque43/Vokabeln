@@ -21,8 +21,9 @@ test('Nur Transmutation und neue Basis: Kosten stimmen mit der Formel überein',
 });
 
 test('Übergänge jeder Aktion ergeben zusammen 100 % und führen in bekannte Zustände', () => {
-  for (const [name, ziele] of [['Vile Robe', [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 2]]], ['Sapphire Ring', [[LEBEN, 'p', 3], [BLITZ, 's', 4]]]]) {
-    const p = plane(name, 82, ziele), bekannt = new Set(p.zaehleZustaende()), mag = new Set(p.zaehleMagisch());
+  // Itemlevel 64 bringt die einfachen Schmiedespuren ins Spiel
+  for (const [name, ilvl, ziele] of [['Vile Robe', 82, [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 2]]], ['Sapphire Ring', 82, [[LEBEN, 'p', 3], [BLITZ, 's', 4]]], ['Vile Robe', 64, [[LEBEN, 'p', 5], [FEUER, 's', 4], [KAELTE, 's', 4]]]]) {
+    const p = plane(name, ilvl, ziele), bekannt = new Set(p.zaehleZustaende()), mag = new Set(p.zaehleMagisch());
     let n = 0;
     for (const s of bekannt) {
       const alle = [];
@@ -42,8 +43,8 @@ test('Übergänge jeder Aktion ergeben zusammen 100 % und führen in bekannte Zu
   }
 });
 
-test('Bewertung und Übergänge passen zusammen', () => {
-  const p = plane('Vile Robe', 82, [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 3]]);
+for (const [ilvl, a, b] of [[82, 3, 3], [64, 5, 4]]) test(`Bewertung und Übergänge passen zusammen, Itemlevel ${ilvl}`, () => {
+  const p = plane('Vile Robe', ilvl, [[LEBEN, 'p', a], [FEUER, 's', b], [KAELTE, 's', b]]);
   let n = 0;
   for (const s of p.zaehleZustaende()) {
     const alle = [];
@@ -59,14 +60,74 @@ test('Bewertung und Übergänge passen zusammen', () => {
   assert.ok(n > 5000);
 });
 
+test('Der Plan ist fertig gerechnet: Kein einzelner anderer Handgriff wäre besser, und nichts dreht sich im Kreis', () => {
+  for (const [ilvl, ziele] of [[45, [[LEBEN, 'p', 8], [ES, 'p', 7], [FEUER, 's', 6], [BLITZ, 's', 6]]], [82, [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 3], [BLITZ, 's', 3]]]]) {
+    const p = plane('Vile Robe', ilvl, ziele), weiter = new Map();
+    for (const s of p.zaehleZustaende()) {
+      const w = p.bewerte(s, p.zerlege(s), null);
+      assert.ok(Math.abs(w - p.V[s]) < 0.01 * p.G, `${JSON.stringify(p.zerlege(s))}: ${p.V[s]} statt ${w}`);
+      if (p._akt >= 0 && p.akt[p._akt].typ === 'FLUSS') weiter.set(s, p.uebergaenge('S', s, p.akt[p._akt]).map((x) => x[1]));
+    }
+    // Von Flussmittel zu Flussmittel darf man nie wieder am selben Stand ankommen – es sei denn, jeder Versuch kann auch glücken
+    for (const s of weiter.keys()) for (let x = s, n = 0; weiter.has(x) && weiter.get(x).length === 1; n++) { x = weiter.get(x)[0]; assert.ok(x !== s && n < 6, JSON.stringify(p.zerlege(s))); }
+    assert.equal(p.probe(150, 2, 4000).abbruch, 0);
+  }
+});
+test('Schmiedespuren: bei niedrigem Itemlevel im Plan, je Markierung einmal bezahlt, und ohne sie wird es teurer', () => {
+  const ziele = [[LEBEN, 'p', 5], [FEUER, 's', 4], [KAELTE, 's', 4]], p = plane('Vile Robe', 64, ziele), pr = p.probe(1500, 3, 4000), spur = Object.keys(pr.verbrauch).filter((n) => R.WIRKUNG[n] && R.WIRKUNG[n].art === 'spur');
+  assert.ok(spur.length && pr.verbrauch[spur[0]] > 1);
+  const summe = Object.keys(pr.verbrauch).reduce((s, n) => s + pr.verbrauch[n] * preis(n), 0) + pr.basen * (p.a.basisPreis || 0);
+  assert.ok(Math.abs(summe - pr.mittel) < 1e-6 * pr.mittel, `${summe} statt ${pr.mittel}`);
+  const ohne = plane('Vile Robe', 64, ziele, { sperre: new Set(Object.keys(R.WIRKUNG).filter((n) => R.WIRKUNG[n].art === 'spur')) });
+  assert.ok(ohne.G > 1.05 * p.G, `${ohne.G} gegen ${p.G}`);
+  // Die einfachen gehen nur bis Itemlevel 64
+  for (const a of plane('Vile Robe', 82, [[LEBEN, 'p', 3], [FEUER, 's', 3]]).akt) if (a.typ === 'SPUR') assert.ok(!(R.WIRKUNG[a.w].max < 82), a.w);
+});
+test('Einkauf für 9 von 10 Versuchen reicht wirklich', () => {
+  const p = plane('Vile Robe', 82, [[LEBEN, 'p', 3], [FEUER, 's', 3]]), pr = p.probe(1500, 4, 4000), v = pr.vorrat;
+  assert.ok(v.anteil >= 0.9 && v.kosten > pr.mittel);
+  for (const n in v.menge) { assert.ok(Number.isInteger(v.menge[n]) && v.menge[n] > 0); assert.ok(pr.verbrauch[n] > 0); }
+  // Mit anderen Würfeln nachgezählt
+  const alle = p.akt0.concat(p.akt1, p.akt), rnd = R.zufall(77);
+  alle.forEach((a, nr) => { a.nr = nr; });
+  let gut = 0;
+  for (let x = 0; x < 600; x++) {
+    const je = new Int32Array(alle.length + 1), nutzt = {};
+    p.einLauf(rnd, { fehler: {}, schritte: 0, abbruch: 0, basen: 0, je }, 400000);
+    alle.forEach((a, nr) => { if (je[nr]) { nutzt[a.w] = (nutzt[a.w] || 0) + je[nr]; for (const o of a.o) nutzt[o] = (nutzt[o] || 0) + je[nr] / (a.mal || 1); } });
+    if (je[alle.length] <= v.basen && Object.keys(nutzt).every((n) => nutzt[n] <= (v.menge[n] || 0))) gut++;
+  }
+  assert.ok(gut > 0.85 * 600, `${gut} von 600`);
+});
+test('Halbfertig kaufen: Der angegebene Wert ist genau das, was man dadurch spart', () => {
+  const W = (require('../rechner.js'), globalThis.POE2W), b = basis('Vile Robe'), ziele = [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 3]].map((x) => Object.assign(ziel(C.basen[b][4], ...x), { kurz: 'x' }));
+  const plan = W.bearbeite('plane', { b, ilvl: 82, ziele, basisPreis: 2, klick: 0.5 }), l = plan.vorsprung;
+  assert.ok(l.length >= 3 && l.every((x, n) => x.wert > 0 && x.wert < plan.probe.mittel && (!n || x.wert <= l[n - 1].wert)));
+  const wert = (r, da) => { const x = l.find((y) => y.r === r && y.da.join() === da); return x ? x.wert : 0; };
+  assert.ok(wert(1, '0,1') > wert(1, '0') && wert(1, '0,1') > wert(1, '1'));
+  // Von genau diesem Gegenstand aus kostet es im Schnitt höchstens „Mittel – Wert“
+  for (const x of l.slice(0, 2)) {
+    const r = W.bearbeite('rat', { stand: { r: x.r, mods: x.da.map((n) => ({ a: ziele[n].art === 'p' ? 0 : 1, z: n, ok: true })) } });
+    assert.ok(r.wert <= plan.probe.mittel - x.wert + 0.02 * plan.probe.mittel, `${r.wert} gegen ${plan.probe.mittel - x.wert}`);
+  }
+});
+test('Schmiedespuren ohne bekannten Preis werden nicht verplant', () => {
+  const W = globalThis.POE2W, geschaetzt = Object.keys(R.WIRKUNG).filter((n) => R.WIRKUNG[n].art === 'spur' && !(n in globalThis.POE2D.preise.liste));
+  if (!geschaetzt.length) return;
+  const b = C.basen.findIndex((x) => x[2] === 'Jewel' && !x[7]), f = R.familien(C.basen[b][4]).filter((x) => x.quelle === 'normal'), p1 = f.find((x) => x.art === 'p'), s1 = f.find((x) => x.art === 's');
+  const plan = W.bearbeite('plane', { b, ilvl: 60, ziele: [p1, s1].map((x) => ({ fam: x.fam, art: x.art, min: x.stufen[x.stufen.length - 1].l, kurz: 'x' })), basisPreis: 2, klick: 0 });
+  if (plan.moeglich) for (const n in plan.probe.verbrauch) assert.ok(!geschaetzt.includes(n), n);
+});
 for (const [name, ilvl, ziele, grenze] of [
   ['Vile Robe', 82, [[LEBEN, 'p', 3], [FEUER, 's', 3]], 0.1],
   ['Vile Robe', 82, [[LEBEN, 'p', 3], [FEUER, 's', 3], [KAELTE, 's', 3]], 0.12],
   ['Vile Robe', 75, [[LEBEN, 'p', 4], [ES, 'p', 4], [ESP, 'p', 4], [BLITZ, 's', 4]], 0.15],
   ['Sapphire Ring', 80, [[LEBEN, 'p', 4], [FEUER, 's', 4], [KAELTE, 's', 4], [BLITZ, 's', 4]], 0.15],
+  ['Vile Robe', 64, [[LEBEN, 'p', 5], [FEUER, 's', 4], [KAELTE, 's', 4]], 0.05],
+  ['Vile Robe', 45, [[LEBEN, 'p', 8], [ES, 'p', 7], [FEUER, 's', 6], [BLITZ, 's', 6]], 0.06],
   ['Gemini Bow', 82, [[/^#% erhöhter physischer Schaden$/, 'p', 4], [/Angriffsgeschwindigkeit/, 's', 2]], 0.15],
 ]) {
-  test(`Rechnung und Simulator stimmen überein: ${name}, ${ziele.length} Mods`, () => {
+  test(`Rechnung und Simulator stimmen überein: ${name} ${ilvl}, ${ziele.length} Mods`, () => {
     const p = plane(name, ilvl, ziele), probe = p.probe(3000, 5, 6000);
     assert.deepEqual(probe.fehler, {}); assert.equal(probe.abbruch, 0);
     const ab = probe.mittel / p.G - 1;

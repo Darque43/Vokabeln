@@ -1,6 +1,8 @@
 /* Was ist neu, neueste zuerst, auf Englisch. Spieldaten trägt quellen/aktualisieren.js ein, Neues in der App von Hand.
    d = Tag, art = app | spiel, t = Titel, x = Text, h = Seite dazu */
 (globalThis.POE2D = globalThis.POE2D || {}).neues = [
+{"d":"2026-12-27","art":"app","t":"Cheaper crafting plans","x":"The planner now uses Forgemarks at the Reforging Bench and calculates every plan exactly. Many plans got cheaper, most of all below item level 65.","h":"craften"},
+{"d":"2026-12-27","art":"app","t":"Can you save by buying?","x":"Every plan shows which half-finished items are worth buying and up to which price, with a ready-made search. You can also compare tiers, ways and a safe shopping list.","h":"craften"},
 {"d":"2026-12-27","art":"app","t":"Everything in English","x":"The app now uses the same names and mod texts as the English game. German words still work in the wish field and in the search.","h":"craften"},
 {"d":"2026-12-27","art":"app","t":"Just type what you want","x":"Type or dictate something like “ring with 100 life and fire resistance” on the start page. The app picks the base and mods and works out the cheapest way.","h":"craften"},
 {"d":"2026-12-27","art":"app","t":"Your data stays safe","x":"Saved items, ticks, your own prices and running guides are saved with Claude. Your phone and PC show the same.","h":"mehr"},

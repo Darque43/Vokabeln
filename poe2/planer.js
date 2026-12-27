@@ -9,6 +9,10 @@
    Widerstände sind besonders: Ein Flussmittel macht aus einem guten fremden Elementarwiderstand den gewünschten.
    Deshalb merkt sich der Zustand (Feld r), ob so ein „brauchbarer“ Widerstand unter den fremden Suffixen ist.
 
+   Brüchige Mods bleiben für immer. Der Zustand (Feld f) kennt höchstens einen davon: einen der seltensten Wunsch-Mods,
+   irgendeinen anderen Wunsch-Mod oder einen fremden Mod, der nur dann hinnehmbar ist, wenn auf seiner Seite noch Platz
+   für alle Wünsche bleibt. Sind durch Schmiedespuren mehrere brüchig, zählt der ungünstigste.
+
    Läuft im Browser, im Web Worker und in Node. Braucht daten/craft.js und regeln.js. */
 (function (W) {
   'use strict';
@@ -21,6 +25,7 @@
 
   const LORD_OMEN = Object.fromEntries(Object.entries(R.LORDS).map(([o, l]) => [l, o]));
   const UNMOEGLICH = 1e15;
+  const OHNE_SPUR = Object.assign([[1, 0, 0]], { rein: 1, ein: 0, alles: 1 });
 
   class Planer {
     /** auftrag: { b, ilvl, ziele: [{ fam, art, min }], preise: name => Zahl, basisPreis, sperre: Set, themen, bruch } */
@@ -152,11 +157,15 @@
       this.pot3 = Array.from({ length: n + 1 }, (_, i) => 3 ** i);
       this.N3 = 3 ** n;
       this.PJ = this.max.p + 1; this.SJ = this.max.s + 1;
-      // Welche Ziele dürfen brüchig verfolgt werden? Die drei seltensten (und Blutmale, die immer brüchig kommen).
+      // Welcher Wunsch-Mod brüchig ist, muss genau feststehen – sonst dreht sich der Plan mit Flussmitteln im Kreis.
       const selten = (z) => Math.max(...this.topf.filter(Boolean).map((t) => t.okW[z])) || 0;
       const reihe = this.ziele.map((_, z) => z).sort((a, b) => (this.istBlut(b) - this.istBlut(a)) || selten(a) - selten(b));
-      this.bruchZiele = this.nurMagisch ? [] : reihe.slice(0, this.a.bruch === false ? this.ziele.filter((_, z) => this.istBlut(z)).length : Math.max(3, this.ziele.filter((_, z) => this.istBlut(z)).length));
-      this.NF = this.bruchZiele.length + 1;
+      this.bruchZiele = this.nurMagisch ? [] : this.a.bruch === false ? reihe.filter((z) => this.istBlut(z)) : reihe;
+      // f = t + fFremd[Seite]. t: 0 kein Wunsch-Mod brüchig, sonst der Platz in bruchZiele + 1 (bei mehreren der seltenste).
+      // fFremd: Dazu ist ein fremder Mod dieser Seite brüchig (Vielfaches von NT; 0 = dafür ist auf der Seite kein Platz übrig).
+      const mitBruch = !this.nurMagisch && this.a.bruch !== false;
+      this.NF = this.NT = this.bruchZiele.length + 1;
+      this.fFremd = [this.max.p, this.max.s].map((m, a) => (mitBruch && this.ziele.filter((z) => z.a === a).length < m ? (this.NF += this.NT) - this.NT : 0));
       this.NR = this.resGut.size ? 2 : 1; // r: Ist ein brauchbarer fremder Widerstand unter den fremden Suffixen?
       this.sJP = this.N3; this.sJS = this.sJP * this.PJ; this.sR = this.sJS * this.SJ; this.sC = this.sR * this.NR; this.sD = this.sC * 5; this.sF = this.sD * 5;
       this.groesse = this.sF * this.NF;
@@ -168,7 +177,8 @@
       const st = s % this.N3, jp = Math.floor(s / this.sJP) % this.PJ, js = Math.floor(s / this.sJS) % this.SJ, r = Math.floor(s / this.sR) % this.NR, c = Math.floor(s / this.sC) % 5, d = Math.floor(s / this.sD) % 5, f = Math.floor(s / this.sF);
       const ziff = [];
       for (let z = 0, x = st; z < this.n; z++) { ziff.push(x % 3); x = Math.floor(x / 3); }
-      return { st, jp, js, c, d, f, r, ziff };
+      const t = f % this.NT, l = f - t;
+      return { st, jp, js, c, d, f, r, ziff, fz: t ? this.bruchZiele[t - 1] : -1, lp: l && l === this.fFremd[0] ? 1 : 0, ls: l && l === this.fFremd[1] ? 1 : 0 }; // fz: brüchiger Wunsch-Mod oder -1; lp, ls: brüchiger fremder Mod
     }
 
     /* ------------------------------------------------ Aktionen */
@@ -218,7 +228,11 @@
         this.baueGarantien(dazu);
         this.baueGebeine(dazu);
         this.baueViolen(dazu);
+        this.baueSpuren(stufen);
         for (const f of this.fluss) dazu(A, 'FLUSS', f.w, [], { ziel: f.z, von: f.von });
+        // Einen Wunsch-Mod gegen einen anderen zu tauschen lohnt nur, wenn danach der leichtere fehlt. Ohne feste Richtung drehte sich der Plan im Kreis.
+        const muehe = this.ziele.map((z, x) => Math.min(...A.concat(A1).map((a) => (a.typ === 'EXALT' && !a.o.length ? a.k / (this.quoten(a.t)[x] || 1e-9) : a.wege && a.wege.some((w) => w.z === x) ? a.k * a.wege.length : Infinity))));
+        for (const f of this.fluss) for (const v of f.von) v.leichter = muehe[v.z] < muehe[f.z];
       }
       this.alch = this.nurMagisch ? null : this.alchVerteilung();
     }
@@ -277,6 +291,17 @@
         }
       });
     }
+    /** Schmiedespuren: ein Gang zur Werkbank ersetzt mp Präfixe und ms Suffixe, die niemand will, durch neue brüchige. Je Mod wird eine Spur verbraucht. */
+    baueSpuren(stufen) {
+      this.spurMerk = new Map();
+      if (this.a.bruch === false) return;
+      const namen = [], tops = [], hat = [0, 1].map((a) => this.ziele.some((z) => z.a === a && z.stufen.some((s) => s.q === 'normal' || s.q === 'thema')));
+      for (const w in R.WIRKUNG) { const x = R.WIRKUNG[w]; if (x.art === 'spur' && x.fuer(this.k) && !(x.max && this.ilvl > x.max)) { namen.push(w); tops.push(this.mins.indexOf(x.min)); } }
+      for (const { w, t } of stufen(namen, tops)) for (let mp = 0; mp <= (hat[0] ? this.max.p : 0); mp++) for (let ms = 0; ms <= (hat[1] ? this.max.s : 0); ms++) if (mp + ms) {
+        const preis = this.preis(w) * (mp + ms);
+        this.akt.push({ typ: 'SPUR', w, o: [], preis, k: preis + this.klick * (1 + mp + ms), t, mp, ms, mal: mp + ms });
+      }
+    }
     /** Verteilung nach einer Sphäre der Alchemie: vier zufällige Mods. */
     alchVerteilung() {
       let v = new Map([[0, 1]]);
@@ -320,7 +345,8 @@
       const mitC = this.akt1.some((a) => a.typ === 'AUF') || this.akt.some((a) => a.typ === 'GARANT');
       const mehrC = this.akt1.concat(this.akt).some((a) => a.wege && a.wege.length > 1);
       const mitD = this.akt.some((a) => a.typ === 'KNOCHEN');
-      const mitF = this.akt.some((a) => a.typ === 'BRUCH' || a.typ === 'VIOLE' || a.fest);
+      const mitF = this.akt.some((a) => a.typ === 'BRUCH' || a.typ === 'VIOLE' || a.typ === 'SPUR' || a.fest);
+      const mehrF = this.akt.some((a) => a.typ === 'SPUR' && a.mal > 1); // nur beim Umschmieden werden mehrere Mods auf einmal brüchig
       const machbar = this.machbar;
       for (let st = 0; st < this.N3; st++) {
         const ziff = [];
@@ -335,8 +361,11 @@
             if (d && !mitD) continue;
             if ((d === FREMD_P && jp < (c === FREMD_P ? 2 : 1)) || (d === FREMD_S && js < (c === FREMD_S ? 2 : 1)) || (d === ZIEL_P && okA[0] < (c === ZIEL_P ? 2 : 1)) || (d === ZIEL_S && okA[1] < (c === ZIEL_S ? 2 : 1))) continue;
             for (let f = 0; f < this.NF; f++) {
-              if (f && (!mitF || ziff[this.bruchZiele[f - 1]] !== DA)) continue;
-              const fa = f ? this.ziele[this.bruchZiele[f - 1]].a : -1;
+              const t = f % this.NT, l = f - t;
+              const fz = t ? this.bruchZiele[t - 1] : -1;
+              if (f && (!mitF || (t && l && !mehrF) || (t && ziff[fz] !== DA))) continue;
+              if ((l && l === this.fFremd[0] && jp < (d === FREMD_P ? 2 : 1)) || (l && l === this.fFremd[1] && js < (d === FREMD_S || r ? 2 : 1))) continue;
+              const fa = fz < 0 ? -1 : this.ziele[fz].a;
               if ((d === ZIEL_P && fa === 0 && okA[0] < 2) || (d === ZIEL_S && fa === 1 && okA[1] < 2)) continue;
               liste.push(this.idx(st, jp, js, c, d, f, r));
             }
@@ -350,11 +379,11 @@
     weg(e, s, seite) {
       const { n, ziele, pot3, wp, wz } = this;
       let anz = 0, k = 0;
-      const fz = e.f ? this.bruchZiele[e.f - 1] : -1;
+      const fz = e.fz;
       const okA0 = this._ok0, okA1 = this._ok1, cA0 = this._c0, cA1 = this._c1;
       for (let z = 0; z < n; z++) if (e.ziff[z] && z !== fz && (!seite || seite - 1 === ziele[z].a)) anz++;
-      if (seite !== 2) anz += e.jp;
-      if (seite !== 1) anz += e.js;
+      if (seite !== 2) anz += e.jp - e.lp;
+      if (seite !== 1) anz += e.js - e.ls;
       if (!anz) return 0;
       const p = 1 / anz;
       for (let z = 0; z < n; z++) {
@@ -369,13 +398,13 @@
         if (rest > 1e-9) { wp[k] = p * rest; wz[k++] = zs; }
       }
       for (let a = 0; a < 2; a++) {
-        const j = a ? e.js : e.jp;
+        const j = a ? e.js - e.ls : e.jp - e.lp;
         if (!j || (seite && seite - 1 !== a)) continue;
         if (a && e.r) { k = this.wegMitRes(e, s, p, k); continue; }
         const zs = s - (a ? this.sJS : this.sJP), pj = p * j;
         let rest = 1;
         if (e.d === FREMD_P + a) { wp[k] = pj / j; wz[k++] = zs - this.sD * e.d; rest -= 1 / j; }
-        if (e.c === FREMD_P + a) { wp[k] = pj / j; wz[k++] = zs - this.sC * e.c; rest -= 1 / j; }
+        if (e.c === FREMD_P + a && rest > 1e-9) { wp[k] = pj / j; wz[k++] = zs - this.sC * e.c; rest -= 1 / j; }
         if (rest > 1e-9) { wp[k] = pj * rest; wz[k++] = zs; }
       }
       return k;
@@ -383,7 +412,7 @@
 
     /** Fremde Suffixe entfernen, wenn eines davon ein brauchbarer Widerstand ist (p = Chance je Mod). */
     wegMitRes(e, s, p, k) {
-      const zs = s - this.sJS, j = e.js, { wp, wz } = this;
+      const zs = s - this.sJS, j = e.js - e.ls, { wp, wz } = this;
       const m0 = e.d === FREMD_S ? this.sD * e.d : 0, m1 = e.c === FREMD_S ? this.sC * e.c : 0;
       // Kennzeichen auf die vorhandenen Mods verteilen; gibt es weniger Mods als Kennzeichen, fallen sie zusammen
       const teile = [];
@@ -440,12 +469,13 @@
     }
     addOderFertig(s, t, seite) { return s % this.N3 === this.fertigSt ? 0 : this.addWert(s, t, seite); }
 
-    /** Bewertet alle Aktionen in einem seltenen Zustand. Liefert { wert, akt, schnitz } und nutzt this.V, this.G. */
+    /** Bewertet alle Aktionen in einem seltenen Zustand. Liefert { wert, akt, schnitz } und nutzt this.V, this.G.
+        alle: Array, das [Aktion, Wert] sammelt, oder ein Float64Array mit einem Platz je Aktion. kand: nur diese Aktionen prüfen. */
     bewerte(s, e, alle, kand) {
       const V = this.V, { wp, wz } = this;
       let best = this.G, akt = -1; // -1 = neu anfangen
       let okP = 0, okS = 0, cP = 0, cS = 0, np = e.jp, ns = e.js, maske = 0, blk = 0;
-      const fz = e.f ? this.bruchZiele[e.f - 1] : -1;
+      const fz = e.fz;
       for (let z = 0; z < this.n; z++) {
         const x = e.ziff[z];
         if (!x) continue;
@@ -454,13 +484,13 @@
         if (x === DA) { if (a) { okS++; if (this.machbar[z] && z !== fz) cS++; } else { okP++; if (this.machbar[z] && z !== fz) cP++; } if (z !== fz) maske |= 1 << z; } else blk++;
       }
       e.np = np; e.ns = ns; this._ok0 = okP; this._ok1 = okS; this._c0 = cP; this._c1 = cS;
-      const fp = this.max.p - np, fs = this.max.s - ns, fremde = e.jp + e.js + blk;
-      const liste = alle || null, akte = this.akt;
+      const fp = this.max.p - np, fs = this.max.s - ns, fremde = e.jp - e.lp + e.js - e.ls + blk;
+      const feld = alle instanceof Float64Array ? alle : null, liste = feld ? null : alle || null, akte = this.akt;
       let sW = UNMOEGLICH, sA = -1, sQ = 0;
       const anzahl = kand ? kand.length : akte.length;
       for (let y0 = 0; y0 < anzahl; y0++) {
         const x = kand ? kand[y0] : y0, a = akte[x];
-        if (a.k >= best && a.typ !== 'SCHNITZ') { if (liste) liste.push([x, UNMOEGLICH]); continue; }
+        if (a.k >= best && a.typ !== 'SCHNITZ') { if (liste) liste.push([x, UNMOEGLICH]); else if (feld) feld[x] = UNMOEGLICH; continue; }
         let q = UNMOEGLICH;
         switch (a.typ) {
           case 'EXALT': {
@@ -501,7 +531,7 @@
             // Der niedrigste Mod ist einer der unerwünschten (gleichverteilt angenommen)
             let w = a.k;
             for (const [y, z] of this.schnitzTeile(s, e, fremde)) w += y * this.addWert(z, a.t, 0);
-            if (liste) liste.push([x, w, p]);
+            if (liste) liste.push([x, w, p]); else if (feld) feld[x] = w;
             if (sA < 0 || p * w - p * 1e-9 < sQ * sW) { sW = w; sA = x; sQ = p; }
             continue;
           }
@@ -524,11 +554,19 @@
             for (let z = 0; z < this.n; z++) if (e.ziff[z] === DA) {
               const sd = this.ziele[z].a, nOk = sd ? okS : okP, w = (e.d === ZIEL_P + sd ? (nOk - 1) / nOk : 1) / nBr;
               if (!w) continue;
-              const f = this.bruchZiele.indexOf(z);
-              q += w * (f >= 0 ? V[s + this.sF * (f + 1)] : V[s]);
+              q += w * V[s + this.sF * this.fVon(z)];
               gut += w;
             }
+            for (const [w, z] of this.festFremd(s, e)) { q += w / nBr * V[z]; gut += w / nBr; }
             q += (1 - gut) * this.G;
+            break;
+          }
+          case 'SPUR': {
+            if (e.f || (a.mp && !blk && e.jp < a.mp) || (a.ms && !blk && e.js < a.ms)) break;
+            const l = this.spurTeile(s, e, a, (best - a.k) / this.G);
+            if (!l) break;
+            q = a.k;
+            for (const [p, z] of l) q += p * (z < 0 ? this.G : V[z]);
             break;
           }
           case 'FLUSS': {
@@ -541,16 +579,14 @@
           }
           case 'VIOLE': {
             if (e.f || e.ziff[a.ziel]) break;
-            const f = this.bruchZiele.indexOf(a.ziel);
-            let zs = -1;
-            if (e.js) zs = s - this.sJS - (e.js === 1 ? (e.d === FREMD_S ? this.sD * e.d : 0) + (e.c === FREMD_S ? this.sC * e.c : 0) + (e.r ? this.sR : 0) : 0);
-            else for (let z = 0; z < this.n; z++) if (this.ziele[z].a === 1 && e.ziff[z] === BLOCKIERT) { zs = s - 2 * this.pot3[z]; break; }
-            if (zs < 0) break;
-            q = a.k + a.p * V[zs + this.pot3[a.ziel] + this.sF * (f + 1)] + (1 - a.p) * this.G;
+            const l = this.violeTeile(s, e, a);
+            if (!l) break;
+            q = a.k;
+            for (const [p, z] of l) q += p * (z < 0 ? this.G : V[z]);
             break;
           }
         }
-        if (liste) liste.push([x, q]);
+        if (liste) liste.push([x, q]); else if (feld) feld[x] = q;
         if (q < best) { best = q; akt = x; }
       }
       let wert = best, schnitz = -1;
@@ -559,14 +595,110 @@
       return wert;
     }
 
+    /** Kennzahl f für einen brüchigen Wunsch-Mod z. */
+    fVon(z) { return this.bruchZiele.indexOf(z) + 1; }
+    /** Brüchige Sphäre trifft einen fremden Mod, mit dem man leben kann: [[Zahl der Mods, Zustand]] */
+    festFremd(s, e) {
+      const aus = [], [cp, cs] = this.fFremd;
+      if (cp) { const j = e.jp - (e.d === FREMD_P ? 1 : 0); if (j > 0) aus.push([j, s + this.sF * cp]); }
+      if (cs) {
+        let j = e.js - (e.d === FREMD_S ? 1 : 0);
+        if (e.r && j > 0) { aus.push([1, s - this.sR + this.sF * cs]); j--; } // der brauchbare Widerstand selbst: nicht mehr umwandelbar
+        if (j > 0) aus.push([j, s + this.sF * cs]);
+      }
+      return aus;
+    }
+    /** Blutviole: ein fremdes Suffix (sonst ein Wunsch in zu niedriger Stufe) weicht einem Blutmal. [[Chance, Zustand oder -1]] */
+    violeTeile(s, e, a) {
+      let zs = -1;
+      if (e.js) zs = s - this.sJS - (e.js === 1 ? (e.d === FREMD_S ? this.sD * e.d : 0) + (e.c === FREMD_S ? this.sC * e.c : 0) + (e.r ? this.sR : 0) : 0);
+      else for (let z = 0; z < this.n; z++) if (this.ziele[z].a === 1 && e.ziff[z] === BLOCKIERT) { zs = s - 2 * this.pot3[z]; break; }
+      if (zs < 0) return null;
+      const l = [[a.p, zs + this.pot3[a.ziel] + this.sF * this.fVon(a.ziel)]];
+      if (a.p < 1) l.push([1 - a.p, this.fFremd[1] ? zs + this.sJS + this.sF * this.fFremd[1] : -1]);
+      return l;
+    }
+
+    /** Eine Seite umschmieden: m neue Mods nacheinander aus Topf t. fehlt = Maske der Wünsche, die kommen können, j = fremde Mods, die bleiben.
+        [[Chance, Maske der Treffer, neue fremde Mods]]; der Rest auf 1 ist unbrauchbar (Wunsch-Mod in zu niedriger Stufe, für immer). */
+    spurSeite(t, sd, fehlt, j, m) {
+      const schl = (((t * 2 + sd) * 64 + fehlt) * 8 + j) * 4 + m;
+      let l = this.spurMerk.get(schl);
+      if (l) return l;
+      const T = this.topf[t];
+      let v = new Map([[0, 1]]); // Schlüssel: Treffer + 64 · fremde
+      for (let x = 0; x < m; x++) {
+        const neu = new Map(), leg = (k, p) => { if (p > 0) neu.set(k, (neu.get(k) || 0) + p); };
+        for (const [k, p] of v) {
+          const da = k % 64, nf = Math.floor(k / 64), offen = [];
+          let sum = T.fremd[sd][j + nf];
+          for (let z = 0; z < this.n; z++) if (this.ziele[z].a === sd && fehlt >> z & 1 && !(da >> z & 1)) { offen.push(z); sum += T.okW[z] + T.lowW[z]; }
+          if (!sum) { leg(k, p); continue; } // nichts Passendes im Topf: der Platz bleibt leer
+          for (const z of offen) leg(k + (1 << z), p * T.okW[z] / sum);
+          leg(k + 64, p * T.fremd[sd][j + nf] / sum);
+        }
+        v = neu;
+      }
+      l = [...v].map(([k, p]) => [p, k % 64, Math.floor(k / 64)]);
+      const summe = (f) => l.reduce((s, x) => s + (f(x) ? x[0] : 0), 0);
+      l.rein = summe((x) => !x[2]); l.ein = summe((x) => x[2] === 1); l.alles = summe((x) => x[1] === fehlt); // ohne fremde, mit genau einem fremden, alle Wünsche getroffen
+      this.spurMerk.set(schl, l);
+      return l;
+    }
+    /** Fremde Mods einer Seite in der Reihenfolge, in der man sie zum Umschmieden markiert, als Abzug ihrer Kennzeichen vom Zustand:
+        entweiht, hergestellt, gewöhnlich, brauchbarer Widerstand. Zu wenige Mods für alle Kennzeichen: sie fallen zusammen (wie in wegMitRes). */
+    spurFolge(e, sd) {
+      const j = sd ? e.js : e.jp, l = [];
+      for (const x of [e.d === FREMD_P + sd ? this.sD * e.d : 0, e.c === FREMD_P + sd ? this.sC * e.c : 0]) if (x) { if (l.length < j) l.push(x); else l[0] += x; }
+      const res = sd && e.r ? this.sR : 0;
+      while (l.length < j - (res ? 1 : 0)) l.push(0);
+      if (res) { if (l.length < j) l.push(res); else l[0] += res; }
+      return l;
+    }
+    /** Schmiedespuren auf die störendsten Mods beider Seiten. [[Chance, Zustand oder -1 = unbrauchbar]]; null, wenn es nicht geht oder nichts bringen kann.
+        zuOft: Geht mindestens dieser Anteil schief, lohnt es sich sicher nicht (dann ebenfalls null). */
+    spurTeile(s, e, a, zuOft) {
+      const T = this.topf[a.t], seiten = [];
+      let z0 = s;
+      for (let sd = 0; sd < 2; sd++) {
+        const m = sd ? a.ms : a.mp;
+        if (!m) { seiten.push(OHNE_SPUR); continue; }
+        let rest = m, fehlt = 0, chance = 0;
+        for (let z = 0; z < this.n; z++) if (this.ziele[z].a === sd) {
+          if (e.ziff[z] === BLOCKIERT && rest) { z0 -= 2 * this.pot3[z]; rest--; } else if (e.ziff[z]) continue;
+          fehlt |= 1 << z; chance += T.okW[z];
+        }
+        const j = sd ? e.js : e.jp;
+        if (rest > j || !chance) return null;
+        if (rest) { const l = this.spurFolge(e, sd); for (let x = 0; x < rest; x++) z0 -= l[x] + (sd ? this.sJS : this.sJP); }
+        seiten.push(this.spurSeite(a.t, sd, fehlt, j - rest, m));
+      }
+      const [P, S] = seiten, aus = [];
+      if (zuOft !== undefined && 1 - (P.rein * S.rein + (this.fFremd[0] ? P.ein * S.rein : 0) + (this.fFremd[1] ? P.rein * S.ein : 0) + P.alles * S.alles) >= zuOft) return null;
+      let gut = 0;
+      for (const [p, tp, np] of P) for (const [q, ts, ns] of S) {
+        const treffer = tp | ts;
+        let z = z0 + np * this.sJP + ns * this.sJS, f = 0;
+        for (let x = 0; x < this.n; x++) if (treffer >> x & 1) z += this.pot3[x];
+        if (z % this.N3 !== this.fertigSt) {
+          if (np + ns > 1 || (np + ns && !this.fFremd[ns])) continue;
+          for (let x = this.bruchZiele.length - 1; x >= 0; x--) if (treffer >> this.bruchZiele[x] & 1) f = x + 1;
+          if (np + ns) f += this.fFremd[ns];
+        }
+        aus.push([p * q, z + this.sF * f]); gut += p * q;
+      }
+      if (gut < 1 - 1e-12) aus.push([1 - gut, -1]);
+      return aus;
+    }
+
     /** Zustand nach dem Entfernen des entweihten fremden Mods. */
-    ohneEntweihten(s, e) { return s - this.sD * e.d - (e.d === FREMD_P ? this.sJP : this.sJS + (e.r && e.js === 1 ? this.sR : 0)); }
+    ohneEntweihten(s, e) { return s - this.sD * e.d - (e.d === FREMD_P ? this.sJP : this.sJS + (e.r && e.js - e.ls === 1 ? this.sR : 0)); }
     /** Omen des Schnitzens: welcher fremde Mod geht? [[Anteil, Zustand danach]] – ein brauchbarer Widerstand hat ein hohes Level und bleibt, solange anderes stört. */
     schnitzTeile(s, e, fremde) {
       const aus = [], schont = e.r && fremde > 1 ? 1 : 0, f = 1 / (fremde - schont);
       for (let z = 0; z < this.n; z++) if (e.ziff[z] === BLOCKIERT) aus.push([f, s - 2 * this.pot3[z]]);
       for (let sd = 0; sd < 2; sd++) {
-        const j = (sd ? e.js : e.jp) - (sd ? schont : 0), zs = s - (sd ? this.sJS + (e.r && !schont ? this.sR : 0) : this.sJP);
+        const j = (sd ? e.js - e.ls : e.jp - e.lp) - (sd ? schont : 0), zs = s - (sd ? this.sJS + (e.r && !schont ? this.sR : 0) : this.sJP);
         if (j <= 0) continue;
         let rest = j;
         if (e.d === FREMD_P + sd) { aus.push([f, zs - this.sD * e.d - (e.r && !schont && e.c === FREMD_P + sd ? this.sC * e.c : 0)]); rest--; }
@@ -600,17 +732,19 @@
       return al;
     }
 
-    /** Flussmittel: ein zufälliger passender Widerstand wird zum Wunsch-Mod a.ziel. [[Anteil, Zustand]] */
+    /** Flussmittel: ein zufälliger passender Widerstand wird zum Wunsch-Mod a.ziel. [[Anteil, Zustand]]; leer, wenn es nichts bringt */
     flussTeile(s, e, a) {
-      const l = [], { pot3 } = this, neu = pot3[a.ziel], fz = e.f ? this.bruchZiele[e.f - 1] : -1;
-      let n = 0;
+      const l = [], { pot3 } = this, neu = pot3[a.ziel], fz = e.fz;
+      let n = 0, sinn = e.r;
       for (const v of a.von) if (v.z !== fz && e.ziff[v.z]) {
         n++;
+        if (e.ziff[v.z] !== DA || v.leichter) sinn = 1;
         const x = e.ziff[v.z], p = x === DA ? v.p : v.q, zs = s - x * pot3[v.z];
         if (p > 0) l.push([p, zs + neu]);
         if (p < 1) l.push([1 - p, zs + 2 * neu - (x === DA ? this.kennzeichenWeg(e, v.z, fz) : 0)]);
       }
-      if (e.r) { n++; l.push([1, s - this.sJS - this.sR + neu + (e.js === 1 ? (e.d === FREMD_S ? 2 * this.sD : 0) + (e.c === FREMD_S ? 2 * this.sC : 0) : 0)]); }
+      if (e.r) { n++; l.push([1, s - this.sJS - this.sR + neu + (e.js - e.ls === 1 ? (e.d === FREMD_S ? 2 * this.sD : 0) + (e.c === FREMD_S ? 2 * this.sC : 0) : 0)]); }
+      if (!sinn) return [];
       for (const x of l) x[0] /= n;
       return l;
     }
@@ -633,13 +767,12 @@
         const g = w.z >= 0 ? w.z : w.sperrt, voll = !(w.a ? fs : fp);
         if (g >= 0 && e.ziff[g]) continue; // Mod aus derselben Gruppe ist schon drauf
         if (voll && a.seite) { if (a.seite - 1 !== w.a) continue; if (a.wege.length === 1) return 0; } // Omen unmöglich oder überflüssig
-        const f = w.z >= 0 && a.fest ? this.bruchZiele.indexOf(w.z) : -1;
         if (a.fest && e.f) continue;
         const k = this.weg(e, s, a.seite || (voll ? w.a + 1 : 0));
         if (!k) continue;
         moegl++;
         let plus;
-        if (w.z >= 0) { plus = this.pot3[w.z] + this.sC * (ZIEL_P + w.a) + (f >= 0 ? this.sF * (f + 1) : 0); gut = true; } else if (g >= 0 && ziele[g].a === w.a) plus = 2 * this.pot3[g]; else plus = (w.a ? this.sJS : this.sJP) + this.sC * (FREMD_P + w.a);
+        if (w.z >= 0) { plus = this.pot3[w.z] + this.sC * (ZIEL_P + w.a) + (a.fest ? this.sF * this.fVon(w.z) : 0); gut = true; } else if (g >= 0 && ziele[g].a === w.a) plus = 2 * this.pot3[g]; else plus = (w.a ? this.sJS : this.sJP) + this.sC * (FREMD_P + w.a);
         for (let y = 0; y < k; y++) { gp[anz] = wp[y]; gz[anz++] = wz[y] + plus; }
       }
       if (!gut) return 0;
@@ -828,7 +961,7 @@
       }
       const e = this.zerlege(s), { wp, wz } = this;
       this.zaehle(e);
-      const fp = this.max.p - e.np, fs = this.max.s - e.ns, blk = e.ziff.filter((x) => x === BLOCKIERT).length, fremde = e.jp + e.js + blk;
+      const fp = this.max.p - e.np, fs = this.max.s - e.ns, blk = e.ziff.filter((x) => x === BLOCKIERT).length, fremde = e.jp - e.lp + e.js - e.ls + blk;
       const S = (p, z) => { if (p > 0) aus.push([p, z, 'S']); };
       const wegListe = (seite) => { const k = this.weg(e, s, seite), l = []; for (let y = 0; y < k; y++) l.push([wp[y], wz[y]]); return l; };
       const dazu = (z, t, seite, f) => { if (z % this.N3 === this.fertigSt) S(f, z); else for (const [p, y] of this.addListe(z, this.topf[t], seite)) S(f * p, y); };
@@ -863,27 +996,23 @@
           const nBr = e.np + e.ns - (e.d ? 1 : 0);
           let gut = 0;
           for (let z = 0; z < this.n; z++) if (e.ziff[z] === DA) {
-            const sd = this.ziele[z].a, nOk = sd ? this._ok1 : this._ok0, w = (e.d === ZIEL_P + sd ? (nOk - 1) / nOk : 1) / nBr, f = this.bruchZiele.indexOf(z);
-            S(w, f >= 0 ? s + this.sF * (f + 1) : s); gut += w;
+            const sd = this.ziele[z].a, nOk = sd ? this._ok1 : this._ok0, w = (e.d === ZIEL_P + sd ? (nOk - 1) / nOk : 1) / nBr;
+            S(w, s + this.sF * this.fVon(z)); gut += w;
           }
-          aus.push([1 - gut, -1, 'N']);
+          for (const [w, z] of this.festFremd(s, e)) { S(w / nBr, z); gut += w / nBr; }
+          if (gut < 1 - 1e-12) aus.push([1 - gut, -1, 'N']);
           break;
         }
+        case 'SPUR': case 'VIOLE':
+          for (const [p, z] of (a.typ === 'SPUR' ? this.spurTeile(s, e, a) : this.violeTeile(s, e, a)) || []) if (z < 0) aus.push([p, -1, 'N']); else S(p, z);
+          break;
         case 'FLUSS': for (const [p, z] of this.flussTeile(s, e, a)) S(p, z); break;
-        case 'VIOLE': {
-          const f = this.bruchZiele.indexOf(a.ziel);
-          let zs = -1;
-          if (e.js) zs = s - this.sJS - (e.js === 1 ? (e.d === FREMD_S ? this.sD * e.d : 0) + (e.c === FREMD_S ? this.sC * e.c : 0) + (e.r ? this.sR : 0) : 0);
-          else for (let z = 0; z < this.n; z++) if (this.ziele[z].a === 1 && e.ziff[z] === BLOCKIERT) { zs = s - 2 * this.pot3[z]; break; }
-          S(a.p, zs + this.pot3[a.ziel] + this.sF * (f + 1)); aus.push([1 - a.p, -1, 'N']);
-          break;
-        }
       }
       return aus;
     }
     /** Zählt belegte Plätze und Wunsch-Mods eines zerlegten Zustands (für weg()). */
     zaehle(e) {
-      const fz = e.f ? this.bruchZiele[e.f - 1] : -1;
+      const fz = e.fz;
       let okP = 0, okS = 0, cP = 0, cS = 0, np = e.jp, ns = e.js;
       for (let z = 0; z < this.n; z++) {
         const x = e.ziff[z];
@@ -914,13 +1043,26 @@
       const S = Int32Array.from(ordnung, (i) => liste[i]), E = ordnung.map((i) => e0[i]), N = S.length, NM = magisch.length;
       this.G = G0; this.G0 = G0; this.alchWert = G0;
 
-      const kand = new Array(N).fill(null), alleQ = [];
-      /* Bewertet einen Zustand; voll: alle Aktionen prüfen und die aussichtsreichen für die nächsten Runden merken */
+      const kand = new Array(N).fill(null), wert = new Float64Array(this.akt.length), beste = new Int32Array(10);
+      /* Bewertet einen Zustand; voll: alle Aktionen prüfen und die aussichtsreichen für die nächsten Runden merken.
+         Die meisten Zustände sind hoffnungslos (neue Basis deutlich billiger): Sie werden erst in der nächsten vollen Runde wieder geprüft. */
       const pruefe = (x, voll) => {
-        if (!voll) return this.bewerte(S[x], E[x], null, kand[x]);
-        alleQ.length = 0;
-        const w = this.bewerte(S[x], E[x], alleQ), grenze = 1.6 * w + 5 * this.klick + 1;
-        kand[x] = Uint8Array.from(alleQ.filter((q) => q[1] <= grenze).sort((a, b) => a[1] - b[1]).slice(0, 9), (q) => q[0]);
+        if (!voll) {
+          if (kand[x].length) return this.bewerte(S[x], E[x], null, kand[x]);
+          this._akt = this._schnitz = -1; this._sQ = 0;
+          return this.G;
+        }
+        const w = this.bewerte(S[x], E[x], wert), G = this.G, akt = this.akt, lohnt = w < G, grenze = 1.6 * w + 5 * this.klick + 1, max = lohnt ? 9 : 4;
+        // Lohnt sich gerade nichts, bleiben nur Aktionen im Rennen, die wenigstens manchmal in einen guten Zustand führen
+        let anz = 0;
+        for (let a = 0; a < wert.length; a++) {
+          const q = wert[a];
+          if (lohnt ? q > grenze : q >= G + 0.95 * akt[a].k) continue;
+          let y = anz < max ? anz++ : max;
+          for (; y > 0 && wert[beste[y - 1]] > q; y--) beste[y] = beste[y - 1];
+          beste[y] = a;
+        }
+        kand[x] = Uint8Array.from(beste.subarray(0, anz));
         return w;
       };
       const gierig = (vor, voll) => { // eine Verbesserungsrunde über alle Zustände
@@ -931,34 +1073,103 @@
         this.G0 = this.bewerteStart();
         this.G = Math.min(this.G, basis + this.G0);
       };
-      for (let r = 0; r < 6; r++) gierig(r % 2 === 0, r === 0 || r === 3);
-
       /* Politik auswerten: V = A + B·G mit G = Kosten eines Neuanfangs. Lineares System in dünn besetzter Form. */
-      const nr = new Map();
-      for (let x = 0; x < N; x++) nr.set('S' + S[x], x);
-      magisch.forEach((s, x) => nr.set('M' + s, N + x));
+      const nrS = new Int32Array(this.nurMagisch ? 1 : this.groesse).fill(-1), nrM = new Int32Array(this.sC + 1).fill(-1);
+      for (let x = 0; x < N; x++) nrS[S[x]] = x;
+      magisch.forEach((s, x) => { nrM[s] = N + x; });
       const START = N + NM, ALLE = START + 1;
       const kosten = new Float64Array(ALLE), geld = new Float64Array(ALLE), A = new Float64Array(ALLE), Bn = new Float64Array(ALLE), anf = new Int32Array(ALLE + 1), neust = new Float64Array(ALLE);
       const wahlSch = new Float64Array(ALLE), merk = new Int32Array(ALLE).fill(-2), merk2 = new Int32Array(ALLE).fill(-2);
       let zi = new Int32Array(ALLE * 24), pr = new Float64Array(ALLE * 24);
-      const zusammen = new Map();
-      const trage = (x, l, f) => { for (const [p, z, art] of l) { if (z === -1) neust[x] += f * p; else if (art === 'S' && z % this.N3 === this.fertigSt) continue; else if (art === 'M' && this.fertigMagisch(z)) continue; else { const y = art === 'N0' ? START : nr.get(art + z); if (y === undefined) { neust[x] += f * p; continue; } zusammen.set(y, (zusammen.get(y) || 0) + f * p); } } };
-      const cache = new Map();
-      const holt = (art, s, x, liste1) => {
+      const wo = new Int32Array(ALLE); // Platz eines Folgezustands in der laufenden Zeile
+      let pos = 0, selbst = 0;
+      const trage = (x, l, f) => {
+        if (pos + l.length > zi.length) { const z2 = new Int32Array(zi.length * 2), p2 = new Float64Array(zi.length * 2); z2.set(zi); p2.set(pr); zi = z2; pr = p2; }
+        for (const [p, z, art] of l) {
+          if (art === 'S' ? z % this.N3 === this.fertigSt : art === 'M' && this.fertigMagisch(z)) continue;
+          const y = z < 0 ? -1 : art === 'S' ? nrS[z] : art === 'M' ? nrM[z] : art === 'N0' ? START : -1;
+          if (y < 0) neust[x] += f * p; else if (y === x) selbst += f * p; else if (wo[y] >= anf[x]) pr[wo[y]] += f * p; else { wo[y] = pos; zi[pos] = y; pr[pos++] = f * p; }
+        }
+      };
+      const NEU = [[1, -1, 'N']], cache = new Map();
+      const holt = (art, s, x, liste1, zeile) => {
         const a = x >= 0 ? liste1[x] : null;
+        if (!a) return NEU;
         // Entweihungen hängen von V ab (welcher Vorschlag der beste ist) – nicht zwischenspeichern
-        if (a && a.typ === 'KNOCHEN') return this.uebergaenge(art, s, a);
-        const schl = art + s + '|' + x;
+        if (a.typ === 'KNOCHEN') return this.uebergaenge(art, s, a);
+        const schl = zeile * 256 + x;
         let l = cache.get(schl);
         if (!l) { l = this.uebergaenge(art, s, a); if (cache.size < 60000) cache.set(schl, l); }
         return l;
       };
+      /* Kreise im Plan: Zustände, die sich gegenseitig erreichen, bilden eine Gruppe (Tarjan). Die Gruppen kommen so heraus, dass
+         alles, wohin eine Gruppe führen kann, vor ihr steht – so lässt sich eine nach der anderen ausrechnen. */
+      const reihe = new Int32Array(ALLE), nummer = new Int32Array(ALLE), tief = new Int32Array(ALLE), stapel = new Int32Array(ALLE), weg = new Int32Array(ALLE), kante = new Int32Array(ALLE), gruppe = new Int32Array(ALLE);
+      let grenzen = [0];
+      const gruppiere = () => {
+        let zahl = 0, oben = 0, fertig = 0;
+        nummer.fill(0); gruppe.fill(-1); grenzen = [0];
+        for (let w = 0; w < ALLE; w++) {
+          if (nummer[w]) continue;
+          let t = 0;
+          weg[0] = w; kante[w] = anf[w]; nummer[w] = tief[w] = ++zahl; stapel[oben++] = w;
+          while (t >= 0) {
+            const x = weg[t];
+            if (kante[x] < anf[x + 1]) {
+              const y = zi[kante[x]++];
+              if (!nummer[y]) { nummer[y] = tief[y] = ++zahl; stapel[oben++] = y; kante[y] = anf[y]; weg[++t] = y; } else if (gruppe[y] < 0 && nummer[y] < tief[x]) tief[x] = nummer[y];
+              continue;
+            }
+            if (tief[x] === nummer[x]) { let y; const g = grenzen.length - 1; do { y = stapel[--oben]; gruppe[y] = g; reihe[fertig++] = y; } while (y !== x); grenzen.push(fertig); }
+            if (--t >= 0 && tief[x] < tief[weg[t]]) tief[weg[t]] = tief[x];
+          }
+        }
+      };
+      /* Löst X = vek + P·X für mehrere Paare [vek, X]. Kleine Gruppen exakt (Gauß), große mit Gauß-Seidel bis zur Ruhe. */
+      const platz = new Int32Array(ALLE);
+      const gleichungen = (paare) => {
+        for (let g = 0; g + 1 < grenzen.length; g++) {
+          const von = grenzen[g], m = grenzen[g + 1] - von;
+          if (m === 1) {
+            const x = reihe[von];
+            for (const [vek, X] of paare) { let a = vek[x]; for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) a += pr[k] * X[zi[k]]; X[x] = a; }
+            continue;
+          }
+          let raus = 0; // Kommt man aus der Gruppe überhaupt wieder heraus?
+          for (let i = 0; i < m; i++) { const x = reihe[von + i]; platz[x] = i; let s = 0; for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) if (gruppe[zi[k]] === g) s += pr[k]; raus += Math.max(0, 1 - s); }
+          if (raus < 1e-9) { for (const [vek, X] of paare) for (let i = 0; i < m; i++) X[reihe[von + i]] = vek === neust ? 0 : G0; continue; }
+          if (m <= 48) {
+            const b = m + paare.length, M = new Float64Array(m * b);
+            for (let i = 0; i < m; i++) {
+              const x = reihe[von + i], z = i * b;
+              M[z + i] = 1;
+              for (let y = 0; y < paare.length; y++) M[z + m + y] = paare[y][0][x];
+              for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) { const j = zi[k]; if (gruppe[j] === g) M[z + platz[j]] -= pr[k]; else for (let y = 0; y < paare.length; y++) M[z + m + y] += pr[k] * paare[y][1][j]; }
+            }
+            // Diagonaldominant: ohne Zeilentausch stabil
+            for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) { const f = M[j * b + i] / M[i * b + i]; if (f) for (let y = i; y < b; y++) M[j * b + y] -= f * M[i * b + y]; }
+            for (let y = 0; y < paare.length; y++) for (let i = m - 1; i >= 0; i--) { let a = M[i * b + m + y]; for (let j = i + 1; j < m; j++) a -= M[i * b + j] * M[j * b + m + y]; M[i * b + m + y] = a / M[i * b + i]; paare[y][1][reihe[von + i]] = M[i * b + m + y]; }
+            continue;
+          }
+          for (const [vek, X] of paare) for (let durch = 0; durch < 4000; durch++) {
+            let diff = 0, max = 0;
+            for (let i = 0; i < m; i++) {
+              const x = reihe[von + (durch % 2 ? m - 1 - i : i)];
+              let a = vek[x];
+              for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) a += pr[k] * X[zi[k]];
+              const d = Math.abs(a - X[x]); if (d > diff) diff = d; if (a > max) max = a;
+              X[x] = a;
+            }
+            this.durchgaenge = (this.durchgaenge || 0) + 1;
+            if (diff <= 1e-8 * max) break;
+          }
+        }
+      };
       const auswerten = (voll) => {
-        let pos = 0, geaendert = 0;
-        neust.fill(0);
+        let geaendert = 0;
+        neust.fill(0); wo.fill(-1); pos = 0;
         for (let x = 0; x < ALLE; x++) {
-          anf[x] = pos;
-          zusammen.clear();
+          anf[x] = pos; selbst = 0;
           if (x < N) {
             pruefe(x, voll);
             const a = this._akt, b = this._schnitz, q = b >= 0 ? this._sQ : 0;
@@ -966,8 +1177,8 @@
             merk[x] = a; merk2[x] = b; wahlSch[x] = q;
             kosten[x] = (a >= 0 ? this.akt[a].k : 0) * (1 - q) + (q ? this.akt[b].k * q : 0);
             geld[x] = (a >= 0 ? this.akt[a].preis : 0) * (1 - q) + (q ? this.akt[b].preis * q : 0);
-            trage(x, holt('S', S[x], a, this.akt), 1 - q);
-            if (q) trage(x, holt('S', S[x], b, this.akt), q);
+            trage(x, holt('S', S[x], a, this.akt, x), 1 - q);
+            if (q) trage(x, holt('S', S[x], b, this.akt, x), q);
           } else if (x < START) {
             const s = magisch[x - N];
             this.bewerteMagisch(s);
@@ -976,7 +1187,7 @@
             merk[x] = a;
             kosten[x] = a >= 0 ? this.akt1[a].k : 0;
             geld[x] = a >= 0 ? this.akt1[a].preis : 0;
-            trage(x, holt('M', s, a, this.akt1), 1);
+            trage(x, holt('M', s, a, this.akt1, x), 1);
           } else {
             this.bewerteStart();
             const a = this._akt;
@@ -984,45 +1195,43 @@
             merk[x] = a;
             kosten[x] = this.akt0[a].k;
             geld[x] = this.akt0[a].preis;
-            trage(x, holt('N', 0, a, this.akt0), 1);
+            trage(x, holt('N', 0, a, this.akt0, x), 1);
           }
-          if (pos + zusammen.size > zi.length) { const z2 = new Int32Array(zi.length * 2), p2 = new Float64Array(zi.length * 2); z2.set(zi); p2.set(pr); zi = z2; pr = p2; }
-          let selbst = 0;
-          for (const [y, p] of zusammen) { if (y === x) { selbst += p; continue; } zi[pos] = y; pr[pos++] = p; }
           if (selbst > 0) { const f = 1 / Math.max(1e-9, 1 - selbst); kosten[x] *= f; geld[x] *= f; neust[x] *= f; for (let y = anf[x]; y < pos; y++) pr[y] *= f; }
         }
         anf[ALLE] = pos;
-        // Gauß-Seidel, abwechselnd vorwärts und rückwärts
-        let g = this.G, durch = 0;
-        for (; durch < 1500; durch++) {
-          let diff = 0;
-          for (let y = 0; y < ALLE; y++) {
-            const x = durch % 2 ? ALLE - 1 - y : y;
-            let a = kosten[x], b = neust[x];
-            for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) { const j = zi[k], p = pr[k]; a += p * A[j]; b += p * Bn[j]; }
-            A[x] = a; Bn[x] = b;
-          }
-          if (durch % 10 === 9) {
-            const neuG = Bn[START] < 1 - 1e-12 ? (basis + A[START]) / (1 - Bn[START]) : G0;
-            diff = Math.abs(neuG - g) / Math.max(1, neuG); g = neuG;
-            if (diff < 1e-5) break;
-          }
-        }
-        this.auswertungen = (this.auswertungen || 0) + durch;
-        return [g, geaendert];
+        gruppiere(); gleichungen([[kosten, A], [neust, Bn]]);
+        return [Bn[START] < 1 - 1e-12 ? Math.min(G0, (basis + A[START]) / (1 - Bn[START])) : G0, geaendert];
       };
-      let runde = 0, alt = Infinity, voll = true;
+      /* Übernimmt das Ergebnis einer Auswertung. neu: auch höhere Werte, sonst nur Verbesserungen. */
+      const setze = (g, neu) => {
+        this.G = g; this.G0 = g - basis;
+        for (let x = 0; x < N; x++) { const w = Math.min(g, A[x] + Bn[x] * g); if (neu || w < this.V[S[x]]) this.V[S[x]] = w; }
+        magisch.forEach((s, x) => { const w = Math.min(g, A[N + x] + Bn[N + x] * g); if (neu || w < this.M[s]) this.M[s] = w; });
+      };
+      /* Startwert: so tun, als koste ein Neuanfang „anfang“, dafür den besten Plan suchen und dessen wahre Kosten ausrechnen.
+         Liegt die Schätzung viel zu niedrig, lohnt sich nichts – dann mit der zehnfachen noch einmal. */
+      for (let anfang = (this.n > 4 ? 5000 : 300) + basis; anfang < G0; anfang *= 10) {
+        this.G = this.G0 = this.alchWert = anfang;
+        for (const s of S) this.V[s] = anfang;
+        for (const s of magisch) this.M[s] = anfang;
+        gierig(true, true);
+        if (this.G0 + basis >= anfang) { this.G = G0; continue; }
+        gierig(false, false);
+        const [g] = auswerten(false);
+        if (g < 1e8) { setze(g, true); break; }
+        this.G = G0;
+      }
+      // Volle Runden (alle Aktionen in allen Zuständen) sind teuer: erst wenn die Kurzrunden nichts mehr bringen, und nur solange eine volle Runde sich noch lohnt
+      let runde = 0, alt = Infinity, voll = false, vorVoll = Infinity;
       for (; runde < 60; runde++) {
         const [g, geaendert] = auswerten(voll);
-        if (g < this.G) {
-          this.G = g; this.G0 = g - basis;
-          for (let x = 0; x < N; x++) { const w = Math.min(g, A[x] + Bn[x] * g); if (w < this.V[S[x]]) this.V[S[x]] = w; }
-          magisch.forEach((s, x) => { const w = Math.min(g, A[N + x] + Bn[N + x] * g); if (w < this.M[s]) this.M[s] = w; });
-        }
+        if (g < this.G) setze(g);
         if (fortschritt) fortschritt(Math.min(0.95, 0.15 + runde / 25));
-        const ruhe = (!geaendert || Math.abs(alt - this.G) < 5e-4 * this.G) && runde > 1;
-        if (ruhe && voll) break; // auch mit allen Aktionen keine Verbesserung mehr
-        voll = ruhe || runde === 0;
+        const ruhe = (!geaendert || Math.abs(alt - this.G) < (voll ? 2e-5 : 5e-4) * this.G) && runde > 1;
+        if (ruhe && (voll || vorVoll - this.G < 3e-3 * this.G)) break;
+        voll = ruhe;
+        if (voll) vorVoll = this.G;
         alt = this.G;
         if (Date.now() - t0 > frist) break;
         if (this.alch) { let q = 0; for (const [s, p] of this.alch) q += p * this.V[s]; this.alchWert = q; }
@@ -1031,17 +1240,9 @@
       /* Der Aufschlag je Handgriff lenkt nur die Wahl. Für die Anzeige denselben Plan noch einmal allein mit echtem Geld bewerten. */
       this.GG = this.G; this.VG = this.V; this.MG = this.M;
       if (this.klick && this.G < 1e8) {
-        const X = Float64Array.from(A), bg = this.a.basisPreis || 0;
-        let g = this.G;
-        for (let durch = 0; durch < 1500; durch++) {
-          for (let y = 0; y < ALLE; y++) {
-            const x = durch % 2 ? ALLE - 1 - y : y;
-            let a = geld[x];
-            for (let k = anf[x], bis = anf[x + 1]; k < bis; k++) a += pr[k] * X[zi[k]];
-            X[x] = a;
-          }
-          if (durch % 10 === 9) { const g2 = (bg + X[START]) / (1 - Bn[START]), diff = Math.abs(g2 - g) / Math.max(1, g2); g = g2; if (diff < 1e-5) break; }
-        }
+        const X = Float64Array.from(A);
+        gleichungen([[geld, X]]);
+        const g = ((this.a.basisPreis || 0) + X[START]) / (1 - Bn[START]);
         this.GG = g; this.VG = new Float64Array(this.V.length).fill(G0); this.MG = new Float64Array(this.M.length).fill(G0);
         for (let x = 0; x < N; x++) this.VG[S[x]] = X[x] + Bn[x] * g;
         magisch.forEach((s, x) => { this.MG[s] = X[N + x] + Bn[N + x] * g; });
@@ -1060,19 +1261,19 @@
     /** Dasselbe aus einer vereinfachten Liste [{ a: 0|1, z: Ziel oder -1, ok: Wunsch-Stufe?, res: guter fremder Widerstand?, c, d, f }] – so arbeitet der Begleiter. */
     zustandAus(r, mods) {
       if (r === 0) return { art: 'N', s: 0, fertig: false, zu: '' };
-      const ziff = new Array(this.n).fill(FEHLT);
-      let jp = 0, js = 0, c = 0, d = 0, f = 0, gut = 0, zu = '';
+      const ziff = new Array(this.n).fill(FEHLT), fest = [0, 0]; // fest: brüchige fremde Mods je Seite
+      let jp = 0, js = 0, c = 0, d = 0, f = 0, gut = 0, zu = '', kaputt = false;
       for (const m of mods) {
         const a = m.a, z = m.z;
         if (z >= 0 && m.ok && ziff[z] === FEHLT) {
           ziff[z] = DA;
           if (m.c) c = ZIEL_P + a;
           if (m.d) d = ZIEL_P + a;
-          if (m.f) { f = this.bruchZiele.indexOf(z) + 1; if (!f) zu += 'f'; }
+          if (m.f) { const x = this.fVon(z); if (!x) zu += 'f'; else f = f ? Math.min(f, x) : x; }
         } else {
-          if (m.f) return { art: 'KAPUTT', s: -1, fertig: false, zu: '' };
-          if (z >= 0 && this.ziele[z].a === a && ziff[z] === FEHLT) { ziff[z] = BLOCKIERT; if (m.c) zu += 'c'; if (m.d) zu += 'd'; } else {
-            if (a) { js++; if (m.res) gut = this.NR === 2 ? 1 : 0; } else jp++;
+          if (z >= 0 && this.ziele[z].a === a && ziff[z] === FEHLT) { ziff[z] = BLOCKIERT; if (m.f) kaputt = true; if (m.c) zu += 'c'; if (m.d) zu += 'd'; } else {
+            if (m.f) { fest[a]++; if (z >= 0) kaputt = true; } // eine fremde Fassung des Wunsch-Mods sperrt ihn für immer aus
+            if (a) { js++; if (m.res && !m.f) gut = this.NR === 2 ? 1 : 0; } else jp++;
             if (m.c) c = FREMD_P + a;
             if (m.d) d = FREMD_P + a;
             if (z >= 0 && !m.ok) zu += 'c'; // sperrt den Wunsch-Mod von der anderen Seite aus: Essenz/Legierung ginge nicht
@@ -1081,6 +1282,8 @@
       }
       let st = 0;
       for (let z = 0; z < this.n; z++) st += ziff[z] * this.pot3[z];
+      if (st !== this.fertigSt && fest[0] + fest[1]) { const l = this.fFremd[fest[1] ? 1 : 0]; f += l; if (!l || fest[0] + fest[1] > 1) kaputt = true; }
+      if (kaputt) return { art: 'KAPUTT', s: -1, fertig: false, zu: '' };
       if (r === 1) return { art: 'M', s: st + this.sJP * jp + this.sJS * js + this.sR * gut, fertig: this.nurMagisch && st === this.fertigSt, zu };
       return { art: 'S', s: this.idx(st, jp, js, c, d, f, gut), fertig: st === this.fertigSt, zu };
     }
@@ -1108,7 +1311,7 @@
       if (r) return r;
       if (z.art === 'KAPUTT') r = { akt: null, schnitz: null, wert: this.G };
       else if (z.art === 'N') { this.bewerteStart(); r = { akt: this.akt0[this._akt], schnitz: null, wert: this.G0 }; } else if (z.art === 'M') { const w = this.bewerteMagisch(z.s); r = { akt: this._akt >= 0 ? this.akt1[this._akt] : null, schnitz: null, wert: w }; } else {
-        const TYP = { BRUCH: 'f', VIOLE: 'f', KNOCHEN: 'd', GARANT: 'c' };
+        const TYP = { BRUCH: 'f', VIOLE: 'f', SPUR: 'f', KNOCHEN: 'd', GARANT: 'c' };
         const erlaubt = z.zu ? Uint8Array.from(this.akt.map((_, i) => i).filter((i) => !z.zu.includes(TYP[this.akt[i].typ] || '-'))) : null;
         const w = this.bewerte(z.s, this.zerlege(z.s), null, erlaubt);
         r = { akt: this._akt >= 0 ? this.akt[this._akt] : null, schnitz: this._schnitz >= 0 ? this.akt[this._schnitz] : null, wert: w, schnitzQ: this._sQ, ohneSchnitz: this._best };
@@ -1142,7 +1345,7 @@
     }
     /** Führt eine Aktion am echten Gegenstand aus, samt Auswahl am Seelenbrunnen. */
     fuehreAus(it, a, rnd) {
-      const e = R.mache(it, a.w, a.o, rnd, a.typ === 'VIOLE' ? this.violenWahl(it) : null);
+      const e = R.mache(it, a.w, a.o, rnd, a.typ === 'VIOLE' ? this.violenWahl(it) : a.typ === 'SPUR' ? this.spurWahl(it, a) : null);
       if (e.fehler) return e;
       const offen = it.mods.find((m) => m.offen);
       if (offen) {
@@ -1158,7 +1361,7 @@
 
     /** Spielt den Plan einmal mit dem echten Regelwerk durch. start = vorhandener Gegenstand statt einer frischen Basis. */
     einLauf(rnd, st, grenze, start) {
-      const frisch = () => { it = R.neu(this.a.b, this.ilvl, this.themen); kosten += this.a.basisPreis || 0; st.basen++; };
+      const frisch = () => { it = R.neu(this.a.b, this.ilvl, this.themen); kosten += this.a.basisPreis || 0; st.basen++; if (st.je) st.je[st.je.length - 1]++; };
       let it = null, kosten = 0, schritte = 0;
       if (start) it = R.kopie(start); else frisch();
       for (; schritte < grenze; schritte++) {
@@ -1175,6 +1378,7 @@
         const e = this.fuehreAus(it, a, rnd);
         if (e.fehler) { st.fehler[a.w + ': ' + e.fehler] = (st.fehler[a.w + ': ' + e.fehler] || 0) + 1; frisch(); continue; }
         kosten += a.preis; a.zahl = (a.zahl || 0) + 1;
+        if (st.je) st.je[a.nr] += a.mal || 1;
         if (ein) { const y = this.zustandVon(it), g = y.fertig ? 'F' : y.art + this.treffer(y); ein.nach.set(g, (ein.nach.get(g) || 0) + 1); }
         if (st.spur) st.spur(z, a, it);
       }
@@ -1184,6 +1388,11 @@
     }
     /** Zahl der Wunsch-Mods in einem Zustand. */
     treffer(z) { if (z.art !== 'S' && z.art !== 'M') return 0; let n = 0; for (let i = 0, x = z.s % this.N3; i < this.n; i++) { if (x % 3 === DA) n++; x = Math.floor(x / 3); } return n; }
+    /** Welche Mods zum Umschmieden markiert werden, in derselben Reihenfolge wie in spurTeile. */
+    spurWahl(it, a) {
+      const rang = (m) => { const z = m.i >= 0 && this.zuordnen(m.i); return z ? (z[1] ? 9 : 0) : m.d ? 1 : m.c ? 2 : this.resGut.has(m.i) ? 4 : 3; };
+      return ['p', 's'].flatMap((sd, x) => it.mods.filter((m) => m.a === sd && !m.f).map((m) => [rang(m), m]).filter(([q]) => q < 9).sort((y, z) => y[0] - z[0]).slice(0, x ? a.ms : a.mp).map(([, m]) => m));
+    }
     violenWahl(it) {
       const l = it.mods.filter((m) => m.a === 's'), schlecht = l.filter((m) => { const z = this.zuordnen(m.i); return !(z && z[1]); });
       return [(schlecht.length ? schlecht : l)[0]];
@@ -1192,9 +1401,10 @@
         Mit start zählen in „basen“ nur die Basen, die danach noch dazukommen. */
     probe(n, saat, ms, fortschritt, start) {
       const alle = this.akt0.concat(this.akt1, this.akt);
-      for (const a of alle) a.zahl = 0;
-      const rnd = R.zufall(saat || 1), st = { fehler: {}, schritte: 0, abbruch: 0, basen: 0, log: new Map() }, k = [], t0 = Date.now();
+      alle.forEach((a, nr) => { a.zahl = 0; a.nr = nr; });
+      const rnd = R.zufall(saat || 1), st = { fehler: {}, schritte: 0, abbruch: 0, basen: 0, log: new Map() }, k = [], je = [], t0 = Date.now();
       for (let x = 0; x < n; x++) {
+        je.push(st.je = new Int32Array(alle.length + 1)); // Verbrauch dieses Versuchs je Aktion, ganz hinten die Basen
         k.push(this.einLauf(rnd, st, 400000, start)[0]);
         if (x % 16 === 15 || st.schritte / (x + 1) > 2000) {
           const t = Date.now() - t0;
@@ -1205,8 +1415,28 @@
       const m = k.reduce((s, x) => s + x, 0) / k.length, s2 = k.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, k.length - 1);
       const sort = k.slice().sort((a, b) => a - b), q = (p) => sort[Math.min(sort.length - 1, Math.floor(p * sort.length))], verbrauch = {}, verteilung = Array.from({ length: 101 }, (_, x) => +sort[Math.round(x / 100 * (sort.length - 1))].toPrecision(4));
       const dazu = (w, z) => { verbrauch[w] = (verbrauch[w] || 0) + z / k.length; };
-      for (const a of alle) if (a.zahl) { dazu(a.w, a.zahl); for (const o of a.o) dazu(o, a.zahl); }
-      return { n: k.length, mittel: m, fehlerbalken: Math.sqrt(s2 / k.length), median: q(0.5), q25: q(0.25), q75: q(0.75), q90: q(0.9), verteilung, basen: st.basen / k.length, verbrauch, fehler: st.fehler, schritte: st.schritte / k.length, abbruch: st.abbruch, log: st.log };
+      for (const a of alle) if (a.zahl) { dazu(a.w, a.zahl * (a.mal || 1)); for (const o of a.o) dazu(o, a.zahl); }
+      return { n: k.length, mittel: m, fehlerbalken: Math.sqrt(s2 / k.length), median: q(0.5), q25: q(0.25), q75: q(0.75), q90: q(0.9), verteilung, basen: st.basen / k.length, verbrauch, fehler: st.fehler, schritte: st.schritte / k.length, abbruch: st.abbruch, log: st.log, vorrat: this.vorrat(alle, je, 0.9) };
+    }
+    /** Einkauf, der in „anteil“ aller Versuche reicht: von allem so viel, wie ein bestimmter Teil der Versuche höchstens braucht.
+        Weil jede Währung einmal knapp werden kann, wird dieser Teil so lange erhöht, bis wirklich alles zusammen reicht. */
+    vorrat(alle, je, anteil) {
+      const spalten = new Map(), n = je.length, basen = Float64Array.from(je, (z) => z[z.length - 1]);
+      for (const a of alle) if (a.zahl) for (const w of [a.w].concat(a.o)) {
+        let s = spalten.get(w);
+        if (!s) spalten.set(w, s = new Float64Array(n));
+        for (let x = 0; x < n; x++) s[x] += w === a.w ? je[x][a.nr] : je[x][a.nr] / (a.mal || 1);
+      }
+      const l = [...spalten].concat([['', basen]]).map(([w, s]) => ({ w, s, sort: Float64Array.from(s).sort() }));
+      for (const q of [anteil, 0.92, 0.94, 0.95, 0.96, 0.97, 0.975, 0.98, 0.985, 0.99, 0.995, 1]) {
+        for (const x of l) x.m = x.sort[Math.min(n - 1, Math.ceil(q * n) - 1)];
+        let gut = 0;
+        for (let x = 0; x < n; x++) if (l.every((y) => y.s[x] <= y.m)) gut++;
+        if (gut < anteil * n && q < 1) continue;
+        const menge = Object.fromEntries(l.filter((x) => x.w && x.m).map((x) => [x.w, x.m])), b = l[l.length - 1].m;
+        return { anteil: gut / n, menge, basen: b, kosten: b * (this.a.basisPreis || 0) + Object.keys(menge).reduce((s, w) => s + menge[w] * this.preis(w), 0) };
+      }
+      return null;
     }
   }
 

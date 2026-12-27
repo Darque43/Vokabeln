@@ -116,7 +116,10 @@
   function stufeFuer(k, pool, f, x, ilvl) {
     const l = normale(f, ilvl);
     if (!l.length) return null;
-    if (x.t) return { s: l[Math.min(l.length, x.t) - 1] };
+    if (x.t) { // „T5“ heißt so wie auf dem Gegenstand, auch wenn das Itemlevel die Stufen darüber noch gar nicht erlaubt
+      const g = f.stufen.find((y) => y.q === f.quelle && y.t === x.t);
+      return { s: l.find((y) => y.t >= x.t) || l[l.length - 1], ab: g && g.l > ilvl ? g.l : 0 };
+    }
     if (x.n && !/^(Adds|Allies.* deal) # to #|^# to #/.test(f.en)) { const s = l.slice().reverse().find((y) => hoch(y.i) >= x.n); return s ? { s } : { s: l[0], hoechstens: hoch(l[0].i) }; }
     const weg = f.stufen.filter((s) => s.q === f.quelle).length - f.stufen.filter((s) => s.q === f.quelle && s.l <= ilvl).length; // zu hohes Itemlevel nötig
     let t = vorgabe(k, pool, f);
@@ -249,6 +252,7 @@
           if (!s) { grund = 'level'; continue; }
           frei[f.art]--; rang += n; w.push({ f, i: s.s.i });
           if (s.hoechstens) knapp.push({ f, hoechstens: s.hoechstens, n: x.n });
+          else if (s.ab) knapp.push({ f, ab: s.ab, t: x.t });
           return true;
         }
       }

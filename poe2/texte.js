@@ -210,7 +210,10 @@
     { id: 'schmiedespuren', t: 'Forgemarks and Bloodvials', k: 'Replace mods at the Reforging Bench', x: `
 <p>With <b>Forgemarks</b> you mark the mods that should go. The Reforging Bench replaces them with new random mods on the same side. The new ones are <b>fractured</b>, so they stay forever. You get the bench in act 1 from a quest of Varric's.</p>
 <ul><li>Weapons and quivers: {Crimson Iron} (up to item level 64), {Sanguine Iron} (mods from 35), {Sovereign Iron} (from 50)</li><li>Armour and belts: {Scarlet Hide}, {Incurable Hide}, {Undying Hide}</li><li>Amulets and rings: {Vermilion Gold}, {Auric Gold}, {Eternal Gold}</li><li>Jewels: {Raw Bloodstone}</li></ul>
-<p>It works only <b>once per item</b>, and not if it already has a fractured mod. So it is the very last try: good for items with one or two bad mods. The planner does not include Forgemarks, but you can try them in the practice simulator.</p>
+<p>Each Forgemark marks <b>one mod</b>, so three unwanted mods cost three of them. It works only <b>once per item</b>, and not if it already has a fractured mod.</p>
+<h3>When it is worth it</h3>
+<ul class="wliste"><li>Up to item level 64 the basic ones cost next to nothing. There they often save an item that would otherwise be thrown away.</li><li>Above that you need the greater ones. They are expensive, so they only pay off for items that are almost finished.</li><li>Mark only the side where a target mod is missing. A new unwanted mod keeps its slot forever, so there has to be room left.</li><li>A desecrated mod can be marked too. After that you can desecrate the item again.</li></ul>
+<p>The planner knows all of this and tells you when to mark which mod.</p>
 <p><b>Bloodvials</b> replace a suffix of your choice with a Bloodmark, an especially strong mod. From item level 65, one per item.</p>` },
     { id: 'veredeln', t: 'Quality, sockets, runes', k: 'What is left to do at the end', x: `
 <ul><li><b>Quality</b> up to 20%: {Blacksmith's Whetstone} for weapons, {Armourer's Scrap} for armour, {Arcanist's Etcher} for caster weapons, catalysts for jewellery.</li><li><b>Sockets</b>: {Artificer's Orb}. Body armours and two-handed weapons up to two, other weapons and armour one. Jewellery has none.</li><li><b>Runes, soul cores and idols</b> go into the sockets. They are a cheap way to make up for missing resistances.</li><li><b>Themed runes</b> such as {Thrud's Might} allow extra mods while they are socketed. Socket them <b>before</b> you craft.</li><li><b>Anointing</b>: three liquid emotions give an amulet a notable passive.</li><li><b>Runeforging</b>: at the Verisium Anvil a base gains Runic Ward and, from about level 55, loses some armour, evasion or energy shield. Best done before you craft.</li></ul>
@@ -229,7 +232,7 @@
 <h3>Estimates</h3>
 <ul><li><b>Mod chances:</b> the game does not reveal them. The app uses the values of the community site PoE2DB. They are quite accurate for armour and jewellery. For swords, staves, wands and traps they can be off by 10 to 20%.</li><li><b>Prices:</b> market prices that are updated every day. If you know a better price, enter it under <b>More → Prices</b> and the app uses it.</li><li><b>Well of Souls:</b> how often mods show up that only exist there is an estimate (18% per option).</li></ul>
 <h3>Not included</h3>
-<p>Forgemarks, the Omen of Catalysing Exaltation, Hinekora's Lock and what you get for selling failed items.</p>` },
+<p>The Omen of Catalysing Exaltation, Hinekora's Lock and what you get for selling failed items.</p>` },
   ];
 
   W.POE2T = { VORLAGEN, KURZ, KURZDE, TIPP, tipp, ARTIKEL };

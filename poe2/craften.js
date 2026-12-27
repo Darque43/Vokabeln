@@ -30,14 +30,15 @@
   /** Bis Dezember 2026 standen in der Kennung auch die deutschen Mod-Namen. Ohne sie passt ein laufender Begleiter weiter. */
   const ohneNamen = (s) => { try { const o = JSON.parse(s); return JSON.stringify(Object.assign(o, { ziele: o.ziele.map((x) => ({ fam: x.fam, art: x.art, min: x.min })) })); } catch (e) { return s; } };
 
-  const DATEN = C.version + ' ' + C.stand + ' en'; // ein Plan gilt nur für die Spieldaten und die Sprache, mit denen er gerechnet wurde
+  const DATEN = C.version + ' ' + C.stand + ' en2'; // ein Plan gilt nur für die Spieldaten, die Sprache und den Rechenweg, mit denen er entstanden ist
   let P = null;
+  let hier = null; // { schl, r } – letzte Antwort des Rechners für „von diesem Gegenstand aus“
   let imRechner = ''; // für welches Vorhaben der Rechner gerade den Plan bereithält
   const merke = () => A.speicher.schreib('bau', P ? packe(P) : null);
   function hole() {
     P = entpacke(A.speicher.lies('bau', null)); imRechner = '';
-    const g = P && A.speicher.lies('plan', null);
-    if (g && g.schl === schluessel(P) && g.daten === DATEN) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; }
+    const g = P && A.speicher.lies('plan', null); hier = null;
+    if (g && g.schl === schluessel(P) && g.daten === DATEN) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; hier = g.hier || null; }
   }
   hole();
   A.beiFremd(['bau', 'plan', 'einst', 'preise'], () => { if (laeuft) { A.rechne.halt(); lauf++; laeuft = false; } hole(); });
@@ -51,10 +52,13 @@
     const p = P, s = schluessel(p);
     if (imRechner === s && p.plan) return p.plan;
     const plan = await A.rechne('plane', auftrag(p), melde);
-    imRechner = s; p.plan = plan; p.schl = s; p.preisStand = A.D.preise.stand;
-    if (p === P) A.speicher.schreib('plan', { schl: s, plan, stand: p.preisStand, daten: DATEN });
+    imRechner = s;
+    if (p.plan && p.schl === s && p.preisStand === A.D.preise.stand) return p.plan; // nur der Rechner hatte ihn vergessen: Die Zahlen auf der Seite bleiben, wie sie sind
+    p.plan = plan; p.schl = s; p.preisStand = A.D.preise.stand;
+    if (p === P) { hier = null; merkePlan(); }
     return plan;
   }
+  const merkePlan = () => A.speicher.schreib('plan', { schl: P.schl, plan: P.plan, stand: P.preisStand, daten: DATEN, hier });
 
   $('#v-craften').addEventListener('input', (e) => { if (e.target.id === 'f-budget') budget(); });
 
@@ -81,7 +85,7 @@
     if (offen.length) l.push(`Not understood: ${offen.slice(0, 4).join(', ')}.`);
     for (const y of x.fehlt) l.push(`${esc(wName(y))} does not exist here${y.wo.length && y.wo.length < 9 ? `, only on: ${y.wo.map((k) => G.einzahl(k)).join(', ')}` : ''}.`);
     for (const y of x.zuviel) l.push(y.grund === 'voll' ? `No room left for: ${esc(y.en ? wName(y) : wieGetippt(y.text))}.` : `${esc(wieGetippt(y.text))} needs a higher item level.`);
-    for (const y of x.knapp) l.push(`${esc(G.kurzname(y.f))}: more than ${A.nf(y.hoechstens)} is not possible here.`);
+    for (const y of x.knapp) l.push(y.ab ? `${esc(G.kurzname(y.f))} T${y.t} needs item level ${y.ab} or higher.` : `${esc(G.kurzname(y.f))}: more than ${A.nf(y.hoechstens)} is not possible here.`);
     return `${x.arten.length ? `<div class="chips" role="group" aria-label="Armour type">${x.arten.map((y) => `<button type="button" data-tu="war" data-a="${y}" aria-pressed="${y === x.ar}">${G.AR[y]}</button>`).join('')}</div>` : ''}
       <button type="button" class="zeile kartezeile" data-tu="wauf">${A.basisBild(x.b, 52)}<span class="zt"><b>${esc(G.basisName(x.b))}</b><small>${x.w.length ? x.w.map((y) => esc(abWert(y))).join(', ') : 'no target mods yet'}${x.ilvl === 82 ? '' : ` · Item level ${x.ilvl}`}</small></span><i class="pf">${ic.rechts}</i></button>
       ${l.map((y) => `<p class="hinweis">${y}</p>`).join('')}<button class="haupt">${x.w.length ? 'Find the cheapest way' : 'Choose mods'}</button>`;
@@ -148,7 +152,9 @@
     merken(z) { merkeProjekt(); z.innerHTML = ic.sternvoll + 'Saved'; z.disabled = true; A.meldung('Saved. You find it on the start page under “Saved”.'); },
     ohne(z) { P.sperre.add(z.dataset.n); merke(); rechneWeg(); },
     doch(z) { P.sperre.delete(z.dataset.n); merke(); rechneWeg(); },
-    klick(z) { A.setze('klick', +z.dataset.v); rechneWeg(); },
+    klick(z) { if (A.einst.klick === +z.dataset.v) return; A.setze('klick', +z.dataset.v); rechneWeg(); },
+    stufen(z) { P.w = leiter(P)[+z.dataset.n].w; merke(); zeichne(); rechneWeg(); }, vergleiche() { vergleiche(true); },
+    vorrat(z) { sicher = z.dataset.v === '1'; $('#einkauf').innerHTML = `<h2>Shopping list</h2>${einkauf(P.plan)}`; },
     hinpassen() { A.rolle($('#anpassen')); }, budgetEinheit(z) { budget(z.textContent !== 'div'); },
     sparen() { sparen('mods'); }, ilvlSuche() { sparen('ilvl'); },
     uebernimm(z) { const v = vorschlaege[+z.dataset.n]; if (v.w) P.w = v.w; if (v.ilvl) P.ilvl = v.ilvl; merke(); zeichne(); rechneWeg(); },
@@ -256,7 +262,7 @@
     const frisch = P.plan && P.schl === schluessel(P);
     el.innerHTML = `<div class="werk"><div class="editor">${editorHtml()}<div class="leiste"${frisch || !P.w.length ? ' hidden' : ''}><button class="haupt" data-tu="rechne">${P.plan ? 'Recalculate' : 'Find the cheapest way'}</button></div></div><div id="ergebnis" aria-live="polite">${frisch ? ergebnisHtml() : P.w.length ? '' : `<p class="leerh">${P.plan ? '' : 'Choose at least one target mod or a popular combination.'}</p>`}</div></div>`;
     $('#f-ilvl', el).addEventListener('change', (e) => setzeIlvl(parseInt(e.target.value, 10)));
-    if (frisch) vonHier();
+    if (frisch) { vonHier(); vergleiche(); }
     $('#f-preis', el).addEventListener('change', (e) => { const n = A.zahl(e.target.value); if (n >= 0) P.basisPreis = n; geaendert(); });
   }
   let gleich = false; // nach dem Öffnen sofort rechnen
@@ -275,7 +281,7 @@
     if (!P.w.length) return;
     if (laeuft) { A.rechne.halt(); imRechner = ''; }
     const p = P, meins = ++lauf;
-    laeuft = true;
+    laeuft = true; haltVergleiche();
     A.speicher.schreib('begleiter', null);
     $('.leiste', $('#v-craften')).hidden = true;
     const ziel = $('#ergebnis');
@@ -303,13 +309,16 @@
     else if (r.fertig > 0.004) l.push(`${pz(r.fertig)} chance that this finishes it`);
     if (r.hoch - r.fertig > 0.004) l.push(r.hoch > 0.995 ? 'Guaranteed to add a target mod' : `${pz(r.hoch)} chance for ${da ? 'another' : P.w.length > 1 ? 'a' : 'the'} target mod`);
     if (r.runter > 0.004) l.push(`${pz(r.runter)} risk of losing one`);
+    if (r.neu > 0.004) l.push(`${pz(r.neu)} risk that you need a new base`);
     if (!l.length && r.a.typ !== 'LICHT') l.push('Makes room, but does not add a target mod itself');
     return l.length ? `<p class="folge">${l.join(' · ')}</p>` : '';
   }
   const planFuerText = () => ({ ziele: P.plan.ziele.map((z, n) => Object.assign({}, z, { text: G.kurzname(P.w[n].f) })) });
 
-  function etappeHtml(g, plan, pt) {
-    return `<li class="etappe"><h3>${etappenTitel(g, plan.ziele.length)}${g.schl === 'N' ? '' : punkte(g.k, plan.ziele.length)}</h3>${g.regeln.map((r) => `<div class="regel">${r.wenn.length ? `<p class="wenn">If ${r.wenn.map(esc).join(' <i>and</i> ')}:</p>` : g.regeln.length > 1 ? '<p class="wenn">Otherwise:</p>' : ''}${G.aktionHtml(r.a, pt)}${folge(r, g.k)}</div>`).join('')}</li>`;
+  /** Eine Etappe zum Aufklappen. Jede Währung wird je Etappe nur beim ersten Mal erklärt, danach reicht ihr Name. */
+  function etappeHtml(g, plan, pt, offen) {
+    const erklaert = new Set(), einmal = (a) => { const t = a ? G.tat(a, pt) : ''; return erklaert.has(t) ? 'name' : (erklaert.add(t), false); };
+    return `<li><details class="etappe"${offen ? ' open' : ''}><summary><h3>${etappenTitel(g, plan.ziele.length)}</h3>${g.schl === 'N' ? '' : punkte(g.k, plan.ziele.length)}${ic.runter}</summary>${g.regeln.map((r) => `<div class="regel">${r.wenn.length ? `<p class="wenn">If ${r.wenn.map(esc).join(' <i>and</i> ')}:</p>` : g.regeln.length > 1 ? '<p class="wenn">Otherwise:</p>' : ''}${G.aktionHtml(r.a, pt, einmal(r.a))}${folge(r, g.k)}</div>`).join('')}</details></li>`;
   }
   /** Der häufigste Weg als Bilderkette. */
   function kette(plan) {
@@ -345,17 +354,78 @@
     if (div !== undefined) el.outerHTML = budgetHtml(pr); else $('p', el).innerHTML = budgetText(pr, { n, div: alt.div });
   }
 
-  /** Fertig kaufen? Links zur Handelsseite mit genau diesen Wünschen. */
-  function kaufHtml(pr) {
-    const alle = H.fertig(P.b, P.w), ohne = H.ohne(P.w);
-    if (!alle) return '';
-    return `<section class="kasten"><h2>Or buy it finished?</h2><p>If you find it on the trade site for less than ${geld(pr.mittel)}, buy it instead. The search is already filled in.</p>
-        <div class="knoepfe">${H.ART[C.basen[P.b][2]] ? H.link(alle, `All ${esc(A.klasse(C.basen[P.b][2]))}`) + H.link(H.fertig(P.b, P.w, true), 'Only this base') : H.link(alle, 'Search the trade site')}</div>
+  /** Halbfertig kaufen: Mit welchen Gegenständen spart man am meisten, und wie viel dürfen sie höchstens kosten? */
+  function vorsprungHtml(plan) {
+    const mind = Math.max(2 * P.basisPreis, 0.05 * plan.probe.mittel, 2), l = (plan.vorsprung || []).filter((x) => x.wert >= mind), hoechstens = (f, n) => l.filter(f).slice(0, n), ilvl = Math.max(1, ...P.w.map((x) => C.mods[x.i][R.LVL]));
+    const wahl = [...hoechstens((x) => x.r === 1 && x.da.length > 1, 2), ...hoechstens((x) => x.r === 1 && x.da.length === 1, 2), ...hoechstens((x) => x.r === 2, 1)].sort((a, b) => b.wert - a.wert), und = (n) => esc(G.kurzname(P.w[n].f));
+    const zeilen = wahl.map((x) => {
+      const fehlt = P.w.findIndex((_, n) => !x.da.includes(n)), u = H.halb(P.b, x.da.map((n) => P.w[n]), x.r, ilvl, Math.ceil(x.wert), x.r === 2 ? P.w[fehlt].f.art : '');
+      return u && `<div class="posten"><span class="zt"><b>${x.r === 1 ? `Magic with ${x.da.map(und).join(' and ')}` : `Rare with everything except ${und(fehlt)}`}</b><small>worth up to ${geld(x.wert)}${x.r === 2 ? `, with a free ${P.w[fehlt].f.art === 'p' ? 'prefix' : 'suffix'} slot` : ''}</small></span>${H.link(u, 'Search', 'knopf')}</div>`;
+    }).filter(Boolean);
+    return zeilen.length ? `<h3>Buy a head start</h3><p>Start from one of these instead of a white base. Up to the amount shown, buying it is cheaper than making it yourself. The search already includes the tiers you need.</p><div class="liste">${zeilen.join('')}</div><p class="klein">Bought one? <button class="link" data-tu="vorhanden">Enter it and continue from there</button></p>` : '';
+  }
+  /** Fertig oder halbfertig kaufen? Links zur Handelsseite mit genau diesen Wünschen. */
+  function kaufHtml(plan) {
+    const alle = H.fertig(P.b, P.w), ohne = H.ohne(P.w), halb = P.start ? '' : vorsprungHtml(plan);
+    if (!alle && !halb) return '';
+    return `<section class="kasten" id="kaufen"><h2>Can you save by buying?</h2>${alle ? `<p>If you find it finished on the trade site for less than ${geld(plan.probe.mittel)}, buy it. The search is already filled in.</p>
+        <div class="knoepfe">${H.ART[C.basen[P.b][2]] ? H.link(alle, `All ${esc(A.klasse(C.basen[P.b][2]))}`) + H.link(H.fertig(P.b, P.w, true), 'Only this base') : H.link(alle, 'Search the trade site')}</div>` : ''}${halb}
         <p class="klein">Opens pathofexile.com. If it finds nothing there, log in first or remove a filter.${ohne.length ? ` The search does not know this mod: ${ohne.map((x) => esc(G.kurzname(x.f))).join(', ')}.` : ''}</p></section>`;
   }
 
+  /* Vergleiche: Dieselbe Rechnung mit anderen Vorgaben, im Hintergrund und nur einmal je Fall */
+  const faelle = new Map(); // Kennung → { mittel, q90, fehlerbalken, schritte, basen } oder null, wenn es nicht geht
+  const mitAufschlag = (p, klick) => Object.assign(auftrag(p), { klick }), mitZielen = (p, w) => auftrag(p, w);
+  const fallSchl = (d) => A.D.preise.stand + JSON.stringify(Object.assign({}, d, { ziele: d.ziele.map((x) => [x.fam, x.art, x.min]) }));
+  const fall = (d) => faelle.get(fallSchl(d));
+  const handgriffe = (pr) => Math.max(1, pr.schritte - Math.max(0, pr.basen - 1));
+  /** Dieselben Mods, alle auf T1, T2 …: [{ t, w }], nur was sich unterscheidet und auf diesem Itemlevel geht. */
+  function leiter(p) {
+    const aus = [], da = new Set();
+    for (let t = 1; t <= 8 && aus.length < 4; t++) {
+      const w = p.w.map((x) => { const s = stufeVon(x), l = x.f.stufen.filter((y) => y.q === s.q && y.l <= p.ilvl); return { f: x.f, i: (l.find((y) => y.t >= t) || l[l.length - 1] || s).i }; }), k = w.map((x) => x.i).join();
+      if (!da.has(k)) { da.add(k); aus.push({ t, w }); }
+    }
+    return aus;
+  }
+  const gleicheW = (a, b) => a.every((x, n) => x.i === b[n].i);
+  function wegeHtml(p) {
+    return A.KLICK.map(([v, t]) => {
+      const an = A.einst.klick === v, k = an ? p.plan.probe : fall(mitAufschlag(p, v));
+      return `<button data-tu="klick" data-v="${v}" aria-pressed="${an}">${t}<small>${k ? `${geld(k.mittel)}<br>${A.nf(A.rund(handgriffe(k)), 0)} uses` : '…'}</small></button>`;
+    }).join('');
+  }
+  function leiterHtml(p) {
+    const l = leiter(p), jetzt = l.find((x) => gleicheW(x.w, p.w)), hoch = Math.max(...p.w.map((x) => stufeVon(x).t));
+    if (l.length < 2) return '';
+    const zeile = (name, zusatz, k, an, n) => `<div class="posten${an ? ' an' : ''}"><span class="zt"><b>${name}</b><small>${k ? `${geld(k.mittel)} on average${zusatz}` : k === null ? 'not possible' : '…'}</small></span>${an ? `<span class="gewaehlt">${ic.ja}chosen</span>` : `<button class="knopf" data-tu="stufen" data-n="${n}"${k ? '' : ' disabled'}>Apply</button>`}</div>`;
+    const unter = (k) => { const d = k ? k.mittel - p.plan.probe.mittel : 0; return Math.abs(d) < 0.03 * p.plan.probe.mittel ? '' : `, ${geld(Math.abs(d))} ${d > 0 ? 'more' : 'less'}`; };
+    return `<h3>How good should it be?</h3><div class="liste">${jetzt ? '' : zeile('As chosen now', '', p.plan.probe, true)}${l.map((x, n) => { const an = x === jetzt, k = an ? p.plan.probe : fall(mitZielen(p, x.w)); return zeile(x.t === 1 ? 'Every mod T1' : `Every mod T${x.t} or better`, an ? '' : unter(k), k, an, n); }).join('')}</div>${hoch > 0 && l[0].w.some((x) => stufeVon(x).t > 1) ? `<p class="klein">At item level ${p.ilvl} not every mod reaches T1. Then the best possible tier counts.</p>` : ''}`;
+  }
+  const zeigeVergleiche = () => { const w = $('#wege'), l = $('#leiter'); if (w) w.innerHTML = wegeHtml(P); if (l) l.innerHTML = leiterHtml(P); };
+  const vergleichsFaelle = (p) => [...A.KLICK.filter(([v]) => v !== A.einst.klick).map(([v]) => mitAufschlag(p, v)), ...leiter(p).filter((x) => !gleicheW(x.w, p.w)).map((x) => mitZielen(p, x.w))].filter((d) => fall(d) === undefined);
+  let vergleicht = '';
+  /** Füllt die Vergleiche nach und nach. Große Pläne rechnen lange, dann nur auf Wunsch. */
+  async function vergleiche(sofort) {
+    const p = P, schl = schluessel(p), knopf = $('#vergleichen');
+    if (!p.plan || !p.plan.moeglich || p.schl !== schl || vergleicht === schl) return;
+    if (!vergleichsFaelle(p).length) { if (knopf) knopf.remove(); return; }
+    if (!sofort && (p.plan.dauer > 1500 || !await A.neben.nebenher())) return;
+    if (P !== p || schluessel(p) !== schl) return;
+    if (knopf) knopf.remove();
+    A.neben.halt(); vergleicht = schl;
+    try {
+      for (const d of vergleichsFaelle(p)) {
+        const [k] = await A.neben('kosten', Object.assign({}, d, { faelle: [{}] }));
+        faelle.set(fallSchl(d), k);
+        if (vergleicht !== schl || A.jetzt() !== 'bauen') return;
+        if (P === p && p.schl === schluessel(p)) zeigeVergleiche();
+      }
+    } catch (e) { /* abgebrochen */ } finally { if (vergleicht === schl) { vergleicht = ''; A.neben.halt(); } }
+  }
+  function haltVergleiche() { if (vergleicht) { vergleicht = ''; A.neben.halt(); } }
+
   /* Von einem vorhandenen Gegenstand aus: erst nach dem Plan rechnen, dann mit einer neuen Basis vergleichen */
-  let hier = null; // { schl, r } – letzte Antwort des Rechners
   const hierSchl = () => (P && P.start ? schluessel(P) + JSON.stringify(packeStart(P.start)) : ''), hierDa = () => (hier && hier.schl === hierSchl() ? hier.r : null);
   const probeJetzt = () => { const r = hierDa(); return r && r.probe ? r.probe : P.plan.probe; };
   function vonHierHtml() {
@@ -370,13 +440,13 @@
   async function vonHier() {
     const p = P, schl = hierSchl();
     if (!schl || hierDa() || !P.plan || !P.plan.moeglich) return;
-    try { await sichere(); const r = await A.rechne('vonDort', { it: p.start.it }); if (P !== p || hierSchl() !== schl) return; hier = { schl, r }; const z = $('#von-hier'); if (z) z.innerHTML = vonHierHtml(); } catch (e) { const z = $('#von-hier'); if (z && P === p) z.innerHTML = `<p class="fehler">${ic.achtung}The calculation is not responding.</p>`; }
+    try { await sichere(); const r = await A.rechne('vonDort', { it: p.start.it }); if (P !== p || hierSchl() !== schl) return; hier = { schl, r }; merkePlan(); const z = $('#von-hier'); if (z) z.innerHTML = vonHierHtml(); } catch (e) { const z = $('#von-hier'); if (z && P === p) z.innerHTML = `<p class="fehler">${ic.achtung}The calculation is not responding.</p>`; }
   }
 
   function ergebnisHtml() {
     const plan = P.plan, max = hoechst(P);
     if (!plan.moeglich) return `<div class="kasten"><h2>There is no way to make this</h2><p>These mods cannot be combined with the allowed currencies. Usually the reason is that two of them only exist as crafted mods or only as desecrated mods, and an item can only have one of each.</p>${gesperrteHtml()}<p>Remove a mod or choose a lower tier.</p></div>`;
-    const pr = plan.probe, pt = planFuerText(), haupt = plan.etappen.filter((g) => g.besuche >= 0.04), selten = plan.etappen.filter((g) => g.besuche < 0.04), th = themen(P), klicks = Math.max(1, pr.schritte - Math.max(0, pr.basen - 1));
+    const pr = plan.probe, pt = planFuerText(), haupt = plan.etappen.filter((g) => g.besuche >= 0.04), selten = plan.etappen.filter((g) => g.besuche < 0.04), th = themen(P), klicks = handgriffe(pr);
     return `${P.start ? `<section class="kasten preis" id="von-hier" aria-live="polite">${vonHierHtml()}</section>` : ''}
       <section class="kasten preis"><h2>${P.start ? 'For comparison: with a new base' : 'Average cost'}</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
         ${P.preisStand === A.D.preise.stand ? '' : `<p class="hinweis">There are new prices. <button class="link" data-tu="rechne">Recalculate with the prices of ${A.preise.stand}</button></p>`}
@@ -385,22 +455,24 @@
         <p class="klein">Chances and prices are estimates. <button class="link" data-tu="artikel" data-id="rechnung">How the app calculates</button></p>
         <div class="knoepfe">${P.start ? '<button class="knopf" data-tu="neueBasis">Guide me with a new base</button>' : `<button class="haupt" data-tu="begleiten">Guide me step by step</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Practice first</button>`}<button class="knopf" data-tu="merken">${ic.stern}Save</button></div>
         ${P.start ? '' : '<button class="link" data-tu="vorhanden">I already have a half-finished item</button>'}</section>
-      ${kaufHtml(pr)}
+      ${kaufHtml(plan)}
       <section class="kasten"><h2>How to do it</h2>${kette(plan)}
-        <p class="klein">After each step, look at what is on your item now and go to the matching card. In each card, the first line that applies counts.</p>
-        <ol class="etappen">${th ? `<li class="etappe"><h3>Preparation</h3><div class="regel">${G.aktionHtml({ typ: '', w: G.THEMA[th], o: [] }, pt)}<p class="folge">Put it into a socket. The target mod can only appear while the rune is in there.</p></div></li>` : ''}${haupt.map((g) => etappeHtml(g, plan, pt)).join('')}</ol>
+        <p class="klein">After each step, look at what is on your item now and open the matching card. In each card, the first line that applies counts.</p>
+        <ol class="etappen">${th ? `<li class="etappe"><h3>Preparation</h3><div class="regel">${G.aktionHtml({ typ: '', w: G.THEMA[th], o: [] }, pt)}<p class="folge">Put it into a socket. The target mod can only appear while the rune is in there.</p></div></li>` : ''}${haupt.map((g, n) => etappeHtml(g, plan, pt, n < 2)).join('')}</ol>
         ${selten.length ? `<details><summary>Rare in-between states${ic.runter}</summary><ol class="etappen">${selten.map((g) => etappeHtml(g, plan, pt)).join('')}</ol></details>` : ''}
         <p class="klein">This is the short version. “Guide me step by step” tells you exactly what to do next in every single situation.</p></section>
-      <section class="kasten"><h2>Shopping list</h2>${einkauf(plan)}</section>
-      <section class="kasten" id="anpassen"><h2>Adjust the plan</h2><fieldset class="wahlfeld"><legend>What matters most</legend><div class="seg">${A.KLICK.map(([v, t]) => `<button data-tu="klick" data-v="${v}" aria-pressed="${A.einst.klick === v}">${t}</button>`).join('')}</div></fieldset><p>Where can you save? The app works out how much you save with a lower tier or one mod less, and whether another item level is cheaper.</p><div class="knoepfe"><button class="knopf" data-tu="sparen">Loosen mods</button><button class="knopf" data-tu="ilvlSuche">Find the best item level</button></div><div id="sparen"></div></section>
+      <section class="kasten" id="einkauf"><h2>Shopping list</h2>${einkauf(plan)}</section>
+      <section class="kasten" id="anpassen"><h2>Adjust the plan</h2><fieldset class="wahlfeld"><legend>What matters most</legend><div class="seg wege" id="wege">${wegeHtml(P)}</div></fieldset><div id="leiter">${leiterHtml(P)}</div>${vergleichsFaelle(P).length ? '<button class="knopf" id="vergleichen" data-tu="vergleiche">Work out the missing costs</button>' : ''}<h3>Where can you save?</h3><p>The app works out how much you save with a lower tier or one mod less, and whether another item level is cheaper.</p><div class="knoepfe"><button class="knopf" data-tu="sparen">Loosen mods</button><button class="knopf" data-tu="ilvlSuche">Find the best item level</button></div><div id="sparen"></div></section>
       <section class="kasten"><h2>Finishing touches</h2><ul class="wliste">${abschluss(P, max).map((t) => `<li>${t}</li>`).join('')}</ul></section>`;
   }
 
   const gesperrteHtml = () => (P.sperre.size ? `<p class="gesperrt">Not used: ${[...P.sperre].map((n) => `<button class="wchip" data-tu="doch" data-n="${esc(n)}">${A.wBild(n, 26)}<span>${esc(nm(n))}</span>${ic.zu}</button>`).join(' ')}</p>` : '');
+  let sicher = false; // Einkaufsliste: Menge für 9 von 10 Versuchen statt Durchschnitt
   function einkauf(plan) {
-    const v = plan.probe.verbrauch, l = Object.keys(v).map((n) => ({ n, m: v[n], p: A.preise.von(n) })).sort((a, b) => b.m * b.p.ex - a.m * a.p.ex), stueck = (m) => (m < 0.95 ? `one in ${A.nf(100 * m, m < 0.1 ? 1 : 0)}% of tries` : `about ${A.nf(A.rund(m))}`);
+    const vr = sicher && plan.vorrat, v = vr ? vr.menge : plan.probe.verbrauch, basen = vr ? vr.basen : plan.probe.basen, l = Object.keys(v).map((n) => ({ n, m: v[n], p: A.preise.von(n) })).sort((a, b) => b.m * b.p.ex - a.m * a.p.ex), stueck = (m) => (vr ? A.nf(m) : m < 0.95 ? `one in ${A.nf(100 * m, m < 0.1 ? 1 : 0)}% of tries` : `about ${A.nf(A.rund(m))}`);
     const gesch = l.some((x) => x.p.art === 'geschaetzt');
-    return `<div class="liste"><div class="posten">${A.basisBild(P.b, 40)}<span class="zt"><b>${esc(G.basisName(P.b))}, white</b><small>Item level ${P.ilvl} · about ${A.nf(A.rund(plan.probe.basen))} at ${geld(P.basisPreis)}</small></span><span class="betrag">${geld(plan.probe.basen * P.basisPreis)}</span></div>
+    return `${plan.vorrat ? `<div class="seg" role="group" aria-label="Amounts"><button data-tu="vorrat" data-v="0" aria-pressed="${!vr}">On average</button><button data-tu="vorrat" data-v="1" aria-pressed="${!!vr}">Enough for 9 of 10 tries</button></div>` : ''}${vr ? `<p>With all of this you will probably not have to buy anything again: <b>${geld(vr.kosten)}</b> in total. Most tries use much less, and you can sell what is left over.</p>` : ''}
+      <div class="liste"><div class="posten">${A.basisBild(P.b, 40)}<span class="zt"><b>${esc(G.basisName(P.b))}, white</b><small>Item level ${P.ilvl} · ${vr ? A.nf(basen) : `about ${A.nf(A.rund(basen))}`} at ${geld(P.basisPreis)}</small></span><span class="betrag">${geld(basen * P.basisPreis)}</span></div>
       ${l.map((x) => `<div class="posten"><button class="zeile" data-tu="waehrung" data-n="${esc(x.n)}">${A.wBild(x.n, 40)}<span class="zt"><b>${esc(nm(x.n))}</b><small>${stueck(x.m)}${x.m < 0.95 ? '' : ` at ${geld(x.p.ex)}`}${x.p.art === 'geschaetzt' ? ' (estimated price)' : ''}</small></span><span class="betrag">${geld(x.m * x.p.ex)}</span></button><button class="rund" data-tu="ohne" data-n="${esc(x.n)}" aria-label="Calculate without ${esc(nm(x.n))}">${ic.zu}</button></div>`).join('')}</div>
       <p class="klein">The cross recalculates the plan without this currency.${gesch ? ' For some currencies only a rough price is known.' : ''} <button class="link" data-tu="preise">Adjust prices</button></p>${gesperrteHtml()}`;
   }

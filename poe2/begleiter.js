@@ -1,6 +1,7 @@
 /* PoE2 Forge – Begleiter: sagt nach jedem Handgriff im Spiel, was als Nächstes dran ist.
    Der Gegenstand wird vereinfacht geführt: je Mod nur Seite, welcher Wunsch-Mod er ist und ob die Stufe reicht.
-   stand = { r: 0 weiß | 1 blau | 2 gelb, mods: [{ a: 0 Präfix | 1 Suffix, z: Wunsch-Nr. oder -1, ok, res, c hergestellt, d entweiht, f brüchig }] } */
+   stand = { r: 0 weiß | 1 blau | 2 gelb, mods: [{ a: 0 Präfix | 1 Suffix, z: Wunsch-Nr. oder -1, ok, res, c hergestellt, d entweiht, f brüchig }] }
+   Nach dem Umschmieden können mehrere Mods brüchig sein. */
 (function (W) {
   'use strict';
   const A = W.APP, G = W.POE2G, K = W.POE2C, { C, R, $, esc, ic, nm, pz, geld } = A;
@@ -77,7 +78,7 @@
     const pt = K.planFuerText(), rest = rat.neu - rat.wert, m = lauf = meins;
     const wert = !akt ? `<p class="klein">It is not worth going on with this one. With a new base it costs on average about ${geld(rat.neu)}.</p>` : `<p class="klein">From here it still costs on average about ${geld(rat.wert)}.${B.stand.r && rest > rat.neu * 0.03 ? ` With a new base it would be ${geld(rat.neu)}.` : ''}</p>`;
     const da = K.P().w.filter((_, n) => B.stand.mods.some((x) => x.z === n && x.ok)).length;
-    zeichne(`<h2 class="mitpunkt">Next step<small>${da} of ${K.P().w.length} target mods ${K.punkte(da, K.P().w.length)}</small></h2>${G.aktionHtml(akt, pt)}${akt && chance ? K.folge(Object.assign({ a: akt }, chance), da) : ''}${wert}<div id="frage"></div>
+    zeichne(`<h2 class="mitpunkt">Next step<small>${da} of ${K.P().w.length} target mods ${K.punkte(da, K.P().w.length)}</small></h2>${G.aktionHtml(akt, pt)}${akt && akt.typ === 'SPUR' ? markierText(B.stand, akt) : ''}${akt && chance ? K.folge(Object.assign({ a: akt }, chance), da) : ''}${wert}<div id="frage"></div>
       ${rat.alternativen.length ? `<details class="andere"><summary>Used something else, or do not have it right now?${ic.runter}</summary>${rat.alternativen.map((x, n) => `<div class="posten"><button class="zeile" data-tu="anders" data-n="${n}">${A.wBild(x.akt.w, 40)}<span class="zt"><b>${esc(nm(x.akt.w))}</b>${x.akt.o.length ? `<small>with ${x.akt.o.map((o) => esc(nm(o))).join(', ')}</small>` : ''}<small>on average ${geld(x.wert)} to the goal</small></span></button></div>`).join('')}</details>` : ''}`);
     alternativen = rat;
     fuehre(akt, m).catch((e) => { if (m === lauf && $('#frage')) $('#frage').innerHTML = `<p class="fehler">${ic.achtung}${esc(e.message)}</p>`; });
@@ -113,6 +114,16 @@
   }
   const garMod = (w, fest) => ({ a: w.a, z: w.z >= 0 ? w.z : w.sperrt >= 0 ? w.sperrt : -1, ok: w.z >= 0, c: true, f: !!fest });
   const welcher = async (akt) => (akt.wege.length === 1 ? akt.wege[0] : frage('Which mod was added?', akt.wege.map((w) => ({ html: w.z >= 0 ? `<b>${esc(kurz(w.z))}</b>` : w.a ? 'Another suffix' : 'Another prefix', wert: w, klasse: w.z >= 0 ? 'gut' : '' }))));
+  /** Welche Mods soll man zum Umschmieden markieren? Dieselbe Reihenfolge wie im Planer (spurFolge). */
+  function markiere(s, akt) {
+    const rang = (m) => (m.z >= 0 ? 0 : m.d ? 1 : m.c ? 2 : m.res ? 4 : 3);
+    return [0, 1].flatMap((a) => s.mods.filter((m) => m.a === a && !m.f && !(m.z >= 0 && m.ok)).sort((x, y) => rang(x) - rang(y)).slice(0, a ? akt.ms : akt.mp));
+  }
+  /** Dasselbe als Satz – und was man auf derselben Seite lieber stehen lässt. */
+  function markierText(s, akt) {
+    const l = markiere(s, akt), rest = s.mods.filter((m) => !l.includes(m) && !m.f && !(m.z >= 0 && m.ok) && l.some((x) => x.a === m.a)), namen = (y) => [...new Set(y.map(modName))].map((n) => { const x = y.filter((m) => modName(m) === n).length; return `<b>${esc(n)}</b>${x > 1 ? ` × ${x}` : ''}`; }).join(' and ');
+    return `<p>Mark ${namen(l)}.${rest.length ? ` Leave ${namen(rest)} as it is.` : ''}</p>`;
+  }
   const benutzt = (akt, was) => frage(was || 'Used it?', [{ html: `<b>${akt ? 'Yes, next' : 'New base is ready'}</b>`, wert: true, klasse: 'voll' }]);
 
   /** Führt durch eine Aktion: fragt das Ergebnis ab und rechnet den neuen Stand aus. */
@@ -168,10 +179,23 @@
         s.mods.splice(s.mods.indexOf(x), 1); s.mods.push({ a: 1, z: ok ? akt.ziel : -1, ok, f: true }); break;
       }
       case 'KNOCHEN': if (!await entweihe(s, akt, meins)) return; break;
+      case 'SPUR': {
+        const l = markiere(s, akt);
+        s.mods = s.mods.filter((m) => !l.includes(m));
+        for (const a of [0, 1]) {
+          const n = l.filter((m) => m.a === a).length;
+          for (let x = 0; x < n; x++) {
+            const vorher = s.mods.length;
+            if (!await dazu(s, { t: akt.t, seite: a + 1 }, false, x ? `And the ${['', 'second', 'third'][x]} one?` : `Which new ${a ? 'suffix' : 'prefix'} did you get?`, meins)) return;
+            if (s.mods.length > vorher) s.mods[s.mods.length - 1].f = true;
+          }
+        }
+        break;
+      }
     }
     if (gilt() && !gefragt) await benutzt(akt);
     if (!gilt()) return;
-    const neu = s.mods.slice(-(akt.zwei ? 2 : akt.typ === 'ALCH' ? 4 : 1)).map(modName).join(', ');
+    const neu = s.mods.slice(-(akt.zwei ? 2 : akt.typ === 'ALCH' ? 4 : akt.mal || 1)).map(modName).join(', ');
     uebernimm(s, akt.preis, `${nm(akt.w)}: ${zeile}${/removed$|fractured$/.test(zeile) ? '' : neu}`);
   }
 
@@ -242,6 +266,8 @@
             for (let n = 0; n < st.js; n++) mods.push({ a: 1, z: -1 });
             if (st.res) mods.push({ a: 1, z: -1, res: true });
             if (st.r === 2) for (const k of ['c', 'd', 'f']) if (st[k] !== -9) { const m = mods.find((x) => nameVon(x) === st[k] && !x.res && !(k !== 'f' && (x.c || x.d))); if (m) m[k] = true; }
+            // Das Feld nennt nur einen brüchigen Mod. Nach dem Umschmieden können es mehr sein: die anderen bleiben es.
+            if (st.r === 2 && st.f !== -9) for (const y of s.mods.filter((x) => x.f).slice(1)) { const m = mods.find((x) => !x.f && nameVon(x) === nameVon(y)); if (m) m.f = true; }
           }
           f.zu();
           B.verlauf.push({ stand: B.stand, kosten: B.kosten, basen: B.basen, schritte: B.schritte });

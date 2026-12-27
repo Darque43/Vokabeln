@@ -176,18 +176,19 @@
       case 'SCHNITZ': return 'Removes the mod with the lowest mod level, then adds a new random mod.';
       case 'ANNUL': return `Removes one random ${SEITE[a.seite]}.`;
       case 'LICHT': return 'Removes exactly the desecrated mod.';
-      case 'BRUCH': return 'Locks one random mod for good. If it locks an unwanted one, take a new base.';
+      case 'BRUCH': return 'Locks one random mod for good. If it hits an unwanted one, you usually need a new base.';
       case 'GARANT': return `Removes one random ${SEITE[a.seite || 0]} and is guaranteed to add ${gar()}.`;
       case 'KNOCHEN': return `Adds a hidden desecrated ${SEITE[a.seite || 0]}. At the Well of Souls, pick one of three options${a.echo ? '. If none fits, reroll them once' : ''}.`;
-      case 'VIOLE': return `Replaces an unwanted suffix. With luck you get ${z(a.ziel)}.`;
+      case 'VIOLE': return `Mark an unwanted suffix, then use the Reforging Bench. With luck you get ${z(a.ziel)}. The new mod stays forever.`;
+      case 'SPUR': { const l = [[a.mp, 'prefix', 'prefixes'], [a.ms, 'suffix', 'suffixes']].filter((x) => x[0]).map(([n, e, m]) => `${['', 'one', 'two', 'three'][n]} unwanted ${n > 1 ? m : e}`); return `Mark ${l.join(' and ') || 'every unwanted mod on the side where a target mod is missing'}, then use the Reforging Bench. New random mods on the same side take their place, and those stay forever.`; }
       case 'FLUSS': return `Turns a different elemental resistance into ${z(a.ziel)} of the same tier.`;
     }
     return '';
   }
-  /** Bild(er), Name und Omen einer Aktion. klein = ohne Beschreibung. */
+  /** Bild(er), Name und Omen einer Aktion. klein = ohne Beschreibung (beim Umschmieden bleibt sie), 'name' = immer ohne. */
   function aktionHtml(a, plan, klein) {
     if (!a) return `<div class="tat"><span class="tbild">${ic.neu}</span><div class="ttext"><b>Take a new base</b>${klein ? '' : '<span>Put this item aside or sell it, then start over.</span>'}</div></div>`;
-    return `<div class="tat"><button class="tbild" data-tu="waehrung" data-n="${esc(a.w)}" aria-label="Look up ${esc(nm(a.w))}">${A.wBild(a.w, 44)}</button><div class="ttext">${a.o.length ? `<span class="omen">Activate first: ${a.o.map((o) => chip(o)).join(' ')}</span>` : ''}<b>${esc(nm(a.w))}</b>${klein ? '' : `<span>${esc(tat(a, plan))}</span>`}</div></div>`;
+    return `<div class="tat"><button class="tbild" data-tu="waehrung" data-n="${esc(a.w)}" aria-label="Look up ${esc(nm(a.w))}">${A.wBild(a.w, 44)}</button><div class="ttext">${a.o.length ? `<span class="omen">Activate first: ${a.o.map((o) => chip(o)).join(' ')}</span>` : ''}<b>${esc(nm(a.w))}${a.mal > 1 ? ` × ${a.mal}` : ''}</b>${klein === 'name' || (klein && a.typ !== 'SPUR') ? '' : `<span>${esc(tat(a, plan))}</span>`}</div></div>`;
   }
 
   /* Gegenstände speichern: mit der Kennung der Mods statt ihrer Nummer, denn die Nummern ändern sich mit neuen Spieldaten. */

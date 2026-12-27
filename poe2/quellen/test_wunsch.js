@@ -33,6 +33,9 @@ test('Zahlen, Stufen und Level zählen mit', () => {
   const a = F.lies('Gürtel Leben 100 Mana 50'), b = F.lies('Gürtel 100 Leben 50 Mana'); assert.deepEqual(a.w.map((x) => x.i), b.w.map((x) => x.i), 'Zahl davor oder dahinter');
   assert.deepEqual(F.lies('Ring T1 Leben T2 Feuerresi').w.map(stufe), [1, 2]); assert.deepEqual(F.lies('Ring Leben Stufe 1, Feuerresi T2').w.map(stufe), [1, 2]);
   assert.equal(stufe(w('Ring mit bestem Leben')), 1); assert.ok(stufe(w('Ring mit viel Leben')) <= stufe(w('Ring mit Leben')));
+  // Eine genannte Stufe ist die, die auf dem Gegenstand steht – auch bei niedrigem Itemlevel, wo es T1 noch nicht gibt
+  const fuenf = F.lies('Vile Robe item level 64 with life t5, fire resistance t4 and cold resistance t4'); assert.equal(fuenf.ilvl, 64); assert.deepEqual(fuenf.w.map(stufe), [5, 4, 4]); assert.equal(fuenf.knapp.length, 0);
+  const eins = F.lies('Vile Robe item level 64 with life t1'); assert.ok(stufe(eins.w[0]) > 1); assert.equal(eins.knapp[0].t, 1); assert.ok(eins.knapp[0].ab > 64);
   const zuviel = F.lies('Ring mit 900 Leben'); assert.equal(stufe(zuviel.w[0]), 1); assert.equal(zuviel.knapp.length, 1); assert.ok(zuviel.knapp[0].hoechstens < 900);
   const tief = F.lies('Stiefel für Level 30 mit Leben'); assert.equal(tief.ilvl, 30); assert.ok(C.basen[tief.b][3] <= 30); assert.ok(C.mods[tief.w[0].i][R.LVL] <= 30);
   assert.equal(F.lies('Itemlevel 75 Ring mit Leben').ilvl, 75); assert.equal(F.lies('Ring mit Leben').ilvl, 82);

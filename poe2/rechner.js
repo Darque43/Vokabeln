@@ -22,24 +22,49 @@
   /** Der Planer rechnet leicht vereinfacht, die Probe genau. Je mehr noch vor einem liegt, desto stärker zählt deshalb die Probe. */
   const zeigeWert = (w) => (mittel && p.GG > 0 ? w * (1 + (mittel / p.GG - 1) * Math.min(1, w / p.GG)) : w);
   /** Aktion ohne interne Tabellen, damit sie sich verschicken lässt. nr = Platz in der Gesamtliste. */
-  const pack = (a) => (a ? { nr: alleAkt().indexOf(a), typ: a.typ, w: a.w, o: a.o.slice(), preis: a.preis, seite: a.seite || 0, zwei: !!a.zwei, t: a.t || 0, echo: !!a.echo, lord: a.lord || null, ziel: a.ziel === undefined ? -1 : a.ziel, von: a.von ? a.von.map((v) => v.z) : null, wege: a.wege ? a.wege.map((w) => ({ z: w.z, a: w.a, sperrt: w.sperrt })) : null, fest: !!a.fest } : null);
+  const pack = (a) => (a ? { nr: alleAkt().indexOf(a), typ: a.typ, w: a.w, o: a.o.slice(), preis: a.preis, seite: a.seite || 0, zwei: !!a.zwei, t: a.t || 0, echo: !!a.echo, lord: a.lord || null, ziel: a.ziel === undefined ? -1 : a.ziel, von: a.von ? a.von.map((v) => v.z) : null, wege: a.wege ? a.wege.map((w) => ({ z: w.z, a: w.a, sperrt: w.sperrt })) : null, fest: !!a.fest, mp: a.mp || 0, ms: a.ms || 0, mal: a.mal || 1 } : null);
 
   function baue(d) {
     const sperre = new Set(d.sperre || []);
-    return new W.POE2P.Planer({ b: d.b, ilvl: d.ilvl, ziele: d.ziele, themen: d.themen || '', basisPreis: d.basisPreis, klick: d.klick || 0, sperre, preise: (n) => preis(n, d.preise).ex });
+    // Eine Schmiedespur ohne bekannten Preis (für Juwelen) ist so gut wie nie zu haben – nicht mit einem Schätzwert verplanen
+    const ex = (n) => { const x = preis(n, d.preise), w = W.POE2R.WIRKUNG[n]; return x.art === 'geschaetzt' && w && w.art === 'spur' ? W.POE2P.UNMOEGLICH : x.ex; };
+    return new W.POE2P.Planer({ b: d.b, ilvl: d.ilvl, ziele: d.ziele, themen: d.themen || '', basisPreis: d.basisPreis, klick: d.klick || 0, sperre, preise: ex });
+  }
+
+  /** Halbfertige Gegenstände, deren Kauf Geld spart: { r: Seltenheit, da: Wunsch-Mods, die schon drauf sind, wert: so viel darf er höchstens kosten }.
+      Vorsichtig gerechnet: niedrigste Stufe, die noch zählt, und auf allen Plätzen, die man nicht braucht, sitzt ein störender Mod. */
+  function vorsprung() {
+    const l = [], KENN = { essenz: 'c', legierung: 'c', emotion: 'c', entweiht: 'd', riss: 'd', blut: 'f' };
+    const pruefe = (r, da) => {
+      const max = r === 1 ? p.max1 : p.max, hat = [0, 1].map((a) => da.filter((n) => p.ziele[n].a === a).length), fehlt = [0, 1].map((a) => p.ziele.filter((x, n) => x.a === a && !da.includes(n)).length);
+      const gut = da.map((n) => { const k = KENN[p.ziele[n].f.quelle], m = { a: p.ziele[n].a, z: n, ok: true }; if (k) m[k] = true; return m; });
+      const fremd = [max.p, max.s].flatMap((m, a) => new Array(Math.max(0, m - hat[a] - (r === 2 && fehlt[a] ? 1 : 0))).fill({ a, z: -1 }));
+      let wert = Infinity;
+      for (const mods of [gut, gut.concat(fremd)]) {
+        const z = p.zustandAus(r, mods);
+        if (z.fertig || z.art === 'KAPUTT' || !((z.art === 'S' ? p.V : p.M)[z.s] < 1e8)) return;
+        wert = Math.min(wert, mittel - zeigeWert(p.geldRat(z, p.rat(z))));
+      }
+      if (wert > 0) l.push({ r, da, wert });
+    };
+    const alle = p.ziele.map((_, n) => n), magisch = alle.filter((n) => p.topf[0].okW[n] > 0);
+    for (const n of magisch) if (p.n > 1 || !p.nurMagisch) pruefe(1, [n]);
+    for (const n of magisch) for (const m of magisch) if (!p.ziele[n].a && p.ziele[m].a && !(p.nurMagisch && p.n === 2)) pruefe(1, [n, m]);
+    if (!p.nurMagisch && p.n > 2) for (const n of alle) pruefe(2, alle.filter((m) => m !== n));
+    return l.sort((a, b) => b.wert - a.wert);
   }
 
   /** Was der Rat an einer Stelle bringt: Chance auf mehr Wunsch-Mods, Chance auf Verlust. */
   function aussicht(z, a) {
-    if (!a || z.art === 'KAPUTT') return { hoch: 0, runter: 0, fertig: 0 };
+    if (!a || z.art === 'KAPUTT') return { hoch: 0, runter: 0, neu: 0, fertig: 0 };
     const vorher = p.treffer(z), art = z.art;
-    let hoch = 0, runter = 0, fertig = 0;
+    let hoch = 0, runter = 0, neu = 0, fertig = 0;
     for (const [q, s, nach] of p.uebergaenge(art, art === 'N' ? 0 : z.s, a)) {
       const st = s >= 0 ? s % p.N3 : 0, n = nach === 'N' || nach === 'N0' ? 0 : p.treffer({ art: 'S', s });
-      if (n > vorher) hoch += q; else if (n < vorher || s < 0) runter += q;
+      if (s < 0) neu += q; else if (n > vorher) hoch += q; else if (n < vorher) runter += q;
       if (s >= 0 && st === p.fertigSt && (nach === 'S' || p.nurMagisch)) fertig += q;
     }
-    return { hoch, runter, fertig };
+    return { hoch, runter, neu, fertig };
   }
 
   /** Unterschied zweier Zustände als Beschreibung des neuen Mods. */
@@ -62,7 +87,8 @@
       const aus = { moeglich: true, G: p.GG, nurMagisch: p.nurMagisch, max: p.max, NR: p.NR, zustaende: p.zustaende, dauer: p.dauer };
       aus.ziele = p.ziele.map((z) => ({ a: z.a, kurz: z.kurz, quelle: z.f.quelle, res: z.res || null, gar: [...new Set(z.stufen.flatMap((s) => s.gar))] }));
       aus.probe = { n: pr.n, mittel: pr.mittel, fehlerbalken: pr.fehlerbalken, median: pr.median, q25: pr.q25, q75: pr.q75, q90: pr.q90, verteilung: pr.verteilung, basen: pr.basen, verbrauch: pr.verbrauch, schritte: pr.schritte, abbruch: pr.abbruch };
-      aus.etappen = stufen.map((g) => ({ schl: g.schl, art: g.art, k: g.k, besuche: g.besuche, kosten: g.kosten, treue: g.treue, regeln: g.regeln.map((r) => ({ wenn: r.wenn, a: pack(r.a), anteil: r.anteil, hoch: r.hoch, runter: r.runter, fertig: r.fertig, mal: r.mal })) }));
+      aus.vorrat = pr.vorrat; aus.vorsprung = vorsprung();
+      aus.etappen = stufen.map((g) => ({ schl: g.schl, art: g.art, k: g.k, besuche: g.besuche, kosten: g.kosten, treue: g.treue, regeln: g.regeln.map((r) => ({ wenn: r.wenn, a: pack(r.a), anteil: r.anteil, hoch: r.hoch, runter: r.runter, neu: r.neu, fertig: r.fertig, mal: r.mal })) }));
       return aus;
     },
     /** Nur die Kosten (für „Wo kann ich sparen?“ und die Suche nach dem besten Itemlevel). Der große Plan bleibt erhalten. */
@@ -73,7 +99,7 @@
         q.loese((y) => melde((x + 0.8 * y) / d.faelle.length), 12000);
         if (!q.moeglich) { aus.push(null); return; }
         const pr = q.probe(1200, 5, 900);
-        aus.push({ mittel: pr.mittel, q90: pr.q90, fehlerbalken: pr.fehlerbalken });
+        aus.push({ mittel: pr.mittel, q90: pr.q90, fehlerbalken: pr.fehlerbalken, schritte: pr.schritte, basen: pr.basen });
         melde((x + 1) / d.faelle.length);
       });
       p = merke;
@@ -89,7 +115,7 @@
       const alle = [];
       let akte = p.akt;
       if (z.art === 'N') { p.bewerteStart(alle); akte = p.akt0; } else if (z.art === 'M') { p.bewerteMagisch(z.s, alle); akte = p.akt1; } else if (z.art === 'S') {
-        const TYP = { BRUCH: 'f', VIOLE: 'f', KNOCHEN: 'd', GARANT: 'c' };
+        const TYP = { BRUCH: 'f', VIOLE: 'f', SPUR: 'f', KNOCHEN: 'd', GARANT: 'c' };
         p.bewerte(z.s, p.zerlege(z.s), alle, z.zu ? Uint8Array.from(p.akt.map((_, i) => i).filter((i) => !z.zu.includes(TYP[p.akt[i].typ] || '-'))) : null);
       }
       const gesehen = new Set([r.akt ? r.akt.typ + r.akt.w : '', r.schnitz ? r.schnitz.typ + r.schnitz.w : '']);
@@ -104,7 +130,7 @@
     },
     /** Welche Mods könnten dazukommen? Für die Antwortknöpfe des Begleiters. */
     dazu({ stand, t, seite, magisch }) {
-      const z = p.zustandAus(stand.r || 1, stand.mods), s = z.art === 'KAPUTT' ? 0 : z.s;
+      const s = p.zustandAus(stand.r || 1, stand.mods.map((m) => Object.assign({}, m, { f: false }))).s; // was brüchig ist, spielt hier keine Rolle
       return p.addListe(s, p.topf[t || 0], seite || 0, !!magisch).map(([q, y]) => Object.assign({ p: q }, neuerMod(s, y))).sort((a, b) => b.p - a.p);
     },
     /** Entweihung: was soll man am Seelenbrunnen nehmen? Je Seite die Wünsche, bester zuerst. */
