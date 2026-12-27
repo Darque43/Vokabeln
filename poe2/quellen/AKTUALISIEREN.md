@@ -74,7 +74,9 @@ Anleitung für die geplante Aufgabe, die die App frisch hält. Von Hand geht es 
 
 7. **Bericht**, zwei bis vier Sätze auf Deutsch: Kurs der Göttlichen Sphäre, was sich auffällig verändert hat, neue Spieldaten, und
    nur falls nötig, was nicht geklappt hat. Fehlendes Schreibrecht im Projekt ist kein Fehler und muss nicht erwähnt werden.
-   Die Seite wurde „aktualisiert“, nicht „veröffentlicht“.
+   Die Seite wurde „aktualisiert“, nicht „veröffentlicht“. Namen von Gegenständen so, wie sie das Skript auf Deutsch nennt.
+   Durfte der Lauf nicht pushen, vorher mit `git stash push -q -u -- poe2` aufräumen, sonst folgt noch eine Meldung über
+   ungesicherte Änderungen, mit der der Besitzer nichts anfangen kann. Verloren geht nichts, der Stand liegt auf der Seite.
 
 Auch wer an der App weiterbaut, fängt vor dem Hochladen mit Schritt 2 und 3 an, sonst gehen Preistage verloren.
 
