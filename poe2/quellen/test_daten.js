@@ -1,9 +1,9 @@
 /* Prüft die fertig gebauten Daten: Preise, Unikate, Währungen. Wichtig nach jedem Holen neuer Preise oder Spieldaten.
    Starten:  node --test poe2/quellen/test_daten.js */
 'use strict';
-const test = require('node:test'), assert = require('node:assert/strict');
-const { R, C } = require('./hilfe.js');
-for (const d of ['waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel']) require(`../daten/${d}.js`);
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const { R, C } = require('./hilfe.js'), ORT = path.join(__dirname, '..');
+for (const d of ['waehrung', 'unikate', 'gemmen', 'glossar', 'passive', 'rezepte', 'handel', 'neues', 'verlauf']) require(`../daten/${d}.js`);
 require('../rechner.js');
 const D = globalThis.POE2D, P = D.preise, preis = globalThis.POE2W.preis;
 const waehrung = new Set(D.waehrung.liste.map((x) => x[0]).concat(D.waehrung.runen.map((x) => x[0]))), gemmen = new Set(D.gemmen.map((x) => x[0])), unikate = new Set(D.unikate.map((x) => x[0]));
@@ -28,6 +28,32 @@ test('Preise der wichtigsten Währungen sind bekannt und stimmen in der Größen
   assert.equal(preis('Preserved Vertebrae').art, 'Preserved Vertebrae' in P.liste ? 'liste' : 'alt');
   assert.equal(preis('Gibt es nicht').art, 'geschaetzt');
 });
+test('Preisverlauf: neuer Tag, zweiter Lauf am selben Tag, Lücken, neue Liga', () => {
+  const weiter = require('./verlauf.js');
+  const a = weiter(null, 'Eins', '2026-12-26', { Chaos: 14, 'Exalted Orb': 1 });
+  assert.deepEqual(a, { liga: 'Eins', tage: ['2026-12-26'], preise: { Chaos: [14] } });
+  assert.deepEqual(weiter(a, 'Eins', '2026-12-26', { Chaos: 15 }).preise, { Chaos: [15] });
+  const b = weiter(a, 'Eins', '2026-12-28', { Rune: 3 });
+  assert.deepEqual(b, { liga: 'Eins', tage: ['2026-12-26', '2026-12-28'], preise: { Chaos: [14, null], Rune: [null, 3] } });
+  assert.deepEqual(a.tage, ['2026-12-26'], 'der alte Verlauf bleibt unverändert');
+  assert.equal(weiter(b, 'Eins', '2026-12-27', { Chaos: 9 }), null, 'ältere Preise überschreiben nichts');
+  assert.deepEqual(weiter(b, 'Zwei', '2026-12-20', { Chaos: 2 }), { liga: 'Zwei', tage: ['2026-12-20'], preise: { Chaos: [2] } });
+  assert.deepEqual(weiter(b, 'Eins', '2026-12-29', { Rune: 4 }, 2), { liga: 'Eins', tage: ['2026-12-28', '2026-12-29'], preise: { Rune: [3, 4] } }, 'was zu alt ist, fällt weg');
+});
+
+test('Preisverlauf und Neuigkeiten passen zu den Preisen und zur App', () => {
+  const v = D.verlauf, name = new Set(Object.keys(D.preise.liste));
+  assert.equal(v.liga, D.preise.liga); assert.deepEqual([...v.tage].sort(), v.tage); assert.equal(new Set(v.tage).size, v.tage.length);
+  assert.equal(v.tage[v.tage.length - 1], D.preise.stand.slice(0, 10));
+  assert.ok(Object.keys(v.preise).filter((n) => name.has(n)).length > 400);
+  for (const [n, l] of Object.entries(v.preise)) assert.ok(l.length === v.tage.length && l.every((w) => w === null || w > 0), n);
+  const seiten = new Set([...['craften', 'mehr', 'neues', 'nachschlagen'], ...fs.readdirSync(ORT).filter((d) => d.endsWith('.js')).flatMap((d) => [...fs.readFileSync(path.join(ORT, d), 'utf8').matchAll(/ansicht\('([a-z]+)'/g)].map((x) => x[1]))]);
+  D.neues.forEach((x, i) => {
+    assert.match(x.d, /^20\d\d-\d\d-\d\d$/); assert.ok(['app', 'spiel'].includes(x.art) && x.t && x.x, x.t); assert.ok(!i || x.d <= D.neues[i - 1].d, 'neueste zuerst: ' + x.t);
+    if (x.h) assert.ok(seiten.has(x.h.split('/')[0]), 'Seite gibt es nicht: ' + x.h);
+  });
+});
+
 test('Unikate: Klasse, Basis und Werte sind sauber', () => {
   const basen = new Set(C.basen.map((x) => x[0])), leer = [];
   for (const x of D.unikate) {

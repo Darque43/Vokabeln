@@ -118,6 +118,7 @@ if (fehlendeUnikate.length) console.log(`Unikate mit Preis, die der App fehlen (
 if (warnungen.length) console.log('Hinweise:\n  ' + warnungen.join('\n  '));
 if (alarm.length) { console.error('ALARM: ' + alarm.join('; ')); if (!ZWINGEN) { console.error('Nichts geschrieben. Wenn das stimmt (neue Liga?), mit --zwingen noch einmal.'); process.exit(1); } }
 if (ZEIGEN) process.exit(0);
+if (alt && !neueLiga && stand < alt.stand && !ZWINGEN) { console.log('Die Preislisten sind älter als die gespeicherten Preise, nichts geschrieben.'); process.exit(0); }
 
 /* ---- Schreiben */
 const schl = (n) => (n.includes("'") ? JSON.stringify(n) : `'${n}'`);
@@ -139,14 +140,10 @@ basis:${HAND.basis}};
 `);
 console.log(`geschrieben: daten/preise.js (${Math.round(fs.statSync(ZIEL).size / 1024)} KB)`);
 
-/* ---- Verlauf: ein Wert je Tag und Währung. Eine neue Liga fängt von vorn an. */
-const VERLAUF = path.join(ORT, 'daten', 'verlauf.js'), TAGE = 120, tag = stand.slice(0, 10);
-const v0 = (() => { try { require(VERLAUF); return D.verlauf; } catch (e) { return null; } })(), v = v0 && v0.liga === liga ? v0 : { liga, tage: [], preise: {} };
-if (!v.tage.length || tag >= v.tage[v.tage.length - 1]) {
-  if (v.tage[v.tage.length - 1] !== tag) { v.tage.push(tag); for (const l of Object.values(v.preise)) l.push(null); }
-  for (const [n, w] of Object.entries(liste)) { if (n === 'Exalted Orb') continue; const l = v.preise[n] || (v.preise[n] = v.tage.map(() => null)); l[l.length - 1] = w; }
-  const zuviel = v.tage.length - TAGE;
-  if (zuviel > 0) { v.tage.splice(0, zuviel); for (const n of Object.keys(v.preise)) { v.preise[n].splice(0, zuviel); if (v.preise[n].every((w) => w === null)) delete v.preise[n]; } }
+/* ---- Verlauf */
+const VERLAUF = path.join(ORT, 'daten', 'verlauf.js');
+const v = require('./verlauf.js')((() => { try { require(VERLAUF); return D.verlauf; } catch (e) { return null; } })(), liga, stand.slice(0, 10), liste);
+if (v) {
   fs.writeFileSync(VERLAUF, `/* Preisverlauf: je Tag ein Preis in Erhabenen Sphären, null = an dem Tag keiner bekannt. Gebaut von quellen/preise_holen.js. */
 (globalThis.POE2D = globalThis.POE2D || {}).verlauf = {
 liga:${JSON.stringify(v.liga)},tage:${JSON.stringify(v.tage)},

@@ -42,6 +42,27 @@ it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSei
   }
 }));
 
+it('Was ist neu: Hinweis auf der Startseite, Verlauf und Vergleich', () => mitSeite(async (p) => {
+  assert.equal(await p.locator('.neuband').count(), 0, 'beim allerersten Öffnen ist nichts neu');
+  const alt = async () => { await p.evaluate(() => { localStorage.setItem('poe2.gesehen', JSON.stringify('2020-01-01 Alt')); location.hash = 'craften'; }); await p.reload(); await p.waitForSelector('.neuband'); await breite(p, 'Hinweis'); };
+  await alt(); await p.click('[data-tu=neuweg]'); assert.equal(await p.locator('.neuband').count(), 0);
+  await p.reload(); await p.waitForSelector('.kachel'); assert.equal(await p.locator('.neuband').count(), 0, 'weggetippt bleibt weg');
+  await alt(); await p.click('[data-tu=neues]'); await p.waitForFunction(() => APP.jetzt() === 'neues');
+  // vierzehn erfundene Preistage
+  await p.evaluate(async () => {
+    await APP.daten('verlauf'); const v = POE2D.verlauf, ende = v.tage[v.tage.length - 1], n = 14, preise = {};
+    for (const [k, l] of Object.entries(v.preise)) { const w = l[l.length - 1]; if (w) preise[k] = Array.from({ length: n }, (_, i) => (i === n - 1 ? w : i === n - 2 ? w * (k === 'Chaos Orb' ? 0.5 : 1) : i === 6 ? w * 2 : w * 1.1)); }
+    POE2D.verlauf = { liga: v.liga, tage: Array.from({ length: n }, (_, i) => new Date(Date.parse(ende) - (n - 1 - i) * 864e5).toISOString().slice(0, 10)), preise };
+    location.hash = 'mehr';
+  });
+  await p.waitForFunction(() => APP.jetzt() === 'mehr'); await p.evaluate(() => { location.hash = 'neues'; }); await p.waitForSelector('#n-kurs svg');
+  assert.match(await p.innerText('#n-markt'), /Teurer geworden\s+Chaossphäre[^%]*\+100/); assert.equal(await p.locator('#n-markt .zeile').count(), 1);
+  await p.click('[data-tu=seit] >> nth=1'); assert.match(await p.innerText('#n-markt'), /Billiger geworden[\s\S]*−50/); await breite(p, 'Vergleich');
+  await p.locator('#n-markt [data-tu=waehrung]').first().click(); await p.waitForSelector('dialog[open] #w-verlauf svg'); await breite(p, 'Fenster mit Verlauf');
+  await p.locator('dialog[open] #w-verlauf svg').scrollIntoViewIfNeeded(); await p.locator('dialog[open] #w-verlauf svg').hover({ position: { x: 40, y: 60 } });
+  await p.waitForSelector('dialog[open] .zettel:not([hidden])');
+}));
+
 it('Suche findet auf Deutsch und Englisch, Fenster lassen sich öffnen', () => mitSeite(async (p, u) => {
   await p.goto(u + '#nachschlagen');
   for (const [wort, soll] of [['göttliche', 'Göttliche Sphäre'], ['divine orb', 'Göttliche Sphäre'], ['headhunter', 'Kopfjäger'], ['spark', 'Funken'], ['bewegungsgeschw', 'Bewegungsgeschwindigkeit'], ['chaos inoc', 'Chaos-Impfung'], ['chaosimpfung', 'Chaos-Impfung'], ['thruds macht', 'Thruds Macht'], ['thruds might', 'Thruds Macht'], ['desecrat', 'Entweih']]) {
