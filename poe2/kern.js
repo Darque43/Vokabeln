@@ -23,7 +23,7 @@
   };
   /** Kommt ein neuer Stand von einem anderen Gerät, liest jeder Teil der App seinen neu ein. */
   const hoerer = [], beiFremd = (namen, f) => hoerer.push([namen, f]), fremd = (l) => { for (const [n, f] of hoerer) if (n.some((k) => l.includes(k))) f(l); };
-  const VORGABE = { sprache: 'de', klick: 0.5 }, einst = Object.assign({}, VORGABE, speicher.lies('einst', {}));
+  const VORGABE = { sprache: 'de', klick: 0.5, ruestung: '' }, einst = Object.assign({}, VORGABE, speicher.lies('einst', {}));
   beiFremd(['einst'], () => Object.assign(einst, VORGABE, speicher.lies('einst', {})));
   /** Was dem Plan ein Handgriff „wert“ ist, in ex. Mehr = lieber teurer als viele Klicks. */
   const KLICK = [[0, 'wenig kosten'], [0.5, 'ausgewogen sein'], [2, 'schnell gehen']];

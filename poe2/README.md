@@ -44,6 +44,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `ablage.js` | gleicht den Speicher auf der privaten Seite mit Claude ab |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
+| `wunsch.js` | macht aus einem Satz wie „Ring mit Leben und Feuerwiderstand“ Basis und Wunsch-Mods |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |

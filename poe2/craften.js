@@ -2,7 +2,7 @@
    Das schrittweise Begleiten steht in begleiter.js. */
 (function (W) {
   'use strict';
-  const A = W.APP, G = W.POE2G, H = W.POE2H, T = W.POE2T, { C, R, $, $$, esc, br, ic, nm, pz, geld } = A;
+  const A = W.APP, G = W.POE2G, H = W.POE2H, T = W.POE2T, F = W.POE2F, { C, R, $, $$, esc, br, ic, nm, pz, geld } = A;
 
   /* ---------------------------------------------------------------- Vorhaben: Basis + Wunsch-Mods
      w = [{ f: Mod-Art, i: Mod der schlechtesten erlaubten Stufe }]
@@ -55,21 +55,70 @@
 
   $('#v-craften').addEventListener('input', (e) => { if (e.target.id === 'f-budget') budget(); });
 
+  /* ---------------------------------------------------------------- Startseite: Wunsch in Worten */
+  let wunsch = '', wunschUhr = 0;
+  const wName = (x) => (A.einst.sprache === 'en' ? G.kurzname({ en: x.en[0], de: '' }, 'en') : T.KURZ[x.en[0]] || x.text);
+  /** So steht das Wort im Feld („Lauftempo“ statt „lauftempo“). */
+  const wieGetippt = (w) => wunsch.split(/[\s,;.:!?()„“"]+/).find((x) => F.bereite(x).trim() === w) || w;
+  const liesWunsch = () => F.lies(wunsch, A.einst.ruestung);
+  /** Ab welchem Wert zählt der Mod? „Leben ab 80 (T3)“ sagt mehr als „T3 oder besser“. */
+  function abWert(x) {
+    const s = stufeVon(x), n = G.kurzname(x.f), m = C.mods[x.i][R.TEN].match(/^[+]?(?:\((\d+(?:\.\d+)?)[-–][\d.]+\)|(\d+(?:\.\d+)?))(%?)(?! to \(?\d)/), t = s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? ` (T${s.t})` : '';
+    if (!m) return wunschName(x);
+    const w = A.nf(+(m[1] || m[2]));
+    return (n[0] === '+' ? `+${w} ${n.slice(1)}` : `${n.replace(/ in %$/, '')} ab ${w}${m[3] ? ' %' : ''}`) + t;
+  }
+  function wunschHtml(fertig) {
+    const x = liesWunsch();
+    if (!x) return '<p class="unter">Schreib oder diktiere, was du willst. Oder wähle unten die Gegenstandsart. Dann steht hier der günstigste Weg, Schritt für Schritt.</p>';
+    const offen = x.offen.filter((y, n) => fertig || n < x.offen.length - 1 || /[\s,.]$/.test(wunsch)).map((y) => `„${esc(wieGetippt(y))}“`), l = [];
+    if (x.ungespielt) return `<p class="unter">${esc(A.klasse(x.k))} sind in Version 1.0 noch nicht im Spiel.</p>`;
+    if (!x.k && !x.verstanden) return fertig ? `<p class="unter">Das verstehe ich nicht. Schreib es zum Beispiel so: Stiefel mit Lauftempo, Leben und zwei Widerständen.</p><button type="button" class="knopf" data-tu="wsuche">${ic.lupe}Im Nachschlagen suchen</button>` : '';
+    if (!x.k) return `<p class="unter">${x.vorschlaege.length ? 'Auf welchem Gegenstand?' : 'Alles zusammen passt auf keinen Gegenstand.'}</p><div class="chips">${x.vorschlaege.map((k) => `<button type="button" data-tu="wart" data-k="${esc(k)}">${G.einzahl(k)}</button>`).join('')}</div>`;
+    if (offen.length) l.push(`Nicht verstanden: ${offen.slice(0, 4).join(', ')}.`);
+    for (const y of x.fehlt) l.push(`${esc(wName(y))} gibt es hier nicht${y.wo.length && y.wo.length < 9 ? `, nur auf: ${y.wo.map((k) => G.einzahl(k)).join(', ')}` : ''}.`);
+    for (const y of x.zuviel) l.push(y.grund === 'voll' ? `Kein Platz mehr für: ${esc(y.en ? wName(y) : wieGetippt(y.text))}.` : `${esc(wieGetippt(y.text))} braucht ein höheres Itemlevel.`);
+    for (const y of x.knapp) l.push(`${esc(G.kurzname(y.f))}: Mehr als ${A.nf(y.hoechstens)} geht hier nicht.`);
+    return `${x.arten.length ? `<div class="chips" role="group" aria-label="Rüstungsart">${x.arten.map((y) => `<button type="button" data-tu="war" data-a="${y}" aria-pressed="${y === x.ar}">${G.AR[y]}</button>`).join('')}</div>` : ''}
+      <button type="button" class="zeile kartezeile" data-tu="wauf">${A.basisBild(x.b, 52)}<span class="zt"><b>${esc(G.basisName(x.b))}</b><small>${x.w.length ? x.w.map((y) => esc(abWert(y))).join(', ') : 'noch keine Wunsch-Mods'}${x.ilvl === 82 ? '' : ` · Itemlevel ${x.ilvl}`}</small></span><i class="pf">${ic.rechts}</i></button>
+      ${l.map((y) => `<p class="hinweis">${y}</p>`).join('')}<button class="haupt">${x.w.length ? 'Günstigsten Weg berechnen' : 'Mods wählen'}</button>`;
+  }
+  const wunschHoehe = () => { const i = $('#wunsch textarea'); if (i) { i.style.height = 'auto'; i.style.height = i.scrollHeight + 'px'; } }; // Feld wächst mit
+  const zeigeWunsch = (fertig) => { const z = $('#wunsch-da'); if (z) z.innerHTML = wunschHtml(fertig); };
+  $('#v-craften').addEventListener('input', (e) => {
+    if (!e.target.closest('#wunsch')) return;
+    wunsch = e.target.value; clearTimeout(wunschUhr); wunschHoehe();
+    wunschUhr = setTimeout(() => { zeigeWunsch(false); wunschUhr = setTimeout(zeigeWunsch, 900, true); }, 160);
+  });
+  $('#v-craften').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.closest('#wunsch textarea')) { e.preventDefault(); wunschLos(true); } });
+  function wunschLos(rechne) {
+    const x = liesWunsch();
+    clearTimeout(wunschUhr); zeigeWunsch(true);
+    if (!x || !x.k || x.ungespielt) return;
+    if (document.activeElement) document.activeElement.blur();
+    gleich = rechne && x.w.length > 0;
+    W.POE2C.starte(x.b, x.w, x.ilvl);
+  }
+  $('#v-craften').addEventListener('submit', (e) => { e.preventDefault(); wunschLos(true); });
+
   /* ---------------------------------------------------------------- Startseite: Gegenstandsart */
   A.ansicht('craften', 'craften', (el) => {
     const l = A.speicher.lies('projekte', []), lauf = A.speicher.lies('begleiter', null);
     el.innerHTML = `<div class="spalte">${W.POE2M.hinweis()}
       <h1>Was willst du craften?</h1>
-      <p class="unter">Gegenstand wählen, Wunsch-Mods antippen – dann steht hier der günstigste Weg, Schritt für Schritt.</p>
+      <form id="wunsch"><label class="suchfeld gross">${ic.stift}<textarea rows="1" enterkeyhint="go" maxlength="240" placeholder="Ring mit Leben und Feuerwiderstand" aria-label="Dein Wunsch in Worten" autocomplete="off">${esc(wunsch)}</textarea></label><div id="wunsch-da" aria-live="polite">${wunschHtml(true)}</div></form>
       <button class="zeile kartezeile" data-tu="gpruefen"><span class="bbild">${ic.liste}</span><span class="zt"><b>Gegenstand prüfen</b><small>Text aus dem Spiel einfügen: Wie gut ist er, und was geht noch?</small></span><i class="pf">${ic.rechts}</i></button>
       ${P ? `<button class="zeile kartezeile" data-tu="weiter">${A.basisBild(P.b, 52)}<span class="zt"><small>${lauf ? 'Begleitung läuft' : 'Zuletzt bearbeitet'}</small><b>${esc(G.basisName(P.b))}</b><small>${P.w.length ? P.w.map((x) => esc(G.kurzname(x.f))).join(', ') : 'noch keine Wunsch-Mods'}</small></span><i class="pf">${ic.rechts}</i></button>` : ''}
       ${G.artKacheln()}
       ${l.length ? `<h2>Gemerkt</h2><div class="liste">${l.map((x, n) => { const p = entpacke(x); return p ? `<div class="posten"><button class="zeile" data-tu="projekt" data-n="${n}">${A.basisBild(p.b, 44)}<span class="zt"><b>${esc(G.basisName(p.b))}</b><small>${p.w.map((y) => esc(wunschName(y))).join(', ')}</small>${x.kosten ? `<small>im Schnitt ${geld(x.kosten)}</small>` : ''}</span></button><button class="rund" data-tu="vergiss" data-n="${n}" aria-label="Löschen">${ic.weg}</button></div>` : ''; }).join('')}</div>` : ''}
       <p class="klein">Äxte, Klauen und Flegel stehen schon in den Spieldaten, sind in Version 1.0 aber noch nicht im Spiel. Deshalb fehlen sie hier.</p>
     </div>`;
+    wunschHoehe();
   });
   A.tippt($('#v-craften'), {
     weiter() { A.gehe(A.speicher.lies('begleiter', null) ? 'begleiter' : 'bauen'); },
+    wauf() { wunschLos(false); }, war(z) { A.setze('ruestung', z.dataset.a); zeigeWunsch(true); }, wsuche() { W.POE2N.suche(wunsch.trim()); },
+    wart(z) { const i = $('#wunsch textarea'); wunsch = i.value = `${G.einzahl(z.dataset.k).replace(/&shy;/g, '')} mit ${wunsch.trim()}`; wunschHoehe(); zeigeWunsch(true); },
     art(z) { waehleBasis(z.dataset.k); },
     projekt(z) { P = entpacke(A.speicher.lies('projekte', [])[+z.dataset.n]); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
     vergiss(z) { const l = A.speicher.lies('projekte', []); l.splice(+z.dataset.n, 1); A.speicher.schreib('projekte', l); A.zeige(); },
@@ -208,7 +257,14 @@
     $('#f-preis', el).addEventListener('change', (e) => { const n = A.zahl(e.target.value); if (n >= 0) P.basisPreis = n; geaendert(); });
   }
   let gleich = false; // nach dem Öffnen sofort rechnen
-  A.ansicht('bauen', 'craften', () => { zeichne(); if (gleich) { gleich = false; if (P && P.w.length && !(P.plan && P.schl === schluessel(P))) rechneWeg(); } });
+  A.ansicht('bauen', 'craften', () => {
+    zeichne();
+    if (!gleich || !P || !P.w.length) { gleich = false; return; }
+    gleich = false;
+    // Erst danach: Beim Öffnen springt die Seite nach oben, der Fortschritt soll aber zu sehen sein
+    const fertig = P.plan && P.schl === schluessel(P);
+    setTimeout(() => { if (A.jetzt() !== 'bauen') return; if (fertig) A.rolle($('#ergebnis')); else rechneWeg(); });
+  });
 
   /* ---------------------------------------------------------------- Berechnen */
   let lauf = 0;

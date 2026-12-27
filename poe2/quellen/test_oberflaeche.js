@@ -64,6 +64,27 @@ it('Was ist neu: Hinweis auf der Startseite, Verlauf und Vergleich', () => mitSe
   await p.waitForSelector('dialog[open] .zettel:not([hidden])');
 }));
 
+it('Wunsch in Worten: erkennen, nachfragen, sofort rechnen', () => mitSeite(async (p, u) => {
+  const feld = '#wunsch textarea', da = '#wunsch-da', tippe = async (t, warte) => { await p.fill(feld, t); await p.waitForFunction(warte, undefined, { timeout: 6000 }); await breite(p, t); };
+  await tippe('Ring mit 100 Leben und Feuerwiderstand', () => /Leben ab 100/.test(document.querySelector('#wunsch-da').innerText));
+  assert.match(await p.innerText(da), /Rubinring[^]*Leben ab 100[^]*Feuerwiderstand ab/);
+  // ohne Gegenstand: Die App fragt nach und setzt ihn davor
+  await tippe('Leben und Lauftempo', () => document.querySelector('#wunsch-da [data-tu=wart]')); await p.click(da + ' [data-tu=wart]'); assert.equal(await p.inputValue(feld), 'Stiefel mit Leben und Lauftempo');
+  // Rüstungsart wählen, die Wahl gilt auch nach dem Neuladen
+  assert.equal(await p.locator(da + ' [data-tu=war]').count(), 6); await p.click(da + ' [data-tu=war][data-a=I]'); assert.match(await p.innerText(da), /Sandalen/);
+  await p.reload(); await p.waitForSelector(feld); await tippe('Helm mit Leben und Quatschkram', () => /Nicht verstanden: „Quatschkram“/.test(document.querySelector('#wunsch-da').innerText));
+  assert.equal(await p.getAttribute(da + ' [data-tu=war][data-a=I]', 'aria-pressed'), 'true');
+  // langer Satz: Das Feld wächst mit; Unverstandenes führt ins Nachschlagen
+  const h = await p.evaluate(() => document.querySelector('#wunsch textarea').offsetHeight); await tippe('Ring mit Leben, Mana, Seltenheit, Feuerwiderstand und dazu noch etwas Lauftempo bitte', () => /Lauftempo gibt es hier nicht, nur auf: Stiefel/.test(document.querySelector('#wunsch-da').innerText)); assert.ok(await p.evaluate(() => document.querySelector('#wunsch textarea').offsetHeight) > h);
+  await tippe('Kopfjäger', () => document.querySelector('#wunsch-da [data-tu=wsuche]')); await p.click('[data-tu=wsuche]'); await p.waitForFunction(() => APP.jetzt() === 'nachschlagen' && document.querySelector('#alles-suche').value === 'Kopfjäger');
+  // Karte antippen öffnet nur den Editor, Enter rechnet sofort – und der Fortschritt ist zu sehen
+  await p.goto(u + '#craften'); await p.waitForSelector(feld); await p.fill(feld, 'Ring mit Leben'); await p.click(da + ' [data-tu=wauf]'); await p.waitForFunction(() => APP.jetzt() === 'bauen'); assert.equal(await p.locator('.wunsch').count(), 1); await p.waitForTimeout(150); assert.equal(await p.locator('#ergebnis progress').count(), 0);
+  await p.evaluate(() => { location.hash = 'craften'; }); await p.waitForSelector(feld); await p.fill(feld, 'Stiefel mit Lauftempo, Leben und drei Resis');
+  await p.evaluate(() => { window.gesehen = 0; new MutationObserver(() => { const x = document.querySelector('#ergebnis progress'); if (x) requestAnimationFrame(function f() { if (!x.isConnected) return; const r = x.getBoundingClientRect(); if (r.top > 0 && r.bottom < innerHeight) window.gesehen++; requestAnimationFrame(f); }); }).observe(document.body, { childList: true, subtree: true }); });
+  await p.press(feld, 'Enter'); await p.waitForSelector('#ergebnis .gross', { timeout: 60000 }); assert.ok(await p.evaluate(() => window.gesehen) > 3, 'der Fortschritt war im Bild');
+  assert.equal(await p.locator('.wunsch').count(), 5); await p.waitForFunction(() => { const r = document.querySelector('#ergebnis').getBoundingClientRect(); return r.top > 0 && r.top < 200; });
+}));
+
 it('Kampagne: abhaken, Wahl, Summen, Filter, mehrere Charaktere', () => mitSeite(async (p, u) => {
   const auf = async () => { await p.waitForSelector('#k-liste .zeile'); }, zahl = (k) => p.innerText('#k-' + k), zu = async () => { await p.click('dialog[open] .fkopf [data-tu=zu]'); await p.waitForFunction(() => !document.querySelector('dialog[open]')); };
   await p.goto(u + '#kampagne'); await auf(); assert.equal(await p.locator('#k-liste .zeile').count(), 40); assert.equal(await zahl('zahl'), '0 von 40');
