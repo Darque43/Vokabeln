@@ -57,6 +57,24 @@ test('Stand der privaten Seite: Verlauf und Neuigkeiten werden zusammengeführt'
   } finally { fs.rmSync(ordner, { recursive: true }); }
 });
 
+test('Private Seite: nur Geändertes wird hochgeladen, stand.json führt Buch', () => {
+  const { spawnSync } = require('child_process'), ordner = fs.mkdtempSync(path.join(require('os').tmpdir(), 'poe2-')), geholt = path.join(ordner, 'geholt'), raus = path.join(ordner, 'raus');
+  const bau = (...mehr) => { const l = spawnSync(process.execPath, [path.join(ORT, 'quellen/seite_bauen.js'), raus, '--seite', geholt, '--fassung', 'f1', ...mehr], { encoding: 'utf8' }); assert.equal(l.status, 0, l.stderr); const x = JSON.parse(l.stdout); x.namen = x.files.map((y) => y.as); return x; };
+  try {
+    fs.mkdirSync(geholt);
+    const erst = bau(); // noch keine stand.json: alles
+    assert.equal(erst.mode, 'replace'); assert.equal(erst.base_version, 'f1'); assert.ok(erst.namen.length > 35 && erst.namen.includes('index.html') && erst.namen.includes('bilder/basen.webp') && !erst.namen.includes('sw.js'));
+    for (const f of erst.files) assert.ok(fs.statSync(f.path).size > 0, f.as);
+    const stand = JSON.parse(fs.readFileSync(path.join(raus, 'stand.json'), 'utf8')), setze = (x) => fs.writeFileSync(path.join(geholt, 'stand.json'), JSON.stringify({ dateien: x }));
+    assert.deepEqual(Object.keys(stand.dateien), erst.namen.filter((n) => n !== 'stand.json'));
+    setze(stand.dateien); const gleich = bau(); assert.deepEqual([gleich.namen, gleich.remove, gleich.mode], [[], [], undefined]);
+    setze(Object.assign({}, stand.dateien, { 'kern.js': 'alt', 'daten/preise.js': 'alt', 'weg.js': 'x' }));
+    const teil = bau(); assert.deepEqual([teil.namen, teil.remove], [['daten/preise.js', 'kern.js', 'stand.json'], ['weg.js']]);
+    const preise = bau('--nur-preise'); assert.deepEqual([preise.namen, preise.remove], [['daten/preise.js', 'stand.json'], []]);
+    const danach = JSON.parse(fs.readFileSync(path.join(raus, 'stand.json'), 'utf8')).dateien; assert.equal(danach['kern.js'], 'alt'); assert.equal(danach['daten/preise.js'], stand.dateien['daten/preise.js']);
+  } finally { fs.rmSync(ordner, { recursive: true }); }
+});
+
 test('Preisverlauf und Neuigkeiten passen zu den Preisen und zur App', () => {
   const v = D.verlauf, name = new Set(Object.keys(D.preise.liste));
   assert.equal(v.liga, D.preise.liga); assert.deepEqual([...v.tage].sort(), v.tage); assert.equal(new Set(v.tage).size, v.tage.length);

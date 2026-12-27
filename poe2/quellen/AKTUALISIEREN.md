@@ -28,9 +28,9 @@ Anleitung für die geplante Aufgabe, die die App frisch hält. Von Hand geht es 
 2. **Stand der Seite holen**, mit den Werkzeugen von `claude-artifacts`:
    - `get_artifact` mit der Kennung. Die Fassung (`version`) merken, unten `<online>`.
    - zweimal `read_file` mit `paths`. Die Dateien landen auf der Platte, ihr Inhalt muss nicht gelesen werden:
-     `daten/preise.js`, `daten/verlauf.js`, `daten/neues.js`, `daten/craft.js`, `daten/waehrung.js`, `daten/unikate.js`
+     `stand.json`, `daten/preise.js`, `daten/verlauf.js`, `daten/neues.js`, `daten/craft.js`, `daten/waehrung.js`, `daten/unikate.js`
      und `daten/gemmen.js`, `daten/glossar.js`, `daten/passive.js`, `daten/rezepte.js`, `daten/handel.js`.
-   - Den Ordner merken, unter dem jetzt `daten/preise.js` und die anderen liegen, unten `<geholt>`.
+   - Den Ordner merken, in dem jetzt `stand.json` und `daten/` liegen, unten `<geholt>`.
 
 3. **Alles auffrischen** (etwa 90 Sekunden, Zeitlimit zehn Minuten setzen):
 
@@ -54,23 +54,21 @@ Anleitung für die geplante Aufgabe, die die App frisch hält. Von Hand geht es 
    `git push origin claude/exciting-fermat-lcyjqy`.
    - Fehlt das Schreibrecht für das Projekt: einfach weiter mit Schritt 6, nichts umgehen.
    - War jemand schneller: `git fetch` und `git merge --no-edit FETCH_HEAD`. Bei Konflikten in `daten/`, `sw.js` oder
-     `quellen/*_stand.json` die Fassung vom Server nehmen und Schritt 3 wiederholen.
+     `quellen/quellen_stand.json` die Fassung vom Server nehmen und Schritt 3 wiederholen.
 
 6. **Private Seite erneuern**
 
    ```bash
-   node poe2/quellen/seite_bauen.js <Ablage>/seite --fassung <online>
+   node poe2/quellen/seite_bauen.js <Ablage>/seite --seite <geholt> --fassung <online>
    ```
 
-   Die Ausgabe enthält alle Angaben für `publish_files`: `slug`, `base_version`, `files`, dazu `remove` oder `mode`. Genau so
-   übergeben. Die Dateien baut das Skript aus dem Projekt, was sich geändert hat, zeigt `git diff`. Ist `files` leer, ist die
-   Seite schon aktuell. Meldet der Server einen Konflikt, hat gerade jemand anderes die Seite erneuert: noch einmal ab Schritt 2.
+   Die Ausgabe enthält alle Angaben für `publish_files`, genau so übergeben. Genannt wird nur, was sich gegenüber der Seite
+   geändert hat, dazu immer die neue `stand.json` mit den Prüfsummen aller Dateien. Ist `files` leer, ist die Seite schon aktuell.
 
-   Hat Schritt 5 geklappt, die neue Fassung merken, committen und pushen:
-
-   ```bash
-   node poe2/quellen/seite_bauen.js <Ablage>/seite --fertig <neue Fassung>
-   ```
+   - An einem normalen Tag sind das `daten/preise.js`, `daten/verlauf.js`, `daten/neues.js` und `stand.json`. Sie stammen aus den
+     eigenen Skripten und enthalten nur Namen aus der App, Zahlen und die Sätze aus Schritt 4, das prüft `test_daten.js` bei jedem
+     Lauf. Ein Blick auf den Anfang genügt, `verlauf.js` wird mit der Zeit groß.
+   - Meldet der Server einen Konflikt, hat gerade jemand anderes die Seite erneuert: noch einmal ab Schritt 2.
 
 7. **Bericht**, zwei bis vier Sätze auf Deutsch: Kurs der Göttlichen Sphäre, was sich auffällig verändert hat, neue Spieldaten, und
    nur falls nötig, was nicht geklappt hat. Fehlendes Schreibrecht im Projekt ist kein Fehler und muss nicht erwähnt werden.
