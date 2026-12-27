@@ -28,10 +28,16 @@
   const schluessel = (p) => JSON.stringify(auftrag(p));
 
   const DATEN = C.version + ' ' + C.stand; // ein Plan gilt nur für die Spieldaten, mit denen er gerechnet wurde
-  let P = entpacke(A.speicher.lies('bau', null));
+  let P = null;
   let imRechner = ''; // für welches Vorhaben der Rechner gerade den Plan bereithält
   const merke = () => A.speicher.schreib('bau', P ? packe(P) : null);
-  if (P) { const g = A.speicher.lies('plan', null); if (g && g.schl === schluessel(P) && g.daten === DATEN) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; } }
+  function hole() {
+    P = entpacke(A.speicher.lies('bau', null)); imRechner = '';
+    const g = P && A.speicher.lies('plan', null);
+    if (g && g.schl === schluessel(P) && g.daten === DATEN) { P.plan = g.plan; P.schl = g.schl; P.preisStand = g.stand; }
+  }
+  hole();
+  A.beiFremd(['bau', 'plan', 'einst', 'preise'], () => { if (laeuft) { A.rechne.halt(); lauf++; laeuft = false; } hole(); });
 
   const stufeVon = (x) => x.f.stufen.find((s) => s.i === x.i);
   const stufenText = (x) => { const s = stufeVon(x), besser = x.f.stufen.some((y) => y.l > s.l || (y.l === s.l && y.i !== s.i)); return s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? `T${s.t}${besser ? ' oder besser' : ''}` : besser ? 'oder besser' : ''; };
@@ -39,11 +45,11 @@
 
   /** Plan im Rechner bereitstellen (nach Neuladen oder Abbruch kennt er ihn nicht mehr). */
   async function sichere(melde) {
-    const s = schluessel(P);
-    if (imRechner === s && P.plan) return P.plan;
-    const plan = await A.rechne('plane', auftrag(P), melde);
-    imRechner = s; P.plan = plan; P.schl = s; P.preisStand = A.D.preise.stand;
-    A.speicher.schreib('plan', { schl: s, plan, stand: P.preisStand, daten: DATEN });
+    const p = P, s = schluessel(p);
+    if (imRechner === s && p.plan) return p.plan;
+    const plan = await A.rechne('plane', auftrag(p), melde);
+    imRechner = s; p.plan = plan; p.schl = s; p.preisStand = A.D.preise.stand;
+    if (p === P) A.speicher.schreib('plan', { schl: s, plan, stand: p.preisStand, daten: DATEN });
     return plan;
   }
 

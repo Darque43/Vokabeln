@@ -12,6 +12,7 @@
   let gefragt = 0; // Fragen in der laufenden Aktion – ohne eine einzige wird am Ende „Benutzt?“ gefragt
   const el = () => $('#v-craften');
   const merke = () => A.speicher.schreib('begleiter', B);
+  A.beiFremd(['begleiter', 'bau', 'plan'], () => { B = null; antwort = null; lauf++; });
 
   /* ---------------------------------------------------------------- Mods in Worten */
   const wunsch = (z) => K.P().w[z], kurz = (z) => G.kurzname(wunsch(z).f);

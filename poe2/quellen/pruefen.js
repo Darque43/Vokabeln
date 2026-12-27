@@ -1,6 +1,6 @@
 /* Alle Prüfungen auf einmal:  node poe2/quellen/pruefen.js        (alle Gegenstandsarten, gut eine Minute)
                               node poe2/quellen/pruefen.js kurz   (Oberfläche nur mit sechs Gegenstandsarten)
-   Erst Daten, Regeln, Planer und Klassen gleichzeitig, danach die Oberfläche im Browser. Rückgabe 1, wenn etwas nicht stimmt. */
+   Erst Daten, Regeln, Planer und Klassen gleichzeitig, danach Oberfläche und Sichern im Browser. Rückgabe 1, wenn etwas nicht stimmt. */
 'use strict';
 const { spawn } = require('child_process'), path = require('path');
 const kurz = process.argv.includes('kurz');
@@ -17,6 +17,6 @@ const lauf = (dateien, env) => new Promise((fertig) => {
 });
 (async () => {
   const a = await Promise.all([lauf(['test_daten.js', 'test_regeln.js', 'test_texte.js', 'test_leser.js']), lauf(['test_planer.js']), lauf(['test_klassen.js'], { TEIL: '0/2' }), lauf(['test_klassen.js'], { TEIL: '1/2' })]);
-  a.push(await lauf(['test_oberflaeche.js'], { ARTEN: kurz ? '' : 'alle' }));
+  a.push(...await Promise.all([lauf(['test_oberflaeche.js'], { ARTEN: kurz ? '' : 'alle' }), lauf(['test_ablage.js'])]));
   process.exit(a.every(Boolean) ? 0 : 1);
 })();

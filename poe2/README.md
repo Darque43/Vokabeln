@@ -2,7 +2,8 @@
 
 Web-App für **Path of Exile 2** (Datenstand Version 1.0.1). Du wählst den Gegenstand, den du haben willst, und die App sagt dir
 Schritt für Schritt, wie du ihn am günstigsten herstellst. Dazu gibt es ein Nachschlagewerk für fast alles rund ums Craften.
-Läuft im Browser, auch ohne Internet, ohne Anmeldung. Gespeichert wird nur auf dem eigenen Gerät.
+Läuft im Browser, auch ohne Internet, ohne Anmeldung. Gespeichert wird nur auf dem eigenen Gerät. Auf der privaten Seite bei Claude
+liegt der eigene Stand zusätzlich dort, nur für einen selbst lesbar, und ist auf Handy und PC gleich.
 
 Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Daten kommen, steht in [LIZENZEN.md](LIZENZEN.md).
 
@@ -40,6 +41,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `planer.js`, `rechner.js` | sucht den besten Weg (läuft im Hintergrund) |
 | `anleitung.js`, `texte.js` | macht daraus verständliche Schritte, Grundlagen-Artikel, Vorlagen |
 | `kern.js`, `gemeinsam.js` | Speicher, Preise, Bilder, Fenster, Auswahllisten |
+| `ablage.js` | gleicht den Speicher auf der privaten Seite mit Claude ab |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
@@ -50,10 +52,10 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 
 ```bash
 node poe2/quellen/version_setzen.js        # sonst bemerken Handys die neue Fassung nicht
-node --test poe2/quellen/test_*.js         # Regeln, Texte, Planer, alle Gegenstandsarten, Oberfläche
+node --test poe2/quellen/test_*.js         # Regeln, Texte, Planer, alle Gegenstandsarten, Oberfläche, Sichern bei Claude
 ```
 
-Der Oberflächentest braucht Playwright mit Chromium und wird sonst übersprungen. `ARTEN=alle` prüft darin jede Gegenstandsart.
+Die Tests im Browser brauchen Playwright mit Chromium und werden sonst übersprungen. `ARTEN=alle` prüft darin jede Gegenstandsart.
 
 ## Auf den neuesten Stand bringen
 

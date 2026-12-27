@@ -12,13 +12,19 @@
   const norm = (t) => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/([a-z])-(?=[a-z])/g, '$1').replace(/(\d),(?=\d)/g, '$1.');
   const worte = (t) => norm(t).split(/\s+/).filter(Boolean);
 
-  /* ---------------------------------------------------------------- Speicher (nur auf diesem Gerät) */
+  /* ---------------------------------------------------------------- Speicher im Browser. Auf der privaten Seite gleicht ihn ablage.js mit Claude ab */
+  const notfalls = new Map(); // gesperrt oder voll? Dann hält der Stand wenigstens, bis die Seite zu ist
   const speicher = {
-    lies(k, sonst) { try { const t = localStorage.getItem('poe2.' + k); return t === null ? sonst : JSON.parse(t); } catch (e) { return sonst; } },
-    weg(k) { try { localStorage.removeItem('poe2.' + k); } catch (e) { /* gesperrt */ } },
-    schreib(k, w) { try { localStorage.setItem('poe2.' + k, JSON.stringify(w)); } catch (e) { /* voll oder gesperrt: dann eben ohne Merken */ } },
+    gemeldet: null, // ablage.js erfährt hier von jeder eigenen Änderung; still = kam von dort
+    lies(k, sonst) { try { const t = notfalls.has(k) ? notfalls.get(k) : localStorage.getItem('poe2.' + k); return t === null ? sonst : JSON.parse(t); } catch (e) { return sonst; } },
+    weg(k, still) { notfalls.delete(k); try { localStorage.removeItem('poe2.' + k); } catch (e) { /* gesperrt */ } if (!still && speicher.gemeldet) speicher.gemeldet(k); },
+    schreib(k, w, still) { const t = JSON.stringify(w); try { localStorage.setItem('poe2.' + k, t); notfalls.delete(k); } catch (e) { notfalls.set(k, t); } if (!still && speicher.gemeldet) speicher.gemeldet(k); },
+    namen() { const l = new Set(notfalls.keys()); try { for (const k of Object.keys(localStorage)) if (k.startsWith('poe2.')) l.add(k.slice(5)); } catch (e) { /* gesperrt */ } return [...l]; },
   };
-  const einst = Object.assign({ sprache: 'de', klick: 0.5 }, speicher.lies('einst', {}));
+  /** Kommt ein neuer Stand von einem anderen Gerät, liest jeder Teil der App seinen neu ein. */
+  const hoerer = [], beiFremd = (namen, f) => hoerer.push([namen, f]), fremd = (l) => { for (const [n, f] of hoerer) if (n.some((k) => l.includes(k))) f(l); };
+  const VORGABE = { sprache: 'de', klick: 0.5 }, einst = Object.assign({}, VORGABE, speicher.lies('einst', {}));
+  beiFremd(['einst'], () => Object.assign(einst, VORGABE, speicher.lies('einst', {})));
   /** Was dem Plan ein Handgriff „wert“ ist, in ex. Mehr = lieber teurer als viele Klicks. */
   const KLICK = [[0, 'wenig kosten'], [0.5, 'ausgewogen sein'], [2, 'schnell gehen']];
   const setze = (k, w) => { einst[k] = w; speicher.schreib('einst', einst); };
@@ -33,6 +39,7 @@
   const datum = (s) => (/^\d\d?\.\d/.test(s) ? s : new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }));
   const uhrzeit = (s) => (/^\d\d?\.\d/.test(s) ? '' : `, ${new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`);
   let eigene = speicher.lies('preise', {});
+  beiFremd(['preise'], () => { eigene = speicher.lies('preise', {}); });
   const preise = {
     stand: datum(D.preise.stand), standGenau: datum(D.preise.stand) + uhrzeit(D.preise.stand), liga: D.preise.liga, tage: () => (Date.now() - Date.parse(D.preise.stand)) / 864e5,
     /** Woher der Preis kommt, als kurzer Text. */
@@ -262,7 +269,7 @@
   new MutationObserver((l) => new Set(l.filter((m) => m.addedNodes.length && m.target.isConnected).map((m) => m.target)).forEach(mittig)).observe(DOK.body, { childList: true, subtree: true });
 
   W.APP = {
-    D, C, R, $, $$, esc, br, komma, norm, worte, speicher, einst, KLICK, setze, nf, zahl, rund, pz, preise, datum, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
+    D, C, R, $, $$, esc, br, komma, norm, worte, speicher, beiFremd, fremd, einst, KLICK, setze, nf, zahl, rund, pz, preise, datum, geld, eintrag, wNr, rNr, bNr, zuerst, danach, nm, neben, modText, famText, bild, wBild, basisBild, artBild, klasse, ic,
     sheet, meldung, rolle, tippt, liste, lade, daten, rechne, ansicht, zeige, gehe, vergissLage, jetzt: () => jetzt,
     NICHT_IM_SPIEL: new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']),
   };

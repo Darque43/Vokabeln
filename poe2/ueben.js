@@ -6,8 +6,10 @@
   const el = () => $('#v-ueben');
   const rnd = R.zufall((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
-  let U = A.speicher.lies('ueben', null); // { b: Name, it: Gegenstand der Regel-Engine, kosten, basen, neu: [Plätze], meld }
-  if (U) { U.it = A.bNr.has(U.b) ? G.laden(U.it, A.bNr.get(U.b)) : null; if (!U.it) U = null; }
+  let U = null; // { b: Name, it: Gegenstand der Regel-Engine, kosten, basen, neu: [Plätze], meld }
+  const hole = () => { U = A.speicher.lies('ueben', null); if (U) { U.it = A.bNr.has(U.b) ? G.laden(U.it, A.bNr.get(U.b)) : null; if (!U.it) U = null; } };
+  hole();
+  A.beiFremd(['ueben'], () => { hole(); zurueck.length = 0; brunnen = spur = rat = null; ratNr++; });
   const omen = new Set(), zurueck = [];
   let kat = 'grund', erklaeren = false; // erklaeren: Antippen schlägt nach, statt zu benutzen
   let spur = null; // { n, art, wahl:Set } – es wird gerade ausgesucht, welche Mods ersetzt werden
@@ -126,7 +128,8 @@
       await K.sichere();
       zurueck.push(schnapp());
       if (n < 0) { frisch(); n = 20000; }
-      const r = await A.rechne('spiele', { it: U.it, saat: Math.floor(rnd() * 1e9), schritte: n });
+      const u = U, r = await A.rechne('spiele', { it: U.it, saat: Math.floor(rnd() * 1e9), schritte: n });
+      if (u !== U) return; // inzwischen kam ein anderer Stand
       U.it = r.it; U.kosten += r.kosten; U.basen += r.basen; rat = null;
       const l = r.zuege[r.zuege.length - 1], basis = l && l.neu === true;
       U.neu = l && !basis ? l.neu.map((m) => U.it.mods.findIndex((x) => x.i === m.i)) : [];

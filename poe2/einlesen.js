@@ -10,6 +10,7 @@
   let claude = null, gefragt = false; // Claude liest Fotos, nur auf der privaten Seite möglich
   let foto = null; // { halt } solange ein Foto gelesen wird
   const merke = () => A.speicher.schreib('gegenstand', S);
+  A.beiFremd(['gegenstand'], () => { S = A.speicher.lies('gegenstand', { text: '', hand: {} }); g = null; });
 
   /* ---------------------------------------------------------------- Einordnen */
   const familie = (i) => { for (const f of R.familien(C.basen[g.b][4])) { const s = f.stufen.find((x) => x.i === i); if (s) return { f, s }; } return null; };
@@ -111,7 +112,7 @@
     const i = $('#g-ilvl', z); if (i) i.addEventListener('change', () => { const n = parseInt(i.value, 10); if (n > 0 && n <= 100) { S.hand.ilvl = n; merke(); pruefe(); } });
     if (rollen && S.text.trim()) A.rolle(z);
   }
-  const setzeText = (t) => { S = { text: t, hand: {} }; merke(); if (A.jetzt() !== 'pruefen') { A.vergissLage('pruefen'); A.gehe('pruefen'); return; } $('#g-text').value = t; pruefe(true); };
+  const setzeText = (t) => { S = { text: t.slice(0, 20000), hand: {} }; merke(); if (A.jetzt() !== 'pruefen') { A.vergissLage('pruefen'); A.gehe('pruefen'); return; } $('#g-text').value = t; pruefe(true); };
   A.ansicht('pruefen', 'craften', zeichne);
 
   /* ---------------------------------------------------------------- Beispiel: ein echter Ring aus den Spieldaten */

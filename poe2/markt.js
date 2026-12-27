@@ -3,7 +3,7 @@
 (function (W) {
   'use strict';
   const A = W.APP, D = W.POE2D, { $, esc, ic, nm } = A;
-  const VORHER = (() => { try { return Object.keys(localStorage).some((k) => k.startsWith('poe2.')); } catch (e) { return false; } })(); // schon einmal benutzt?
+  const VORHER = A.speicher.namen().length > 0; // schon einmal benutzt?
 
   /* ---------------------------------------------------------------- Verlauf */
   const tag = (t, lang) => new Date(t + 'T12:00:00Z').toLocaleDateString('de-DE', lang ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: '2-digit', month: '2-digit' });
@@ -108,5 +108,5 @@
   }
   A.tippt($('#v-craften'), { neues() { A.vergissLage('neues'); A.gehe('neues'); }, neuweg(z) { gesehen(); z.closest('.neuband').remove(); } });
 
-  W.POE2M = { hinweis, inFenster, kurve, reihe };
+  W.POE2M = { hinweis, gesehen, inFenster, kurve, reihe };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

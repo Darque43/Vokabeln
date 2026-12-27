@@ -56,11 +56,14 @@
 <script src="einlesen.js"></script>
 <script src="mehr.js"></script>
 <script src="markt.js"></script>
+<script src="ablage.js"></script>
 <script>
   for (const i of document.querySelectorAll('[data-ic]')) i.innerHTML = APP.ic[i.dataset.ic];
-  document.getElementById('laedt').remove();
-  window.addEventListener('hashchange', APP.zeige);
-  APP.zeige();
+  POE2S.start(() => {
+    document.getElementById('laedt').remove();
+    window.addEventListener('hashchange', APP.zeige);
+    APP.zeige();
+  });
   // Offline-Speicher: nur auf der eigenen Seite, nicht eingebettet
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

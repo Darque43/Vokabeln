@@ -4,8 +4,8 @@
    VERSION setzt „node quellen/version_setzen.js“ (Prüfsumme über alle Dateien), nicht von Hand ändern.
    Räumt der Browser oder eine andere Seite auf derselben Adresse den Speicher weg, füllt er sich bei jedem Zugriff von
    selbst wieder auf. */
-const VERSION = 'poe2-d25b44907a';
-const KERN = ['./', 'index.html', 'stil.css', 'kern.js', 'handel.js', 'texte.js', 'gemeinsam.js', 'craften.js', 'begleiter.js', 'nachschlagen.js', 'kampagne.js', 'ueben.js', 'einlesen.js', 'mehr.js', 'markt.js', 'regeln.js', 'leser.js', 'planer.js', 'anleitung.js', 'rechner.js', 'manifest.webmanifest', 'daten/craft.js', 'daten/waehrung.js', 'daten/preise.js', 'daten/handel.js', 'daten/neues.js', 'schrift/marcellus.woff2', 'schrift/alegreya-sans-400.woff2', 'schrift/alegreya-sans-500.woff2', 'schrift/alegreya-sans-700.woff2', 'bilder/basen.webp', 'bilder/waehrung.webp', 'symbol-180.png', 'symbol-192.png'];
+const VERSION = 'poe2-d8cd0dcd7a';
+const KERN = ['./', 'index.html', 'stil.css', 'kern.js', 'handel.js', 'texte.js', 'gemeinsam.js', 'craften.js', 'begleiter.js', 'nachschlagen.js', 'kampagne.js', 'ueben.js', 'einlesen.js', 'mehr.js', 'markt.js', 'ablage.js', 'regeln.js', 'leser.js', 'planer.js', 'anleitung.js', 'rechner.js', 'manifest.webmanifest', 'daten/craft.js', 'daten/waehrung.js', 'daten/preise.js', 'daten/handel.js', 'daten/neues.js', 'schrift/marcellus.woff2', 'schrift/alegreya-sans-400.woff2', 'schrift/alegreya-sans-500.woff2', 'schrift/alegreya-sans-700.woff2', 'bilder/basen.webp', 'bilder/waehrung.webp', 'symbol-180.png', 'symbol-192.png'];
 const REST = ['daten/verlauf.js', 'daten/unikate.js', 'daten/gemmen.js', 'daten/passive.js', 'daten/glossar.js', 'daten/rezepte.js', 'daten/kampagne.js', 'bilder/unikate.webp', 'bilder/gemmen.webp', 'bilder/kampagne.webp', 'symbol-512.png'];
 const frisch = (u) => new Request(u, { cache: 'reload' });
 

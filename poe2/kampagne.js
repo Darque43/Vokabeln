@@ -30,6 +30,7 @@
     return { a: l[z && z.a] ? z.a : 0, c: l.length ? l : [neuer('Mein Charakter')] };
   }
   let z = lies(), filter = '';
+  A.beiFremd(['kampagne'], () => { z = lies(); });
   const wer = () => z.c[z.a], sichere = () => A.speicher.schreib('kampagne', z);
   const summe = (k) => LISTE().filter((x) => wer().f[x.id]).reduce((s, x) => { const w = x.wahl && x.wahl[wer().w[x.id]]; return s + wert(x.r, k) + (w ? wert(w.r, k) : 0); }, 0);
   function hake(id, an) { if (an) wer().f[id] = 1; else delete wer().f[id]; sichere(); frisch(); }

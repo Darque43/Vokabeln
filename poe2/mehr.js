@@ -14,7 +14,7 @@
       <h2>Einstellungen</h2>
       ${seg('sprache', 'Namen von Gegenständen und Währungen', [['de', 'Deutsch'], ['en', 'Englisch']], A.einst.sprache)}<p class="klein">Der andere Name steht jeweils klein dabei. Gut für den Handel, dort suchen viele auf Englisch.</p>
       ${seg('klick', 'Der Plan soll', A.KLICK, A.einst.klick)}<p class="klein">„Schnell“ nimmt lieber eine teurere Währung, wenn das viele Handgriffe spart.</p>
-      <h2>Auf diesem Gerät</h2><p>Gemerkte Gegenstände, eigene Preise und Einstellungen bleiben nur in diesem Browser.</p><div id="loeschen"><button class="knopf" data-tu="frag">${ic.weg}Alles löschen</button></div>
+      <h2>Dein Stand</h2><p id="ablage">${esc(W.POE2S.text())}</p><div id="loeschen"><button class="knopf" data-tu="frag">${ic.weg}Alles löschen</button></div>
       <p class="klein">Spielstand der Daten: Version ${D.craft.version.split('.').slice(0, 3).join('.')}, ${D.craft.stand.split('-').reverse().join('.')}. Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden.</p></div>`;
   });
 
@@ -48,16 +48,20 @@
         <li><b>Unikate, Such-Kennungen für den Handel</b>: ${L('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2', 'Path of Building Community')}, MIT-Lizenz</li>
         <li><b>Preise</b>, Stand ${A.preise.standGenau}: ${L('https://poe.ninja/poe2/economy', 'poe.ninja')} und der Währungstausch des Spiels</li>
         <li><b>Schriften</b>: Marcellus und Alegreya Sans, SIL Open Font License</li></ul>
-      <h2>Selbst gerechnet</h2><p>Planer, Simulator und Begleitung sind für diese App geschrieben. Sie laufen ganz auf deinem Gerät, es wird nichts übertragen.</p><p><a href="#wissen">Unter „Grundlagen“ steht, wie die App rechnet.</a></p></div>`;
+      <h2>Selbst gerechnet</h2><p>Planer, Simulator und Begleitung sind für diese App geschrieben und rechnen ganz auf deinem Gerät.</p><p><a href="#wissen">Unter „Grundlagen“ steht, wie die App rechnet.</a></p></div>`;
   });
 
   A.tippt(el(), {
     setz(z) { const v = z.dataset.v; A.setze(z.dataset.k, z.dataset.k === 'klick' ? +v : v); A.zeige(); },
     eigene(z) { nurEigene = !!z.dataset.v; A.zeige(); },
     leere() { A.preise.leere(); A.zeige(); A.meldung('Alle Preise zurückgesetzt.'); },
-    frag() { $('#loeschen').innerHTML = `<p><b>Wirklich alles löschen?</b> Gemerkte Gegenstände und eigene Preise sind dann weg.</p><div class="knoepfe"><button class="knopf gefahr" data-tu="loesche">Ja, löschen</button><button class="knopf" data-tu="behalte">Behalten</button></div>`; },
+    frag() { $('#loeschen').innerHTML = `<p><b>Wirklich alles löschen?</b> Gemerkte Gegenstände, Haken und eigene Preise sind dann weg${W.POE2S.gesichert() ? ', auf allen Geräten' : ''}.</p><div class="knoepfe"><button class="knopf gefahr" data-tu="loesche">Ja, löschen</button><button class="knopf" data-tu="behalte">Behalten</button></div>`; },
     behalte() { A.zeige(); },
-    loesche() { try { Object.keys(localStorage).filter((k) => k.startsWith('poe2.')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* nichts gespeichert */ } location.hash = ''; location.reload(); },
+    async loesche() {
+      $('#loeschen').innerHTML = '<progress aria-label="Ich lösche"></progress>';
+      try { await W.POE2S.leere(); } catch (e) { if (A.jetzt() === 'mehr') A.zeige(); A.meldung('Das geht gerade nicht. Versuch es gleich noch einmal.'); return; }
+      W.POE2M.gesehen(); A.gehe('craften'); A.meldung('Alles gelöscht.');
+    },
     waehrung(z) { W.POE2N.zeigeWaehrung(z.dataset.n); },
   });
 })(typeof globalThis !== 'undefined' ? globalThis : self);
