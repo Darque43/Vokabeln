@@ -8,10 +8,10 @@
 (function (W) {
   'use strict';
   const A = W.APP, S = A.speicher, DOK = W.document;
-  const GRUPPEN = { schmiede: ['bau', 'plan', 'begleiter', 'budget'], gemerkt: ['projekte'], kampagne: ['kampagne'], einstellungen: ['einst', 'preise', 'gesehen'], ueben: ['ueben', 'gegenstand'], baum: ['baum'], builds: ['meinbuild'] };
+  const GRUPPEN = { schmiede: ['bau', 'plan', 'begleiter', 'budget'], gemerkt: ['projekte'], kampagne: ['kampagne'], einstellungen: ['einst', 'preise', 'gesehen'], ueben: ['ueben', 'gegenstand'], baum: ['baum'], builds: ['meinbuild'], truhe: ['truhe'] };
   const NAMEN = Object.keys(GRUPPEN), gruppeVon = Object.fromEntries(NAMEN.flatMap((g) => GRUPPEN[g].map((k) => [k, g]))), ALLE = Object.keys(gruppeVon);
   /** Welche Ansicht zeigt was? Nur sie wird neu gezeichnet, wenn von woanders etwas kommt. Sprache und Preise stecken überall drin. */
-  const UEBERALL = ['einst', 'preise'], ZEIGT = { craften: ['projekte', 'bau', 'begleiter', 'gesehen', 'meinbuild'], bauen: ['bau', 'plan', 'begleiter', 'budget'], begleiter: ['bau', 'plan', 'begleiter'], pruefen: ['gegenstand', 'bau'], ueben: ['ueben', 'bau', 'plan'], kampagne: ['kampagne'], baum: ['baum'], builds: ['meinbuild'], build: ['meinbuild'] };
+  const UEBERALL = ['einst', 'preise'], ZEIGT = { craften: ['projekte', 'bau', 'begleiter', 'gesehen', 'meinbuild'], bauen: ['bau', 'plan', 'begleiter', 'budget'], begleiter: ['bau', 'plan', 'begleiter'], pruefen: ['gegenstand', 'bau'], ueben: ['ueben', 'bau', 'plan'], kampagne: ['kampagne'], baum: ['baum'], builds: ['meinbuild'], build: ['meinbuild'], truhe: ['truhe', 'meinbuild'] };
   const HOECHSTENS = 200000; // Zeichen je Dokument; erlaubt sind 256 KiB
 
   /* ---------------------------------------------------------------- Inhalt vergleichen und zusammenführen */

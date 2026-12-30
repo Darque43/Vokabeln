@@ -85,8 +85,12 @@ genauso. Ein normaler Lauf dauert etwa zehn Minuten.
 8. **Bericht**, zwei bis vier Sätze auf Deutsch: Kurs der Divine Orb, was sich auffällig verändert hat, welche Builds auf- oder
    abgestiegen oder neu sind, neue Spieldaten, und nur falls nötig, was nicht geklappt hat. Fehlendes Schreibrecht im Projekt ist kein Fehler und muss nicht erwähnt werden.
    Die Seite wurde „aktualisiert“, nicht „veröffentlicht“. Namen von Gegenständen so, wie sie das Skript nennt, also englisch.
-   Durfte der Lauf nicht pushen, vorher mit `git stash push -q -u -- poe2` aufräumen, sonst folgt noch eine Meldung über
-   ungesicherte Änderungen, mit der der Besitzer nichts anfangen kann. Verloren geht nichts, der Stand liegt auf der Seite.
+   Durfte der Lauf nicht pushen, vorher aufräumen, sonst folgt noch eine Meldung über ungesicherte Änderungen, mit der der
+   Besitzer nichts anfangen kann. Verloren geht nichts, der Stand liegt auf der Seite:
+
+   ```bash
+   git reset -q --soft origin/claude/exciting-fermat-lcyjqy && git stash push -q -u -- poe2
+   ```
 
 Auch wer an der App weiterbaut, fängt vor dem Hochladen mit Schritt 2 und 3 an, sonst gehen Preistage und Noten der Builds verloren.
 
@@ -105,6 +109,11 @@ bekannten Ranglisten. Ablauf an jedem Tag, zusammen etwa fünf Suchen:
    `mode: "extended"`, `allowed_domains: ["<Adresse der Quelle>"]` und einer Frage wie „PoE2 1.0.1 build tier list S tier A tier
    December 2026“. Nur eintragen, was klar zur aktuellen Version gehört und einen Build oder eine Aszendenz aus der Liste meint. Alte
    Listen (0.5 und früher) und Unklares weglassen.
+   - Es zählt nur, was die Quelle selbst benotet, nicht, was sie von anderen zitiert. Mit `asz` markierte Quellen benoten ganze
+     Aszendenzen, die übrigen einzelne Builds. Nennt eine Quelle beides, gilt nur die Art, für die sie hier geführt wird.
+   - Findet die Suche nur alte Listen, trotzdem `gesehen` eintragen: Es wurde nachgesehen, die Note bleibt, und morgen ist eine
+     andere Quelle dran.
+   - Die Seiten nicht zusätzlich mit `WebFetch` öffnen, das klappt in dieser Umgebung nicht.
    - Note anders als bei uns: `note <quelle> <build oder "Aszendenz"> <Stufe>`
    - angesehen, nichts Neues: `gesehen <quelle> <quelle> …`
    - neue Anteile: `anteile <quelle> <Tag der Zählung> "Master at Arms=23, Titan=5"`. Zweimal dieselbe Zählung bringt nichts.

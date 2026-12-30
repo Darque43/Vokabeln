@@ -9,6 +9,7 @@
     e.innerHTML = `<div class="spalte"><h1>More</h1>
       <div class="liste bereiche"><a class="zeile" href="#neues"><span class="bbild">${ic.neu}</span><span class="zt"><b>What's new</b><small>Price history and changes, prices from ${A.preise.standGenau}</small></span><i class="pf">${ic.rechts}</i></a>
       <a class="zeile" href="#preise"><span class="bbild">${A.wBild('Exalted Orb', 40)}</span><span class="zt"><b>Adjust prices</b><small>${n ? `${n} own ${n === 1 ? 'price' : 'prices'}` : `Market prices from ${A.preise.stand}`}, 1 div = ${A.nf(A.preise.divine(), 0)} ex</small></span><i class="pf">${ic.rechts}</i></a>
+      <a class="zeile" href="#truhe"><span class="bbild">${ic.leuchte}</span><span class="zt"><b>Stash search</b><small>Texts to copy that light up the good items in your stash</small></span><i class="pf">${ic.rechts}</i></a>
       <a class="zeile" href="#wissen"><span class="bbild">${ic.info}</span><span class="zt"><b>Basics</b><small>Crafting made simple</small></span><i class="pf">${ic.rechts}</i></a>
       <a class="zeile" href="#quellen"><span class="bbild">${ic.buch}</span><span class="zt"><b>Sources and licences</b><small>Where the data comes from</small></span><i class="pf">${ic.rechts}</i></a></div>
       <h2>Settings</h2>

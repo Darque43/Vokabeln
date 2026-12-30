@@ -125,6 +125,9 @@
   /** Ein Ausrüstungsteil: der Wunschsatz, gelesen mit der Rüstungsart, die zum Build passt. */
   const teil = (b, n) => W.POE2F.lies(b.teile[n][1], ruestung(b));
   const teilText = (x) => x.w.map((y) => esc(G.kurzname(y.f))).join(', ');
+  /** Alle Teile mit gelesenem Wunsch: [{ name, n: Nummer, b: Basis, w, ilvl }] */
+  const teileVon = (b) => b.teile.map(([name], n) => Object.assign({ name, n }, teil(b, n))).filter((x) => x.k);
+  const meinBuild = () => { const m = mein(); if (!m) return null; const x = D.builds ? finde(m.id) : null; return x ? x.b : D.builds ? null : { id: m.id, name: m.n }; };
   function crafte(b, n) { const x = teil(b, n); if (x && x.k) W.POE2C.starte(x.b, x.w, x.ilvl); }
   const uNr = (n) => D.unikate.findIndex((x) => x[0] === n);
 
@@ -183,6 +186,7 @@
       <h2>Skills and supports</h2>${gemmenHtml(b)}
       <h2>Gear to craft</h2><p class="unter">Tap Craft and the app finds the cheapest way to make it.</p>
       <div class="liste">${b.teile.map(([n], i) => { const y = teil(b, i); return !y || !y.k ? '' : `<div class="posten">${A.basisBild(y.b, 48)}<span class="zt"><b>${esc(n)}</b><small>${teilText(y)}</small></span><button class="knopf" data-tu="bteil" data-n="${i}" aria-label="Craft: ${esc(n)}">Craft</button></div>`; }).join('')}</div>
+      <button class="knopf" data-tu="btruhe">${ic.leuchte}Is it in your stash already?</button>
       ${b.unikate.length ? `<h2>Uniques that help</h2><div class="liste">${b.unikate.filter((y) => uNr(y[0]) >= 0).map(([n, t]) => { const i = uNr(n), u = D.unikate[i], p = A.preise.unikat(n), q = p.find((y) => y[0] === u[3]) || p[0]; return `<button class="zeile" data-tu="bunikat" data-n="${i}">${u[5] < 0 && A.bNr.has(u[3]) ? A.basisBild(A.bNr.get(u[3]), 48) : A.bild('unikate', u[5], 48)}<span class="zt"><b class="fu">${esc(n)}</b><small>${esc(t[0].toUpperCase() + t.slice(1))}</small></span>${q ? `<span class="betrag knapp">${A.geld(q[1])}</span>` : ''}</button>`; }).join('')}</div>` : ''}
       <h2>Passive tree</h2><div class="spalte" id="b-baum" data-id="${b.id}">${LAEDT('Laying out the tree …')}</div>
       <h2>Full guides</h2><div class="knoepfe">${b.links.map(([n, u]) => H.link(u, esc(n))).join('')}</div>
@@ -203,7 +207,7 @@
       if (!an) A.meldung('Saved. The start page now has its gear and tells you when the build gets worse.');
     },
     bgemme(z) { W.POE2N.zeigeGemme(+z.dataset.n); }, bunikat(z) { W.POE2N.zeigeUnikat(+z.dataset.n); },
-    bteil(z) { crafte(offen(), +z.dataset.n); },
+    bteil(z) { crafte(offen(), +z.dataset.n); }, btruhe() { W.POE2Y.zeigeBuild(offen()); },
     bbaum(z) { aufBaum(z.dataset.v); }, bpassiv(z) { aufBaum(z.dataset.v, z.dataset.n); },
     bmehr() { alles = true; $('#b-baum', V0).innerHTML = baumHtml(offen()); },
   });
@@ -238,5 +242,5 @@
   /** [Name, alles andere] für die Suche. */
   const suchtext = (x) => [`${x.b.name} ${x.b.asz} ${klasseVon(x.b.asz)} build`, [x.b.kurz, x.b.so, ...x.b.gemmen.flatMap((g) => [g[0], ...g[1]]), ...x.b.unikate.map((u) => u[0]), ...x.b.art.map((k) => ZIEL[k])].join(' ')];
 
-  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang };
+  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, teileVon, meinBuild };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

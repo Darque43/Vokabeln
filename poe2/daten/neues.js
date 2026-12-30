@@ -1,6 +1,7 @@
 /* Was ist neu, neueste zuerst, auf Englisch. Spieldaten trägt quellen/aktualisieren.js ein, Neues in der App von Hand.
    d = Tag, art = app | spiel, t = Titel, x = Text, h = Seite dazu */
 (globalThis.POE2D = globalThis.POE2D || {}).neues = [
+{"d":"2026-12-30","art":"app","t":"Stash search","x":"Copy a text, paste it into the search box of your stash, and every item that fits lights up. There are ready-made texts, one for each gear slot of your build, and you can make your own. In a crafting guide the item lights up as soon as the right mod is on it.","h":"truhe"},
 {"d":"2026-12-30","art":"app","t":"Best builds right now","x":"A ranking of 26 builds, made from the grades of well-known tier lists and checked again every day. Each build has its skills, a passive tree you can slide to your level, and gear you can craft right away. Pick yours and the start page tells you when it gets worse.","h":"builds"},
 {"d":"2026-12-28","art":"spiel","t":"Game data 1.0.1","x":"14 new passives."},
 {"d":"2026-12-27","art":"app","t":"Tree maps","x":"The passive tree, all ascendancies, the atlas tree and the Genesis tree as maps. Search by name or effect, tap a passive and the app takes the shortest way. Your trees stay saved.","h":"baum"},

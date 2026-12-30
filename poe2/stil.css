@@ -259,6 +259,13 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .fuerwider, .aenderung { list-style: none; display: grid; gap: 8px; } .fuerwider li, .aenderung li { display: flex; gap: 10px; align-items: flex-start; } .fuerwider svg { width: 20px; height: 20px; margin-top: 2px; color: var(--matt); } .fuerwider .gut svg { color: var(--rune); } .aenderung .trend { flex: none; width: 12px; height: 1.45em; }
 .bgemme { background: var(--karte); border-radius: 6px; } .bgemme .wolke { padding: 0 12px 12px; } .bgemme + .bgemme { margin-top: -6px; }
 
+/* Stash search: Texte zum Kopieren */
+.suchtext { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--grund); border: 1px solid var(--linie); border-radius: 6px; }
+.suchtext code { flex: 1; min-width: 0; max-height: 7.2em; overflow: auto; overflow-wrap: anywhere; padding-left: 4px; } code { font: 14px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; } .artikel code { white-space: nowrap; }
+.suchtext .knopf, .posten > .knopf { flex: none; } .versteckt { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+.leuchte > :not(summary) { margin-bottom: 12px; } .leuchte > :last-child { margin-bottom: 4px; } .leuchte h3 { font: 700 16px/1.3 "Alegreya Sans", system-ui, sans-serif; margin-bottom: 6px; }
+.haken.zeile { cursor: pointer; } #t-bau { gap: 16px; } #t-eigene:empty, #t-mein:empty { display: none; } #t-mein { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
 /* Was ist neu, Preisverlauf */
 .neuband { display: flex; align-items: center; gap: 4px; background: var(--runentief); border-radius: 6px; padding: 2px 4px 2px 14px; } .neuband .zt { flex: 1; min-height: 52px; align-content: center; } .neuband small { color: #bfe3e4; } .neuband .rund { color: #d5f7f8; }
 .neuliste { list-style: none; display: grid; gap: 14px; } .neuliste li { display: grid; gap: 2px; justify-items: start; } .neuliste a { font-weight: 700; padding: 10px 0; margin: -10px 0; }

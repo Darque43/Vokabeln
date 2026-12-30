@@ -19,6 +19,9 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Gegenstand prüfen:** Den im Spiel kopierten Text einfügen (Strg + Alt + C, deutsch oder englisch). Die App zeigt zu jedem Mod
   Stufe und Wurf, was noch frei ist, sucht ähnliche im Handel und rechnet auf Wunsch von genau diesem Gegenstand aus weiter.
   Auf der privaten Seite bei Claude geht auch ein Foto.
+- **Stash search:** Fertige Suchtexte zum Kopieren. Ins Suchfeld der Truhe oder eines Händlers eingefügt, leuchtet im Spiel auf, was
+  passt: die Ausrüstung für den eigenen Build, gute Funde, ungefährliche Karten oder beim Craften das Item, sobald der richtige Mod
+  drauf ist. Eigene Suchtexte lassen sich zusammenstellen und merken.
 - **Nachschlagen:** Mods mit allen Stufen und Chancen, Basen, Währungen, Essenzen, Omen, Knochen, Runen, Unikate, Gemmen, Passive
   mit Salbungen, Spielbegriffe, Rezepte und Grundlagen. Mit Preisen für Währungen, Runen, Unikate und besondere Gemmen.
   Eine Suche über alles, deutsch und englisch.
@@ -51,6 +54,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
 | `wunsch.js` | macht aus einem Satz wie „ring with life and fire resistance“ Basis und Wunsch-Mods, deutsch oder englisch |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
+| `suchtext.js`, `truhe.js` | macht aus Wunsch-Mods Suchtexte fürs Spiel (höchstens 250 Zeichen); Seite „Stash search“ und Kopieren |
 | `baumwerk.js`, `karte.js` | Wege und Punkte auf den Bäumen berechnen; Bäume zeichnen, suchen, planen |
 | `buildwerk.js`, `builds.js` | Rangliste und Passivbaum zu jedem Build berechnen; die Seiten dazu |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |

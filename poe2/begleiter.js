@@ -79,6 +79,7 @@
     const wert = !akt ? `<p class="klein">It is not worth going on with this one. With a new base it costs on average about ${geld(rat.neu)}.</p>` : `<p class="klein">From here it still costs on average about ${geld(rat.wert)}.${B.stand.r && rest > rat.neu * 0.03 ? ` With a new base it would be ${geld(rat.neu)}.` : ''}</p>`;
     const da = K.P().w.filter((_, n) => B.stand.mods.some((x) => x.z === n && x.ok)).length;
     zeichne(`<h2 class="mitpunkt">Next step<small>${da} of ${K.P().w.length} target mods ${K.punkte(da, K.P().w.length)}</small></h2>${G.aktionHtml(akt, pt)}${akt && akt.typ === 'SPUR' ? markierText(B.stand, akt) : ''}${akt && chance ? K.folge(Object.assign({ a: akt }, chance), da) : ''}${wert}<div id="frage"></div>
+      ${akt ? W.POE2Y.schrittHtml(K.P().b, K.P().w.filter((_, n) => !B.stand.mods.some((x) => x.z === n && x.ok))) : ''}
       ${rat.alternativen.length ? `<details class="andere"><summary>Used something else, or do not have it right now?${ic.runter}</summary>${rat.alternativen.map((x, n) => `<div class="posten"><button class="zeile" data-tu="anders" data-n="${n}">${A.wBild(x.akt.w, 40)}<span class="zt"><b>${esc(nm(x.akt.w))}</b>${x.akt.o.length ? `<small>with ${x.akt.o.map((o) => esc(nm(o))).join(', ')}</small>` : ''}<small>on average ${geld(x.wert)} to the goal</small></span></button></div>`).join('')}</details>` : ''}`);
     alternativen = rat;
     fuehre(akt, m).catch((e) => { if (m === lauf && $('#frage')) $('#frage').innerHTML = `<p class="fehler">${ic.achtung}${esc(e.message)}</p>`; });

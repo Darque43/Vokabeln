@@ -114,7 +114,8 @@
     el.innerHTML = `<div class="spalte">${W.POE2M.hinweis()}
       <h1>What do you want to craft?</h1>
       <form id="wunsch"><label class="suchfeld gross">${ic.stift}<textarea rows="1" enterkeyhint="go" maxlength="240" placeholder="Ring with life and fire resistance" aria-label="Your wish in words" autocomplete="off">${esc(wunsch)}</textarea></label><div id="wunsch-da" aria-live="polite">${wunschHtml(true)}</div></form>
-      <button class="zeile kartezeile" data-tu="gpruefen"><span class="bbild">${ic.liste}</span><span class="zt"><b>Check an item</b><small>Paste its text from the game: how good is it, and what can you still do?</small></span><i class="pf">${ic.rechts}</i></button>
+      <div class="liste bereiche"><button class="zeile" data-tu="gpruefen"><span class="bbild">${ic.liste}</span><span class="zt"><b>Check an item</b><small>Paste its text from the game: how good is it, and what can you still do?</small></span><i class="pf">${ic.rechts}</i></button>
+      <a class="zeile" href="#truhe"><span class="bbild">${ic.leuchte}</span><span class="zt"><b>Stash search</b><small>Texts to copy that light up the good items in your stash</small></span><i class="pf">${ic.rechts}</i></a></div>
       ${W.POE2X.startHtml()}
       ${P ? `<button class="zeile kartezeile" data-tu="weiter">${A.basisBild(P.b, 52)}<span class="zt"><small>${lauf ? 'Guide running' : 'Last edited'}</small><b>${esc(G.basisName(P.b))}</b><small>${P.w.length ? P.w.map((x) => esc(G.kurzname(x.f))).join(', ') : 'no target mods yet'}</small></span><i class="pf">${ic.rechts}</i></button>` : ''}
       ${G.artKacheln()}
@@ -461,7 +462,8 @@
         <p class="klein">After each step, look at what is on your item now and open the matching card. In each card, the first line that applies counts.</p>
         <ol class="etappen">${th ? `<li class="etappe"><h3>Preparation</h3><div class="regel">${G.aktionHtml({ typ: '', w: G.THEMA[th], o: [] }, pt)}<p class="folge">Put it into a socket. The target mod can only appear while the rune is in there.</p></div></li>` : ''}${haupt.map((g, n) => etappeHtml(g, plan, pt, n < 2)).join('')}</ol>
         ${selten.length ? `<details><summary>Rare in-between states${ic.runter}</summary><ol class="etappen">${selten.map((g) => etappeHtml(g, plan, pt)).join('')}</ol></details>` : ''}
-        <p class="klein">This is the short version. “Guide me step by step” tells you exactly what to do next in every single situation.</p></section>
+        <p class="klein">This is the short version. “Guide me step by step” tells you exactly what to do next in every single situation.</p>
+        ${W.POE2Y.planHtml(P)}</section>
       <section class="kasten" id="einkauf"><h2>Shopping list</h2>${einkauf(plan)}</section>
       <section class="kasten" id="anpassen"><h2>Adjust the plan</h2><fieldset class="wahlfeld"><legend>What matters most</legend><div class="seg wege" id="wege">${wegeHtml(P)}</div></fieldset><div id="leiter">${leiterHtml(P)}</div>${vergleichsFaelle(P).length ? '<button class="knopf" id="vergleichen" data-tu="vergleiche">Work out the missing costs</button>' : ''}<h3>Where can you save?</h3><p>The app works out how much you save with a lower tier or one mod less, and whether another item level is cheaper.</p><div class="knoepfe"><button class="knopf" data-tu="sparen">Loosen mods</button><button class="knopf" data-tu="ilvlSuche">Find the best item level</button></div><div id="sparen"></div></section>
       <section class="kasten"><h2>Finishing touches</h2><ul class="wliste">${abschluss(P, max).map((t) => `<li>${t}</li>`).join('')}</ul></section>`;
