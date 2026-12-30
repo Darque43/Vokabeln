@@ -27,6 +27,7 @@
     <a href="#ueben" data-tab="ueben"><i data-ic="wuerfel"></i><span>Practice</span></a>
     <a href="#mehr" data-tab="mehr"><i data-ic="mehr"></i><span>More</span></a>
   </nav>
+  <a class="fragen nurclaude" href="#fragen" data-tab="fragen" data-tu="fragen"><i data-ic="frage"></i><span>Ask Claude</span></a>
 </header>
 <main>
   <p id="laedt" class="leerh">Heating up the forge …</p>
@@ -35,6 +36,7 @@
   <section id="v-builds" hidden></section>
   <section id="v-ueben" hidden></section>
   <section id="v-mehr" hidden></section>
+  <section id="v-fragen" hidden></section>
 </main>
 <div id="meldung" role="status" aria-live="polite"></div>
 <noscript><p class="leerh">This app needs JavaScript.</p></noscript>
@@ -66,6 +68,7 @@
 <script src="einlesen.js"></script>
 <script src="mehr.js"></script>
 <script src="markt.js"></script>
+<script src="fragen.js"></script>
 <script src="ablage.js"></script>
 <script>
   for (const i of document.querySelectorAll('[data-ic]')) i.innerHTML = APP.ic[i.dataset.ic];

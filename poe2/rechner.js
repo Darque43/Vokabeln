@@ -114,6 +114,8 @@
       p = merke;
       return aus;
     },
+    /** Wie plane, aber der Plan im Speicher bleibt, wie er ist (für „Ask Claude“). */
+    nebenbei(d, melde) { const merke = [p, mittel]; try { return BEFEHLE.plane(d, melde); } finally { [p, mittel] = merke; } },
     /** Rat für den Begleiter: stand = { r, mods:[{a,z,ok,res,c,d,f}] } */
     rat({ stand }) {
       if (!p) return null;

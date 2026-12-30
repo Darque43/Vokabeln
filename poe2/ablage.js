@@ -135,8 +135,9 @@
       laeuft = true;
       try { for (const g of NAMEN) if (dort[g] && !leer(dort[g].d)) { merke(g, { v: dort[g].v, t: Date.now() }); await setze(g, {}, abdruck({})); } } finally { laeuft = false; }
     }
-    for (const k of S.namen()) if (k !== 'abgleich') S.weg(k, true);
-    A.fremd(ALLE);
+    const alles = S.namen().filter((k) => k !== 'abgleich');
+    for (const k of alles) S.weg(k, true);
+    A.fremd([...new Set(ALLE.concat(alles))]);
     if (sammlung) plane(100);
   }
 

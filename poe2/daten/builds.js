@@ -4,7 +4,7 @@
    asz: Noten für ganze Aszendenzen · liste: die Builds · weg: herausgenommene. Eine Note ist [jetzt, geändert am, davor].
    klassen: { Klasse: [Aszendenzen] }, beim Schreiben aus daten/baum.js übernommen. */
 (globalThis.POE2D = globalThis.POE2D || {}).builds = {
-"stand":"2026-12-30","zeit":"2026-12-30T05:03:46.630Z","patch":"1.0.1","liga":"Conquerors of Wraeclast",
+"stand":"2026-12-30","zeit":"2026-12-30T05:27:57.786Z","patch":"1.0.1","liga":"Conquerors of Wraeclast",
 "klassen":{"Druid":["Oracle","Shaman"],"Duelist":["Master at Arms","Knight"],"Huntress":["Amazon","Spirit Walker","Ritualist"],"Mercenary":["Tactician","Witchhunter","Gemling Legionnaire"],"Monk":["Martial Artist","Invoker","Acolyte of Chayula"],"Ranger":["Deadeye","Pathfinder"],"Shadow":["Assassin","Infiltrator"],"Sorceress":["Stormweaver","Chronomancer","Disciple of Varashta"],"Warrior":["Titan","Warbringer","Smith of Kitava"],"Witch":["Infernalist","Blood Mage","Lich","Abyssal Lich"]},
 "quellen":{
 "maxroll":{"n":"Maxroll","u":"https://maxroll.gg/poe2/build-guides","d":"2026-12-23"},
@@ -634,12 +634,12 @@
  "asz_folge":["Sunder my Enemies...","I am the Blizzard...","Lead me through Grace...","...and Scatter Them to the Winds"],
  "passive":["Flow Like Water","Flow State","Mindful Awareness","Essence of the Storm","Crashing Wave","The Power Within","Agile Succession","Overflowing Power","One with the Storm","First Principle of the Hollow"],
  "profil":["quarterstaff","attack","melee","strike","cold","crit","herald","evasion","es"],
- "teile":[["Quarterstaff","quarterstaff with physical damage, critical hit chance and melee skill levels"],["Amulet","amulet with melee skill levels, critical damage bonus and life"],["Body armour","body armour with evasion, energy shield and life"],["Gloves","gloves with attack speed, critical damage bonus and life"],["Rings","ring with cold damage to attacks, life and lightning resistance"]],
+ "teile":[["Quarterstaff","quarterstaff with physical damage, critical hit chance and melee skill levels"],["Amulet","amulet with melee skill levels, life and critical damage bonus"],["Body armour","body armour with evasion, energy shield and life"],["Gloves","gloves with attack speed, life and critical damage bonus"],["Rings","ring with cold damage to attacks, life and lightning resistance"]],
  "unikate":[["Hinekora's Sight","makes your critical hits reliable"],["Polcirkeln","chilled enemies shatter as if they were frozen"],["Shavronne's Satchel","your life flask also refills Energy Shield"]],
  "notizen":[],
  "links":[["PoE Vault","https://www.poe-vault.com/poe2/monk/invoker/ice-strike-falling-thunder-build-guide"],["Mobalytics","https://mobalytics.gg/poe-2/builds/spud-the-king-monk-ice-endgame"],["Conquest Capped","https://conquestcapped.com/guides/path-of-exile-2/invoker-ascendancy/"],["Timesaver","https://timesaver.gg/guides/poe-2/monk/builds/ice-strike-invoker"]],
- "neu":"2026-12-30",
- "stufe":["C"]},
+ "stufe":["C"],
+ "neu":"2026-12-30"},
 
 {"id":"djinn-varashta",
  "name":"Djinn Disciple of Varashta",

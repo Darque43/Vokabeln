@@ -51,6 +51,17 @@ test('Basis: beim Namen genannt, passend zur Grundeigenschaft, zur Klasse oder z
   for (const s of ['Ring mit Leben', 'Amulett mit Mana', 'Ring']) assert.doesNotMatch(C.basen[F.lies(s).b][8].ie || '', /Modifiers? allowed/, s + ': keine Sonderbasis vorschlagen');
 });
 
+test('Wegsteine und Tafeln: gemeint ist die Belohnung, und die Stufe zählt', () => {
+  const name = (s) => C.basen[F.lies(s).b][0], text = (s) => F.lies(s).w.map((y) => C.mods[y.i][R.TEN]);
+  for (const [s, n] of [['waystone with pack size', 15], ['t12 waystone with rarity', 12], ['waystone tier 14 with rare monsters', 14], ['Waystone (Tier 11) with pack size', 11], ['Wegstein Stufe 13 mit Seltenheit', 13], ['tier 16 map', 16]]) assert.equal(name(s), `Waystone (Tier ${n})`, s);
+  for (const [s, was] of [['waystone with pack size', /more Pack size/], ['waystone with rare monsters', /more Magic and Rare Monsters/], ['waystone with item rarity', /more Rarity of Items/], ['waystone with more waystones', /more Waystones found/], ['maps with monster effectiveness', /more Effectiveness/]]) { const l = text(s); assert.equal(l.length, 1, s); assert.match(l[0], was, s); assert.doesNotMatch(l[0], /maximum Player Resistances/, s); }
+  // Es ist der Mod mit dem meisten davon
+  const [m] = text('waystone with pack size'), alle = R.familien(C.basen[F.lies('waystone').b][4]).filter((f) => f.quelle === 'normal' && !/maximum Player/.test(f.en)).map((f) => +(C.mods[f.stufen[0].i][R.TEN].match(/(\d+)% more Pack size/) || [0, 0])[1]); assert.equal(+m.match(/(\d+)% more Pack size/)[1], Math.max(...alle));
+  assert.equal(text('waystone with pack size, rare monsters, rarity and more waystones').length, 4, 'vier Wünsche, vier verschiedene Mods');
+  assert.deepEqual(F.lies('waystone with pack size 10%').knapp, []);
+  const t = F.lies('overseer tablet with waystones, rarity and rare monsters'); assert.equal(C.basen[t.b][0], 'Overseer Tablet'); assert.equal(t.w.length, 3); assert.equal(t.offen.length + t.fehlt.length, 0);
+});
+
 test('Was nicht geht, wird gesagt', () => {
   const x = F.lies('Ring mit Lauftempo'); assert.equal(x.w.length, 0); assert.deepEqual(x.fehlt[0].wo, ['Boots']);
   const y = F.lies('Ring mit Feuer-, Kälte-, Blitz- und Chaoswiderstand'); assert.equal(y.w.length, 3); assert.equal(y.zuviel[0].grund, 'voll');

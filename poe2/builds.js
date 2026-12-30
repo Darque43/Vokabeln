@@ -316,8 +316,25 @@
     const l = D.builds ? rang().map((x) => [x, wozu(x.b)]).filter((y) => y[1]) : [];
     return l.length ? `<h3>Builds that use it</h3><div class="liste">${l.map(([x, t]) => `<button class="zeile" data-tu="bauf" data-id="${x.b.id}"><span class="zt"><b>${esc(x.b.name)}</b><small>${esc(t)}</small></span>${schild(x.stufe)}</button>`).join('')}</div>` : '';
   }
+  /** Ein Build als Text ohne Oberfläche, für „Ask Claude“ (fragen.js). Braucht holen('gemmen', 'unikate'). */
+  function inWorten(x) {
+    const b = x.b, k = (n) => [0, 1, 2].map((s) => { const p = Q.teilKosten(D.kosten, b, n, s); return p === null ? '?' : A.geld(p); }).join(' / '), alle = [0, 1, 2].map((s) => Q.kosten(D.kosten, b, s));
+    const preis = (n) => { const l = A.preise.unikat(n); return l.length ? `, from ${A.geld(l[0][1])}` : ''; }, g = Q.gruende(B(), b).slice(0, 4), noten = Q.noten(B(), b).filter((n) => !n.asz).map((n) => `${quelle(n.q).n} ${n.s}`);
+    return [`${b.name} (${klasseVon(b.asz)}, ${b.asz}), tier ${x.stufe}: ${STUFE[x.stufe].toLowerCase()}`, `${b.kurz} ${b.so}`, `Good: ${b.gut.join('; ')}`, `Bad: ${b.schlecht.join('; ')}`, `Good for: ${b.art.map((y) => ZIEL[y].toLowerCase()).join(', ')}`,
+      `Skills: ${b.gemmen.map(([n, l]) => n + (l.length ? ` (supports: ${l.join(', ')})` : '')).join('; ')}`, `Gear to craft, most important mods first, average cost Basic / Strong / Top: ${b.teile.map(([n, w], i) => `${n}: ${w} (${k(i)})`).join('; ')}`,
+      alle.every((y) => y !== null) ? `All gear together costs ${alle.map((y) => A.geld(y)).join(' / ')}` : '', b.unikate.length ? `Uniques that help: ${b.unikate.map(([n, t]) => `${n} (${t}${preis(n)})`).join('; ')}` : '',
+      `Key passives in this order: ${b.passive.slice(0, 16).join(', ')}`, `Ascendancy passives in this order: ${b.asz_folge.join(', ')}`, noten.length ? `Grades for this build: ${noten.join(', ')}` : '', g.length ? `What changed lately: ${g.map((y) => satz(y)).join(' ')}` : ''].filter(Boolean);
+  }
+  /** Mein Build und was ihm noch fehlt, in Worten; leer ohne Build. */
+  function meinInWorten() {
+    const l = mein() && D.builds ? lage() : null;
+    if (!l) return '';
+    if (!l.x) return `${l.weg.name}, which has left the ranking: ${l.weg.x}`;
+    const w = weit(l.x.b);
+    return `${l.x.b.name}, tier ${l.x.stufe}${l.runter ? ` (it got worse, it was ${l.m.s})` : ''}. ${weitText(w)}.${w.offen.length ? ` Still missing, cheapest first: ${w.offen.map((y) => y.name + (y.k === null ? '' : ` (${A.geld(y.k)})`)).join(', ')}.` : ''}`;
+  }
   /** [Name, alles andere] für die Suche. */
   const suchtext = (x) => [`${x.b.name} ${x.b.asz} ${klasseVon(x.b.asz)} build`, [x.b.kurz, x.b.so, ...x.b.gemmen.flatMap((g) => [g[0], ...g[1]]), ...x.b.unikate.map((u) => u[0]), ...x.b.art.map((k) => ZIEL[k])].join(' ')];
 
-  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, fuerItem, holen, fuerTeil, fehltMir, hakeAb, stufenName: () => STUFEN[ausbau().stufe][0] };
+  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, meinInWorten, inWorten, fuerItem, holen, fuerTeil, fehltMir, hakeAb, stufenName: () => STUFEN[ausbau().stufe][0] };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

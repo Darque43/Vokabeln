@@ -32,6 +32,8 @@ ul, ol { margin: 0; padding: 0; }
 .kopf { position: sticky; top: 0; z-index: 5; background: var(--band); padding: env(safe-area-inset-top) calc(var(--rand) + env(safe-area-inset-right)) 0 calc(var(--rand) + env(safe-area-inset-left)); display: flex; align-items: center; gap: 24px; }
 .marke { display: flex; align-items: center; gap: 10px; height: 52px; font: 400 21px/1 var(--titel); color: var(--tinte); text-decoration: none; white-space: nowrap; }
 .marke svg { width: 30px; height: 30px; }
+.kopf .fragen { display: flex; align-items: center; gap: 7px; min-height: 40px; margin-left: auto; padding: 0 14px 0 11px; border: 1px solid #a06a66; border-radius: 20px; font-weight: 500; color: var(--tinte); text-decoration: none; white-space: nowrap; } .kopf .fragen[aria-current] { background: var(--runentief); border-color: var(--rune); color: #d5f7f8; }
+html:not(.mitclaude) .nurclaude { display: none; }
 .tabs { position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr); background: #2b1e21; border-top: 1px solid var(--linie); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .tabs a { height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; line-height: 1; color: var(--matt); text-decoration: none; }
 .tabs a[aria-current] { color: var(--rune); }
@@ -67,7 +69,7 @@ main { padding: 20px calc(var(--rand) + env(safe-area-inset-right)) 0 calc(var(-
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--rand)); padding: 2px var(--rand); } .chips::-webkit-scrollbar { display: none; }
 .chips.um { flex-wrap: wrap; margin: 0; padding: 0; }
 .chips button { flex: none; min-height: 44px; padding: 8px 14px; border: 1px solid var(--linie); border-radius: 22px; background: var(--karte); white-space: nowrap; }
-.chips.um button { white-space: normal; }
+.chips.um button { white-space: normal; flex: 0 1 auto; max-width: 100%; }
 .chips [aria-pressed=true], .seg [aria-pressed=true], .wchip[aria-pressed=true] { background: var(--runentief); border-color: var(--rune); color: #d5f7f8; }
 .seg { display: flex; border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; background: var(--karte); }
 .seg button { flex: 1 1 0; min-height: 44px; padding: 6px 8px; text-align: center; line-height: 1.15; border: 1px solid transparent; } .seg button + button { border-left-color: var(--linie); } .seg [aria-pressed=true] { border-color: var(--rune); }
@@ -260,6 +262,12 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .ausbau button b, .ausbau button small { display: block; } .ausbau button b { font-weight: 500; } .ausbau small { color: var(--matt); } .ausbau [aria-pressed=true] small { color: inherit; }
 .weit { display: grid; gap: 6px; } .weit progress { width: 100%; } .teilneben { flex: none; display: grid; justify-items: end; gap: 3px; padding: 9px 12px 9px 0; } .teilneben small { font-weight: 500; } .posten > .zeile + .teilneben { margin-left: -8px; }
 .bgemme { background: var(--karte); border-radius: 6px; } .bgemme .wolke { padding: 0 12px 12px; } .bgemme + .bgemme { margin-top: -6px; }
+
+/* Ask Claude */
+.gespraech { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; scroll-margin-top: 4px; } .gespraech + .gespraech, .gespraech + #f-form { margin-top: 12px; } .gespraech .artikel { overflow-wrap: anywhere; } .gespraech .artikel .link { padding: 0; }
+.gefragt { font: 500 17px/1.45 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; text-wrap: wrap; overflow-wrap: anywhere; justify-self: end; max-width: 88%; padding: 10px 14px; background: var(--feld); border-radius: 12px 12px 3px 12px; }
+.denkt { display: grid; gap: 10px; padding: 6px 0; } #f-lauf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } #f-lauf .knopf { justify-self: start; }
+#f-form { display: grid; gap: 12px; } .suchfeld textarea { flex: 1; min-width: 0; min-height: 54px; max-height: 40vh; padding: 14px 0; line-height: 26px; background: none; border: 0; border-radius: 0; font-size: 18px; resize: none; outline: 0; } #f-form .suchfeld { align-items: flex-start; } #f-form .suchfeld > svg { margin-top: 16px; }
 
 /* Stash search: Texte zum Kopieren */
 .suchtext { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--grund); border: 1px solid var(--linie); border-radius: 6px; }

@@ -632,12 +632,31 @@ for g in gemmen:
 print('Gemmen', len(gemmen), Counter(g[2] for g in gemmen), 'ohne Bild', sum(1 for g in gemmen if g[12] < 0))
 
 # ---------------------------------------------------------------- Glossar
+def ohne_auszeichnung(t):
+    """Farben, Schriften und Bildzeichen des Spiels entfernen: „<<Bild>><rgb(1,2,3)>{Text}“ wird zu „Text“."""
+    t = re.sub(r',? marked with \(?<<[^<>]*>>\)?', '', t)
+    t = re.sub(r'<<[^<>]*>>', '', t)
+    while True:
+        n = re.sub(r"<(?:rgb\([^)]*\)|font:'[^']*'|[a-z]+)>\{([^{}]*)\}", r'\1', t)
+        if n == t:
+            return t
+        t = n
+
+
+def begriff(name, t):
+    """Name und Text eines Begriffs. Bei den Runen der Expedition steht der Name, den das Spiel zeigt, in der ersten Zeile."""
+    rune, t = '<<ExpedRune' in t, ohne_auszeichnung(t)
+    if rune and '\n' in t:
+        name, t = t.split('\n', 1)
+    return name, t
+
+
 glossar = []
 for k, v in en_kw.items():
     if not v.get('term') or not v.get('definition') or 'DNT' in v['definition'] or 'DNT' in v['term']:
         continue
-    d = v['definition'].replace('\r', '').strip()
-    glossar.append([k, en(v['term']), de((de_kw.get(k) or v).get('term') or v['term']), re.sub(r'\n{3,}', '\n\n', d)])
+    n, d = begriff(v['term'], v['definition'].replace('\r', '').strip())
+    glossar.append([k, en(n), de((de_kw.get(k) or v).get('term') or v['term']), re.sub(r'\n{3,}', '\n\n', d)])
 print('Glossar', len(glossar))
 
 # ---------------------------------------------------------------- Passive

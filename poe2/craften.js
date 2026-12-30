@@ -81,7 +81,7 @@
     if (!x) return '<p class="unter">Type or dictate what you want, or pick the item type below. Then you get the cheapest way to craft it, step by step.</p>';
     const offen = x.offen.filter((y, n) => fertig || n < x.offen.length - 1 || /[\s,.]$/.test(wunsch)).map((y) => `“${esc(wieGetippt(y))}”`), l = [];
     if (x.ungespielt) return `<p class="unter">${esc(A.klasse(x.k))} are not in the game yet in version 1.0.</p>`;
-    if (!x.k && !x.verstanden) return fertig ? `<p class="unter">I do not understand that. Write it like this, for example: Boots with movement speed, life and two resistances.</p><button type="button" class="knopf" data-tu="wsuche">${ic.lupe}Search in Look up</button>` : '';
+    if (!x.k && !x.verstanden) return fertig ? `<p class="unter">I do not understand that. Write it like this, for example: Boots with movement speed, life and two resistances.</p><div class="knoepfe"><button type="button" class="knopf" data-tu="wsuche">${ic.lupe}Search in Look up</button><button type="button" class="knopf nurclaude" data-tu="wfrag">${ic.frage}Ask Claude</button></div>` : '';
     if (!x.k) return `<p class="unter">${x.vorschlaege.length ? 'On which item?' : 'These mods do not fit on one item together.'}</p><div class="chips">${x.vorschlaege.map((k) => `<button type="button" data-tu="wart" data-k="${esc(k)}">${G.einzahl(k)}</button>`).join('')}</div>`;
     if (offen.length) l.push(`Not understood: ${offen.slice(0, 4).join(', ')}.`);
     for (const y of x.fehlt) l.push(`${esc(wName(y))} does not exist here${y.wo.length && y.wo.length < 9 ? `, only on: ${y.wo.map((k) => G.einzahl(k)).join(', ')}` : ''}.`);
@@ -127,7 +127,7 @@
   });
   A.tippt($('#v-craften'), {
     weiter() { A.gehe(A.speicher.lies('begleiter', null) ? 'begleiter' : 'bauen'); },
-    wauf() { wunschLos(false); }, war(z) { A.setze('ruestung', z.dataset.a); zeigeWunsch(true); }, wsuche() { W.POE2N.suche(wunsch.trim()); },
+    wauf() { wunschLos(false); }, war(z) { A.setze('ruestung', z.dataset.a); zeigeWunsch(true); }, wsuche() { W.POE2N.suche(wunsch.trim()); }, wfrag() { W.POE2Z.frage(wunsch); },
     wart(z) { const i = $('#wunsch textarea'); wunsch = i.value = `${G.einzahl(z.dataset.k)} with ${wunsch.trim()}`; wunschHoehe(); zeigeWunsch(true); },
     art(z) { waehleBasis(z.dataset.k); },
     projekt(z) { P = entpacke(A.speicher.lies('projekte', [])[+z.dataset.n]); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
@@ -315,6 +315,17 @@
     if (r.neu > 0.004) l.push(`${pz(r.neu)} risk that you need a new base`);
     if (!l.length && r.a.typ !== 'LICHT') l.push('Makes room, but does not add a target mod itself');
     return l.length ? `<p class="folge">${l.join(' · ')}</p>` : '';
+  }
+  /** Ein gerechneter Plan als Text ohne Oberfläche, für „Ask Claude“ (fragen.js). */
+  function planInWorten(p, plan) {
+    const pr = plan.probe, pt = { ziele: plan.ziele.map((z, n) => Object.assign({}, z, { text: G.kurzname(p.w[n].f) })) }, th = themen(p), v = pr.verbrauch;
+    const tat = (a) => (a ? `${a.o.length ? `activate ${a.o.join(' and ')}, then ` : ''}use ${a.w}${a.mal > 1 ? ` (${a.mal} times)` : ''}. ${G.tat(a, pt)}` : 'Put this item aside and take a new base.');
+    const dazu = (r) => { const l = !r.a ? [] : [[r.hoch, 'chance for a target mod'], [r.runter, 'risk of losing one'], [r.neu, 'risk of needing a new base']].filter((x) => x[0] > 0.004).map((x) => `${pz(x[0])} ${x[1]}`); return l.length ? ` (${l.join(', ')})` : ''; };
+    return [`Base: ${G.basisName(p.b)} (${A.klasse(C.basen[p.b][2])}), white, item level ${p.ilvl}`, `Target mods: ${p.w.map((x) => abWert(x)).join(', ')}`,
+      `Cost: ${geld(pr.mittel)} on average, half of all tries cost at most ${geld(pr.median)}, 9 out of 10 at most ${geld(pr.q90)}. About ${A.nf(A.rund(pr.basen), 0)} bases and ${A.nf(A.rund(handgriffe(pr)), 0)} currency uses.`,
+      'Steps. After each one, look at what is on the item now and use the card that fits:', ...(th ? [`Preparation: put ${G.THEMA[th]} into a socket first.`] : []),
+      ...plan.etappen.filter((g) => g.besuche >= 0.08).slice(0, 8).map((g) => `- ${etappenTitel(g, plan.ziele.length)}: ${g.regeln.slice(0, 4).map((r) => `${r.wenn.length ? `If ${r.wenn.join(' and ')}: ` : ''}${tat(r.a)}${dazu(r)}`).join(' Otherwise: ')}`),
+      `Biggest costs: ${Object.keys(v).sort((a, b) => v[b] * A.preise.ex(b) - v[a] * A.preise.ex(a)).slice(0, 7).map((n) => `${A.nf(A.rund(v[n]))}x ${n} (${geld(v[n] * A.preise.ex(n))})`).join(', ')}`].join('\n');
   }
   const planFuerText = () => ({ ziele: P.plan.ziele.map((z, n) => Object.assign({}, z, { text: G.kurzname(P.w[n].f) })) });
 
@@ -536,7 +547,10 @@
   }
 
   W.POE2C = {
-    P: () => P, sichere, themen, pool, hoechst, stufeVon, stufenText, wunschName, abWert, abschluss, folge, punkte, packe, entpacke, planFuerText, schluessel, ohneNamen,
+    P: () => P, sichere, auftrag, planInWorten, vorhaben: (b, ilvl, w) => Object.assign(neuesVorhaben(b), { ilvl, w }),
+    /** Ein gepacktes Vorhaben öffnen und gleich rechnen. false, wenn es nicht mehr zu den Spieldaten passt. */
+    oeffne(o) { const p = entpacke(o); if (!p) return false; gleich = true; W.POE2C.starte(p.b, p.w, p.ilvl); return true; },
+    themen, pool, hoechst, stufeVon, stufenText, wunschName, abWert, abschluss, folge, punkte, packe, entpacke, planFuerText, schluessel, ohneNamen,
     /** Einen vorhandenen Gegenstand als Ausgangspunkt für die schon gewählten Wünsche nehmen. */
     nimmStart(b, ilvl, start) {
       const w = P.w;

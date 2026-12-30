@@ -266,5 +266,19 @@ Rules:
     gueben() { W.POE2U.starte(g.b, g.ilvl || 82, '', L.alsGegenstand(g)); },
     unikat(z) { W.POE2N.zeigeUnikat(+z.dataset.n); },
   });
-  W.POE2E = { setzeText };
+  /** Ein Gegenstand in Worten, für „Ask Claude“ (fragen.js); ohne Text der zuletzt geprüfte. Leer, wenn es keiner ist. */
+  function inWorten(text) {
+    const merk = [S, g], satz = (h) => { const e = document.createElement('div'); e.innerHTML = h.replace(/<\/dt>/g, ': ').replace(/<\/div>/g, '; '); return e.textContent.trim(); };
+    if (text !== undefined) S = { text: String(text).slice(0, 20000), hand: {} };
+    try {
+      g = S.text.trim() ? L.lies(S.text, S.hand) : { art: '' };
+      if (g.art === 'unikat') return `Unique item: ${g.name}`;
+      if (g.art !== 'gegenstand' || g.b < 0) return '';
+      const mods = g.mods.map((m) => { const x = familie(m.i), q = m.ausser ? null : wurf(m); return `- ${m.a === 'p' ? 'Prefix' : 'Suffix'}: ${modText(m).replace(/\n/g, ' / ')} (${[x ? `${G.stufe(x.s)} of ${x.f.stufen.filter((y) => y.q === x.s.q).length} tiers, ${stark(x) ? 'strong' : 'not strong'}` : '', q === null ? '' : `roll ${A.nf(100 * q, 0)}%`, m.d ? 'desecrated' : '', m.f ? 'fractured' : '', m.c ? 'crafted' : ''].filter(Boolean).join(', ')})`; });
+      const l = W.POE2D.builds ? W.POE2X.fuerItem(g.b, wuensche(g.mods)).slice(0, 4) : [], namen1 = (y) => y.map((z) => G.kurzname(z.f)).join(', ');
+      return [`${['White', 'Magic (blue)', 'Rare (yellow)'][g.r]} ${G.basisName(g.b)} (${A.klasse(g.k)}), item level ${g.ilvl || 'unknown'}${g.guete ? `, quality ${g.guete}%` : ''}${g.verderbt ? ', corrupted' : ''}${g.gespiegelt ? ', mirrored' : ''}`, g.implizit.length ? `Implicit: ${g.implizit.join('; ')}` : '', ...mods,
+        satz(fazit().join(' ')), satz(zahlenHtml()), l.length ? `Builds that want it: ${l.map((y) => `${y.x.b.name}${y.ich ? ' (my build)' : ''}: has ${namen1(y.da) || 'nothing it wants'}${y.schwach.length ? `, too weak: ${namen1(y.schwach)}` : ''}${y.fehlt.length ? `, missing: ${namen1(y.fehlt)}` : ''}`).join('; ')}` : ''].filter(Boolean).join('\n');
+    } finally { [S, g] = merk; }
+  }
+  W.POE2E = { setzeText, inWorten };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

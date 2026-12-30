@@ -36,6 +36,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Kampagne:** Alle dauerhaften Belohnungen (Waffenset-Punkte, Wille, Widerstände, Aszendenz, Werkbänke) zum Abhaken, für mehrere
   Charaktere, mit Gebiet, Boss und Schritten.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
+- **Ask Claude:** Fragen in eigenen Worten, auch auf Deutsch. Claude schlägt in den Daten der App nach, lässt echte Pläne ausrechnen
+  (mit einem Tipp zu öffnen) und kennt den eigenen Build und die Seite, von der aus gefragt wird. Nur auf der privaten Seite bei Claude.
 - **Mehr:** Was ist neu, Preisverlauf und wer teurer oder billiger wurde, eigene Preise eintragen, billiger oder schneller Weg.
 
 ## Was man wissen muss
@@ -61,6 +63,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `suchtext.js`, `truhe.js` | macht aus Wunsch-Mods Suchtexte fürs Spiel (höchstens 250 Zeichen); Seite „Stash search“ und Kopieren |
 | `baumwerk.js`, `karte.js` | Wege und Punkte auf den Bäumen berechnen; Bäume zeichnen, suchen, planen |
 | `buildwerk.js`, `builds.js` | Rangliste, Passivbaum und Ausbaustufen der Ausrüstung zu jedem Build berechnen; die Seiten dazu |
+| `fragen.js` | „Ask Claude“: das Gespräch und die Werkzeuge, mit denen Claude in der App nachschlägt und rechnet |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 

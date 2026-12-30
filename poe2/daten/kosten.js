@@ -3,7 +3,6 @@
 (globalThis.POE2D = globalThis.POE2D || {}).kosten = {
 "stand":"2026-12-30T00:49:19Z",
 "teile":{
-"amulet with melee skill levels, critical damage bonus and life|GI":[2190,25100,54400],
 "amulet with melee skill levels, energy shield and life|GI":[379,4420,13000],
 "amulet with melee skill levels, energy shield and spirit|GI":[379,13900,19200],
 "amulet with melee skill levels, life and critical damage bonus|GI":[214,24900,54600],
@@ -68,12 +67,12 @@
 "focus with spell skill levels, energy shield and cast speed|I":[80.7,109,148],
 "focus with spell skill levels, energy shield and critical spell damage bonus|I":[80.7,3870,40600],
 "gloves with attack speed, cold damage to attacks and life|SG":[192,928,4790],
-"gloves with attack speed, critical damage bonus and life|GI":[348,777,976],
 "gloves with attack speed, critical hit chance and life|GI":[354,1800,8610],
 "gloves with attack speed, energy shield and cold resistance|GI":[105,552,1180],
 "gloves with attack speed, fire damage to attacks and life|GI":[197,989,4590],
 "gloves with attack speed, fire damage to attacks and life|SG":[194,1030,4590],
 "gloves with attack speed, life and armour also applies to elemental damage|S":[76.2,925,4070],
+"gloves with attack speed, life and critical damage bonus|GI":[70,779,976],
 "gloves with attack speed, life and dexterity|S":[76.3,617,2480],
 "gloves with attack speed, life and life leech|SG":[72.5,780,2290],
 "gloves with attack speed, life and strength|S":[76.3,550,2480],

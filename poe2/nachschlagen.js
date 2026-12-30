@@ -242,6 +242,36 @@
     rezepte: { t: 'Recipes', d: 'Bench, rune shapes, what pays off today', laden: ['rezepte'], bild: () => A.wBild('Verisium', 40) },
     wissen: { t: 'Basics', d: 'Crafting made simple', laden: [], bild: () => ic.info, daten: () => T.ARTIKEL, text: (a) => [a.t + ' ' + a.k, a.x.replace(/<[^>]+>|[{}]/g, ' ')], zeile: Z.artikel },
   };
+  /* Ein Eintrag als Text ohne Oberfläche, für „Ask Claude“ (fragen.js): erste Zeile Name, Art und Preis, dann was man wissen muss */
+  const zeilen1 = (t) => String(t || '').replace(/\n/g, ' / '), wo = (s) => [...s].filter((k) => !A.NICHT_IM_SPIEL.has(k)).map((k) => A.klasse(k)).join(', ') || 'only weapons that are not in the game yet';
+  const preisWort = (n) => { const p = A.preise.bekannt(n); return p === null ? 'price unknown' : `price ${geld(p)}`; };
+  const INWORTEN = {
+    waehrung(n) {
+      const x = A.eintrag(n), g = garantiert(n), rez = D.rezepte ? D.rezepte.werkbank.filter(([z, zu]) => z === n || zu.some(([y]) => y === n)).slice(0, 4) : [];
+      return [`${n} (${D.waehrung.kat[x[2]]}${x[8] ? ', can no longer be found in this version' : ''}), ${preisWort(n)}`, zeilen1(x[4]), zeilen1(x[5]), T.tipp(n) ? `Tip: ${T.tipp(n)}` : '',
+        g ? `Guaranteed mods: ${[...g].slice(0, 14).map(([i, s]) => `${zeilen1(A.modText(i))} (${C.mods[i][R.ART] === 'p' ? 'prefix' : 'suffix'}, mod level ${C.mods[i][R.LVL]}) on ${wo(s)}`).join('; ')}` : '',
+        rez.length ? `Forgemaster’s Bench: ${rez.map(([z, zu]) => `${zu.map(([y, m]) => `${m}x ${y}`).join(' + ')} gives ${z}`).join('; ')}` : ''];
+    },
+    runen(n) { const x = A.eintrag(n); return [`${n} (${x[2]}), ${preisWort(n)}`, `In a socket: ${x[7].filter((y) => y[1]).map((y) => `${y[0]}: ${zeilen1(y[1])}`).join('; ')}`, x[5] ? `Limited to: ${zeilen1(x[5])}` : '']; },
+    unikate(i) { const x = D.unikate[i], u = unikatPreis(x); return [`${x[0]} (unique ${x[3]}${x[7] ? `, from level ${x[7]}` : ''}), ${u ? `cheapest listing ${geld(u[1])}, ${A.nf(u[2], 0)} listings` : 'price unknown'}`, x[6].map((y) => zeilen1(y[0])).join('; '), x[8] ? `Source: ${x[8]}` : '']; },
+    gemmen(i) {
+      const x = D.gemmen[i];
+      return [`${x[0]} (${{ f: 'skill gem', w: 'Spirit gem', u: 'support gem' }[x[2]]}${x[13] ? ', Lineage' : ''}, ${GFARBE[x[3]]}; ${x[4].join(', ')})${gemmePreis(x) ? `, price ${geld(gemmePreis(x))}` : ''}`, zeilen1(x[5]), [x[6] ? `Uncut gem from level ${x[6]}` : '', x[8] ? `cost ${x[8]}` : ''].filter(Boolean).join(', '),
+        x[9].length ? `Stats${x[10] > 1 ? ` at level ${x[10]}` : ''}: ${x[9].map(zeilen1).join('; ')}` : '', x[14].length ? `Recommended supports: ${x[14].map((y) => D.gemmen[y][0]).join(', ')}` : ''];
+    },
+    passive(i) { const x = D.passive.liste[i]; return [`${x[0]} (${x[2] === 'k' ? 'keystone' : x[2] === 'n' ? 'notable passive' : `${D.passive.asz[x[4]][0]} ascendancy passive`})`, zeilen1(x[3]), x[5].length ? `Amulet anointing: ${x[5].join(' + ')}` : '']; },
+    basen(i) { const x = C.basen[i]; return [`${G.basisName(i)} (base, ${A.klasse(x[2])}${x[8].ar ? `, ${G.AR[x[8].ar]}` : ''}, required level ${x[3]}${x[7] ? ', exists only as a unique' : ''}${A.NICHT_IM_SPIEL.has(x[2]) ? ', not in the game yet' : ''})`, G.basisWerte(i).join(', '), G.implizit(i) ? `Implicit: ${zeilen1(G.implizit(i))}` : '', x[8].fe ? `Grants: ${x[8].fe.join(', ')}` : '']; },
+    mods(e) {
+      const k = [...e.wo.keys()].filter((y) => !A.NICHT_IM_SPIEL.has(y))[0] || [...e.wo.keys()][0], f = e.wo.get(k)[0].f;
+      return [`Mod “${zeilen1(A.famText(e))}” (${e.art === 'p' ? 'prefix' : 'suffix'}${G.QUELLE[e.quelle] ? ', ' + G.QUELLE[e.quelle] : ''}), can be on: ${wo(e.wo.keys())}`, `Tiers on ${A.klasse(k)}: ${f.stufen.slice(0, 9).map((s) => `${G.stufe(s)} ${zeilen1(A.modText(s.i))} (mod level ${s.l}${s.gar.length ? ', guaranteed by ' + s.gar.join(' or ') : ''})`).join('; ')}`];
+    },
+    glossar(i) { const x = D.glossar[i]; return [`“${x[1]}” (game term)`, zeilen1(ohneMarke(x[3]))]; },
+    wissen(a) { return [`Guide “${a.t}”`, a.x.replace(/\}\s+(?=\{)/g, ', ').replace(/<\/(?:p|li|h3)>/g, ' ').replace(/<[^>]+>|[{}]/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ')]; },
+    kampagne(id) { const [n, t] = W.POE2K.text(id); return [`Campaign reward: ${n}`, t.replace(/ campaign permanent rewards$/, '')]; },
+    builds(x) { return [`Build “${x.b.name}” (${x.b.asz}), tier ${x.stufe}`, x.b.kurz]; },
+  };
+  const inWorten = (b, x) => INWORTEN[b](x).filter(Boolean);
+
   /** Suchverzeichnis eines Bereichs: [Eintrag, Name, alles] – einmal gebaut, dann behalten. */
   const suchVerz = {};
   const verzeichnis = (b) => suchVerz[b] || (suchVerz[b] = BEREICHE[b].daten().map((x) => { const [n, t] = BEREICHE[b].text(x); return [x, norm(n), norm(n + ' ' + t)]; }));
@@ -279,7 +309,7 @@
       const l = finde(k, w);
       if (l.length) html += `<h2 class="mitlink">${BEREICHE[k].t}${l.length > 5 ? `<button class="link" data-tu="alle" data-k="${k}">All ${A.nf(l.length, 0)}</button>` : ''}</h2><div class="liste">${l.slice(0, 5).map(BEREICHE[k].zeile).join('')}</div>`;
     }
-    z.innerHTML = html || '<p class="leerh">Nothing found. Try a shorter word.</p>';
+    z.innerHTML = html || `<p class="leerh">Nothing found. Try a shorter word.</p><button class="knopf nurclaude" data-tu="nfrag">${ic.frage}Ask Claude</button>`;
   }
 
   /* ---------------------------------------------------------------- Bereichslisten mit Filtern */
@@ -369,6 +399,7 @@
 
   A.tippt(el(), Object.assign({}, verweise, {
     alle(z) { const k = z.dataset.k; if (k === 'mods' || k === 'kampagne' || k === 'builds') { alleIm(k); return; } Object.assign(zust(k), { suche: suchtext, f1: '', f2: '' }); A.vergissLage(k); A.gehe(k); },
+    nfrag() { W.POE2Z.frage(suchtext); },
     bteuer() { const s = zust(bereich.k); s.teuer = !s.teuer; bereich.zeig(); },
     bchip(z) { const s = zust(bereich.k); s.f2 = z.dataset.v; if (bereich.k === 'passive') s.f1 = ''; bereich.zeig(); },
     mvar(z) { modAnsicht.pool = +z.dataset.p; modAnsicht.zeig(); }, milvl(z) { modAnsicht.ilvl = Math.max(1, Math.min(100, modAnsicht.ilvl + +z.dataset.d)); modAnsicht.zeig(); },
@@ -381,5 +412,5 @@
 
   const zeigeRezepte = (art) => { rez.art = art; rez.suche = ''; A.vergissLage('rezepte'); A.gehe('rezepte'); };
 
-  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeRezepte, lohnend, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
+  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeRezepte, lohnend, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis, inWorten, verweise };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

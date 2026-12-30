@@ -42,7 +42,7 @@ const wuerfel = (saat) => () => { saat = (saat * 1103515245 + 12345) & 0x7ffffff
 describe('Im Browser', { skip: chromium ? false : 'Playwright fehlt', concurrency: 4 }, () => {
 
 it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSeite(async (p) => {
-  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'builds', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues', 'truhe']) {
+  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'builds', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues', 'truhe', 'fragen']) {
     await p.evaluate((x) => { location.hash = x; }, h);
     await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > (x === 'baum' ? 40 : 80) && !v.querySelector('progress:not([value])'); }, h);
     await breite(p, h); await nurEnglisch(p, h);
@@ -349,6 +349,67 @@ it('Foto eines Gegenstands: Knopf erscheint nur mit Claude, Abbrechen und Fehler
     await p.evaluate(() => { window.antwort = null; }); await p.setInputFiles('#g-datei', bild); await p.waitForFunction(() => window.antwort); await p.evaluate('window.antwort.' + tun); await p.waitForFunction((x) => new RegExp(x).test(document.body.innerText), soll.source);
   }
   await p.setInputFiles('#g-datei', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('kein Bild') }); await p.waitForFunction(() => /cannot be opened/.test(document.body.innerText)); await p.waitForSelector('#g-datei', { state: 'attached' });
+}));
+
+it('Ask Claude: ohne Claude verborgen; schlägt nach, rechnet, verlinkt und kommt mit Fehlern zurecht', () => mitSeite(async (p, u) => {
+  // Ohne Claude: kein Knopf, keine Verweise darauf, und die Seite sagt, woran es liegt
+  await p.waitForTimeout(100); assert.equal(await p.locator('.kopf .fragen').isVisible(), false);
+  await p.fill('#wunsch textarea', 'banana'); await p.press('#wunsch textarea', 'Enter'); await p.waitForSelector('#wunsch-da [data-tu=wfrag]', { state: 'attached' }); assert.equal(await p.locator('#wunsch-da [data-tu=wfrag]').isVisible(), false);
+  await p.evaluate(() => { location.hash = 'fragen'; }); await p.waitForFunction(() => APP.jetzt() === 'fragen'); assert.match(await p.innerText('#v-fragen'), /private page/); assert.equal(await p.locator('#f-form').count(), 0);
+  // Nachgestelltes Claude: Das Drehbuch sagt, welche Werkzeuge es ruft und was es antwortet
+  await p.addInitScript(() => {
+    window.rufe = []; window.ergebnisse = []; window.drehbuch = () => ['ok'];
+    const s = Object.assign(async (input, o) => {
+      window.rufe.push({ input, tools: (o.tools || []).map((t) => t.name), groesse: (o.tools || []).map((t) => [t.description.length, JSON.stringify(t.inputSchema).length]) });
+      let text = '';
+      for (const x of window.drehbuch(input[input.length - 1].content)) {
+        await new Promise((r) => setTimeout(r, window.pause || 5));
+        if (o.signal.aborted) throw { code: 'cancelled', message: '' };
+        if (x.fehler) throw Object.assign({ message: '' }, x.fehler);
+        if (typeof x === 'string') { text += (text ? '\n\n' : '') + x; o.onText({ text, delta: x }); continue; }
+        window.ergebnisse.push(...await Promise.all(x.tu.map(async ([n, d]) => { try { return await o.tools.find((t) => t.name === n).execute(d, { signal: new AbortController().signal }); } catch (e) { return 'Error: ' + e.message; } })));
+      }
+      return { text, truncated: false };
+    }, { limits: async () => (/ohnewerkzeug/.test(location.search) ? { maxPromptBytes: 262144 } : { maxPromptBytes: 262144, tools: { maxCount: 16 } }) });
+    window.claude = { use: async (n) => (n === 'sample' ? s : null) };
+  });
+  const auf = async (x) => { await p.goto(u + x); await p.waitForSelector('html.mitclaude'); }, fertig = (n) => p.waitForFunction((x) => APP.speicher.lies('fragen', []).length === x && document.querySelector('#v-fragen .gespraech:last-of-type') && !document.querySelector('#f-lauf'), n, { timeout: 40000 });
+  const buch = (...l) => p.evaluate((x) => { window.drehbuch = () => x; }, l), stelle = async (t) => { await p.fill('#f-text', t); await p.click('#f-form .haupt'); }, antwort = () => p.innerText('.gespraech >> nth=-1'), ruf = () => p.evaluate(() => window.rufe[window.rufe.length - 1]);
+  await auf('?1#craften'); await p.waitForSelector('.kachel'); assert.equal(await p.locator('.kopf .fragen').isVisible(), true); await breite(p, 'Kopf mit Ask Claude');
+  await p.click('.kopf .fragen'); await p.waitForSelector('#f-form'); assert.equal(await p.locator('[data-tu=fvor]').count(), 4); await breite(p, 'Ask Claude'); await nurEnglisch(p, 'Ask Claude');
+  // Alle Werkzeuge auf einmal, dann eine Antwort mit Namen, Listen und etwas, das kein HTML werden darf
+  await buch({ tu: [['look_up', { names: ['Omen of Whittling', 'chaos orbs', 'qqqzzz'] }], ['item_mods', { item: 'ring', search: 'fire resistance' }], ['item_mods', { item: 'banana' }], ['craft_plan', { wish: 'ring with life 80+ and fire resistance 30+' }], ['craft_plan', { wish: 'life and movement speed' }], ['build', { name: 'xyz' }], ['check_item', { text: 'Item Class: Rings\nRarity: Rare\nGale Loop\nSapphire Ring\n--------\nItem Level: 80\n--------\n+95 to maximum Life\n+32% to Fire Resistance' }], ['check_item', { text: 'hello' }]] },
+    'Use an **Omen of Whittling** with a **Chaos Orb**.\n\n- first **Not A Real Name**\n- then <img src=x onerror=alert(1)>\n\n1. one\n2. two');
+  await stelle('What is an Omen of Whittling good for?'); await fertig(1);
+  const [nach, mods, banane, plan, ohne, build, stueck, kein] = await p.evaluate(() => window.ergebnisse);
+  assert.match(nach, /\* Omen of Whittling \([^)]*\), price [\d.]+\s(ex|div)/); assert.match(nach, /\* Chaos Orb \(/); assert.match(nach, /“qqqzzz”: nothing found/); assert.match(mods, /- Suffix: T1 \+\(\d+-\d+\)% to Fire Resistance \(mod level \d+, [\d.]+% per roll/); assert.match(banane, /^Error: “banana” is not an item type[\s\S]*Rings/);
+  assert.match(plan, /Base: Ruby Ring[\s\S]*Target mods: Life \d+\+ \(T\d\), Fire Resistance \d+%\+ \(T\d\)[\s\S]*Cost: [\d.]+\s(ex|div) on average[\s\S]*White base: use/); assert.match(ohne, /^Error: Name the item type[\s\S]*Boots/); assert.match(build, /^Error: There is no build[\s\S]*Deadeye/); assert.match(stueck, /\+95 to maximum Life \(T\d+ of \d+ tiers/); assert.match(kein, /^Error: This is not the text/);
+  const r = await ruf(); assert.deepEqual(r.tools, ['look_up', 'item_mods', 'craft_plan', 'build', 'check_item']); for (const [a, b] of r.groesse) assert.ok(a <= 1024 && b <= 4096, 'Beschreibung zu lang');
+  assert.deepEqual(r.input.map((x) => x.role), ['user', 'user']); assert.match(r.input[0].content, /All builds in the ranking[\s\S]*Deadeye/); assert.doesNotMatch(r.input[0].content, /undefined|NaN|\[object/); assert.ok(JSON.stringify(r.input).length < 60000, 'zu viel Text für eine Frage');
+  const z = (s) => p.locator('.gespraech .artikel ' + s).count(); assert.equal(await z('img'), 0); assert.equal(await z('.link'), 2); assert.equal(await z('b'), 1); assert.equal(await z('ol li'), 2); assert.match(await antwort(), /then <img src=x/); await breite(p, 'Antwort'); await nurEnglisch(p, 'Antwort');
+  // Namen öffnen ihr Fenster, der Plan öffnet sich fertig gerechnet, das Gespräch bleibt auch nach dem Neuladen
+  await p.click('.gespraech .artikel .link >> nth=0'); await p.waitForSelector('dialog[open]'); assert.match(await p.innerText('dialog[open]'), /Omen of Whittling/); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  assert.equal(await p.locator('[data-tu=fplan]').count(), 1); await p.click('[data-tu=fplan]'); await p.waitForFunction(() => APP.jetzt() === 'bauen'); await p.waitForSelector('p.gross', { timeout: 40000 }); assert.match(await p.innerText('main > section:not([hidden])'), /Ruby Ring/);
+  await auf('?2#fragen'); await p.waitForSelector('.gespraech .link'); assert.match(await antwort(), /What is an Omen of Whittling good for\?[\s\S]*Chaos Orb/);
+  // Frage aus dem Plan heraus: Claude bekommt den Plan und das bisherige Gespräch
+  await p.evaluate(() => { location.hash = 'bauen'; }); await p.waitForSelector('p.gross', { timeout: 40000 }); await p.click('.kopf .fragen'); await buch('It costs **a lot**.'); await p.click('[data-tu=fvor] >> nth=0'); await fertig(2);
+  const zwei = await ruf(); assert.deepEqual(zwei.input.map((x) => x.role), ['user', 'user', 'assistant', 'user']); assert.match(zwei.input[0].content, /The plan I have open in the app:\nBase: Ruby Ring[\s\S]*White base: use/);
+  // Anhalten, Fehler, noch einmal
+  await p.evaluate(() => { window.pause = 400; }); await buch('never', 'shown'); await stelle('Third question'); await p.waitForSelector('#f-lauf progress'); await p.click('[data-tu=fhalt]'); await fertig(3); assert.match(await antwort(), /Stopped\./);
+  await p.evaluate(() => { window.pause = 5; }); await buch({ fehler: { code: 'rate_limited', reason: 'usage_limit' } }); await p.click('[data-tu=fnochmal]'); await p.waitForFunction(() => /used up for now/.test(document.querySelector('#v-fragen').innerText)); assert.equal((await ruf()).input.length, 6, 'die angehaltene Frage zählt nicht als Vorgeschichte');
+  await buch('Now it works.'); await p.click('[data-tu=fnochmal]'); await p.waitForFunction(() => /Now it works/.test(document.querySelector('#v-fragen').innerText)); assert.equal(await p.locator('.gespraech').count(), 3); assert.equal(await p.locator('[data-tu=fnochmal]').count(), 0);
+  // Eine Antwort, während man woanders ist, meldet sich; ein kopierter Gegenstand wird gleich mitgeprüft
+  await p.evaluate(() => { window.pause = 300; }); await buch('Good ring.'); await stelle('Is this good?\nItem Class: Rings\nRarity: Rare\nGale Loop\nSapphire Ring\n--------\nItem Level: 80\n--------\n+95 to maximum Life'); await p.waitForSelector('#f-lauf'); await p.evaluate(() => { location.hash = 'wissen'; }); await p.waitForFunction(() => /Claude has answered your question/.test(document.body.innerText)); assert.match((await ruf()).input.pop().content, /What the app found for this question:[\s\S]*\+95 to maximum Life \(T/);
+  // Jeder Eintrag der App lässt sich für Claude in Worte fassen, ohne Lücken und ohne HTML
+  assert.deepEqual(await p.evaluate(async () => { await POE2Z.daten(); const aus = []; for (const k of Object.keys(POE2N.BEREICHE)) if (k !== 'rezepte') for (const [x] of POE2N.verzeichnis(k)) { const t = POE2N.inWorten(k, x).join('\n'); if (!t || /undefined|NaN|\[object|<\/|<(?:b|i|p|br|button|li|span)[ >]/.test(t)) aus.push(k + ': ' + t.slice(0, 120)); } return aus; }), []);
+  // Ohne Werkzeuge schlägt die App selbst nach
+  await auf('?ohnewerkzeug#fragen'); await buch('Fine.'); await stelle('What does an Exalted Orb do?'); await fertig(5); const ow = await ruf(); assert.deepEqual(ow.tools, []); assert.match(ow.input[ow.input.length - 1].content, /What the app found[\s\S]*Exalted Orb \(/);
+  // Neues Gespräch und „Alles löschen“ räumen auf
+  await p.click('[data-tu=fneu]'); assert.equal(await p.locator('.gespraech').count(), 0); assert.equal(await p.evaluate(() => localStorage.getItem('poe2.fragen')), null);
+  await buch('Bye.'); await stelle('One more'); await fertig(1); await p.evaluate(() => { location.hash = 'mehr'; }); await p.click('[data-tu=frag]'); await p.click('[data-tu=loesche]'); await p.waitForFunction(() => APP.jetzt() === 'craften'); assert.equal(await p.evaluate(() => localStorage.getItem('poe2.fragen')), null); await p.click('.kopf .fragen'); await p.waitForSelector('#f-form'); assert.equal(await p.locator('.gespraech').count(), 0);
+  // Nicht verstanden: der Wunsch geht direkt an Claude; ohne Erlaubnis verschwindet alles wieder
+  await p.evaluate(() => { location.hash = 'craften'; }); await buch({ fehler: { code: 'not_granted' } }); await p.fill('#wunsch textarea', 'banana'); await p.press('#wunsch textarea', 'Enter'); await p.click('#wunsch-da [data-tu=wfrag]'); await p.waitForFunction(() => /was not allowed/.test(document.querySelector('#v-fragen').innerText));
+  assert.equal(await p.locator('.kopf .fragen').isVisible(), false); assert.equal(await p.locator('#f-form').count(), 0); assert.match(await antwort(), /banana/);
 }));
 
 it('Bauplan: halbfertig kaufen, Wege vergleichen, sicher einkaufen, umschmieden', () => mitSeite(async (p) => {

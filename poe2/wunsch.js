@@ -102,6 +102,23 @@
     'with and or a an the of to for on my me i want need please good high best max maximum min at least more increased reduced added adds duration you your as rare item yellow plus some any lots').split(' '));
   const ENDUNG = /(?:en|er|es|em|e|n|s)$/;
 
+  /* Wegsteine und Tafeln: Gemeint ist die Belohnung. Muster, Wortlaut im Wegstein-Mod (dort steckt sie in vielen Mods), Mod-Arten der Tafeln */
+  const BEUTE = [
+    [r('pack ?size|gruppen ?gross?e\\w*|(?:monster ?)?(?:dichte|density)\\b|more monsters|mehr monster'), 'more Pack size', ['#% increased Pack Size in Map']],
+    [r('(?:(?:magic|magische?) ?(?:and|&|\\+|/|und) ?)?(?:rare|seltene?) monsters?\\w*|rares\\b'), 'more Magic and Rare Monsters', ['Map has #% increased number of Rare Monsters', 'Map has #% increased Monster Rarity']],
+    [r('(?:magic|magische?) monster\\w*'), 'more Magic and Rare Monsters', ['Map has #% increased Magic Monsters', 'Map has #% increased Monster Rarity']],
+    [r('(?:monster ?)?(?:effectiveness|effektivitat|wirksamkeit)'), 'more Effectiveness', ['Monsters have #% increased Effectiveness']],
+    [r('(?:way ?stones?|wegsteine?n?|maps?|karten?)(?: ?(?:drops?|chance|sustain|quantity|menge))?|sustain\\b'), 'more Waystones found', ['#% increased Quantity of Waystones found in Map']],
+    [r('(?:item ?)?(?:rarity|seltenheit)|mf\\b|magic ?find|loot\\b|beute\\b|drops?\\b'), 'more Rarity of Items', ['#% increased Rarity of Items found in Map']],
+  ];
+  const beutel = new Map();
+  /** Wegstein-Mods mit dieser Belohnung, die meiste zuerst. Weniger maximaler Widerstand kommt zuletzt, das bringt einen am ehesten um. */
+  function beute(pool, was) {
+    const schl = pool + was;
+    if (!beutel.has(schl)) { const wert = (f) => { const m = C.mods[f.stufen[0].i][R.TEN].match(new RegExp('(\\d+)% ' + was)); return !m ? 0 : /maximum Player Resistances/.test(f.en) ? 0.1 : +m[1]; }; beutel.set(schl, R.familien(pool).filter((f) => f.quelle === 'normal' && wert(f)).sort((a, b) => wert(b) - wert(a)).map((f) => f.en)); }
+    return beutel.get(schl);
+  }
+
   /* ---------------------------------------------------------------- Vorgabe: welche Stufe ist gemeint, wenn keine dasteht? */
   const normale = (f, ilvl) => { const l = f.stufen.filter((s) => s.q === f.quelle && s.l <= ilvl); return l.length ? l : f.stufen.filter((s) => s.l <= ilvl); };
   const vorgaben = new Map();
@@ -130,7 +147,7 @@
 
   /* ---------------------------------------------------------------- Basen */
   let namen = null;
-  const basisNamen = () => namen || (namen = C.basen.flatMap((x, b) => (x[7] ? [] : [x[0], x[1]].map((n) => [' ' + flach(n).replace(/-/g, ' ').replace(/\s+/g, ' ').trim() + ' ', b]))).sort((a, b) => b[0].length - a[0].length));
+  const basisNamen = () => namen || (namen = C.basen.flatMap((x, b) => (x[7] ? [] : [x[0], x[1]].map((n) => [' ' + flach(n).replace(/[^a-z0-9]+/g, ' ').trim() + ' ', b]))).sort((a, b) => b[0].length - a[0].length));
   const NICHT_IM_SPIEL = new Set(['One Hand Axe', 'Two Hand Axe', 'Claw', 'Flail']);
   const poolsVon = new Map();
   /** Mod-Töpfe einer Art: [{ pool, l: Basen }] */
@@ -187,12 +204,13 @@
     const aus = { arten: null, b: -1, ilvl: 0, level: 0, ar: '', wuensche: [], offen: [] };
     const nimm = (muster, tu) => { t = t.replace(muster, (...m) => { const pos = m[m.length - 2]; return tu(m, pos) === false ? m[0] : m[0].replace(/[^\s]/g, WEG).replace(/ /g, WEG); }); };
     nimm(/\b(?:item ?level|ilvl|ilevel|i ?lvl|gegenstands ?stufe) ?:? ?(\d{1,3})\b/, (m) => { aus.ilvl = Math.min(100, +m[1]); });
+    nimm(/\b(?:(?:way ?stones?|wegsteine?n?|maps?|karten?) ?\(? ?(?:tier|t|level|lvl|stufe) ?(\d{1,2})\b\)?|(?:tier|t|stufe) ?(\d{1,2}) ?(?:way ?stones?|wegsteine?n?|maps?|karten?)\b)/, (m) => { const b = C.basen.findIndex((x) => x[0] === `Waystone (Tier ${+(m[1] || m[2])})`); if (b < 0) return false; aus.b = b; aus.arten = ['Map']; return true; });
     nimm(/(?:\b(?:fur|ab|auf|for|bis|mit|char\w*) )?\b(level|lvl|lv|stufe|charlevel) ?(\d{1,2})\b(?! ?(?:zauber|spell|fertig|skill))/, (m) => { if (m[1] === 'stufe' && +m[2] < 14) return false; aus.level = +m[2]; });
     for (const [x, ar] of HELDEN) nimm(new RegExp('(?:\\b(?:fur|for) (?:(?:den|die|das|meinen?|einen?|my|a) )?)?' + x.source), () => { aus.ar = ar; });
     // Basis beim Namen genannt?
     const glatt = t.replace(/[^a-z0-9]/g, ' ');
-    for (const [n, b] of basisNamen()) { const p = glatt.indexOf(n); if (p >= 0) { aus.b = b; aus.arten = [C.basen[b][2]]; t = t.slice(0, p + 1) + WEG.repeat(n.length - 2) + t.slice(p + n.length - 1); break; } }
-    if (aus.b >= 0) for (const [x, k] of ARTEN) if (k.includes(aus.arten[0])) nimm(x, () => {}); // „Juwel Rubin“
+    if (aus.b < 0) for (const [n, b] of basisNamen()) { const p = glatt.indexOf(n); if (p >= 0) { aus.b = b; aus.arten = [C.basen[b][2]]; t = t.slice(0, p + 1) + WEG.repeat(n.length - 2) + t.slice(p + n.length - 1); break; } }
+    if (aus.b >= 0 && aus.arten[0] !== 'Map') for (const [x, k] of ARTEN) if (k.includes(aus.arten[0])) nimm(x, () => {}); // „Juwel Rubin“
     // Gegenstandsart: die erste, die im Satz steht
     if (!aus.arten) {
       let erste = null;
@@ -200,6 +218,7 @@
       if (erste) { const zwei = /\b(?:zweihand\w*|2 ?h(?:and\w*)?|two ?hand\w*)\b/; aus.arten = erste.k; t = t.slice(0, erste.m.index) + WEG.repeat(erste.m[0].length) + t.slice(erste.m.index + erste.m[0].length); if (zwei.test(t)) { nimm(zwei, () => {}); aus.arten = aus.arten.map((k) => (C.klassen[k.replace('One Hand', 'Two Hand')] ? k.replace('One Hand', 'Two Hand') : k)); } }
       else nimm(/\b(?:rustung|armou?r)\b(?= (?:mit|with|fur|,|$))/, () => { aus.arten = ['Body Armour']; });
     }
+    if (aus.arten && /^(?:Map|TowerAugmentation)$/.test(aus.arten[0])) for (const [x, was, en] of BEUTE) nimm(x, (m, pos) => { aus.wuensche.push(Object.assign({ pos, bis: pos + m[0].length, text: m[0].trim(), ohneZahl: true }, aus.arten[0] === 'Map' ? { beute: was } : { en })); });
     for (const [x, was] of MODS) nimm(x, (m, pos) => {
       const w = typeof was === 'function' ? was(m) : was;
       if (!w) return false;
@@ -226,7 +245,7 @@
       const x = zuNach && !(zuVor && davor === false) ? nach : zuVor ? vor : null;
       if (!x) continue;
       if (davor === null) davor = x === nach;
-      if (f.gut) x.gut = x.gut || f.gut; else if (f.t) x.t = Math.max(1, f.n); else if (!x.n) { x.n = f.n; x.pz = f.pz; }
+      if (f.gut) x.gut = x.gut || f.gut; else if (x.ohneZahl) continue; else if (f.t) x.t = Math.max(1, f.n); else if (!x.n) { x.n = f.n; x.pz = f.pz; }
     }
     for (const x of l) if (/^ ?(?:in )?(?:%|prozent)/.test(z.t.slice(x.bis, x.bis + 12)) || /(?:erhoht\w*|increased|prozentual\w*) (?:max\w* )?$/.test(z.t.slice(0, x.pos))) x.pz = true;
   }
@@ -262,7 +281,7 @@
     };
     vorgabe(k, topf.pool, { stufen: [], quelle: '' }); // Vorgaben dieses Topfs bereitlegen
     // Erst die genauen Wünsche, dann „zwei Widerstände“ mit dem, was noch frei ist
-    for (const x of z.wuensche) if (x.en) setze(x.en, x);
+    for (const x of z.wuensche) if (x.en || x.beute) setze(x.en || beute(topf.pool, x.beute), x);
     for (const x of z.wuensche) {
       if (x.alle && setze(['+#% to all Elemental Resistances'], x, true)) continue;
       if (!x.alle && !x.res) continue;
@@ -318,7 +337,7 @@
     const faelle = z.b >= 0 ? [versuche(z.arten[0], { pool: C.basen[z.b][4], l: [z.b], ar: '' })] : z.arten.flatMap((k) => toepfe(k).map((x) => versuche(k, x)));
     // „Ausweichen, Energieschild und Leben“ meint eine Basis mit genau diesen beiden Werten
     const verlangt = [['S', 'Armour'], ['G', 'Evasion'], ['I', 'Energy Shield']].filter(([, n]) => z.wuensche.some((x) => x.en && new RegExp(`^(?:\\+#|#%).*(?:to|increased|and|maximum) ${n}(?: Rating)?(?: and |$)`).test(x.en[0]))).map((x) => x[0]).join('');
-    const bonus = (x) => (verlangt.length > 1 && x.topf.ar === verlangt ? 25 : 0) + (!z.ar && art && x.topf.ar === art ? 1 : 0) + (z.ar && x.topf.ar === z.ar ? 30 : 0) + (z.ar && x.topf.ar && [...z.ar].some((y) => x.topf.ar.includes(y)) ? 5 : 0) - (/Time-Lost/.test(C.basen[x.topf.l[0]][0]) ? 20 : 0);
+    const bonus = (x) => (verlangt.length > 1 && x.topf.ar === verlangt ? 25 : 0) + (!z.ar && art && x.topf.ar === art ? 1 : 0) + (z.ar && x.topf.ar === z.ar ? 30 : 0) + (z.ar && x.topf.ar && [...z.ar].some((y) => x.topf.ar.includes(y)) ? 5 : 0) - (/Time-Lost/.test(C.basen[x.topf.l[0]][0]) ? 20 : 0) + (x.topf.l.some((b) => C.basen[b][0] === 'Waystone (Tier 15)') ? 20 : 0); // Wegsteine ohne Stufe: 15, die beste, die man bauen kann
     const best = faelle.sort((a, b) => b.wert + bonus(b) - a.wert - bonus(a))[0];
     Object.assign(aus, { k: best.k, w: best.w, fehlt: best.fehlt, zuviel: best.zuviel, knapp: best.knapp });
     aus.b = z.b >= 0 ? z.b : basisAus(best.k, best.topf.l, best.w, z.level);
