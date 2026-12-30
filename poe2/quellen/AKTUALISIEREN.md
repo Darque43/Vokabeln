@@ -33,8 +33,8 @@ genauso. Ein normaler Lauf dauert etwa zehn Minuten.
 2. **Stand der Seite holen**, mit den Werkzeugen von `claude-artifacts`:
    - `get_artifact` mit der Kennung. Die Fassung (`version`) merken, unten `<online>`.
    - zweimal `read_file` mit `paths`. Die Dateien landen auf der Platte, ihr Inhalt muss nicht gelesen werden:
-     `stand.json`, `daten/preise.js`, `daten/verlauf.js`, `daten/neues.js`, `daten/builds.js`, `daten/craft.js`, `daten/waehrung.js`, `daten/unikate.js`
-     und `daten/gemmen.js`, `daten/glossar.js`, `daten/passive.js`, `daten/rezepte.js`, `daten/handel.js`.
+     `stand.json`, `daten/preise.js`, `daten/verlauf.js`, `daten/neues.js`, `daten/builds.js`, `daten/craft.js`,
+     `daten/waehrung.js`, `daten/unikate.js` und `daten/gemmen.js`, `daten/glossar.js`, `daten/passive.js`, `daten/rezepte.js`, `daten/handel.js`.
    - Den Ordner merken, in dem jetzt `stand.json` und `daten/` liegen, unten `<geholt>`.
 
 3. **Alles auffrischen** (etwa 90 Sekunden, Zeitlimit zehn Minuten setzen):
@@ -77,7 +77,10 @@ genauso. Ein normaler Lauf dauert etwa zehn Minuten.
    - An einem normalen Tag sind das `daten/preise.js`, `daten/verlauf.js`, `daten/builds.js`, `daten/neues.js` und `stand.json`. Sie
      stammen aus den eigenen Skripten und enthalten nur Namen aus der App, Zahlen und die Sätze aus Schritt 4 und 5, das prüfen
      `test_daten.js` und `test_builds.js`. Ein Blick auf den Anfang genügt, `verlauf.js` wird mit der Zeit groß.
-   - Meldet der Server einen Konflikt, hat gerade jemand anderes die Seite erneuert: noch einmal ab Schritt 2.
+   - Meldet der Server einen Konflikt, die Fassung aus `get_artifact` ist aber noch dieselbe: Er will nur, dass die genannten Dateien
+     vorher gelesen werden. Mit `read_file` holen, die Prüfsummen (`sha256`) mit der geholten `stand.json` vergleichen. Stimmen sie,
+     stammen die Dateien aus einem früheren Lauf, dann denselben Aufruf noch einmal schicken.
+   - Ist die Fassung neuer, hat gerade jemand anderes die Seite erneuert: noch einmal ab Schritt 2.
 
 8. **Bericht**, zwei bis vier Sätze auf Deutsch: Kurs der Divine Orb, was sich auffällig verändert hat, welche Builds auf- oder
    abgestiegen oder neu sind, neue Spieldaten, und nur falls nötig, was nicht geklappt hat. Fehlendes Schreibrecht im Projekt ist kein Fehler und muss nicht erwähnt werden.
