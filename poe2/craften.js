@@ -9,17 +9,18 @@
      start = { name, it: Gegenstand der Regel-Engine }, wenn es von einem vorhandenen Gegenstand aus losgeht */
   const packeStart = (s) => (s ? { name: s.name, it: G.sichern(s.it) } : null);
   const entpackeStart = (o, b) => { const it = o && G.laden(o.it, b); return it ? { name: o.name, it } : null; };
-  const packe = (p) => ({ b: C.basen[p.b][0], ilvl: p.ilvl, w: p.w.map((x) => ({ id: C.mods[x.i][R.ID], art: x.f.art })), basisPreis: p.basisPreis, sperre: [...p.sperre], start: packeStart(p.start) });
+  /** fuer = für dieses Teil eines Builds, { build, teil, stufe } */
+  const packe = (p) => ({ b: C.basen[p.b][0], ilvl: p.ilvl, w: p.w.map((x) => ({ id: C.mods[x.i][R.ID], art: x.f.art })), basisPreis: p.basisPreis, sperre: [...p.sperre], start: packeStart(p.start), fuer: p.fuer || undefined });
   function entpacke(o) {
     if (!o || !A.bNr.has(o.b)) return null;
     const p = neuesVorhaben(A.bNr.get(o.b));
     p.ilvl = o.ilvl || 82; p.sperre = new Set(o.sperre || []);
     if (o.basisPreis !== undefined) p.basisPreis = o.basisPreis;
     for (const x of o.w || []) for (const f of R.familien(C.basen[p.b][4])) { const s = f.art === x.art && f.stufen.find((y) => C.mods[y.i][R.ID] === x.id); if (s) { p.w.push({ f, i: s.i }); break; } }
-    p.start = entpackeStart(o.start, p.b);
+    p.start = entpackeStart(o.start, p.b); p.fuer = o.fuer || null;
     return p;
   }
-  const neuesVorhaben = (b) => ({ b, ilvl: 82, w: [], basisPreis: A.D.preise.basis, sperre: new Set(), start: null, plan: null, schl: '' });
+  const neuesVorhaben = (b) => ({ b, ilvl: 82, w: [], basisPreis: A.D.preise.basis, sperre: new Set(), start: null, plan: null, schl: '', fuer: null });
   const pool = (p) => C.basen[p.b][4];
   const hoechst = (p, r) => R.hoechst(R.neu(p.b, p.ilvl), r || (R.NUR_MAGISCH.has(C.basen[p.b][2]) ? 1 : 2));
   const themen = (p) => { const x = p.w.find((y) => y.f.quelle === 'rune'); return x ? x.f.themen[0] : ''; };
@@ -68,10 +69,10 @@
   /** So steht das Wort im Feld („Speed“ statt „speed“). */
   const wieGetippt = (w) => wunsch.split(/[\s,;.:!?()„“"]+/).find((x) => F.bereite(x).trim() === w) || w;
   const liesWunsch = () => F.lies(wunsch, A.einst.ruestung);
-  /** Ab welchem Wert zählt der Mod? „Life 80+ (T3)“ sagt mehr als „T3 or better“. */
-  function abWert(x) {
-    const s = stufeVon(x), n = G.kurzname(x.f), m = C.mods[x.i][R.TEN].match(/^[+]?(?:\((\d+(?:\.\d+)?)[-–][\d.]+\)|(\d+(?:\.\d+)?))(%?)(?! to \(?\d)/), t = s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? ` (T${s.t})` : '';
-    if (!m) return wunschName(x);
+  /** Ab welchem Wert zählt der Mod? „Life 80+ (T3)“ sagt mehr als „T3 or better“. ohneStufe: nur „Life 80+“ */
+  function abWert(x, ohneStufe) {
+    const s = stufeVon(x), n = G.kurzname(x.f), m = C.mods[x.i][R.TEN].match(/^[+]?(?:\((\d+(?:\.\d+)?)[-–][\d.]+\)|(\d+(?:\.\d+)?))(%?)(?! to \(?\d)/), t = !ohneStufe && s.t > 0 && x.f.stufen.filter((y) => y.q === s.q).length > 1 ? ` (T${s.t})` : '';
+    if (!m) return ohneStufe ? n : wunschName(x);
     const w = A.nf(+(m[1] || m[2]));
     return (n[0] === '+' ? `+${w} ${n.slice(1)}` : `${n.replace(/^% /, '')} ${w}${m[3]}+`) + t;
   }
@@ -172,7 +173,7 @@
       A.speicher.schreib('begleiter', null);
       if (alt && C.basen[alt.b][2] === k && A.jetzt() === 'bauen') { // Basis gewechselt: Wünsche mitnehmen, soweit es sie dort gibt
         const w = alt.w, verloren = [];
-        P = Object.assign(neuesVorhaben(b), { ilvl: alt.ilvl, basisPreis: alt.basisPreis, sperre: alt.sperre, start: null });
+        P = Object.assign(neuesVorhaben(b), { ilvl: alt.ilvl, basisPreis: alt.basisPreis, sperre: alt.sperre, start: null, fuer: alt.fuer });
         for (const x of w) { const f = R.familien(pool(P)).find((y) => y.art === x.f.art && y.en === x.f.en), s = f && (f.stufen.find((y) => y.i === x.i) || f.stufen.find((y) => y.t === stufeVon(x).t) || f.stufen[0]); if (s) P.w.push({ f, i: s.i }); else verloren.push(G.kurzname(x.f)); }
         if (verloren.length) A.meldung(`This base does not have: ${verloren.join(', ')}`);
       } else P = neuesVorhaben(b);
@@ -535,16 +536,16 @@
   }
 
   W.POE2C = {
-    P: () => P, sichere, themen, pool, hoechst, stufeVon, stufenText, wunschName, abschluss, folge, punkte, packe, entpacke, planFuerText, schluessel, ohneNamen,
+    P: () => P, sichere, themen, pool, hoechst, stufeVon, stufenText, wunschName, abWert, abschluss, folge, punkte, packe, entpacke, planFuerText, schluessel, ohneNamen,
     /** Einen vorhandenen Gegenstand als Ausgangspunkt für die schon gewählten Wünsche nehmen. */
     nimmStart(b, ilvl, start) {
       const w = P.w;
-      P = Object.assign(neuesVorhaben(b), { ilvl, basisPreis: P.basisPreis, sperre: P.sperre, start, plan: P.plan, schl: P.schl, preisStand: P.preisStand, w });
+      P = Object.assign(neuesVorhaben(b), { ilvl, basisPreis: P.basisPreis, sperre: P.sperre, start, plan: P.plan, schl: P.schl, preisStand: P.preisStand, w, fuer: P.fuer });
       const zuHoch = w.filter((x) => C.mods[x.i][R.LVL] > ilvl);
       if (zuHoch.length) { for (const x of zuHoch) { const s = x.f.stufen.find((y) => y.l <= ilvl); if (s) x.i = s.i; } P.w = w.filter((x) => C.mods[x.i][R.LVL] <= ilvl); A.meldung(`Tier adjusted: your item only has item level ${ilvl}.`); }
       merke(); A.speicher.schreib('begleiter', null); gleich = true; A.vergissLage('bauen'); A.gehe('bauen');
     },
-    /** Von außen (Nachschlagen, Simulator, Gegenstand prüfen) mit einer Basis und Wünschen loslegen. */
-    starte(b, w, ilvl, start) { P = neuesVorhaben(b); if (ilvl) P.ilvl = ilvl; P.start = start || null; P.w = (w || []).filter((x) => C.mods[x.i][R.LVL] <= P.ilvl); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
+    /** Von außen (Nachschlagen, Simulator, Gegenstand prüfen, Builds) mit einer Basis und Wünschen loslegen. Mit fuer (siehe packe) wird gleich gerechnet. */
+    starte(b, w, ilvl, start, fuer) { P = neuesVorhaben(b); if (ilvl) P.ilvl = ilvl; P.start = start || null; P.fuer = fuer || null; if (fuer) gleich = true; P.w = (w || []).filter((x) => C.mods[x.i][R.LVL] <= P.ilvl); merke(); A.speicher.schreib('begleiter', null); A.vergissLage('bauen'); A.gehe('bauen'); },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -29,8 +29,9 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Karte:** Passivbaum, alle Aszendenzen, Atlasbaum und Genesis-Baum zum Zoomen. Suchen nach Name oder Wirkung, den kürzesten Weg
   zu einem Passiven nehmen und wieder zurückgeben, Punkte und Summe aller Werte ansehen. Je Klasse bleibt ein eigener Baum gespeichert.
 - **Builds:** Rangliste der besten Builds aus den Noten bekannter Ranglisten, was sich geändert hat, was am meisten gespielt wird. Zu
-  jedem Build Gemmen, Passivbaum mit Regler für das eigene Level, Unikate mit Preis und Ausrüstung, die man direkt craften kann. Der
-  eigene Build steht auf der Startseite und meldet sich dort, wenn er schlechter wird.
+  jedem Build Gemmen, Passivbaum mit Regler für das eigene Level, Unikate mit Preis und Ausrüstung, die man direkt craften kann, mit
+  Kosten in drei Ausbaustufen (Basic, Strong, Top). Beim eigenen Build lässt sich abhaken, was schon da ist. Er steht auf der
+  Startseite mit dem billigsten Teil, das noch fehlt, und meldet sich dort, wenn er schlechter wird.
 - **Kampagne:** Alle dauerhaften Belohnungen (Waffenset-Punkte, Wille, Widerstände, Aszendenz, Werkbänke) zum Abhaken, für mehrere
   Charaktere, mit Gebiet, Boss und Schritten.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
@@ -58,7 +59,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `suchtext.js`, `truhe.js` | macht aus Wunsch-Mods Suchtexte fürs Spiel (höchstens 250 Zeichen); Seite „Stash search“ und Kopieren |
 | `baumwerk.js`, `karte.js` | Wege und Punkte auf den Bäumen berechnen; Bäume zeichnen, suchen, planen |
-| `buildwerk.js`, `builds.js` | Rangliste und Passivbaum zu jedem Build berechnen; die Seiten dazu |
+| `buildwerk.js`, `builds.js` | Rangliste, Passivbaum und Ausbaustufen der Ausrüstung zu jedem Build berechnen; die Seiten dazu |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 

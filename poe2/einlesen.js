@@ -71,15 +71,15 @@
     passende = W.POE2X.fuerItem(g.b, g.mods.map((m) => { const x = familie(m.i); return x ? { f: x.f, i: m.i } : null; }).filter(Boolean));
     const fest = festes(), offen = (y) => y.fehlt.length + y.schwach.length, geht = (y) => !fest && offen(y) && offen(y) < y.t.w.length + y.schwach.length;
     const wie = (y) => (!offen(y) ? `Has everything it wants: ${namen(y.da)}.` : [y.da.length ? `${y.da.length} of ${y.t.w.length} wanted mods: ${namen(y.da)}.` : `None of the ${y.t.w.length} wanted mods is good enough.`, y.schwach.length ? `Too weak: ${namen(y.schwach)}.` : '', y.fehlt.length ? `Missing: ${namen(y.fehlt)}.` : ''].filter(Boolean).join(' '));
-    const zeig = alleBuilds ? passende : passende.slice(0, 3);
+    const zeig = alleBuilds ? passende : passende.slice(0, 3), hat = (y) => y.reicht && W.POE2X.fehltMir(W.POE2X.fuerTeil(y.x.b, y.t.name)); // passt und fehlt meinem Build noch
     if (!passende.length) return `<h2>Which builds want it?</h2><p>None of the builds in the ranking looks for this combination. Someone else may still want it, so check the price below.</p>`;
-    return `<h2>Which builds want it?</h2><div class="liste">${zeig.map((y, n) => `<div class="posten"><button class="zeile" data-tu="gbuild" data-n="${n}">${W.POE2X.schild(y.x.stufe)}<span class="zt"><b>${esc(y.x.b.name)}</b>${y.ich ? '<small class="ich">My build</small>' : ''}<small>${wie(y)}</small></span></button>${geht(y) ? `<button class="knopf" data-tu="gfertig" data-n="${n}" aria-label="Finish it for ${esc(y.x.b.name)}">Finish it</button>` : ''}</div>`).join('')}</div>
-      ${passende.length > zeig.length ? `<button class="link" data-tu="galle">Show all ${passende.length}</button>` : ''}${zeig.some(geht) ? '<p class="klein">“Finish it” works out the cheapest way to add what is missing.</p>' : ''}`;
+    return `<h2>Which builds want it?</h2><div class="liste">${zeig.map((y, n) => `<div class="posten"><button class="zeile" data-tu="gbuild" data-n="${n}">${W.POE2X.schild(y.x.stufe)}<span class="zt"><b>${esc(y.x.b.name)}</b>${y.ich ? '<small class="ich">My build</small>' : ''}<small>${wie(y)}</small></span></button>${!hat(y) && geht(y) ? `<button class="knopf" data-tu="gfertig" data-n="${n}" aria-label="Finish it for ${esc(y.x.b.name)}">Finish it</button>` : hat(y) ? `<button class="knopf" data-tu="ghab" data-n="${n}" aria-label="Tick it off for my build: ${esc(y.t.name)}">Tick it off</button>` : ''}</div>`).join('')}</div>
+      ${passende.length > zeig.length ? `<button class="link" data-tu="galle">Show all ${passende.length}</button>` : ''}<p class="klein">Judged by ${W.POE2X.stufenName()} gear, you can change that on the page of a build.${zeig.some(geht) ? ' “Finish it” works out the cheapest way to add what is missing.' : ''}</p>`;
   }
   async function buildsDazu() {
     const da = () => $('#g-builds'), meins = g;
     if (!da()) return;
-    try { await A.daten('builds', 'gemmen'); } catch (e) { if (da()) da().remove(); return; }
+    try { await W.POE2X.holen('gemmen'); } catch (e) { if (da()) da().remove(); return; }
     if (da() && g === meins) da().innerHTML = buildsHtml();
   }
 
@@ -240,7 +240,7 @@ Rules:
   /** Weitercraften, bis der Gegenstand hat, was der Build sucht. Was es auf dieser Basis nicht gibt, fällt weg. */
   function fertigFuer(y) {
     const l = y.t.w.map((w) => { const f = R.familien(C.basen[g.b][4]).find((x) => x.art === w.f.art && x.en === w.f.en && x.quelle === w.f.quelle); if (!f) return null; const s = f.stufen.filter((x) => C.mods[x.i][R.LVL] >= C.mods[w.i][R.LVL]).pop() || f.stufen[0]; return { f, i: s.i }; }).filter(Boolean);
-    W.POE2C.starte(g.b, l, ilvlFuer(l), start());
+    W.POE2C.starte(g.b, l, ilvlFuer(l), start(), W.POE2X.fuerTeil(y.x.b, y.t.name));
     if (l.length < y.t.w.length) A.meldung('One of the mods does not exist on this base.');
   }
 
@@ -259,7 +259,7 @@ Rules:
     },
     gmod(z) { const m = g.mods[+z.dataset.n], x = familie(m.i); if (x) A.sheet({ titel: esc(G.kurzname(x.f)), bei(e) { G.modListe(e, { pool: C.basen[g.b][4], ilvl: g.ilvl || 82, art: m.a, offen: x.f.schl, gewaehlt: m.i }); } }); },
     gbuild(z) { W.POE2X.oeffne(passende[+z.dataset.n].x.b.id); }, galle() { alleBuilds = true; $('#g-builds').innerHTML = buildsHtml(); },
-    gfertig(z) { fertigFuer(passende[+z.dataset.n]); },
+    gfertig(z) { fertigFuer(passende[+z.dataset.n]); }, ghab(z) { const y = passende[+z.dataset.n]; W.POE2X.hakeAb(W.POE2X.fuerTeil(y.x.b, y.t.name)); $('#g-builds').innerHTML = buildsHtml(); },
     gsuche() { W.POE2N.suche(g.name); },
     gweiter() { weiter(); },
     gplan() { W.POE2C.nimmStart(g.b, ilvlFuer(g.mods), start()); },

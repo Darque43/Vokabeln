@@ -163,6 +163,9 @@ function vonDerSeite(ordner) {
   /* 4. Passen die Builds noch zu den Spieldaten? Wenn nicht, zeigt die App den Rest, und neue Preise kommen trotzdem an */
   const bp = spawnSync(process.execPath, [path.join(__dirname, 'builds_pflegen.js'), 'pruefe'], { encoding: 'utf8' });
   sage(bp.status ? `*** BUILDS NACHZIEHEN: Diese Angaben passen nicht mehr zu den Spieldaten. ***\n${(bp.stdout + bp.stderr).trim()}` : `Builds: ${bp.stdout.trim()}`);
+  /* Was ihre Ausrüstung mit den neuen Preisen kostet. Klappt das nicht, bleiben die alten Zahlen stehen, die Seite nennt ihren Tag */
+  const kp = spawnSync(process.execPath, [path.join(__dirname, 'kosten_rechnen.js')], { encoding: 'utf8', timeout: 300000 });
+  sage((kp.stdout + kp.stderr).trim() || 'Kosten der Ausrüstung nicht erneuert.');
 
   /* 5. Prüfen */
   lauf(process.execPath, [path.join(__dirname, 'version_setzen.js')]);

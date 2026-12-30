@@ -84,17 +84,19 @@ it('Laufende Begleitung geht auf dem anderen Gerät genau dort weiter', () => mi
 }));
 
 it('Offline auf beiden Geräten geändert: nichts geht verloren', () => mitGeraeten(async (X) => {
-  const a = await X.geraet(); await baue(a, 'Ring', true); await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=0');
-  await X.bis((d) => d.gemerkt && d.kampagne && d.schmiede && d.schmiede.d.bau.w.length, 'Ausgangsstand');
+  const ausbau = (p, stufe, fertig) => p.evaluate((x) => APP.speicher.schreib('ausbau', x), { stufe, fertig }); // Ausrüstung meines Builds
+  const a = await X.geraet(); await baue(a, 'Ring', true); await ausbau(a, 0, { eins: { Boots: [0, 1] } }); await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=0');
+  await X.bis((d) => d.gemerkt && d.kampagne && d.builds && d.schmiede && d.schmiede.d.bau.w.length, 'Ausgangsstand');
   const b = await X.geraet(); await b.waitForTimeout(300); a.netz = b.netz = false;
-  await auf(b, 'kampagne'); await b.check('.kampagne input >> nth=1'); await baue(b, 'Gloves');
-  await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=2'); await baue(a, 'Belt', true); await auf(a, 'mehr');
+  await auf(b, 'kampagne'); await b.check('.kampagne input >> nth=1'); await ausbau(b, 0, { eins: { Boots: [0, 1], Weapon: [0, 1] } }); await baue(b, 'Gloves');
+  await auf(a, 'kampagne'); await a.check('.kampagne input >> nth=2'); await ausbau(a, 1, { eins: { Boots: [1, 1] }, zwei: { Rings: [0, 2] } }); await baue(a, 'Belt', true); await auf(a, 'mehr');
   await a.waitForFunction(() => /cannot be saved with Claude right now/.test(document.querySelector('#ablage').textContent)); assert.equal(X.docs.gemerkt.d.projekte.length, 1);
   // Beide wieder da: erst b, dann a (a hat zuletzt etwas geändert)
   for (const p of [b, a]) { p.netz = true; await p.reload(); await p.waitForFunction(() => APP.jetzt()); await p.waitForTimeout(2600); }
   const art = (l) => [...new Set(l.map((x) => x.b))].length;
   await X.bis((d) => Object.keys(d.kampagne.d.kampagne.c[0].f).length === 3 && art(d.gemerkt.d.projekte) === 3, 'vereinter Stand');
-  await a.waitForTimeout(2500); for (const k of ['bau', 'kampagne', 'projekte']) assert.deepEqual(await liest(a, k), await liest(b, k), k);
+  await a.waitForTimeout(2500); for (const k of ['bau', 'kampagne', 'projekte', 'ausbau']) assert.deepEqual(await liest(a, k), await liest(b, k), k);
+  assert.deepEqual(await liest(a, 'ausbau'), { stufe: 1, fertig: { eins: { Boots: [1, 1], Weapon: [0, 1] }, zwei: { Rings: [0, 2] } } });
   assert.equal(await a.evaluate(() => APP.C.basen[APP.bNr.get(APP.speicher.lies('bau').b)][2]), 'Belt', 'das zuletzt Bearbeitete gilt');
 }));
 

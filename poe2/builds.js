@@ -1,7 +1,7 @@
 /* PoE2 Forge – Builds: Rangliste, was sich geändert hat, was gespielt wird, und zu jedem Build eine Seite mit Gemmen, Passivbaum und
    Ausrüstung zum Craften. Die Daten stehen in daten/builds.js, gerechnet wird in buildwerk.js.
    „Mein Build“ (Speicher meinbuild: { id, n: Name, s: Stufe beim letzten Ansehen }) steht auch auf der Startseite und meldet sich dort,
-   wenn er schlechter geworden ist oder aus der Liste gefallen ist. */
+   wenn er schlechter geworden ist oder aus der Liste gefallen ist. Welche Ausrüstung schon da ist, steht im Speicher ausbau. */
 (function (W) {
   'use strict';
   const A = W.APP, G = W.POE2G, H = W.POE2H, D = W.POE2D, V = W.POE2V, Q = W.POE2Q, { C, $, esc, ic, nf } = A;
@@ -17,6 +17,8 @@
   const rang = () => { if (!R || R.von !== D.builds) R = { von: D.builds, l: Q.rang(D.builds) }; return R.l; };
   const finde = (id) => rang().find((x) => x.b.id === id), klasseVon = (asz) => Object.keys(B().klassen).find((k) => B().klassen[k].includes(asz)) || '';
   const quelle = (q) => B().quellen[q];
+  /** Builds und was dazu nötig ist laden. Ohne die Kosten geht es auch. */
+  const holen = (...n) => Promise.all([A.daten('builds', ...n), A.daten('kosten').catch(() => {})]);
 
   /* ---------------------------------------------------------------- Mein Build */
   const mein = () => A.speicher.lies('meinbuild', null);
@@ -47,8 +49,71 @@
     return n ? `<span class="trend">${n[1] === '+' ? 'Buffed' : 'Nerfed'} in ${esc(n[2].match(/^Patch ([\w.]*\w)/)[1])}</span>` : '';
   }
   /** Eine Zeile der Rangliste; mitStufe = mit dem Schild der Stufe statt des Pfeils. */
-  const zeile = (x, mitStufe) => { const m = mein(), t = [m && m.id === x.b.id ? '<span class="trend hoch">My build</span>' : '', trend(x), patch(x.b)].filter(Boolean).join(''); return `<button class="zeile" data-tu="bauf" data-id="${x.b.id}">${bBild(x.b, 52)}<span class="zt"><b>${esc(x.b.name)}</b><small>${esc(x.b.kurz)}</small>${t ? `<span class="trends">${t}</span>` : ''}</span>${mitStufe ? schild(x.stufe) : `<i class="pf">${ic.rechts}</i>`}</button>`; };
+  const zeile = (x, mitStufe) => { const m = mein(), k = Q.kosten(D.kosten, x.b, 0), t = [m && m.id === x.b.id ? '<span class="trend hoch">My build</span>' : '', trend(x), patch(x.b), k ? `<span class="trend ab">Gear from ${A.geld(k)}</span>` : ''].filter(Boolean).join(''); return `<button class="zeile" data-tu="bauf" data-id="${x.b.id}">${bBild(x.b, 52)}<span class="zt"><b>${esc(x.b.name)}</b><small>${esc(x.b.kurz)}</small>${t ? `<span class="trends">${t}</span>` : ''}</span>${mitStufe ? schild(x.stufe) : `<i class="pf">${ic.rechts}</i>`}</button>`; };
   const satz = (g) => (g.art === 'note' ? `${esc(quelle(g.q).n)} rates ${g.asz ? 'the ascendancy' : 'it'} ${g.auf} now, before that ${g.von}.` : g.art === 'anteil' ? `${nf(g.auf)}% of all characters play the ascendancy, on ${tag(g.seit)} it was ${nf(g.von)}%.` : esc(g.x));
+
+  /* ---------------------------------------------------------------- Ausrüstung
+     Es gibt sie in drei Ausbaustufen. Die gewählte gilt überall: für Kosten, Plan, Truhe und Item-Prüfung. Was sie im Schnitt kostet, steht
+     in daten/kosten.js; fehlt die Datei, geht alles andere trotzdem.
+     Speicher ausbau: { stufe, fertig: { Build: { Teil: [Stufe, wie viele] } } } */
+  const STUFEN = [['Basic', 'Two good mods on every piece, enough to start with endgame maps.'], ['Strong', 'All the mods that matter with high rolls, for hard maps and bosses.'], ['Top', 'Like Strong, but one tier higher wherever that is still affordable.']];
+  const ausbau = () => Object.assign({ stufe: 0, fertig: {} }, A.speicher.lies('ausbau', null));
+  const setzeStufe = (n) => A.speicher.schreib('ausbau', Object.assign(ausbau(), { stufe: n }));
+  /** Wie viele von diesem Teil sind da, in dieser Ausbaustufe oder besser? */
+  const habe = (id, name, stufe) => { const x = (ausbau().fertig[id] || {})[name]; return x && x[0] >= stufe ? x[1] : 0; };
+  function merkeTeil(id, name, stufe, zahl) {
+    const a = ausbau(), f = Object.assign({}, a.fertig[id]);
+    if (zahl) f[name] = [stufe, zahl]; else delete f[name];
+    A.speicher.schreib('ausbau', Object.assign(a, { fertig: Object.assign({}, a.fertig, { [id]: f }) }));
+  }
+  const istMein = (id) => { const m = mein(); return !!m && m.id === id; };
+  /** Ein Ausrüstungsteil in der gewählten Ausbaustufe: { k: Art, b: Basis, ilvl, w: alles, was der Build dort gern hätte, kern: was davon gecraftet wird } */
+  const teil = (b, n) => { const x = W.POE2F.lies(b.teile[n][1], Q.ruestung(b)); if (!x || !x.k) return x; const s = ausbau().stufe, w = Q.ausbau(x.w, s, x.ilvl); return Object.assign({}, x, { w, kern: Q.kern(w, s) }); };
+  /** Alle Teile mit gelesenem Wunsch: [{ name, n: Nummer, b: Basis, w, ilvl }]. nurOffen = ohne die, die ich schon habe */
+  const teileVon = (b, nurOffen) => b.teile.map(([name], n) => Object.assign({ name, n }, teil(b, n))).filter((x) => x.k && !(nurOffen && istMein(b.id) && habe(b.id, x.name, ausbau().stufe) >= Q.teilMal(x.name)));
+  /** Wie weit ist mein Build? { s, alle, da, offen: [{ n, name, k: Kosten für alles, was davon fehlt }], das billigste zuerst, rest: Kosten } */
+  function weit(b) {
+    const s = ausbau().stufe, offen = [];
+    b.teile.forEach(([name], n) => { const mal = Q.teilMal(name) - habe(b.id, name, s), k = Q.teilKosten(D.kosten, b, n, s); if (mal > 0) offen.push({ n, name, k: k === null ? null : k * mal }); });
+    return { s, alle: b.teile.length, da: b.teile.length - offen.length, offen: offen.sort((x, y) => (x.k === null ? 1 : y.k === null ? -1 : x.k - y.k)), rest: Q.kosten(D.kosten, b, s, (n) => habe(b.id, n, s)) };
+  }
+  const weitText = (w) => `${STUFEN[w.s][0]} gear: ${w.da ? `${w.da} of ${w.alle} done` : `${w.alle} pieces to get`}${w.rest ? `, about ${A.geld(w.rest)} to go` : ''}`;
+  /** Umschalter für die Ausbaustufe, darunter jeweils die Kosten: des Teils n oder der ganzen Ausrüstung. */
+  const stufenHtml = (b, n) => `<div class="seg ausbau" role="group" aria-label="How good should it be?">${STUFEN.map(([t], i) => { const k = n === undefined ? Q.kosten(D.kosten, b, i) : Q.teilKosten(D.kosten, b, n, i); return `<button data-tu="bausbau" data-v="${i}" aria-pressed="${i === ausbau().stufe}"><b>${t}</b>${k === null ? '' : `<small>${A.geld(k)}</small>`}</button>`; }).join('')}</div>`;
+  /** Weiter zur nächsten Ausbaustufe, wenn alles da ist. */
+  const naechste = (b, s) => { const k = s < 2 ? Q.kosten(D.kosten, b, s + 1) : null; return s < 2 ? `<button class="knopf" data-tu="bausbau" data-v="${s + 1}">Go for ${STUFEN[s + 1][0]} gear${k ? `, about ${A.geld(k)}` : ''}</button>` : ''; };
+  function teileHtml(b) {
+    const s = ausbau().stufe, ich = istMein(b.id), k = Q.kosten(D.kosten, b, s), w = ich ? weit(b) : null;
+    return `${stufenHtml(b)}<p class="klein">${STUFEN[s][1]}${k === null ? '' : ` Crafting all of it costs about ${A.geld(k)} on average, at the prices of ${tag(D.kosten.stand.slice(0, 10))}.`}</p>
+      ${w ? `<div class="weit"><progress value="${w.da}" max="${w.alle}" aria-label="Pieces you have"></progress><span>${w.offen.length ? weitText(w) : `Your ${STUFEN[s][0]} gear is complete.`}</span></div>${w.offen.length ? '' : naechste(b, s)}` : ''}
+      <div class="liste">${teileVon(b).map((y) => {
+        const mal = Q.teilMal(y.name), da = ich ? habe(b.id, y.name, s) : 0, p = Q.teilKosten(D.kosten, b, y.n, s);
+        return `<div class="posten"><button class="zeile" data-tu="bteilauf" data-n="${y.n}">${A.basisBild(y.b, 48)}<span class="zt"><b>${esc(y.name)}</b><small>${y.kern.map((z) => esc(W.POE2C.abWert(z, true))).join(', ')}</small></span></button><span class="teilneben">${da >= mal ? `<span class="trend hoch">${ic.ja}Done</span>` : `${p === null ? '' : `<small>${A.geld(p * (mal - da))}</small>`}<button class="knopf" data-tu="bteil" data-n="${y.n}" aria-label="Craft: ${esc(y.name)}">Craft</button>`}</span></div>`;
+      }).join('')}</div>`;
+  }
+  /** Fenster zu einem Teil: wie gut, was es kostet, craften, kaufen, in der Truhe suchen, abhaken. danach() zeichnet, was dahinter liegt. */
+  function zeigeTeil(b, n, danach) {
+    const name = b.teile[n][0], mal = Q.teilMal(name);
+    A.sheet({ titel: esc(name), bei(e, f) {
+      const zeig = () => {
+        const s = ausbau().stufe, y = teil(b, n), da = istMein(b.id) ? habe(b.id, name, s) : 0;
+        e.innerHTML = `<div class="dkopf">${A.basisBild(y.b, 64)}<div><b>${esc(G.basisName(y.b))}</b><p class="klein">${esc(G.einzahl(C.basen[y.b][2]))} for ${esc(b.name)}${mal > 1 ? ', you need two' : ''}</p></div></div>
+          ${stufenHtml(b, n)}<ul class="summen">${y.kern.map((z) => `<li>${esc(W.POE2C.abWert(z))}</li>`).join('')}</ul>${y.w.length > y.kern.length ? `<p class="klein">Even better with ${y.w.slice(y.kern.length).map((z) => esc(G.kurzname(z.f))).join(' or ')}.</p>` : ''}
+          ${da >= mal ? `<p class="kasten">You have ${mal > 1 ? 'both of these' : 'this'}.</p>` : ''}
+          <button class="haupt" data-tu="los">${da >= mal ? 'Craft another one' : da ? 'Craft the second one' : 'Craft it'}</button>
+          ${!istMein(b.id) ? '' : da >= mal ? '<button class="knopf" data-tu="nicht">I do not have it</button>' : `<button class="knopf" data-tu="hab">${ic.ja}${mal === 1 ? 'I have it' : da ? 'I have the second one too' : 'I have one of them'}</button>`}
+          ${H.link(H.fertig(y.b, y.kern), 'Buy it finished')}${W.POE2Y.leuchtHtml(y)}`;
+      };
+      const merk = (zahl) => { merkeTeil(b.id, name, ausbau().stufe, zahl); if (danach) danach(); if (zahl && zahl < mal) zeig(); else f.zu(); };
+      A.tippt(e, { bausbau(z) { setzeStufe(+z.dataset.v); zeig(); if (danach) danach(); }, los() { f.zu(); crafte(b, n); }, hab() { merk(habe(b.id, name, ausbau().stufe) + 1); }, nicht() { merk(0); } });
+      zeig();
+    } });
+  }
+  function crafte(b, n) { const x = teil(b, n); if (x && x.k) W.POE2C.starte(x.b, x.kern, x.ilvl, null, fuerTeil(b, b.teile[n][0])); }
+  /** Wofür ein Vorhaben ist (siehe craften.js, packe). fehltMir: Ist das ein Teil meines Builds, das noch fehlt? hakeAb: jetzt habe ich es. */
+  const fuerTeil = (b, name) => ({ build: b.id, teil: name, stufe: ausbau().stufe });
+  const fehltMir = (fuer) => !!fuer && istMein(fuer.build) && habe(fuer.build, fuer.teil, fuer.stufe) < Q.teilMal(fuer.teil);
+  function hakeAb(fuer) { const n = habe(fuer.build, fuer.teil, fuer.stufe) + 1; merkeTeil(fuer.build, fuer.teil, fuer.stufe, n); A.meldung(n < Q.teilMal(fuer.teil) ? `One of two done: ${fuer.teil}.` : `Done: ${fuer.teil}.`); }
 
   /* ---------------------------------------------------------------- Seite „Builds“ */
   let sicht = 'rang', ziel = '', klasse = '', alleNeu = false;
@@ -90,7 +155,7 @@
     const da = D.builds && D.gemmen;
     if (!da) {
       e.innerHTML = `<div class="spalte"><h1>Builds</h1>${LAEDT('Reading the tier lists …')}</div>`;
-      try { await A.daten('builds', 'gemmen'); } catch (x) { if (A.jetzt() === 'builds') e.innerHTML = `<div class="spalte"><h1>Builds</h1><p class="fehler">${ic.achtung}The builds could not be loaded.</p><button class="knopf" data-tu="bnochmal">Try again</button><a class="knopf" href="#baum">Open the trees</a></div>`; return; }
+      try { await holen('gemmen'); } catch (x) { if (A.jetzt() === 'builds') e.innerHTML = `<div class="spalte"><h1>Builds</h1><p class="fehler">${ic.achtung}The builds could not be loaded.</p><button class="knopf" data-tu="bnochmal">Try again</button><a class="knopf" href="#baum">Open the trees</a></div>`; return; }
       if (A.jetzt() !== 'builds') return;
     }
     e.innerHTML = `<div class="spalte"><h1>Builds</h1>
@@ -121,15 +186,9 @@
 
   /* ---------------------------------------------------------------- Seite eines Builds */
   let alles = false; // alle Schlüsselpassive zeigen
-  const VERT = [['armour', 'S'], ['evasion', 'G'], ['es', 'I']], ruestung = (b) => VERT.filter((x) => b.profil.includes(x[0])).slice(0, 2).map((x) => x[1]).join('');
-  /** Ein Ausrüstungsteil: der Wunschsatz, gelesen mit der Rüstungsart, die zum Build passt. */
-  const teil = (b, n) => W.POE2F.lies(b.teile[n][1], ruestung(b));
-  const teilText = (x) => x.w.map((y) => esc(G.kurzname(y.f))).join(', ');
-  /** Alle Teile mit gelesenem Wunsch: [{ name, n: Nummer, b: Basis, w, ilvl }] */
-  const teileVon = (b) => b.teile.map(([name], n) => Object.assign({ name, n }, teil(b, n))).filter((x) => x.k);
   const meinBuild = () => { const m = mein(); if (!m) return null; const x = D.builds ? finde(m.id) : null; return x ? x.b : D.builds ? null : { id: m.id, name: m.n }; };
   /** Welche Builds suchen so einen Gegenstand? b = Basis, l = [{ f, i }] seine Mods. Mein Build steht vorn, danach was am besten passt.
-      Antwort: [{ x: Platz in der Rangliste, t: Ausrüstungsteil, da, schwach, fehlt: Wünsche nach Erfüllung, ich }] */
+      Antwort: [{ x: Platz in der Rangliste, t: Ausrüstungsteil, da, schwach, fehlt: Wünsche nach Erfüllung, reicht: für die gewählte Ausbaustufe gut genug, ich }] */
   function fuerItem(b, l) {
     const k = C.basen[b][2], m = mein(), stufe = (i) => C.mods[i][A.R.LVL], aus = [];
     for (const x of rang()) {
@@ -138,14 +197,13 @@
         if (C.basen[t.b][2] !== k || !t.w.length) continue;
         const y = { x, t, da: [], schwach: [], fehlt: [], ich: !!m && m.id === x.b.id };
         for (const w of t.w) { const z = l.find((q) => q.f.art === w.f.art && q.f.en === w.f.en); (!z ? y.fehlt : stufe(z.i) >= stufe(w.i) ? y.da : y.schwach).push(w); }
-        y.p = (y.da.length + y.schwach.length / 2) / t.w.length;
+        y.p = (y.da.length + y.schwach.length / 2) / t.w.length; y.reicht = t.kern.every((w) => y.da.includes(w));
         if (!best || y.p > best.p) best = y;
       }
       if (best && (best.ich || best.da.length + best.schwach.length >= Math.min(2, best.t.w.length))) aus.push(best);
     }
     return aus.sort((p, q) => q.ich - p.ich || q.p - p.p || q.x.p - p.x.p);
   }
-  function crafte(b, n) { const x = teil(b, n); if (x && x.k) W.POE2C.starte(x.b, x.w, x.ilvl); }
   const uNr = (n) => D.unikate.findIndex((x) => x[0] === n);
 
   function gemmenHtml(b) {
@@ -182,7 +240,7 @@
   A.ansicht('build', 'builds', async (e) => {
     if (!D.builds || !D.gemmen || !D.unikate) {
       e.innerHTML = `<div class="spalte"><a class="zurueck" href="#builds">${ic.links}Builds</a>${LAEDT('Loading the build …')}</div>`;
-      try { await A.daten('builds', 'gemmen', 'unikate'); } catch (x) { if (A.jetzt() === 'build') e.innerHTML = `<div class="spalte"><a class="zurueck" href="#builds">${ic.links}Builds</a><p class="fehler">${ic.achtung}The build could not be loaded.</p><button class="knopf" data-tu="bnochmal">Try again</button></div>`; return; }
+      try { await holen('gemmen', 'unikate'); } catch (x) { if (A.jetzt() === 'build') e.innerHTML = `<div class="spalte"><a class="zurueck" href="#builds">${ic.links}Builds</a><p class="fehler">${ic.achtung}The build could not be loaded.</p><button class="knopf" data-tu="bnochmal">Try again</button></div>`; return; }
       if (A.jetzt() !== 'build') return;
     }
     const x = finde(A.speicher.lies('build', ''));
@@ -201,8 +259,7 @@
       <p class="klein">Good for: ${b.art.map((k) => ZIEL[k].toLowerCase()).join(', ')}.${a ? ` ${nf(a[0])}% of all characters play ${a[2] ? 'this ascendancy' : 'it'} (${tag(a[1])}).` : ''}</p>
       ${g.length ? `<h2>What changed</h2><ul class="aenderung">${g.map((y) => `<li><span class="trend ${y.gut ? 'hoch' : y.schlecht || y.art !== 'notiz' ? 'runter' : ''}">${y.gut ? pfeil(true) : y.schlecht || y.art !== 'notiz' ? pfeil(false) : ''}</span><span>${satz(y)} <small>${tag(y.d)}</small></span></li>`).join('')}</ul>` : ''}
       <h2>Skills and supports</h2>${gemmenHtml(b)}
-      <h2>Gear to craft</h2><p class="unter">Tap Craft and the app finds the cheapest way to make it.</p>
-      <div class="liste">${b.teile.map(([n], i) => { const y = teil(b, i); return !y || !y.k ? '' : `<div class="posten">${A.basisBild(y.b, 48)}<span class="zt"><b>${esc(n)}</b><small>${teilText(y)}</small></span><button class="knopf" data-tu="bteil" data-n="${i}" aria-label="Craft: ${esc(n)}">Craft</button></div>`; }).join('')}</div>
+      <h2>Gear to craft</h2><div class="spalte" id="b-teile">${teileHtml(b)}</div>
       <button class="knopf" data-tu="btruhe">${ic.leuchte}Is it in your stash already?</button>
       ${b.unikate.length ? `<h2>Uniques that help</h2><div class="liste">${b.unikate.filter((y) => uNr(y[0]) >= 0).map(([n, t]) => { const i = uNr(n), u = D.unikate[i], p = A.preise.unikat(n), q = p.find((y) => y[0] === u[3]) || p[0]; return `<button class="zeile" data-tu="bunikat" data-n="${i}">${u[5] < 0 && A.bNr.has(u[3]) ? A.basisBild(A.bNr.get(u[3]), 48) : A.bild('unikate', u[5], 48)}<span class="zt"><b class="fu">${esc(n)}</b><small>${esc(t[0].toUpperCase() + t.slice(1))}</small></span>${q ? `<span class="betrag knapp">${A.geld(q[1])}</span>` : ''}</button>`; }).join('')}</div>` : ''}
       <h2>Passive tree</h2><div class="spalte" id="b-baum" data-id="${b.id}">${LAEDT('Laying out the tree …')}</div>
@@ -215,16 +272,17 @@
     baumDazu(b);
   });
   const offen = () => finde(A.speicher.lies('build', '')).b;
+  const neuTeile = () => { const z = $('#b-teile', V0); if (z) z.innerHTML = teileHtml(offen()); };
   const aufBaum = (v, n) => { const b = offen(); W.POE2I.zu({ schau: Q.schau(b, v), blatt: v, name: n }); };
   A.tippt(V0, {
     bmein(z) {
       const b = offen(), an = z.getAttribute('aria-pressed') === 'true';
       A.speicher.schreib('meinbuild', an ? null : { id: b.id, n: b.name, s: finde(b.id).stufe });
-      z.outerHTML = sternHtml(b);
+      z.outerHTML = sternHtml(b); neuTeile();
       if (!an) A.meldung('Saved. The start page now has its gear and tells you when the build gets worse.');
     },
     bgemme(z) { W.POE2N.zeigeGemme(+z.dataset.n); }, bunikat(z) { W.POE2N.zeigeUnikat(+z.dataset.n); },
-    bteil(z) { crafte(offen(), +z.dataset.n); }, btruhe() { W.POE2Y.zeigeBuild(offen()); },
+    bteil(z) { crafte(offen(), +z.dataset.n); }, bteilauf(z) { zeigeTeil(offen(), +z.dataset.n, neuTeile); }, bausbau(z) { setzeStufe(+z.dataset.v); neuTeile(); }, btruhe() { W.POE2Y.zeigeBuild(offen()); },
     bbaum(z) { aufBaum(z.dataset.v); }, bpassiv(z) { aufBaum(z.dataset.v, z.dataset.n); },
     bmehr() { alles = true; $('#b-baum', V0).innerHTML = baumHtml(offen()); },
   });
@@ -236,20 +294,22 @@
     const l = mein() && D.builds ? lage() : null, kopf = (innen, kl) => `<button class="zeile kartezeile${kl || ''}" data-tu="${l && l.x ? 'mbauf' : 'mbliste'}">${innen}<i class="pf">${ic.rechts}</i></button>`;
     if (!l) return kopf(`<span class="bbild">${ic.pokal}</span><span class="zt"><b>Best builds right now</b><small>Ranking, passive trees, and the gear to craft for each build</small></span>`);
     if (!l.x) return kopf(`<span class="bbild">${ic.achtung}</span><span class="zt"><small>My build</small><b>${esc(l.weg.name)}</b><small>Left the list: ${esc(l.weg.x)}</small></span>`, ' warn');
-    return `${kopf(`${bBild(l.x.b, 52)}<span class="zt"><small>My build, tier ${l.x.stufe}</small><b>${esc(l.x.b.name)}</b>${l.runter ? `<small>Got worse, it was ${l.m.s}. See what is better now</small>` : l.hoch ? `<small>Got better, it was ${l.m.s}</small>` : '<small>Tap a slot below to craft its gear</small>'}</span>`, l.runter ? ' warn' : '')}
-      <div class="chips" role="group" aria-label="Craft gear for my build">${l.x.b.teile.map(([n], i) => `<button data-tu="mbteil" data-n="${i}">${esc(n)}</button>`).join('')}</div>`;
+    const w = weit(l.x.b);
+    return `${kopf(`${bBild(l.x.b, 52)}<span class="zt"><small>My build, tier ${l.x.stufe}</small><b>${esc(l.x.b.name)}</b>${l.runter ? `<small>Got worse, it was ${l.m.s}. See what is better now</small>` : l.hoch ? `<small>Got better, it was ${l.m.s}</small>` : `<small>${w.offen.length ? weitText(w) : `${STUFEN[w.s][0]} gear is complete`}</small>`}</span>`, l.runter ? ' warn' : '')}
+      ${w.offen.length ? `<div class="chips" role="group" aria-label="Gear my build still needs, cheapest first">${w.offen.map((x) => `<button data-tu="mbteil" data-n="${x.n}">${esc(x.name)}${x.k === null ? '' : ` <small>${A.geld(x.k)}</small>`}</button>`).join('')}</div>` : naechste(l.x.b, w.s)}`;
   }
   /** Nach dem Zeichnen der Startseite aufrufen. */
   async function startDazu() {
-    if (!mein() || (D.builds && D.gemmen)) return;
-    try { await A.daten('builds', 'gemmen'); } catch (e) { /* dann bleibt nur der Weg zu den Builds */ }
-    const z = $('#c-build'); if (z && A.jetzt() === 'craften') z.innerHTML = startInnen();
+    if (!mein() || (D.builds && D.gemmen && D.kosten)) return;
+    try { await holen('gemmen'); } catch (e) { /* dann bleibt nur der Weg zu den Builds */ }
+    neuStart();
   }
-  A.tippt($('#v-craften'), { mbauf() { oeffne(mein().id); }, mbliste() { A.gehe('builds'); }, mbteil(z) { crafte(lage().x.b, +z.dataset.n); } });
+  function neuStart() { const z = $('#c-build'); if (z && A.jetzt() === 'craften') z.innerHTML = startInnen(); }
+  A.tippt($('#v-craften'), { mbauf() { oeffne(mein().id); }, mbliste() { A.gehe('builds'); }, mbteil(z) { zeigeTeil(lage().x.b, +z.dataset.n, neuStart); }, bausbau(z) { setzeStufe(+z.dataset.v); neuStart(); } });
 
   /* ---------------------------------------------------------------- Beim Nachschlagen */
   /** Die Builds dazuladen; geht das nicht, bleibt das Fenster eben ohne sie. */
-  const laden = () => A.daten('builds').catch(() => {});
+  const laden = () => holen().catch(() => {});
   /** Welche Builds benutzen diese Gemme oder dieses Unikat? Fertiger Abschnitt für das Fenster, leer, wenn es keiner tut. */
   function mitHtml(art, name) {
     const wozu = (b) => { if (art === 'unikat') { const u = b.unikate.find((y) => y[0] === name); return u ? u[1][0].toUpperCase() + u[1].slice(1) : ''; } const g = b.gemmen.find((y) => y[0] === name || y[1].includes(name)); return !g ? '' : g[0] === name ? b.kurz : `Supports ${g[0]}`; };
@@ -259,5 +319,5 @@
   /** [Name, alles andere] für die Suche. */
   const suchtext = (x) => [`${x.b.name} ${x.b.asz} ${klasseVon(x.b.asz)} build`, [x.b.kurz, x.b.so, ...x.b.gemmen.flatMap((g) => [g[0], ...g[1]]), ...x.b.unikate.map((u) => u[0]), ...x.b.art.map((k) => ZIEL[k])].join(' ')];
 
-  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, fuerItem };
+  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, fuerItem, holen, fuerTeil, fehltMir, hakeAb, stufenName: () => STUFEN[ausbau().stufe][0] };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

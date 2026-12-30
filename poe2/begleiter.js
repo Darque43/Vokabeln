@@ -232,8 +232,8 @@
   }
 
   function fertig() {
-    const p = K.P(), mittel = p.plan.probe.mittel;
-    zeichne(`<h2>Done!</h2><p>All target mods are on it. You spent ${geld(B.kosten)}; on average it takes ${geld(mittel)}.</p><h3>Finishing touches</h3><ul class="wliste">${K.abschluss(p, hoechst()).map((t) => `<li>${t}</li>`).join('')}</ul><div class="knoepfe"><button class="haupt" data-tu="vonvorn">Make another one</button><button class="knopf" data-tu="zumPlan">To the plan</button></div>`);
+    const p = K.P(), mittel = p.plan.probe.mittel, mir = W.POE2X.fehltMir(p.fuer); // für meinen Build gecraftet?
+    zeichne(`<h2>Done!</h2><p>All target mods are on it. You spent ${geld(B.kosten)}; on average it takes ${geld(mittel)}.</p><h3>Finishing touches</h3><ul class="wliste">${K.abschluss(p, hoechst()).map((t) => `<li>${t}</li>`).join('')}</ul><div class="knoepfe">${mir ? '<button class="haupt" data-tu="haken">Tick it off for my build</button>' : ''}<button class="${mir ? 'knopf' : 'haupt'}" data-tu="vonvorn">Make another one</button><button class="knopf" data-tu="zumPlan">To the plan</button></div>`);
   }
 
   /* ---------------------------------------------------------------- Stand von Hand einstellen */
@@ -298,6 +298,7 @@
     rueckgaengig() { const v = B.verlauf.pop(); if (!v) return; Object.assign(B, v); B.text.pop(); merke(); weiter(); },
     stand() { standAendern(false); },
     vonvorn() { starte(false); },
+    haken() { const p = K.P(); W.POE2X.hakeAb(p.fuer); if (W.POE2X.fehltMir(p.fuer)) { fertig(); return; } B = null; A.speicher.schreib('begleiter', null); A.gehe('craften'); },
     modlevel() { const p = K.P(); A.sheet({ titel: 'Look up mod levels', bei(e) { G.modListe(e, { pool: K.pool(p), ilvl: p.ilvl, themen: K.themen(p), vortext: '<p class="unter">Search for the mods on your item and compare the mod level of their tiers.</p>' }); } }); },
   });
   /** vorhanden: gleich nach dem Stand fragen. stand: Der Gegenstand ist schon eingelesen. */

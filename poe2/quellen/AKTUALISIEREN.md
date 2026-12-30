@@ -37,14 +37,15 @@ genauso. Ein normaler Lauf dauert etwa zehn Minuten.
      `daten/waehrung.js`, `daten/unikate.js` und `daten/gemmen.js`, `daten/glossar.js`, `daten/passive.js`, `daten/rezepte.js`, `daten/handel.js`.
    - Den Ordner merken, in dem jetzt `stand.json` und `daten/` liegen, unten `<geholt>`.
 
-3. **Alles auffrischen** (etwa 90 Sekunden, Zeitlimit zehn Minuten setzen):
+3. **Alles auffrischen** (zwei bis drei Minuten, Zeitlimit zehn Minuten setzen):
 
    ```bash
    node poe2/quellen/aktualisieren.js <Ablage>/quellen --seite <geholt>
    ```
 
    Das Skript übernimmt den Stand der Seite, fragt vier Projekte auf GitHub nach neuen Spieldaten, baut Daten und Bilder neu,
-   vergleicht sie mit den alten, holt Preise, schreibt den Verlauf fort, trägt Änderungen in `daten/neues.js` ein und testet alles.
+   vergleicht sie mit den alten, holt Preise, schreibt den Verlauf fort, trägt Änderungen in `daten/neues.js` ein, rechnet mit den
+   neuen Preisen aus, was die Ausrüstung der Builds kostet (`daten/kosten.js`), und testet alles.
 
    | Rückgabe | Bedeutung | Weiter |
    | --- | --- | --- |
@@ -74,7 +75,7 @@ genauso. Ein normaler Lauf dauert etwa zehn Minuten.
    Die Ausgabe enthält alle Angaben für `publish_files`, genau so übergeben. Genannt wird nur, was sich gegenüber der Seite
    geändert hat, dazu immer die neue `stand.json` mit den Prüfsummen aller Dateien. Ist `files` leer, ist die Seite schon aktuell.
 
-   - An einem normalen Tag sind das `daten/preise.js`, `daten/verlauf.js`, `daten/builds.js`, `daten/neues.js` und `stand.json`. Sie
+   - An einem normalen Tag sind das `daten/preise.js`, `daten/verlauf.js`, `daten/builds.js`, `daten/kosten.js`, `daten/neues.js` und `stand.json`. Sie
      stammen aus den eigenen Skripten und enthalten nur Namen aus der App, Zahlen und die Sätze aus Schritt 4 und 5, das prüfen
      `test_daten.js` und `test_builds.js`. Ein Blick auf den Anfang genügt, `verlauf.js` wird mit der Zeit groß.
    - Meldet der Server einen Konflikt, die Fassung aus `get_artifact` ist aber noch dieselbe: Er will nur, dass die genannten Dateien
@@ -120,7 +121,8 @@ bekannten Ranglisten. Ablauf an jedem Tag, zusammen etwa fünf Suchen:
 4. **Neuer Build?** Nennen mindestens zwei Ranglisten einen Build in Stufe S oder A, der bei uns fehlt, kommt er dazu: mit
    `zeig <ähnlicher Build>` eine Vorlage holen, Anleitungen dazu suchen, alle Felder ausfüllen, `neu <datei.json>`. Kurze, einfache
    englische Sätze in eigenen Worten, nichts abschreiben. `passive` sind die wichtigsten Passive in der Reihenfolge des Nehmens, `teile`
-   sind Sätze, die auch das Wunschfeld der App versteht. Das Skript sagt, was nicht stimmt. Höchstens einer am Tag.
+   sind Sätze, die auch das Wunschfeld der App versteht, die zwei wichtigsten Mods zuerst (mehr craftet „Basic“ nicht). Das Skript
+   sagt, was nicht stimmt, und rechnet die Kosten der Ausrüstung aus. Höchstens einer am Tag.
 5. **Build am Ende?** Führt ihn keine Rangliste mehr oder hat ein Patch ihn unspielbar gemacht: `raus <build> "<Grund auf Englisch>"`.
    Bloß schwächer geworden ist kein Grund, dafür gibt es die Stufen.
 

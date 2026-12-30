@@ -9,7 +9,8 @@
      … notiz <build> <+|-|=> "<englischer Satz>" [Tag]                      was ein Patch an dem Build geändert hat
      … patch <Nummer>                                                      Spielversion, auf die sich alles bezieht
      … zeig <build>                                                        alle Angaben als JSON, auch als Vorlage für einen neuen
-     … neu <datei.json>                                                    neuer Build (gleiche Felder wie die anderen) oder ein ganzer Ersatz
+     … neu <datei.json>                                                    neuer Build (gleiche Felder wie die anderen) oder ein ganzer Ersatz;
+                                                                           rechnet auch gleich aus, was seine Ausrüstung kostet
      … raus <build> "<englischer Grund>"                                   Build herausnehmen, er steht noch zwei Wochen unter „Left the list“
      … pruefe                                                              nur prüfen, Rückgabe 1 bei Fehlern
    Nach jeder Änderung rechnet es die Stufen neu und schreibt in daten/neues.js, wer heute auf- oder abgestiegen ist (ein Eintrag je Tag). */
@@ -175,4 +176,9 @@ function tu(args, wo) {
 }
 
 module.exports = { DATEI, NEUES, lies, text, pruefe, faellig, satz, tu };
-if (require.main === module) { try { console.log(tu(process.argv.slice(2))); } catch (e) { console.error(e.message); process.exitCode = 1; } }
+if (require.main === module) {
+  try {
+    console.log(tu(process.argv.slice(2)));
+    if (['neu', 'raus'].includes(process.argv[2])) process.exitCode = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'kosten_rechnen.js'), '--fehlt'], { stdio: 'inherit' }).status;
+  } catch (e) { console.error(e.message); process.exitCode = 1; }
+}

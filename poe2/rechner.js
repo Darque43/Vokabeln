@@ -99,7 +99,7 @@
         q.loese((y) => melde((x + 0.8 * y) / d.faelle.length), 12000);
         if (!q.moeglich) { aus.push(null); return; }
         const pr = q.probe(1200, 5, d.probeMs || 900);
-        aus.push({ mittel: pr.mittel, q90: pr.q90, fehlerbalken: pr.fehlerbalken, schritte: pr.schritte, basen: pr.basen, abbruch: pr.abbruch });
+        aus.push({ mittel: pr.mittel, q90: pr.q90, fehlerbalken: pr.fehlerbalken, schritte: pr.schritte, basen: pr.basen, abbruch: pr.abbruch, gerechnet: q.GG });
         melde((x + 1) / d.faelle.length);
       });
       p = merke;

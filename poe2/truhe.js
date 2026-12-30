@@ -46,9 +46,17 @@
   }
   DOK.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details[data-leuchte]') && e.target.isConnected) offen = e.target.open; }, true);
 
-  /** Ausrüstung eines Builds: [[Name, was gesucht wird, Text]]. mind = so viele der gewünschten Mods (0 = alle) */
+  /** Zum Aufklappen: Suchtexte für ein Ausrüstungsteil x (siehe builds.js, teil). Wird davon nur ein Teil der Wünsche gecraftet, leuchten
+      die zwei wichtigsten oder zwei beliebige davon, sonst die meisten oder alle. */
+  function leuchtHtml(x) {
+    const z = zieleVon(x.b, x.w), n = z.length, k = zieleVon(x.b, x.kern), wenig = k.length < n;
+    return `<details class="andere leuchte"><summary>Is it in your stash already?${ic.runter}</summary><p>Copy a text, open your stash or a vendor in the game, press Ctrl + F and paste it. What fits lights up.</p>${wenig ? `<h3>The two that matter most</h3>${block(J.text(k), 'the two most important mods', k)}<h3>Any two of ${z.map((y) => esc(G.kurzname(y.f))).join(', ')}</h3>${block(J.text(z, 2), 'any two of the mods')}`
+      : `${n > 2 ? `<h3>At least ${n - 1} of the ${n} mods</h3>${block(J.text(z, n - 1), 'most of the mods')}` : ''}${n > 1 ? `<h3>All ${n} mods</h3>` : ''}${block(J.text(z), 'all mods', z)}`}</details>`;
+  }
+
+  /** Ausrüstung eines Builds: [[Name, was gesucht wird, Text]], bei meinem Build nur, was noch fehlt. mind = so viele der gewünschten Mods (0 = alle) */
   function fuerBuild(b, mind) {
-    return W.POE2X.teileVon(b).filter((x) => x.w.length).map((x) => { const n = x.w.length, k = !mind || mind >= n ? n : mind, r = J.text(zieleVon(x.b, x.w), k); return [x.name, `${n === 1 ? '' : k === n ? 'all of: ' : k === 1 ? 'one of: ' : `at least ${k} of: `}${x.w.map((y) => G.kurzname(y.f)).join(', ')}`, r.t]; });
+    return W.POE2X.teileVon(b, true).filter((x) => x.w.length).map((x) => { const n = x.w.length, k = !mind || mind >= n ? n : mind, r = J.text(zieleVon(x.b, x.w), k); return [x.name, `${n === 1 ? '' : k === n ? 'all of: ' : k === 1 ? 'one of: ' : `at least ${k} of: `}${x.w.map((y) => G.kurzname(y.f)).join(', ')}`, r.t]; });
   }
   let buildMind = 2;
   /** Fenster: die Ausrüstung eines Builds in der Truhe finden. */
@@ -132,7 +140,7 @@
         <ul><li><code>"life|mana"</code> finds items with one or the other.</li><li><code>"life" "mana"</code> finds items that have both.</li><li><code>"!life"</code> finds items without it.</li><li>The game takes at most ${J.GRENZE} characters.</li></ul>
         <p>It reads only what the item shows. If two mods give the same thing, the game adds them up, so take a closer look before you decide. It only works if your game is in English.</p>
         <p>Using the app on your phone? Open it on your PC as well, your build and your saved texts are there too.</p></div></details></div>`;
-    if (mein) { try { await A.daten('builds', 'gemmen'); } catch (x) { return; } const z = $('#t-mein', e), b = W.POE2X.meinBuild(); if (z && b && A.jetzt() === 'truhe') z.innerHTML = `<h2>For my build</h2><p class="klein">${esc(b.name)}, at least two of the wanted mods. <button class="link" data-tu="tmehr">Change that</button></p><div class="liste">${fuerBuild(b, 2).map((x) => zeile(...x)).join('')}</div>`; }
+    if (mein) { try { await W.POE2X.holen('gemmen'); } catch (x) { return; } const z = $('#t-mein', e), b = W.POE2X.meinBuild(); if (z && b && A.jetzt() === 'truhe') { const l = fuerBuild(b, 2); z.innerHTML = `<h2>For my build</h2>${l.length ? `<p class="klein">${esc(b.name)}, ${W.POE2X.stufenName()} gear, at least two of the wanted mods. <button class="link" data-tu="tmehr">Change that</button></p><div class="liste">${l.map((x) => zeile(...x)).join('')}</div>` : `<p>You have all ${W.POE2X.stufenName()} gear for ${esc(b.name)}.</p>`}`; } }
   });
   V.addEventListener('change', (e) => { if (e.target.id === 't-art') { S = Object.assign({}, S, { k: e.target.value, w: [], ohne: e.target.value === 'Map', mind: 0 }); merke(); zeichne(); } });
   A.tippt(V, {
@@ -146,5 +154,5 @@
     tloesch(z) { S.eigene.splice(+z.dataset.n, 1); merke(); $('#t-eigene', V).innerHTML = eigeneHtml(); },
   });
 
-  W.POE2Y = { planHtml, schrittHtml, zeigeBuild, FERTIG, kopiere };
+  W.POE2Y = { planHtml, schrittHtml, leuchtHtml, zeigeBuild, FERTIG, kopiere };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

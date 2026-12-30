@@ -75,6 +75,8 @@
   const teilSchl = (b, n) => `${b.teile[n][1]}|${ruestung(b)}`;
   /** Von manchen Teilen trägt man zwei. */
   const teilMal = (name) => (/^(?:Rings$|Both )/.test(name) ? 2 : 1);
+  /** Bei Basic werden nur die zwei wichtigsten Mods gecraftet, die beiden ersten im Wunschsatz. Mit dem dritten kostet ein Teil schnell das Zehnfache. */
+  const kern = (w, stufe) => (stufe ? w : w.slice(0, 2));
   /** Die Wünsche eines Teils in einer Ausbaustufe, w = [{ f: Mod-Art, i: schlechteste erlaubte Stufe }] wie von wunsch.js gelesen (das ist Strong).
       Basic verlangt deutlich weniger, Top eine Stufe mehr. Hat ein Mod nur wenige Stufen (+Skill-Level), kostet jede davon das Vielfache
       der nächsten. Dort bleibt es auch bei Top, wie es ist. */
@@ -87,14 +89,15 @@
       return s.l <= (ilvl || 82) ? { f: x.f, i: s.i } : x;
     });
   }
-  /** Was kostet die ganze Ausrüstung im Schnitt? K = daten/kosten.js, ohne(name) = diese Teile zählen nicht. null, wenn etwas noch nicht gerechnet ist. */
-  function kosten(K, b, stufe, ohne) {
+  /** Was kostet ein Teil im Schnitt, wenn man es craftet? K = daten/kosten.js, null = noch nicht gerechnet oder nicht zu schaffen */
+  function teilKosten(K, b, n, stufe) { const k = K && K.teile[teilSchl(b, n)]; return k ? k[stufe] : null; }
+  /** Was kostet die ganze Ausrüstung? da(name) = so viele von dem Teil hat man schon. null, wenn ein Teil nicht gerechnet ist. */
+  function kosten(K, b, stufe, da) {
     let summe = 0;
     for (let n = 0; n < b.teile.length; n++) {
-      if (ohne && ohne(b.teile[n][0])) continue;
-      const k = K && K.teile[teilSchl(b, n)];
-      if (!k || k[stufe] === null) return null;
-      summe += k[stufe] * teilMal(b.teile[n][0]);
+      const name = b.teile[n][0], mal = teilMal(name) - (da ? da(name) : 0), k = mal > 0 ? teilKosten(K, b, n, stufe) : 0;
+      if (k === null) return null;
+      summe += k * Math.max(0, mal);
     }
     return summe;
   }
@@ -212,5 +215,5 @@
       reihe: k(p, e.folge.flatMap((x) => x.weg)), ziele: k(p, e.folge.map((x) => x.ziel)), stufe: 100, zurueck: 'build' };
   }
 
-  W.POE2Q = { ruestung, teilSchl, teilMal, ausbau, kosten, WERT, TAGE, anteil, beliebt, noten, punkte, stufe, stufen, weiter, rang, gruende, frisch, wert, profilVon, baum, schau };
+  W.POE2Q = { ruestung, teilSchl, teilMal, ausbau, kern, teilKosten, kosten, WERT, TAGE, anteil, beliebt, noten, punkte, stufe, stufen, weiter, rang, gruende, frisch, wert, profilVon, baum, schau };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -5,7 +5,7 @@
    <geholt>   Ordner mit der stand.json, die gerade auf der Seite liegt: Prüfsummen aller Dateien dort
    <online>   Fassung, die gerade online ist
    Zeigt die Angaben für publish_files: nur, was sich geändert hat, dazu die neue stand.json. Ohne stand.json werden alle Dateien
-   genannt und ersetzen den alten Stand ganz (mode replace). --nur-preise lässt alles außer Preisen, Verlauf, Neuigkeiten und Builds, wie es ist. */
+   genannt und ersetzen den alten Stand ganz (mode replace). --nur-preise lässt alles außer Preisen, Verlauf, Neuigkeiten, Builds und den Kosten ihrer Ausrüstung, wie es ist. */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { dateien } = require('./version_setzen.js');
@@ -32,7 +32,7 @@ const summe = (x) => crypto.createHash('sha256').update(x).digest('hex'), summen
 const leg = (d, inhalt) => { const f = path.resolve(ziel, d); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, inhalt); return { as: d, path: f }; };
 const alle = dateien.filter((x) => !NICHT.has(x)).concat(DAZU).sort().map((d) => { const inhalt = d === 'index.html' ? Buffer.from(seite()) : fs.readFileSync(path.join(ORT, d)); summen[d] = summe(inhalt); return leg(d, inhalt); });
 const da = GEHOLT && path.join(GEHOLT, 'stand.json'), dort = da && fs.existsSync(da) ? JSON.parse(fs.readFileSync(da, 'utf8')).dateien : null;
-const nurPreise = process.argv.includes('--nur-preise'), PREISE = /^daten\/(preise|verlauf|neues|builds)\.js$/;
+const nurPreise = process.argv.includes('--nur-preise'), PREISE = /^daten\/(preise|verlauf|neues|builds|kosten)\.js$/;
 const files = alle.filter((x) => (!nurPreise || PREISE.test(x.as)) && (!dort || dort[x.as] !== summen[x.as])), remove = dort && !nurPreise ? Object.keys(dort).filter((d) => !(d in summen)) : [];
 // Die neue stand.json beschreibt, was nach dem Hochladen auf der Seite liegt
 const danach = nurPreise ? dort && Object.assign({}, dort, Object.fromEntries(files.map((x) => [x.as, summen[x.as]]))) : summen;

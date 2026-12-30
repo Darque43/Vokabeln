@@ -2,7 +2,7 @@
    Starten im Ordner poe2:  node --test quellen/test_builds.js */
 'use strict';
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path');
-const P = require('./builds_pflegen.js'), F = require('./fortschreiben.js');
+const P = require('./builds_pflegen.js'), F = require('./fortschreiben.js'), KO = require('./kosten_rechnen.js');
 const Q = globalThis.POE2Q, V = globalThis.POE2V, B = P.lies();
 
 /** Eine kleine Rangliste zum Rechnen: zwei Builds der Aszendenz Titan, einer von Deadeye. */
@@ -62,6 +62,23 @@ test('Bäume: alles hängt am Start, die Reihenfolge nimmt jeden Punkt genau ein
     assert.ok(e.punkte >= 90, `${b.id}: nur ${e.punkte} Punkte`); assert.ok(e.dazu.length < e.zp.length * 3, `${b.id}: fast alles von der App ergänzt`);
     const o = Q.schau(b, 's'); assert.equal(o.reihe.length, e.p.size); assert.equal(o.blatt, 's'); assert.equal(o.zurueck, 'build');
   }
+});
+
+test('Ausrüstung: drei Ausbaustufen, jedes Teil ist gerechnet, und besser kostet mehr', (t) => {
+  const K = KO.lies(), C = globalThis.POE2D.craft, lvl = (y) => C.mods[y.i][globalThis.POE2R.LVL], fehlt = [];
+  for (const [k, x] of KO.teile(B)) {
+    const [basic, strong, top] = [0, 1, 2].map((s) => Q.ausbau(x.w, s, x.ilvl)), p = K.teile[k];
+    assert.deepEqual(strong, x.w); assert.equal(Q.kern(basic, 0).length, Math.min(2, x.w.length)); assert.equal(Q.kern(top, 2).length, x.w.length);
+    x.w.forEach((y, n) => { assert.equal(basic[n].f, y.f); assert.equal(top[n].f, y.f); assert.ok(lvl(basic[n]) <= lvl(y) && lvl(y) <= lvl(top[n]) && lvl(top[n]) <= x.ilvl, `${k}: ${y.f.en}`); });
+    if (!p) { fehlt.push(k); continue; }
+    assert.equal(p.length, 3); assert.ok(p.every((v) => v > 0), `${k}: ${p}`); assert.ok(p[0] <= 1.3 * p[1] && p[1] <= 1.3 * p[2], `${k}: ${p}`);
+  }
+  if (fehlt.length && process.env.BUILDS_WARNEN) { t.skip('Kosten fehlen: ' + fehlt.join(' | ')); return; }
+  assert.deepEqual(fehlt, [], 'node quellen/kosten_rechnen.js --fehlt'); assert.match(K.stand, /^\d{4}-\d{2}-\d{2}T/); assert.equal(KO.text(K), fs.readFileSync(KO.DATEI, 'utf8'));
+  // Zwei Ringe zählen doppelt, was schon da ist, zählt nicht mehr
+  const b = B.liste.find((x) => x.teile.some((y) => y[0] === 'Rings')), n = b.teile.findIndex((y) => y[0] === 'Rings'), alles = Q.kosten(K, b, 0), ring = Q.teilKosten(K, b, n, 0), gleich = (x, y) => assert.ok(Math.abs(x - y) < 1e-6, `${x} statt ${y}`);
+  assert.deepEqual(['Rings', 'Both daggers', 'Weapon', 'Body armour'].map(Q.teilMal), [2, 2, 1, 1]); gleich(alles, b.teile.reduce((s, y, i) => s + Q.teilKosten(K, b, i, 0) * Q.teilMal(y[0]), 0));
+  gleich(Q.kosten(K, b, 0, (x) => (x === 'Rings' ? 1 : 0)), alles - ring); gleich(Q.kosten(K, b, 0, (x) => (x === 'Rings' ? 2 : 0)), alles - 2 * ring); assert.equal(Q.kosten(K, b, 0, () => 2), 0); assert.equal(Q.kosten(undefined, b, 0), null);
 });
 
 test('Pflegen: jeder Befehl auf einer Kopie, Falsches ändert nichts, Auf- und Absteiger stehen einmal am Tag in den Neuigkeiten', () => {
