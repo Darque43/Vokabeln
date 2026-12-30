@@ -49,7 +49,7 @@ liste:{
 'Omen of Bartering':10.5,'Omen of Catalysing Exaltation':44.9,'Omen of Chance':3720,'Omen of Dextral Annulment':2810,'Omen of Dextral Crystallisation':142,'Omen of Dextral Erasure':2500,'Omen of Dextral Exaltation':11.8,'Omen of Dextral Necromancy':91,
 'Omen of Gambling':0.469,'Omen of Greater Exaltation':5.68,'Omen of Light':7200,'Omen of Putrefaction':10.1,'Omen of Refreshment':0.36,'Omen of Reinforcements':174,'Omen of Resurgence':6.32,'Omen of Sanctification':215,
 'Omen of Secret Compartments':9240,'Omen of Sinistral Annulment':3220,'Omen of Sinistral Crystallisation':75.2,'Omen of Sinistral Erasure':2600,'Omen of Sinistral Exaltation':21.9,'Omen of Sinistral Necromancy':118,'Omen of Whittling':2160,'Omen of the Ancients':9.95,
-'Omen of the Blackblooded':9.05,'Omen of the Blessed':78.6,'Omen of the Hunt':18900,'Omen of the Liege':0.794,'Omen of the Sovereign':0.469,"Opiloti's Soul Core of Assault":2390,'Orb of Alchemy':1.11,'Orb of Annulment':194,
+'Omen of the Blackblooded':9.05,'Omen of the Blessed':78.6,'Omen of the Hunt':18900,'Omen of the Liege':0.794,'Omen of the Sovereign':1.21,"Opiloti's Soul Core of Assault":2390,'Orb of Alchemy':1.11,'Orb of Annulment':194,
 'Orb of Augmentation':0.287,'Orb of Chance':11.2,'Orb of Extraction':1030,'Orb of Transmutation':0.316,'Owl Idol':13,'Ox Idol':11.8,'Panther Idol':8.59,"Paquate's Pact":8.48,
 'Passion of Aldur':9.54,'Perfect Adept Rune':986,'Perfect Body Rune':778,'Perfect Chaos Orb':1560,'Perfect Charging Rune':1320,'Perfect Desert Rune':997,'Perfect Essence of Abrasion':4.19,'Perfect Essence of Alacrity':0.791,
 'Perfect Essence of Battle':42.4,'Perfect Essence of Command':11.7,'Perfect Essence of Electricity':4.54,'Perfect Essence of Enhancement':7.51,'Perfect Essence of Flames':4.07,'Perfect Essence of Grounding':7.06,'Perfect Essence of Haste':43.4,'Perfect Essence of Ice':3.4,
@@ -85,7 +85,7 @@ liste:{
 'Warding Rune of Heart':6.3,'Warding Rune of Hollowing':0.941,'Warding Rune of Nourishment':2.78,'Warding Rune of Obsession':0.977,'Warding Rune of Protection':0.814,'Warding Rune of Reinforcement':4.38,'Warding Rune of Salvaging':0.977,'Warding Rune of Stability':0.977,
 'Warding Rune of Symbiosis':0.977,'Warding Starlit Ore':54.8,'Wolf Idol':1.56,"Xibaqua's Rending":50.1,"Xipocado's Soul Core of Dominion":3.93,"Xopec's Soul Core of Power":38.9,"Xoph's Catalyst":38,"Xoph's Pyre":9640,
 "Yaomac's Orb of Sacrifice":55.2,"Yugul's Orb of Sacrifice":10.3,"Zalatl's Soul Core of Insulation":9.67,"Zarokh's Refrain":14.5,"Zarokh's Revolt":86.5,"Zerphi's Infamy":1360},
-alt:{stand:'2026-12-29T11:19:23Z',liste:{
+alt:{stand:'2026-12-30T00:49:19Z',liste:{
 'Blazing Flux':5,'Chilling Flux':5,'Crackling Flux':5,'Preserved Vertebrae':10,'Void Flux':23}},
 unikatStand:"2026-12-30T00:49:19Z",
 unikate:{

@@ -365,7 +365,7 @@ preise:{
 'Omen of the Blessed':[null,null,null,null,78.6],
 'Omen of the Hunt':[null,null,null,null,18900],
 'Omen of the Liege':[0.566,0.445,0.769,0.547,0.794],
-'Omen of the Sovereign':[0.481,0.403,0.448,0.434,0.469],
+'Omen of the Sovereign':[0.481,0.403,0.448,0.434,1.21],
 "Opiloti's Soul Core of Assault":[2350,2310,2300,2360,2390],
 'Orb of Alchemy':[1.27,1.38,1.13,1.11,1.11],
 'Orb of Annulment':[131,138,138,157,194],

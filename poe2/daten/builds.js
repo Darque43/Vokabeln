@@ -4,7 +4,7 @@
    asz: Noten für ganze Aszendenzen · liste: die Builds · weg: herausgenommene. Eine Note ist [jetzt, geändert am, davor].
    klassen: { Klasse: [Aszendenzen] }, beim Schreiben aus daten/baum.js übernommen. */
 (globalThis.POE2D = globalThis.POE2D || {}).builds = {
-"stand":"2026-12-30","zeit":"2026-12-30T03:52:15.956Z","patch":"1.0.1","liga":"Conquerors of Wraeclast",
+"stand":"2026-12-30","zeit":"2026-12-30T03:56:18.954Z","patch":"1.0.1","liga":"Conquerors of Wraeclast",
 "klassen":{"Druid":["Oracle","Shaman"],"Duelist":["Master at Arms","Knight"],"Huntress":["Amazon","Spirit Walker","Ritualist"],"Mercenary":["Tactician","Witchhunter","Gemling Legionnaire"],"Monk":["Martial Artist","Invoker","Acolyte of Chayula"],"Ranger":["Deadeye","Pathfinder"],"Shadow":["Assassin","Infiltrator"],"Sorceress":["Stormweaver","Chronomancer","Disciple of Varashta"],"Warrior":["Titan","Warbringer","Smith of Kitava"],"Witch":["Infernalist","Blood Mage","Lich","Abyssal Lich"]},
 "quellen":{
 "maxroll":{"n":"Maxroll","u":"https://maxroll.gg/poe2/build-guides","d":"2026-12-23"},
@@ -16,7 +16,7 @@
 "metaroad":{"n":"MetaRoad","u":"https://metaroad.gg/poe2/meta/poe2-1-0-league-starter-tier-list","d":"2026-12-30","asz":1},
 "game8asz":{"n":"Game8 classes","u":"https://game8.co/games/Path-of-Exile-2/archives/487441","d":"2026-12-30","asz":1},
 "mobalytics":{"n":"Mobalytics","u":"https://mobalytics.gg/poe-2/tier-list","d":"2026-12-30","asz":1},
-"arpgmeta":{"n":"ARPG Meta","u":"https://arpgmeta.com/poe-2-builds-tier-list/","d":"2026-12-18","asz":1},
+"arpgmeta":{"n":"ARPG Meta","u":"https://arpgmeta.com/poe-2-builds-tier-list/","d":"2026-12-30","asz":1},
 "overgear":{"n":"Overgear","u":"https://overgear.com/guides/poe-2/ascendancy-tier-list/","d":"2026-12-30","asz":1},
 "poe2guide":{"n":"PoE2 Guide","u":"https://pathofexile2guide.com/builds/","d":"2026-12-30","asz":1},
 "top1000":{"n":"Top 1,000 ladder","u":"https://cfnboost.com/tools/poe-2-meta-tracker","d":"2026-12-30","asz":1},
