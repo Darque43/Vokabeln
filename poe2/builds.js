@@ -223,7 +223,7 @@
       <div class="liste">${zeigen.map((x) => eine(k, x.n, `Level ${x.s}`, 'p')).join('')}</div>
       ${zeigen.length < wichtig.length ? `<button class="knopf" data-tu="bmehr">Show all ${wichtig.length} key passives</button>` : ''}
       <div class="mitlink"><h3>${esc(b.asz)}</h3><button class="link" data-tu="bbaum" data-v="s">Show on the map</button></div>
-      <div class="liste">${e.folgeAsz.map((x) => eine(ka, x.ziel, `${V.punkte(ka, x.weg)} points`, 's')).join('')}</div>
+      <div class="liste">${e.folgeAsz.map((x) => eine(ka, x.ziel, `${V.punkte(ka, x.weg)} point${V.punkte(ka, x.weg) === 1 ? '' : 's'}`, 's')).join('')}</div>
       ${frei > 0 ? `<p class="klein">${frei} ascendancy points are left. The guides do not agree on them, so take what you like.</p>` : ''}
       <p class="klein">The key passives come from the guides below. The app finds the shortest way between them and fills the last points with passives that fit.</p>`;
   }

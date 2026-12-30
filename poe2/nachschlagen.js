@@ -103,13 +103,37 @@
       if (i) i.addEventListener('change', () => { const w = A.zahl(i.value); A.preise.setze(n, Number.isNaN(w) ? null : w); i.value = A.nf(A.preise.ex(n), 2); geaendert = true; info(); A.meldung('Price saved.'); });
       A.daten('rezepte').then(() => {
         const l = D.rezepte.werkbank.filter(([z, zu]) => z === n || zu.some(([y]) => y === n)), t = $('#tausch', e);
-        if (t && l.length) t.innerHTML = `<h3>At the Forgemaster’s Bench</h3>${l.slice(0, 6).map(werkbankZeile).join('')}`;
+        if (t && l.length) t.innerHTML = `<h3>At the Forgemaster’s Bench</h3>${l.slice(0, 6).map((y) => werkbankZeile(y)).join('')}`;
       }).catch(() => {});
     } });
     return f;
   }
   const rTeil = (n, m) => (A.eintrag(n) ? `<button class="wchip" data-tu="waehrung" data-n="${esc(n)}">${A.wBild(n, 26)}<span>${m > 1 ? m + '× ' : ''}${esc(nm(n))}</span></button>` : A.bNr.has(n) ? `<button class="wchip" data-tu="basisinfo" data-b="${A.bNr.get(n)}">${A.basisBild(A.bNr.get(n), 26)}<span>${m > 1 ? m + '× ' : ''}${esc(n)}</span></button>` : `<span class="wchip">${m > 1 ? m + '× ' : ''}${esc(n)}</span>`);
-  const werkbankZeile = ([z, zu]) => `<p class="rezept">${zu.map(([n, m]) => rTeil(n, m)).join(' ')} ${ic.rechts} ${rTeil(z, 1)}</p>`;
+  /** Rezept der Werkbank nach heutigen Preisen: { teile, wert, plus, alt } oder null, wenn ein Preis fehlt. */
+  function lohn([z, zu]) {
+    const p = [[z, 1], ...zu].map(([n, m]) => [A.preise.von(n), m]);
+    if (p.some(([q]) => q.art === 'geschaetzt')) return null;
+    const wert = p[0][0].ex, teile = p.slice(1).reduce((s, [q, m]) => s + q.ex * m, 0);
+    return { teile, wert, plus: wert - teile, alt: p.some(([q]) => q.art === 'alt') };
+  }
+  /** [an wie vielen der letzten Tage es sich gelohnt hätte, Tage mit Preisen], höchstens fünf. */
+  function dauer([z, zu]) {
+    const v = D.verlauf, aus = [0, 0];
+    if (!v || v.liga !== D.preise.liga) return aus;
+    const n = v.tage.length, am = (x, i) => (x === 'Exalted Orb' ? 1 : (v.preise[x] || [])[i] || 0);
+    for (let i = Math.max(0, n - 5); i < n; i++) {
+      const wert = am(z, i), l = zu.map(([x, m]) => m * am(x, i));
+      if (!wert || l.some((y) => !y)) continue;
+      aus[1]++; if (wert >= 1.05 * l.reduce((s, y) => s + y, 0)) aus[0]++;
+    }
+    return aus;
+  }
+  /** Was sich gerade lohnt, das Beste zuerst: [[Rezept, Lohn, Dauer], …]. Unter 1 ex oder 10 % bleibt an der Börse nichts übrig, und
+      was selten gehandelt wird, springt von Tag zu Tag: Es muss sich an den meisten der letzten Tage gelohnt haben. Erst nach A.daten('rezepte', 'verlauf'). */
+  const lohnend = () => D.rezepte.werkbank.map((y) => [y, lohn(y)]).filter(([, x]) => x && !x.alt && x.plus >= 1 && x.wert >= 1.1 * x.teile).map(([y, x]) => [y, x, dauer(y)])
+    .filter(([, , t]) => t[1] < 3 || t[0] >= 0.6 * t[1]).sort((x, y) => y[1].plus - x[1].plus);
+  /** t = [gelohnt, Tage] nur in der Liste oben. */
+  const werkbankZeile = (y, t) => { const x = lohn(y); return `<div class="rezept${t ? ' gewinn' : ''}">${y[1].map(([n, m]) => rTeil(n, m)).join(' ')} ${ic.rechts} ${rTeil(y[0], 1)}${t ? `<b>+${geld(x.plus)}</b>` : ''}${x ? `<small>Parts ${geld(x.teile)}, result ${geld(x.wert)}${t && t[1] > 1 ? `. Paid off on ${t[0] === t[1] ? `all of the last ${t[1]}` : `${t[0]} of the last ${t[1]}`} days` : ''}</small>` : ''}</div>`; };
 
   function zeigeBasis(b) {
     const x = C.basen[b], e = x[8], w = G.basisWerte(b), bed = G.bedarf(b), i = G.implizit(b), v = varianten(x[2]).find((y) => y.pool === x[4]);
@@ -215,7 +239,7 @@
     builds: { t: 'Builds', d: 'The best ones right now, with tree, skills and gear', laden: ['builds'], bild: () => ic.pokal, daten: () => W.POE2X.rang(), text: (x) => W.POE2X.suchtext(x), zeile: (x) => W.POE2X.zeile(x, true) },
     kampagne: { t: 'Campaign', d: 'Permanent rewards to tick off', laden: ['kampagne'], bild: () => ic.karte, daten: () => D.kampagne.liste.map((x) => x.id), text: (id) => W.POE2K.text(id), zeile: (id) => W.POE2K.zeile(id) },
     glossar: { t: 'Glossary', d: 'What does this word mean in the game?', laden: ['glossar'], bild: () => ic.buch, daten: () => D.glossar.map((_, i) => i).filter((i) => kein(D.glossar[i][1])), text: (i) => { const x = D.glossar[i]; return [x[1] + ' ' + x[2], ohneMarke(x[3])]; }, zeile: Z.begriff },
-    rezepte: { t: 'Recipes', d: 'Bench, rune shapes, Verisium Anvil', laden: ['rezepte'], bild: () => A.wBild('Verisium', 40) },
+    rezepte: { t: 'Recipes', d: 'Bench, rune shapes, what pays off today', laden: ['rezepte'], bild: () => A.wBild('Verisium', 40) },
     wissen: { t: 'Basics', d: 'Crafting made simple', laden: [], bild: () => ic.info, daten: () => T.ARTIKEL, text: (a) => [a.t + ' ' + a.k, a.x.replace(/<[^>]+>|[{}]/g, ' ')], zeile: Z.artikel },
   };
   /** Suchverzeichnis eines Bereichs: [Eintrag, Name, alles] – einmal gebaut, dann behalten. */
@@ -325,15 +349,17 @@
   const rez = { art: 'werkbank', suche: '' };
   A.ansicht('rezepte', 'nachschlagen', async (e) => {
     e.innerHTML = `<div class="spalte">${kopf('Recipes')}<div class="rechnet"><progress aria-label="Loading"></progress></div></div>`;
-    try { await A.daten('rezepte', 'unikate'); } catch (x) { if (A.jetzt() === 'rezepte') e.innerHTML = `<div class="spalte">${kopf('Recipes')}<p class="fehler">${ic.achtung}The data could not be loaded. Are you offline?</p></div>`; return; }
+    try { await A.daten('rezepte', 'unikate', 'verlauf'); } catch (x) { if (A.jetzt() === 'rezepte') e.innerHTML = `<div class="spalte">${kopf('Recipes')}<p class="fehler">${ic.achtung}The data could not be loaded. Are you offline?</p></div>`; return; }
     if (A.jetzt() !== 'rezepte') return;
     const X = D.rezepte, ARTEN = { werkbank: ['Bench', 'At the Forgemaster’s Bench (from act 3 on) you turn several items into a new one, often 3 to 1.'], runenformen: ['Rune shapes', 'Expedition rewards: put in the runes in this order.'], einzig: ['Upgrade uniques', 'At the Verisium Anvil a unique gets a better base.'] };
-    const zeile = { werkbank: werkbankZeile, runenformen: (y) => `<div class="rezept">${y[1] > 1 ? y[1] + '× ' : ''}${rTeil(y[0], 1)}<small>${y[2] ? `Area level ${y[2][0]}${y[2][1] ? ' to ' + y[2][1] : ' and higher'}` : ''}${y[4] ? ' · from a quest' : ''}</small><p>${y[3].map(esc).join(', ')}</p></div>`, einzig: (y) => `<div class="rezept"><b class="fu">${esc(y[1])}</b><small>${esc(y[2])} ${ic.rechts} ${esc(y[0])}</small><p>${y[3].map(([n, m]) => rTeil(n, m)).join(' ')}</p></div>` };
+    const zeile = { werkbank: (y) => werkbankZeile(y), runenformen: (y) => `<div class="rezept">${y[1] > 1 ? y[1] + '× ' : ''}${rTeil(y[0], 1)}<small>${y[2] ? `Area level ${y[2][0]}${y[2][1] ? ' to ' + y[2][1] : ' and higher'}` : ''}${y[4] ? ' · from a quest' : ''}</small><p>${y[3].map(esc).join(', ')}</p></div>`, einzig: (y) => `<div class="rezept"><b class="fu">${esc(y[1])}</b><small>${esc(y[2])} ${ic.rechts} ${esc(y[0])}</small><p>${y[3].map(([n, m]) => rTeil(n, m)).join(' ')}</p></div>` };
     const de = (n) => (A.eintrag(n) || C.basen[A.bNr.get(n)] || D.unikate.find((x) => x[0] === n) || ['', ''])[1];
     const text = { werkbank: (y) => [y[0], ...y[1].map(([n]) => n)], runenformen: (y) => [y[0], ...y[3]], einzig: (y) => y.slice(0, 3) }, wort = new Map(), alles = (y) => { if (!wort.has(y)) wort.set(y, norm(text[rez.art](y).map((n) => n + ' ' + de(n)).join(' '))); return wort.get(y); };
     const zeig = () => {
-      e.innerHTML = `<div class="spalte">${kopf('Recipes')}<div class="chips">${Object.entries(ARTEN).map(([k, x]) => `<button data-tu="rez" data-k="${k}" aria-pressed="${k === rez.art}">${x[0]}</button>`).join('')}</div><p class="unter">${ARTEN[rez.art][1]}</p><label class="suchfeld">${ic.lupe}<input id="r-suche" type="search" placeholder="Search" autocomplete="off" value="${esc(rez.suche)}"></label><div class="liste" id="r-liste"></div></div>`;
-      const fuelle = () => { const w = worte(rez.suche), l = X[rez.art].filter((y) => { const t = alles(y); return w.every((z) => t.includes(z)); }); if (l.length) A.liste($('#r-liste', e), l, zeile[rez.art], 40); else $('#r-liste', e).innerHTML = '<p class="leerh">Nothing found.</p>'; };
+      e.innerHTML = `<div class="spalte">${kopf('Recipes')}<div class="chips">${Object.entries(ARTEN).map(([k, x]) => `<button data-tu="rez" data-k="${k}" aria-pressed="${k === rez.art}">${x[0]}</button>`).join('')}</div><p class="unter">${ARTEN[rez.art][1]}</p><label class="suchfeld">${ic.lupe}<input id="r-suche" type="search" placeholder="Search" autocomplete="off" value="${esc(rez.suche)}"></label><div id="r-lohnt"></div><div class="liste" id="r-liste"></div></div>`;
+      const gut = rez.art === 'werkbank' ? lohnend().slice(0, 8) : [];
+      const oben = () => { $('#r-lohnt', e).innerHTML = !gut.length || rez.suche ? '' : `<h2>Worth it today</h2><p class="klein">Here the result sells for more than its parts cost, at the prices of ${A.preise.stand}. Prices of rare things jump, so check both in the game before you buy parts.</p><div class="liste">${gut.map(([y, , t]) => werkbankZeile(y, t)).join('')}</div><h2>All recipes</h2>`; };
+      const fuelle = () => { oben(); const w = worte(rez.suche), l = X[rez.art].filter((y) => { const t = alles(y); return w.every((z) => t.includes(z)); }); if (l.length) A.liste($('#r-liste', e), l, zeile[rez.art], 40); else $('#r-liste', e).innerHTML = '<p class="leerh">Nothing found.</p>'; };
       $('#r-suche', e).addEventListener('input', (x) => { rez.suche = x.target.value; fuelle(); });
       fuelle();
     };
@@ -355,5 +381,5 @@
 
   const zeigeRezepte = (art) => { rez.art = art; rez.suche = ''; A.vergissLage('rezepte'); A.gehe('rezepte'); };
 
-  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeRezepte, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
+  W.POE2N = { zeile: (k, x) => Z[k](x), suche, zeigeRezepte, lohnend, zeigeWaehrung, zeigeArtikel, zeigeBasis, zeigeBegriff, zeigeMod, zeigeUnikat, zeigeGemme, zeigePassiv, varianten, BEREICHE, finde, verzeichnis };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -9,8 +9,10 @@
   const tag = (t, lang) => new Date(t + 'T12:00:00Z').toLocaleDateString('en-GB', lang ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short' });
   const ex = (w) => (w > 0 && w < 0.05 ? 'under 0.1' : A.nf(A.rund(w))) + '\u00a0ex';
   const prozent = (f) => { const p = Math.round(100 * (f - 1)); return (p > 0 ? '+' : p < 0 ? '−' : '±') + A.nf(Math.abs(p), 0) + '%'; };
+  /** Preis je Tag ohne Ausreißer, so wie die App damit rechnet. */
+  function tage(n) { const v = D.verlauf, l = v && v.liga === D.preise.liga && v.preise[n]; return !l ? [] : n === 'Divine Orb' ? l : W.POE2W.glatt(l); }
   /** [[Tag, ex], …] ohne Lücken. Erst nach A.daten('verlauf'). */
-  function reihe(n) { const v = D.verlauf, l = v && v.liga === D.preise.liga && v.preise[n]; return l ? v.tage.map((t, i) => [t, l[i]]).filter((x) => x[1] > 0) : []; }
+  const reihe = (n) => tage(n).map((w, i) => [D.verlauf.tage[i], w]).filter((x) => x[1] > 0);
   /** Mit welchen Tagen lässt sich vergleichen? Der Tag davor und eine Woche davor, sofern es sie gibt. */
   function vergleichstage() {
     const t = D.verlauf && D.verlauf.liga === D.preise.liga ? D.verlauf.tage : [], z = t.length - 1, aus = [];
@@ -21,7 +23,7 @@
     return aus;
   }
   /** Preis am Tag i und heute, oder null. */
-  function wandel(n, i) { const l = D.verlauf.preise[n], v = l && l[i], j = l && l[l.length - 1]; return v > 0 && j > 0 ? { von: v, auf: j, f: j / v } : null; }
+  function wandel(n, i) { const l = tage(n), v = l[i], j = l[l.length - 1]; return v > 0 && j > 0 ? { von: v, auf: j, f: j / v } : null; }
 
   /** Zwei bis vier runde Werte für die waagerechten Linien. */
   function schritte(a, b) {
@@ -89,7 +91,7 @@
     gesehen();
     e.innerHTML = `<div class="spalte"><a class="zurueck" href="#mehr">${ic.links}More</a><h1>What's new</h1>
       <p class="unter">Prices from ${A.preise.standGenau}. Game version ${D.craft.version.split('.').slice(0, 3).join('.')}.</p>
-      <section class="kasten"><h2>Prices</h2><div id="n-kurs"></div><div id="n-markt"><progress aria-label="Loading prices"></progress></div></section>
+      <section class="kasten"><h2>Prices</h2><div id="n-kurs"></div><div id="n-markt"><progress aria-label="Loading prices"></progress></div><p><a href="#rezepte">What pays off at the Forgemaster’s Bench today</a></p></section>
       <section class="kasten"><h2>Changes</h2>${tage.map((t) => `<h3>${tag(t, true)}</h3><ul class="neuliste">${D.neues.filter((x) => x.d === t).map((x) => `<li>${x.h ? `<a href="#${esc(x.h)}">${esc(x.t)}</a>` : `<b>${esc(x.t)}</b>`}<span>${esc(x.x)}</span></li>`).join('')}</ul>`).join('')}</section></div>`;
     A.daten('verlauf').then(() => {
       const z = $('#n-markt', e); if (!z) return;

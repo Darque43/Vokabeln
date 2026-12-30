@@ -41,6 +41,13 @@ test('Preisverlauf: neuer Tag, zweiter Lauf am selben Tag, Lücken, neue Liga', 
   assert.deepEqual(weiter(b, 'Eins', '2026-12-29', { Rune: 4 }, 2), { liga: 'Eins', tage: ['2026-12-28', '2026-12-29'], preise: { Rune: [3, 4] } }, 'was zu alt ist, fällt weg');
 });
 
+test('Ausreißer: ein Sprung für einen Tag zählt nicht, ab dem zweiten Tag gilt der neue Preis', () => {
+  const g = globalThis.POE2W.glatt;
+  assert.deepEqual(g([1, 1.1, 25]), [1, 1.1, 1.1]); assert.deepEqual(g([1, 1.1, 25, 24]), [1, 1.1, 1.1, 24], 'zwei Tage: das ist der neue Preis');
+  assert.deepEqual(g([100, 90, 5, 95]), [100, 90, 90, 95], 'auch nach unten'); assert.deepEqual(g([10, 14, 19, 26]), [10, 14, 19, 26], 'wer gleichmäßig steigt, bleibt'); assert.deepEqual(g([1, 30]), [1, 30], 'zu wenige Tage');
+  assert.deepEqual(g([1, null, 1.2, null, 40, null]), [1, null, 1.2, null, 1.2, null], 'Lücken'); assert.deepEqual(g([]), []);
+});
+
 test('Stand der privaten Seite: Verlauf und Neuigkeiten werden zusammengeführt', () => {
   const a = { liga: 'Eins', tage: ['2026-12-26', '2026-12-28'], preise: { Chaos: [14, 16], Rune: [null, 3] } }, b = { liga: 'Eins', tage: ['2026-12-26', '2026-12-27'], preise: { Chaos: [13, 15], Alt: [1, null] } };
   assert.deepEqual(F.verlaufVereint(a, b), { liga: 'Eins', tage: ['2026-12-26', '2026-12-27', '2026-12-28'], preise: { Chaos: [14, 15, 16], Rune: [null, null, 3], Alt: [1, null, null] } });

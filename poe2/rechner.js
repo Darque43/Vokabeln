@@ -16,6 +16,15 @@
     return { ex: 5, art: 'geschaetzt' };
   }
 
+  /** Was kaum gehandelt wird, springt an einzelnen Tagen auf das Zehnfache und zurück. Liegt ein Preis mehr als das 2,5-Fache neben der
+      Mitte der letzten drei Tage, gilt diese Mitte, bis sich der neue Preis einen zweiten Tag hält. l = [Preis oder null, …] je Tag */
+  const glatt = (l) => l.map((w, i) => {
+    const d = w > 0 ? l.slice(0, i + 1).filter((x) => x > 0).slice(-3) : [];
+    if (d.length < 3) return w;
+    const m = d.sort((x, y) => x - y)[1];
+    return w > 2.5 * m || m > 2.5 * w ? m : w;
+  });
+
   let p = null; // zuletzt gelöster Planer – bleibt für Begleiter und Simulator im Speicher
   const alleAkt = () => p.akt0.concat(p.akt1, p.akt);
   let mittel = 0; // Kosten aus der Probe
@@ -178,7 +187,7 @@
   };
 
   const bearbeite = (befehl, daten, melde) => BEFEHLE[befehl](daten || {}, melde || (() => {}));
-  W.POE2W = { bearbeite, preis };
+  W.POE2W = { bearbeite, preis, glatt };
 
   if (alsWorker) {
     W.onmessage = (n) => {

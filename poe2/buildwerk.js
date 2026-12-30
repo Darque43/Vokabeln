@@ -178,24 +178,31 @@
       raus.push(...zp.splice(-weg)); g = V.verbinde(k, z, zp, gut); p = V.punkte(k, g);
     }
     const dazu = [];
-    while (p < ZIEL) {
-      const { weit, von } = V.suche(k, z, g, -1, gut);
-      let best = -1, guete = 0.45;
-      for (let n = 0; n < k.N; n++) {
-        if (g.has(n) || w[n] <= 0 || weit[n] > 800 || (k.art[n] !== V.BEKANNT && k.art[n] !== V.FASSUNG)) continue;
-        const kosten = Math.ceil(weit[n] / 100);
-        if (p + kosten > ZIEL + 2) continue;
-        let s = 0;
-        for (let m = n; m >= 0 && weit[m] > 0; m = von[m]) s += Math.max(0, w[m]);
-        if (s / kosten > guete) { guete = s / kosten; best = n; }
+    const fuelle = () => {
+      while (p < ZIEL) {
+        const { weit, von } = V.suche(k, z, g, -1, gut);
+        let best = -1, guete = 0.45;
+        for (let n = 0; n < k.N; n++) {
+          if (g.has(n) || w[n] <= 0 || weit[n] > 800 || (k.art[n] !== V.BEKANNT && k.art[n] !== V.FASSUNG)) continue;
+          const kosten = Math.ceil(weit[n] / 100);
+          if (p + kosten > ZIEL + 2) continue;
+          let s = 0;
+          for (let m = n; m >= 0 && weit[m] > 0; m = von[m]) s += Math.max(0, w[m]);
+          if (s / kosten > guete) { guete = s / kosten; best = n; }
+        }
+        if (best < 0) return;
+        for (let m = best; m >= 0 && weit[m] > 0; m = von[m]) g.add(m);
+        p = V.punkte(k, g); dazu.push(best);
       }
-      if (best < 0) break;
-      const weg = [];
-      for (let m = best; m >= 0 && weit[m] > 0; m = von[m]) weg.push(m);
-      weg.reverse(); for (const m of weg) g.add(m);
-      p = V.punkte(k, g); dazu.push(best);
+    };
+    let folge;
+    for (let runde = 0; ; runde++) {
+      if (runde < 4) fuelle();
+      folge = V.folge(k, z, g, [...zp, ...dazu], 50); // was in den Anleitungen vorn steht, kommt eher dran
+      const gebraucht = new Set(folge.flatMap((x) => x.weg));
+      if (gebraucht.size === g.size) break;
+      g = gebraucht; p = V.punkte(k, g); // ein später dazugekommener Weg kann einen älteren überflüssig machen: diese Punkte sind wieder frei
     }
-    const folge = V.folge(k, z, g, [...zp, ...dazu], 50); // was in den Anleitungen vorn steht, kommt eher dran
     const a = V.aszendenz(lage.asz), ka = V.karte(a.karte), zs = finde(ka, b.asz_folge), za = V.zugang(ka, lage), s = V.verbinde(ka, za, zs);
     const e = { lage, p: g, s, zp, zs, folge, folgeAsz: reihe(ka, za, s, zs), dazu, fehlt, raus, punkte: p, punkteAsz: V.punkte(ka, s) };
     fertig.set(schl, e);

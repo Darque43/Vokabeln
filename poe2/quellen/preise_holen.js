@@ -28,6 +28,8 @@ const B_NAMEN = {
 };
 
 for (const d of ['waehrung', 'gemmen', 'unikate']) require(path.join(ORT, 'daten', d + '.js'));
+require('../rechner.js');
+const F = require('./fortschreiben.js'), VERLAUF = path.join(ORT, 'daten', 'verlauf.js');
 const D = globalThis.POE2D;
 const alt = (() => { try { require(ZIEL); return D.preise; } catch (e) { return null; } })();
 const bekannt = new Set([...D.waehrung.liste.filter((x) => !x[8]).map((x) => x[0]), ...D.waehrung.runen.map((x) => x[0]), ...D.gemmen.map((x) => x[0])]);
@@ -86,6 +88,14 @@ for (const n of [...bekannt].sort()) {
 const divine = Math.round(liste['Divine Orb'] || (alt && alt.divine) || 300);
 liste['Divine Orb'] = divine; liste['Exalted Orb'] = 1;
 
+/* Ausreißer: In den Verlauf kommt der Wert der Quelle, gerechnet wird ohne Sprünge für einen einzigen Tag (glatt in rechner.js) */
+const verlauf = F.verlaufWeiter(fs.existsSync(VERLAUF) ? F.lies(VERLAUF).verlauf : null, liga, (a || b).stand.slice(0, 10), liste), roh = Object.assign({}, liste), beruhigt = [];
+if (verlauf) for (const n of Object.keys(liste)) {
+  if (n === 'Divine Orb' || n === 'Exalted Orb') continue;
+  const w = globalThis.POE2W.glatt(verlauf.preise[n]).pop();
+  if (w !== liste[n]) { beruhigt.push(`${n}: ${liste[n]} → ${w}`); liste[n] = w; }
+}
+
 /* Was heute niemand nennt: letzter bekannter Preis dieser Liga, sonst die Handliste */
 const altListe = {}, vorrat = Object.assign({}, HAND.liste, neueLiga || !alt ? {} : Object.assign({}, alt.alt && alt.alt.liste, alt.liste));
 for (const n of Object.keys(vorrat).sort()) if (bekannt.has(n) && !(n in liste) && gut(vorrat[n])) altListe[n] = vorrat[n];
@@ -101,9 +111,9 @@ const alarm = [];
 if (Object.keys(liste).length < 60) alarm.push(`nur ${Object.keys(liste).length} Preise bekommen`);
 if (!(divine >= 5 && divine <= 20000)) alarm.push(`Divine Orb kostet angeblich ${divine} ex`);
 const wichtig = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Orb of Alchemy', 'Chaos Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb', 'Orb of Annulment', 'Fracturing Orb', 'Vaal Orb'];
-for (const n of wichtig) if (!liste[n]) alarm.push(`kein Preis für ${n}`);
+for (const n of wichtig) if (!roh[n]) alarm.push(`kein Preis für ${n}`);
 if (alt && !neueLiga) {
-  const spruenge = wichtig.concat('Divine Orb').filter((n) => liste[n] && alt.liste[n] && nah(liste[n], alt.liste[n]) > Math.log(6));
+  const spruenge = wichtig.concat('Divine Orb').filter((n) => roh[n] && alt.liste[n] && nah(roh[n], alt.liste[n]) > Math.log(6));
   if (spruenge.length > 3) alarm.push(`viele Preise auf einmal stark verändert (${spruenge.join(', ')})`);
 }
 
@@ -117,6 +127,7 @@ if (wechsel.length) console.log(`Deutlich verändert (${wechsel.length}):\n` + w
 else if (bewegt.length) console.log(`Keine großen Sprünge, ${bewegt.length} Preise leicht bewegt. Am stärksten:\n` + bewegt.slice(0, 3).map(inWorten).join('\n'));
 else console.log('Kein Preis hat sich bewegt.');
 if (strittig.length) console.log(`Quellen uneins (${strittig.length}):\n  ` + strittig.slice(0, 10).join('\n  '));
+if (beruhigt.length) console.log(`Sprünge für einen Tag, gerechnet wird mit der Mitte der letzten drei Tage (${beruhigt.length}):\n  ` + beruhigt.slice(0, 15).join('\n  '));
 if (fehlendeUnikate.length) console.log(`Unikate mit Preis, die der App fehlen (neue Spieldaten nötig?): ${fehlendeUnikate.join(', ')}`);
 if (warnungen.length) console.log('Hinweise:\n  ' + warnungen.join('\n  '));
 if (alarm.length) { console.error('ALARM: ' + alarm.join('; ')); if (!ZWINGEN) { console.error('Nichts geschrieben. Wenn das stimmt (neue Liga?), mit --zwingen noch einmal.'); process.exit(1); } }
@@ -144,6 +155,4 @@ basis:${HAND.basis}};
 console.log(`geschrieben: daten/preise.js (${Math.round(fs.statSync(ZIEL).size / 1024)} KB)`);
 
 /* ---- Verlauf */
-const F = require('./fortschreiben.js'), VERLAUF = path.join(ORT, 'daten', 'verlauf.js');
-const v = F.verlaufWeiter(fs.existsSync(VERLAUF) ? F.lies(VERLAUF).verlauf : null, liga, stand.slice(0, 10), liste);
-if (v) { F.schreibeVerlauf(VERLAUF, v); console.log(`Verlauf: ${v.tage.length} ${v.tage.length === 1 ? 'Tag' : 'Tage'}, ${Object.keys(v.preise).length} Preise`); }
+if (verlauf) { F.schreibeVerlauf(VERLAUF, verlauf); console.log(`Verlauf: ${verlauf.tage.length} ${verlauf.tage.length === 1 ? 'Tag' : 'Tage'}, ${Object.keys(verlauf.preise).length} Preise`); }

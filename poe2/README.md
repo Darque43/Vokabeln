@@ -25,6 +25,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
   drauf ist. Eigene Suchtexte lassen sich zusammenstellen und merken.
 - **Nachschlagen:** Mods mit allen Stufen und Chancen, Basen, Währungen, Essenzen, Omen, Knochen, Runen, Unikate, Gemmen, Passive
   mit Salbungen, Spielbegriffe, Rezepte und Grundlagen. Mit Preisen für Währungen, Runen, Unikate und besondere Gemmen.
+  Die Rezepte zeigen, was sich heute an der Werkbank mit Gewinn zusammenlegen lässt und an wie vielen der letzten Tage es sich lohnte.
   Eine Suche über alles, deutsch und englisch.
 - **Karte:** Passivbaum, alle Aszendenzen, Atlasbaum und Genesis-Baum zum Zoomen. Suchen nach Name oder Wirkung, den kürzesten Weg
   zu einem Passiven nehmen und wieder zurückgeben, Punkte und Summe aller Werte ansehen. Je Klasse bleibt ein eigener Baum gespeichert.

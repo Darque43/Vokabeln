@@ -672,7 +672,8 @@ for k, a in aszen_en.items():
 print(list(asz_namen.items())[:6])
 
 # ---------------------------------------------------------------- Rezepte
-werkbank = [[r['r'], r['i']] for r in cd['bench']]
+# Platzhalter ohne echten Namen („Spectre: {0}“, „Ring 傳奇“) weglassen
+werkbank = [[r['r'], r['i']] for r in cd['bench'] if not re.search(r'[{\u2e80-\uffff]', r['r'] + ''.join(n for n, _ in r['i']))]
 runenformen = [[r['n'], r['q'], r['l'], r['r'], 1 if r.get('quest') else 0] for r in cd['runeshapes']]
 einzig = [[r['r'], r['u'], r['b'], r['c']] for r in cd['forge'] if r['u']]
 print('Rezepte', len(werkbank), len(runenformen), len(einzig))

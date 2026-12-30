@@ -78,6 +78,17 @@ it('Was ist neu: Hinweis auf der Startseite, Verlauf und Vergleich', () => mitSe
   await p.waitForSelector('dialog[open] .zettel:not([hidden])');
 }));
 
+it('Rezepte: was sich heute lohnt, mit Preisen und Tagen', () => mitSeite(async (p) => {
+  await p.evaluate(async () => {
+    await APP.daten('rezepte', 'verlauf'); const P = POE2D.preise, v = { liga: P.liga, tage: ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'], preise: {} };
+    const setze = (n, l) => { P.liste[n] = l[4]; v.preise[n] = l; }; POE2D.rezepte.werkbank.forEach(([z, zu]) => [z, ...zu.map((y) => y[0])].forEach((n) => { if (n in P.liste) setze(n, [10, 10, 10, 10, 10]); }));
+    setze('Essence of Opulence', [50, 50, 20, 50, 50]); setze('Essence of the Body', [10, 10, 10, 10, 50]); POE2D.verlauf = v; location.hash = 'rezepte';
+  });
+  await p.waitForSelector('#r-lohnt .rezept'); assert.equal(await p.locator('#r-lohnt .rezept').count(), 1, 'was sich nur heute lohnt, fehlt');
+  assert.match((await p.innerText('#r-lohnt .rezept')).replace(/\s+/g, ' '), /3× Lesser Essence of Opulence Essence of Opulence \+20 ex Parts 30 ex, result 50 ex\. Paid off on 4 of the last 5 days/); await breite(p, 'Rezepte');
+  await p.fill('#r-suche', 'essence of the body'); await p.waitForFunction(() => !document.querySelector('#r-lohnt .rezept')); assert.match((await p.innerText('#r-liste .rezept >> nth=0')).replace(/\s+/g, ' '), /Parts 30 ex, result 50 ex/);
+}));
+
 it('Wunsch in Worten: erkennen, nachfragen, sofort rechnen', () => mitSeite(async (p, u) => {
   const feld = '#wunsch textarea', da = '#wunsch-da', tippe = async (t, warte) => { await p.fill(feld, t); await p.waitForFunction(warte, undefined, { timeout: 6000 }); await breite(p, t); };
   for (const t of ['Ring with 100 life and fire resistance', 'Ring mit 100 Leben und Feuerwiderstand']) { // Deutsch geht auch

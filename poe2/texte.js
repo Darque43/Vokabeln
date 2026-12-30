@@ -230,7 +230,7 @@
     { id: 'rechnung', t: 'How this app calculates', k: 'What is certain and what is an estimate', x: `
 <p>The planner looks at every state your item can be in and finds the currency that reaches the goal at the lowest average cost. “Put it aside and start over” is one of the options. Then a simulator with the real rules plays the plan thousands of times. <b>That is where the costs come from.</b></p>
 <h3>Estimates</h3>
-<ul><li><b>Mod chances:</b> the game does not reveal them. The app uses the values of the community site PoE2DB. They are quite accurate for armour and jewellery. For swords, staves, wands and traps they can be off by 10 to 20%.</li><li><b>Prices:</b> market prices that are updated every day. If you know a better price, enter it under <b>More → Prices</b> and the app uses it.</li><li><b>Well of Souls:</b> how often mods show up that only exist there is an estimate (18% per option).</li></ul>
+<ul><li><b>Mod chances:</b> the game does not reveal them. The app uses the values of the community site PoE2DB. They are quite accurate for armour and jewellery. For swords, staves, wands and traps they can be off by 10 to 20%.</li><li><b>Prices:</b> market prices that are updated every day. When something that few people trade jumps for a single day, the app waits another day before it believes the new price. If you know a better price, enter it under <b>More → Prices</b> and the app uses it.</li><li><b>Well of Souls:</b> how often mods show up that only exist there is an estimate (18% per option).</li></ul>
 <h3>Not included</h3>
 <p>The Omen of Catalysing Exaltation, Hinekora's Lock and what you get for selling failed items.</p>` },
   ];
