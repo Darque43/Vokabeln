@@ -233,6 +233,8 @@
         // Einen Wunsch-Mod gegen einen anderen zu tauschen lohnt nur, wenn danach der leichtere fehlt. Ohne feste Richtung drehte sich der Plan im Kreis.
         const muehe = this.ziele.map((z, x) => Math.min(...A.concat(A1).map((a) => (a.typ === 'EXALT' && !a.o.length ? a.k / (this.quoten(a.t)[x] || 1e-9) : a.wege && a.wege.some((w) => w.z === x) ? a.k * a.wege.length : Infinity))));
         for (const f of this.fluss) for (const v of f.von) v.leichter = muehe[v.z] < muehe[f.z];
+        // Schnitzen gibt es dreimal: egal wo der niedrigste Mod sitzt, nur bei einem Präfix, nur bei einem Suffix (je[1], je[2]; je[3] = egal)
+        if (zweiSeiten) A.forEach((a, x) => { if (a.typ === 'SCHNITZ' && !a.basis) { a.je = [0, A.length, A.length + 1, x]; for (const nur of [1, 2]) A.push(Object.assign({}, a, { nur, basis: a, je: null })); } });
       }
       this.alch = this.nurMagisch ? null : this.alchVerteilung();
     }
@@ -469,10 +471,23 @@
     }
     addOderFertig(s, t, seite) { return s % this.N3 === this.fertigSt ? 0 : this.addWert(s, t, seite); }
 
-    /** Bewertet alle Aktionen in einem seltenen Zustand. Liefert { wert, akt, schnitz } und nutzt this.V, this.G.
+    /* Schnitzen und die Modlevel: Ob der niedrigste Mod ein unerwünschter ist, steht nicht im Zustand, dafür gibt es eine Wahrscheinlichkeit.
+       Sie darf aber nur einmal gezogen werden. Ein Störenfried mit hohem Level bleibt einer, auch wenn man ringsum würfelt. Sonst glaubt der
+       Plan, er müsse nur oft genug ein Suffix tauschen, bis das Omen das Präfix trifft, und dreht sich im Kreis.
+       Deshalb zwei Werte je Zustand: V = gerade erst entstanden, F = Schnitzen geht hier erwiesenermaßen nicht („fest“). Fest bleibt es, solange
+       auf einer Seite, auf der noch etwas fehlt, ein entfernbarer unerwünschter Mod sitzt (heikel). Überall sonst ist F = V. */
+    istHeikel(e) {
+      for (let sd = 0; sd < 2; sd++) {
+        let stoert = sd ? e.js - e.ls : e.jp - e.lp, fehlt = false;
+        for (let z = 0; z < this.n; z++) if (this.ziele[z].a === sd && e.ziff[z] !== DA) { fehlt = true; if (e.ziff[z] === BLOCKIERT) stoert++; }
+        if (fehlt && stoert > 0) return true;
+      }
+      return false;
+    }
+    /** Bewertet alle Aktionen in einem seltenen Zustand. Liefert { wert, akt, schnitz } und nutzt this.V, this.F, this.G.
         alle: Array, das [Aktion, Wert] sammelt, oder ein Float64Array mit einem Platz je Aktion. kand: nur diese Aktionen prüfen. */
     bewerte(s, e, alle, kand) {
-      const V = this.V, { wp, wz } = this;
+      const frisch = this.V, V = this.V = this.heikel[s] ? this.F : frisch, { wp, wz } = this;
       let best = this.G, akt = -1; // -1 = neu anfangen
       let okP = 0, okS = 0, cP = 0, cS = 0, np = e.jp, ns = e.js, maske = 0, blk = 0;
       const fz = e.fz;
@@ -486,10 +501,11 @@
       e.np = np; e.ns = ns; this._ok0 = okP; this._ok1 = okS; this._c0 = cP; this._c1 = cS;
       const fp = this.max.p - np, fs = this.max.s - ns, fremde = e.jp - e.lp + e.js - e.ls + blk;
       const feld = alle instanceof Float64Array ? alle : null, liste = feld ? null : alle || null, akte = this.akt;
-      let sW = UNMOEGLICH, sA = -1, sQ = 0;
-      const anzahl = kand ? kand.length : akte.length;
+      let sn = 0; // Schnitzen kommt erst zum Schluss dran, wenn feststeht, was die beste andere Aktion bringt
+      const sk = this._sk, anzahl = kand ? kand.length : akte.length;
       for (let y0 = 0; y0 < anzahl; y0++) {
         const x = kand ? kand[y0] : y0, a = akte[x];
+        if (a.basis) { if (feld) feld[x] = UNMOEGLICH; continue; }
         if (a.k >= best && a.typ !== 'SCHNITZ') { if (liste) liste.push([x, UNMOEGLICH]); else if (feld) feld[x] = UNMOEGLICH; continue; }
         let q = UNMOEGLICH;
         switch (a.typ) {
@@ -529,10 +545,13 @@
             const p = this.schnitzChance(maske, fremde, a.t);
             if (p < 0.02) break;
             // Der niedrigste Mod ist einer der unerwünschten (gleichverteilt angenommen)
-            let w = a.k;
-            for (const [y, z] of this.schnitzTeile(s, e, fremde)) w += y * this.addWert(z, a.t, 0);
-            if (liste) liste.push([x, w, p]); else if (feld) feld[x] = w;
-            if (sA < 0 || p * w - p * 1e-9 < sQ * sW) { sW = w; sA = x; sQ = p; }
+            const l = sk[sn] || (sk[sn] = { q: [0, 0], w: [0, 0] });
+            l.x = x; l.p = p; l.q[0] = l.q[1] = l.w[0] = l.w[1] = 0;
+            this.V = frisch;
+            for (const [y, z, sd] of this.schnitzTeile(s, e, fremde)) { l.q[sd] += y; l.w[sd] += y * (a.k + this.addWert(z, a.t, 0)); }
+            this.V = V;
+            sn++;
+            if (liste) liste.push([x, l.w[0] + l.w[1], p]); else if (feld) feld[x] = Math.min(l.q[0] ? l.w[0] / l.q[0] : UNMOEGLICH, l.q[1] ? l.w[1] / l.q[1] : UNMOEGLICH);
             continue;
           }
           case 'GARANT': {
@@ -589,8 +608,20 @@
         if (liste) liste.push([x, q]); else if (feld) feld[x] = q;
         if (q < best) { best = q; akt = x; }
       }
-      let wert = best, schnitz = -1;
-      if (sA >= 0 && sW < best) { wert = sQ * sW + (1 - sQ) * best; schnitz = sA; }
+      this.V = frisch;
+      /* Schnitzen lohnt nur auf den Seiten, auf denen es mehr bringt als alles andere: Sind die Präfixe voll und fehlt dort noch etwas,
+         holt ein geschnitztes Suffix immer nur das nächste Suffix. */
+      let wert = best, schnitz = -1, sQ = 0, sW = UNMOEGLICH;
+      const da = [e.jp - e.lp, e.js - e.ls];
+      if (sn && blk) for (let z = 0; z < this.n; z++) if (e.ziff[z] === BLOCKIERT) da[this.ziele[z].a]++;
+      for (let y = 0; y < sn; y++) {
+        const { x, p, q, w } = sk[y];
+        let g = 0, su = 0, seiten = 0;
+        for (let sd = 0; sd < 2; sd++) { if (q[sd] && w[sd] < q[sd] * best) { g += q[sd]; su += w[sd]; seiten |= 1 << sd; } else if (!da[sd]) seiten |= 1 << sd; }
+        if (!g) continue;
+        const gesamt = p * su + (1 - p * g) * best;
+        if (gesamt < wert) { wert = gesamt; sQ = p * g; sW = su / g; schnitz = akte[x].je ? akte[x].je[seiten] : x; }
+      }
       this._akt = akt; this._schnitz = schnitz; this._sQ = sQ; this._sW = sW; this._best = best;
       return wert;
     }
@@ -693,19 +724,22 @@
 
     /** Zustand nach dem Entfernen des entweihten fremden Mods. */
     ohneEntweihten(s, e) { return s - this.sD * e.d - (e.d === FREMD_P ? this.sJP : this.sJS + (e.r && e.js - e.ls === 1 ? this.sR : 0)); }
-    /** Omen des Schnitzens: welcher fremde Mod geht? [[Anteil, Zustand danach]] – ein brauchbarer Widerstand hat ein hohes Level und bleibt, solange anderes stört. */
-    schnitzTeile(s, e, fremde) {
+    /** Omen des Schnitzens: welcher fremde Mod geht? [[Anteil, Zustand danach, Seite]] – ein brauchbarer Widerstand hat ein hohes Level und bleibt, solange
+        anderes stört. nur: 1 = es ist ein Präfix, 2 = es ist ein Suffix. */
+    schnitzTeile(s, e, fremde, nur) {
       const aus = [], schont = e.r && fremde > 1 ? 1 : 0, f = 1 / (fremde - schont);
-      for (let z = 0; z < this.n; z++) if (e.ziff[z] === BLOCKIERT) aus.push([f, s - 2 * this.pot3[z]]);
+      for (let z = 0; z < this.n; z++) if (e.ziff[z] === BLOCKIERT) aus.push([f, s - 2 * this.pot3[z], this.ziele[z].a]);
       for (let sd = 0; sd < 2; sd++) {
         const j = (sd ? e.js - e.ls : e.jp - e.lp) - (sd ? schont : 0), zs = s - (sd ? this.sJS + (e.r && !schont ? this.sR : 0) : this.sJP);
         if (j <= 0) continue;
         let rest = j;
-        if (e.d === FREMD_P + sd) { aus.push([f, zs - this.sD * e.d - (e.r && !schont && e.c === FREMD_P + sd ? this.sC * e.c : 0)]); rest--; }
-        if (e.c === FREMD_P + sd && rest > 0) { aus.push([f, zs - this.sC * e.c]); rest--; }
-        if (rest > 0) aus.push([f * rest, zs]);
+        if (e.d === FREMD_P + sd) { aus.push([f, zs - this.sD * e.d - (e.r && !schont && e.c === FREMD_P + sd ? this.sC * e.c : 0), sd]); rest--; }
+        if (e.c === FREMD_P + sd && rest > 0) { aus.push([f, zs - this.sC * e.c, sd]); rest--; }
+        if (rest > 0) aus.push([f * rest, zs, sd]);
       }
-      return aus;
+      if (!nur) return aus;
+      const l = aus.filter((x) => x[2] === nur - 1), g = l.reduce((y, x) => y + x[0], 0);
+      return l.map((x) => [x[0] / g, x[1], x[2]]);
     }
 
     /** Wahrscheinlichkeit, dass eine Chaossphäre denselben Zustand ergibt. */
@@ -944,6 +978,14 @@
     /* ------------------------------------------------ Übergänge einer Aktion (für die genaue Rechnung und die Anzeige) */
     /** Alle möglichen Ergebnisse von Aktion a im Zustand s als [[Chance, Zustand]]; Zustand -1 = neu anfangen. art: 'S' selten, 'M' magisch, 'N' Start. */
     uebergaenge(art, s, a) {
+      if (art !== 'S' || !a || a.typ !== 'KNOCHEN' || !this.heikel[s]) return this.folgen(art, s, a);
+      const V = this.V;
+      this.V = this.F;
+      const l = this.folgen(art, s, a);
+      this.V = V;
+      return l;
+    }
+    folgen(art, s, a) {
       const aus = [];
       if (art === 'N') return a.typ === 'TRANS' ? this.addListe(0, this.topf[a.t], 0, true).map(([p, z]) => [p, z, 'M']) : this.alch.map(([z, p]) => [p, z, 'S']);
       if (!a) return [[1, -1, 'N']];
@@ -986,7 +1028,7 @@
         case 'ANNUL': for (const [p, z] of wegListe(a.seite)) S(p, z); break;
         case 'LICHT': S(1, this.ohneEntweihten(s, e)); break;
         case 'CHAOS': for (const [p, z] of wegListe(a.seite)) dazu(z, a.t, 0, p); break;
-        case 'SCHNITZ': for (const [p, z] of this.schnitzTeile(s, e, fremde)) dazu(z, a.t, 0, p); break;
+        case 'SCHNITZ': for (const [p, z] of this.schnitzTeile(s, e, fremde, a.nur)) dazu(z, a.t, 0, p); break;
         case 'GARANT': { const n = this.garantTeile(s, e, a, fp, fs); for (let y = 0; y < n; y++) S(this.gp[y], this.gz[y]); break; }
         case 'KNOCHEN':
           if (a.seite) { const sd = a.seite - 1; if (sd ? fs : fp) reveal(s, sd, 1); else for (const [p, z] of wegListe(a.seite)) reveal(z, sd, p); } else if (a.lord) { const s0 = [0, 1].filter((x) => a.lordN[x] && (x ? fs : fp)); for (const sd of s0) reveal(s, sd, 1 / s0.length); } else if (fp && fs) { reveal(s, 0, 0.5); reveal(s, 1, 0.5); } else if (fp || fs) reveal(s, fp ? 0 : 1, 1);
@@ -1031,16 +1073,19 @@
       for (let st = 0; st < this.N3; st++) for (let z = 0, x = st; z < this.n; z++) { if (x % 3) (this.ziele[z].a ? this.belegtS : this.belegtP)[st]++; x = Math.floor(x / 3); }
       this.machbar = this.ziele.map((z) => z.stufen.some((s) => s.gar.length));
       if (this.fluss.length && this.ziele.some((z, i) => z.res && this.machbar[i])) this.ziele.forEach((z, i) => { if (z.res) this.machbar[i] = true; }); // umgewandelte Essenz-Mods bleiben hergestellt
-      this.wp = new Float64Array(64); this.wz = new Int32Array(64); this.gp = new Float64Array(256); this.gz = new Int32Array(256);
+      this._sk = []; this.wp = new Float64Array(64); this.wz = new Int32Array(64); this.gp = new Float64Array(256); this.gz = new Int32Array(256);
       const liste = this.nurMagisch ? [] : this.zaehleZustaende(), magisch = this.zaehleMagisch().filter((s) => !this.fertigMagisch(s % this.N3));
       const G0 = 1e9, basis = this.basisKosten;
-      this.V = new Float64Array(this.nurMagisch ? 1 : this.groesse + 1).fill(G0);
+      this.V = new Float64Array(this.nurMagisch ? 1 : this.groesse + 1).fill(G0); this.F = this.V.slice();
       this.M = new Float64Array(this.sC + 1).fill(G0);
-      if (this.nurMagisch) this.M[this.fertigSt] = 0; else for (let x = this.fertigSt; x < this.groesse; x += this.N3) this.V[x] = 0;
+      if (this.nurMagisch) this.M[this.fertigSt] = 0; else for (let x = this.fertigSt; x < this.groesse; x += this.N3) this.V[x] = this.F[x] = 0;
       // Reihenfolge: fast fertige Zustände zuerst
       const e0 = liste.map((s) => this.zerlege(s)), rang = e0.map((x) => x.ziff.reduce((n, y) => n + (y === DA ? 100 : y ? 1 : 0), 0) + x.jp + x.js);
       const ordnung = liste.map((_, i) => i).sort((a, b) => rang[b] - rang[a]);
       const S = Int32Array.from(ordnung, (i) => liste[i]), E = ordnung.map((i) => e0[i]), N = S.length, NM = magisch.length;
+      this.heikel = new Uint8Array(this.V.length);
+      if (this.akt.some((a) => a.typ === 'SCHNITZ')) for (let x = 0; x < N; x++) this.heikel[S[x]] = this.istHeikel(E[x]) ? 1 : 0;
+      const H = Array.from({ length: N }, (_, x) => x).filter((x) => this.heikel[S[x]]), NH = H.length; // die heiklen haben in der Auswertung eine zweite Zeile
       this.G = G0; this.G0 = G0; this.alchWert = G0;
 
       const kand = new Array(N).fill(null), wert = new Float64Array(this.akt.length), beste = new Int32Array(10);
@@ -1049,7 +1094,7 @@
       const pruefe = (x, voll) => {
         if (!voll) {
           if (kand[x].length) return this.bewerte(S[x], E[x], null, kand[x]);
-          this._akt = this._schnitz = -1; this._sQ = 0;
+          this._akt = this._schnitz = -1; this._sQ = 0; this._best = this.G;
           return this.G;
         }
         const w = this.bewerte(S[x], E[x], wert), G = this.G, akt = this.akt, lohnt = w < G, grenze = 1.6 * w + 5 * this.klick + 1, max = lohnt ? 9 : 4;
@@ -1066,8 +1111,8 @@
         return w;
       };
       const gierig = (vor, voll) => { // eine Verbesserungsrunde über alle Zustände
-        const V = this.V;
-        for (let y = 0; y < N; y++) { const x = vor ? y : N - 1 - y, w = pruefe(x, voll); if (w < V[S[x]]) V[S[x]] = w; }
+        const V = this.V, F = this.F;
+        for (let y = 0; y < N; y++) { const x = vor ? y : N - 1 - y, s = S[x], w = pruefe(x, voll), f = this.heikel[s] ? this._best : w; if (w < V[s]) V[s] = w; if (f < F[s]) F[s] = f; }
         if (this.alch) { let q = 0; for (const [s, p] of this.alch) q += p * V[s]; this.alchWert = q; }
         for (let w = 0; w < 3; w++) for (const s of magisch) { const q = this.bewerteMagisch(s); if (q < this.M[s]) this.M[s] = q; }
         this.G0 = this.bewerteStart();
@@ -1077,17 +1122,18 @@
       const nrS = new Int32Array(this.nurMagisch ? 1 : this.groesse).fill(-1), nrM = new Int32Array(this.sC + 1).fill(-1);
       for (let x = 0; x < N; x++) nrS[S[x]] = x;
       magisch.forEach((s, x) => { nrM[s] = N + x; });
-      const START = N + NM, ALLE = START + 1;
+      const START = N + NM, ALLE = START + 1 + NH, nrF = nrS.slice();
+      H.forEach((x, y) => { nrF[S[x]] = START + 1 + y; });
       const kosten = new Float64Array(ALLE), geld = new Float64Array(ALLE), A = new Float64Array(ALLE), Bn = new Float64Array(ALLE), anf = new Int32Array(ALLE + 1), neust = new Float64Array(ALLE);
-      const wahlSch = new Float64Array(ALLE), merk = new Int32Array(ALLE).fill(-2), merk2 = new Int32Array(ALLE).fill(-2);
+      const merk = new Int32Array(ALLE).fill(-2), merk2 = new Int32Array(ALLE).fill(-2);
       let zi = new Int32Array(ALLE * 24), pr = new Float64Array(ALLE * 24);
       const wo = new Int32Array(ALLE); // Platz eines Folgezustands in der laufenden Zeile
       let pos = 0, selbst = 0;
-      const trage = (x, l, f) => {
+      const trage = (x, l, f, nrV) => {
         if (pos + l.length > zi.length) { const z2 = new Int32Array(zi.length * 2), p2 = new Float64Array(zi.length * 2); z2.set(zi); p2.set(pr); zi = z2; pr = p2; }
         for (const [p, z, art] of l) {
           if (art === 'S' ? z % this.N3 === this.fertigSt : art === 'M' && this.fertigMagisch(z)) continue;
-          const y = z < 0 ? -1 : art === 'S' ? nrS[z] : art === 'M' ? nrM[z] : art === 'N0' ? START : -1;
+          const y = z < 0 ? -1 : art === 'S' ? (nrV || nrS)[z] : art === 'M' ? nrM[z] : art === 'N0' ? START : -1;
           if (y < 0) neust[x] += f * p; else if (y === x) selbst += f * p; else if (wo[y] >= anf[x]) pr[wo[y]] += f * p; else { wo[y] = pos; zi[pos] = y; pr[pos++] = f * p; }
         }
       };
@@ -1174,11 +1220,17 @@
             pruefe(x, voll);
             const a = this._akt, b = this._schnitz, q = b >= 0 ? this._sQ : 0;
             if (a !== merk[x] || b !== merk2[x]) geaendert++;
-            merk[x] = a; merk2[x] = b; wahlSch[x] = q;
-            kosten[x] = (a >= 0 ? this.akt[a].k : 0) * (1 - q) + (q ? this.akt[b].k * q : 0);
-            geld[x] = (a >= 0 ? this.akt[a].preis : 0) * (1 - q) + (q ? this.akt[b].preis * q : 0);
-            trage(x, holt('S', S[x], a, this.akt, x), 1 - q);
+            merk[x] = a; merk2[x] = b;
+            const f = nrF[S[x]] !== x; // heikel: Ohne Schnitzen geht es in der zweiten Zeile weiter
+            kosten[x] = (a >= 0 && !f ? this.akt[a].k : 0) * (1 - q) + (q ? this.akt[b].k * q : 0);
+            geld[x] = (a >= 0 && !f ? this.akt[a].preis : 0) * (1 - q) + (q ? this.akt[b].preis * q : 0);
+            if (f) trage(x, [[1, S[x], 'S']], 1 - q, nrF); else trage(x, holt('S', S[x], a, this.akt, x), 1 - q);
             if (q) trage(x, holt('S', S[x], b, this.akt, x), q);
+          } else if (x > START) {
+            const y = H[x - START - 1], a = merk[y];
+            kosten[x] = a >= 0 ? this.akt[a].k : 0;
+            geld[x] = a >= 0 ? this.akt[a].preis : 0;
+            trage(x, holt('S', S[y], a, this.akt, y), 1, nrF);
           } else if (x < START) {
             const s = magisch[x - N];
             this.bewerteMagisch(s);
@@ -1206,14 +1258,14 @@
       /* Übernimmt das Ergebnis einer Auswertung. neu: auch höhere Werte, sonst nur Verbesserungen. */
       const setze = (g, neu) => {
         this.G = g; this.G0 = g - basis;
-        for (let x = 0; x < N; x++) { const w = Math.min(g, A[x] + Bn[x] * g); if (neu || w < this.V[S[x]]) this.V[S[x]] = w; }
+        for (let x = 0; x < N; x++) { const w = Math.min(g, A[x] + Bn[x] * g); if (neu || w < this.V[S[x]]) this.V[S[x]] = w; const y = nrF[S[x]], f = y === x ? w : Math.min(g, A[y] + Bn[y] * g); if (neu || f < this.F[S[x]]) this.F[S[x]] = f; }
         magisch.forEach((s, x) => { const w = Math.min(g, A[N + x] + Bn[N + x] * g); if (neu || w < this.M[s]) this.M[s] = w; });
       };
       /* Startwert: so tun, als koste ein Neuanfang „anfang“, dafür den besten Plan suchen und dessen wahre Kosten ausrechnen.
          Liegt die Schätzung viel zu niedrig, lohnt sich nichts – dann mit der zehnfachen noch einmal. */
       for (let anfang = (this.n > 4 ? 5000 : 300) + basis; anfang < G0; anfang *= 10) {
         this.G = this.G0 = this.alchWert = anfang;
-        for (const s of S) this.V[s] = anfang;
+        for (const s of S) this.V[s] = this.F[s] = anfang;
         for (const s of magisch) this.M[s] = anfang;
         gierig(true, true);
         if (this.G0 + basis >= anfang) { this.G = G0; continue; }
@@ -1238,16 +1290,16 @@
         for (let w = 0; w < 2; w++) for (const s of magisch) { const q = this.bewerteMagisch(s); if (q < this.M[s]) this.M[s] = q; }
       }
       /* Der Aufschlag je Handgriff lenkt nur die Wahl. Für die Anzeige denselben Plan noch einmal allein mit echtem Geld bewerten. */
-      this.GG = this.G; this.VG = this.V; this.MG = this.M;
+      this.GG = this.G; this.VG = this.V; this.FG = this.F; this.MG = this.M;
       if (this.klick && this.G < 1e8) {
         const X = Float64Array.from(A);
         gleichungen([[geld, X]]);
         const g = ((this.a.basisPreis || 0) + X[START]) / (1 - Bn[START]);
-        this.GG = g; this.VG = new Float64Array(this.V.length).fill(G0); this.MG = new Float64Array(this.M.length).fill(G0);
-        for (let x = 0; x < N; x++) this.VG[S[x]] = X[x] + Bn[x] * g;
+        this.GG = g; this.VG = new Float64Array(this.V.length).fill(G0); this.FG = this.VG.slice(); this.MG = new Float64Array(this.M.length).fill(G0);
+        for (let x = 0; x < N; x++) { const y = nrF[S[x]]; this.VG[S[x]] = X[x] + Bn[x] * g; this.FG[S[x]] = X[y] + Bn[y] * g; }
         magisch.forEach((s, x) => { this.MG[s] = X[N + x] + Bn[N + x] * g; });
       }
-      this.runden = runde; this.zustaende = ALLE; this.dauer = Date.now() - t0;
+      this.runden = runde; this.zustaende = START + 1; this.dauer = Date.now() - t0;
       this.moeglich = this.G < 1e8;
       return this;
     }
@@ -1294,8 +1346,9 @@
       if (z.fertig) return 0;
       if (!a || z.art === 'KAPUTT') return this.GG;
       let w = a.preis;
+      const VG = z.art === 'S' && a.typ !== 'SCHNITZ' && this.heikel[z.s] ? this.FG : this.VG;
       for (const [q, s, nach] of this.uebergaenge(z.art, z.art === 'N' ? 0 : z.s, a)) {
-        const v = nach === 'N0' ? this.GG - (this.a.basisPreis || 0) : s < 0 || nach === 'N' ? this.GG : nach === 'M' ? (this.fertigMagisch(s) ? 0 : this.MG[s]) : s % this.N3 === this.fertigSt ? 0 : this.VG[s];
+        const v = nach === 'N0' ? this.GG - (this.a.basisPreis || 0) : s < 0 || nach === 'N' ? this.GG : nach === 'M' ? (this.fertigMagisch(s) ? 0 : this.MG[s]) : s % this.N3 === this.fertigSt ? 0 : VG[s];
         w += q * (v < 1e8 ? v : this.GG);
       }
       return w;
@@ -1303,7 +1356,7 @@
     /** Dasselbe für den Rat r = rat(z), der je nach niedrigstem Mod zwei Aktionen haben kann. */
     geldRat(z, r) { const q = r.schnitz ? r.schnitzQ : 0; return (1 - q) * this.geldMit(z, r.akt) + (q ? q * this.geldMit(z, r.schnitz) : 0); }
 
-    /** Beste Aktion in einem Zustand: { akt, schnitz } – schnitz gilt nur, wenn der niedrigste Mod ein unerwünschter ist. akt = null: neu anfangen. */
+    /** Beste Aktion in einem Zustand: { akt, schnitz } – schnitz gilt nur, wenn der niedrigste Mod ein unerwünschter ist (und auf der Seite schnitz.nur sitzt). akt = null: neu anfangen. */
     rat(z) {
       if (!this.merker) this.merker = new Map();
       const schl = z.art + z.s + z.zu;
@@ -1319,8 +1372,13 @@
       this.merker.set(schl, r);
       return r;
     }
-    /** Ist der Mod mit der niedrigsten Stufe sicher ein unerwünschter? */
-    schnitzbar(it) { return R.niedrigste(it).every((m) => { const z = m.i >= 0 && this.zuordnen(m.i); return !(z && z[1]); }); }
+    /** Wo sitzt der Mod mit dem niedrigsten Level, wenn er sicher ein unerwünschter ist? 1 Präfix, 2 Suffix, 3 bei Gleichstand auf beiden Seiten.
+        0: Es ist ein Wunsch-Mod, oder es könnte einer sein. */
+    tiefster(it) {
+      let t = 0;
+      for (const m of R.niedrigste(it)) { const z = m.i >= 0 && this.zuordnen(m.i); if (z && z[1]) return 0; t |= m.a === 'p' ? 1 : 2; }
+      return t;
+    }
     /** Wählt am Seelenbrunnen den besten der Vorschläge: [Index, Wert, istTreffer] */
     besteOption(it, m, optionen) {
       let best = -1, wert = Infinity, treffer = false;
@@ -1334,14 +1392,14 @@
       return [best, wert, treffer];
     }
 
-    /** Entscheidet für einen echten Gegenstand: { z, a, sb } – a = null heißt „weg damit, neue Basis“. */
+    /** Entscheidet für einen echten Gegenstand: { z, a, sb } – a = null heißt „weg damit, neue Basis“; sb = tiefster(it), wenn es darauf ankommt. */
     entscheide(it) {
       const z = this.zustandVon(it);
-      if (z.fertig) return { z, a: null, sb: false };
+      if (z.fertig) return { z, a: null, sb: 0 };
       const r = this.rat(z);
-      if (!r.schnitz) return { z, a: r.akt, sb: false };
-      const sb = this.schnitzbar(it);
-      return { z, a: sb ? r.schnitz : r.akt, sb };
+      if (!r.schnitz) return { z, a: r.akt, sb: 0 };
+      const sb = this.tiefster(it);
+      return { z, a: sb && (!r.schnitz.nur || r.schnitz.nur === sb) ? r.schnitz : r.akt, sb };
     }
     /** Führt eine Aktion am echten Gegenstand aus, samt Auswahl am Seelenbrunnen. */
     fuehreAus(it, a, rnd) {
@@ -1369,7 +1427,7 @@
         if (z.fertig) break;
         let ein = null;
         if (st.log) {
-          const k = z.art + z.s + z.zu + (sb ? '+' : '');
+          const k = z.art + z.s + z.zu + (sb ? '+' + sb : '');
           ein = st.log.get(k);
           if (!ein) st.log.set(k, ein = { z, a, sb, n: 0, nach: new Map() });
           ein.n++;

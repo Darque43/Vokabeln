@@ -22,7 +22,7 @@
   /** Der Planer rechnet leicht vereinfacht, die Probe genau. Je mehr noch vor einem liegt, desto stärker zählt deshalb die Probe. */
   const zeigeWert = (w) => (mittel && p.GG > 0 ? w * (1 + (mittel / p.GG - 1) * Math.min(1, w / p.GG)) : w);
   /** Aktion ohne interne Tabellen, damit sie sich verschicken lässt. nr = Platz in der Gesamtliste. */
-  const pack = (a) => (a ? { nr: alleAkt().indexOf(a), typ: a.typ, w: a.w, o: a.o.slice(), preis: a.preis, seite: a.seite || 0, zwei: !!a.zwei, t: a.t || 0, echo: !!a.echo, lord: a.lord || null, ziel: a.ziel === undefined ? -1 : a.ziel, von: a.von ? a.von.map((v) => v.z) : null, wege: a.wege ? a.wege.map((w) => ({ z: w.z, a: w.a, sperrt: w.sperrt })) : null, fest: !!a.fest, mp: a.mp || 0, ms: a.ms || 0, mal: a.mal || 1 } : null);
+  const pack = (a) => (a ? { nr: alleAkt().indexOf(a), typ: a.typ, w: a.w, o: a.o.slice(), preis: a.preis, seite: a.seite || 0, zwei: !!a.zwei, t: a.t || 0, echo: !!a.echo, lord: a.lord || null, ziel: a.ziel === undefined ? -1 : a.ziel, von: a.von ? a.von.map((v) => v.z) : null, wege: a.wege ? a.wege.map((w) => ({ z: w.z, a: w.a, sperrt: w.sperrt })) : null, fest: !!a.fest, nur: a.nur || 0, mp: a.mp || 0, ms: a.ms || 0, mal: a.mal || 1 } : null);
 
   function baue(d) {
     const sperre = new Set(d.sperre || []);
@@ -98,8 +98,8 @@
         const q = baue(Object.assign({}, d, f));
         q.loese((y) => melde((x + 0.8 * y) / d.faelle.length), 12000);
         if (!q.moeglich) { aus.push(null); return; }
-        const pr = q.probe(1200, 5, 900);
-        aus.push({ mittel: pr.mittel, q90: pr.q90, fehlerbalken: pr.fehlerbalken, schritte: pr.schritte, basen: pr.basen });
+        const pr = q.probe(1200, 5, d.probeMs || 900);
+        aus.push({ mittel: pr.mittel, q90: pr.q90, fehlerbalken: pr.fehlerbalken, schritte: pr.schritte, basen: pr.basen, abbruch: pr.abbruch });
         melde((x + 1) / d.faelle.length);
       });
       p = merke;

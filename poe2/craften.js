@@ -30,7 +30,7 @@
   /** Bis Dezember 2026 standen in der Kennung auch die deutschen Mod-Namen. Ohne sie passt ein laufender Begleiter weiter. */
   const ohneNamen = (s) => { try { const o = JSON.parse(s); return JSON.stringify(Object.assign(o, { ziele: o.ziele.map((x) => ({ fam: x.fam, art: x.art, min: x.min })) })); } catch (e) { return s; } };
 
-  const DATEN = C.version + ' ' + C.stand + ' en2'; // ein Plan gilt nur für die Spieldaten, die Sprache und den Rechenweg, mit denen er entstanden ist
+  const DATEN = C.version + ' ' + C.stand + ' en3'; // ein Plan gilt nur für die Spieldaten, die Sprache und den Rechenweg, mit denen er entstanden ist
   let P = null;
   let hier = null; // { schl, r } – letzte Antwort des Rechners für „von diesem Gegenstand aus“
   let imRechner = ''; // für welches Vorhaben der Rechner gerade den Plan bereithält

@@ -66,6 +66,39 @@
     return l.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : vorn[x.art] - vorn[y.art]));
   }
 
+  /* ---------------------------------------------------------------- Ausrüstung
+     Jedes Teil ist ein Wunschsatz, gelesen von wunsch.js. Es gibt ihn in drei Ausbaustufen: 0 Basic, 1 Strong, 2 Top. */
+  const SCHUTZART = [['armour', 'S'], ['evasion', 'G'], ['es', 'I']];
+  /** Welche Rüstungsart passt zum Build? S, G, I oder zwei davon. */
+  const ruestung = (b) => SCHUTZART.filter((x) => b.profil.includes(x[0])).slice(0, 2).map((x) => x[1]).join('');
+  /** Kennung eines Teils in daten/kosten.js. Ändert sich der Wunsch, passt sie nicht mehr, und die Kosten werden neu gerechnet. */
+  const teilSchl = (b, n) => `${b.teile[n][1]}|${ruestung(b)}`;
+  /** Von manchen Teilen trägt man zwei. */
+  const teilMal = (name) => (/^(?:Rings$|Both )/.test(name) ? 2 : 1);
+  /** Die Wünsche eines Teils in einer Ausbaustufe, w = [{ f: Mod-Art, i: schlechteste erlaubte Stufe }] wie von wunsch.js gelesen (das ist Strong).
+      Basic verlangt deutlich weniger, Top eine Stufe mehr. Hat ein Mod nur wenige Stufen (+Skill-Level), kostet jede davon das Vielfache
+      der nächsten. Dort bleibt es auch bei Top, wie es ist. */
+  function ausbau(w, stufe, ilvl) {
+    if (stufe === 1) return w;
+    return w.map((x) => {
+      const l = x.f.stufen.filter((s) => s.q === x.f.quelle), n = l.length, i = l.findIndex((s) => s.i === x.i), d = stufe ? (n > 4 ? -1 : 0) : n > 6 ? 3 : n > 2 ? 2 : 1;
+      if (i < 0) return x;
+      const s = l[Math.max(0, Math.min(n - 1, i + d))];
+      return s.l <= (ilvl || 82) ? { f: x.f, i: s.i } : x;
+    });
+  }
+  /** Was kostet die ganze Ausrüstung im Schnitt? K = daten/kosten.js, ohne(name) = diese Teile zählen nicht. null, wenn etwas noch nicht gerechnet ist. */
+  function kosten(K, b, stufe, ohne) {
+    let summe = 0;
+    for (let n = 0; n < b.teile.length; n++) {
+      if (ohne && ohne(b.teile[n][0])) continue;
+      const k = K && K.teile[teilSchl(b, n)];
+      if (!k || k[stufe] === null) return null;
+      summe += k[stufe] * teilMal(b.teile[n][0]);
+    }
+    return summe;
+  }
+
   /* ---------------------------------------------------------------- Was ist eine Zeile auf dem Passivbaum diesem Build wert?
      Jeder Build hat ein Profil aus Stichwörtern (attack, bow, poison, evasion …). Verlangt eine Zeile etwas, das der Build nicht hat, ist sie
      ihm nichts wert. Sonst zählt ihre Zahl, gewichtet nach Art: 1 Punkt entspricht ungefähr 10 % mehr Schaden. */
@@ -179,5 +212,5 @@
       reihe: k(p, e.folge.flatMap((x) => x.weg)), ziele: k(p, e.folge.map((x) => x.ziel)), stufe: 100, zurueck: 'build' };
   }
 
-  W.POE2Q = { WERT, TAGE, anteil, beliebt, noten, punkte, stufe, stufen, weiter, rang, gruende, frisch, wert, profilVon, baum, schau };
+  W.POE2Q = { ruestung, teilSchl, teilMal, ausbau, kosten, WERT, TAGE, anteil, beliebt, noten, punkte, stufe, stufen, weiter, rang, gruende, frisch, wert, profilVon, baum, schau };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

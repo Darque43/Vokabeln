@@ -65,7 +65,8 @@
     if (rat.fertig) { fertig(); return; }
     if (rat.schnitz) {
       zeichne(`<h2>Check this first</h2><p>Which mod on your item has the <b>lowest mod level</b>? That decides whether ${G.chip('Omen of Whittling')} hits the right one.</p><div id="frage"></div><p><button class="link" data-tu="modlevel">Look up mod levels</button></p>`);
-      const ja = await frage('The lowest mod level is on …', [{ html: '<b>an unwanted mod</b>', wert: true }, { html: '<b>a target mod</b><small>or I am not sure</small>', wert: false }]);
+      const wo = ['', 'prefix', 'suffix'][rat.schnitz.nur];
+      const ja = await frage('The lowest mod level is on …', [{ html: `<b>an unwanted ${wo || 'mod'}</b>`, wert: true }, { html: `<b>${wo ? 'another mod' : 'a target mod'}</b><small>or I am not sure</small>`, wert: false }]);
       if (meins !== lauf) return;
       zeige(ja ? rat.schnitz : rat.akt, ja ? rat.chanceSchnitz : rat.chance, rat, meins);
       return;

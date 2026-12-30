@@ -52,12 +52,24 @@ for (const [ilvl, a, b] of [[82, 3, 3], [64, 5, 4]]) test(`Bewertung und Überg�
     for (const [x, q] of alle) {
       const a = p.akt[x];
       if (!a || q >= 1e8 || a.typ === 'CHAOS' || a.typ === 'SCHNITZ') continue; // Chaos rechnet die Schleife auf sich selbst heraus
-      const w = a.k + p.uebergaenge('S', s, a).reduce((y, [f, z]) => y + f * (z === -1 ? p.G : p.V[z]), 0);
+      const V = p.heikel[s] ? p.F : p.V, w = a.k + p.uebergaenge('S', s, a).reduce((y, [f, z]) => y + f * (z === -1 ? p.G : V[z]), 0);
       assert.ok(Math.abs(w - q) < 1e-6 * Math.max(1, q), `${a.typ} ${a.w} ${a.o}: ${w} statt ${q} in ${JSON.stringify(p.zerlege(s))}`);
       n++;
     }
   }
   assert.ok(n > 5000);
+});
+
+test('Omen of Whittling: Ein Störenfried mit hohem Level lässt den Plan nicht im Kreis laufen', () => {
+  // Drei seltene Präfixe: Sitzt ein hoher Mana-Mod dazwischen, trifft das Omen immer nur das Suffix. Ist es billig, spielte sich früher jeder dritte Versuch endlos fest
+  const b = basis('Hallowed Sceptre'), fam = (en) => R.familien(C.basen[b][4]).find((f) => f.art === 'p' && f.en === en && f.quelle === 'normal');
+  const ziele = [['+# to Level of all Minion Skills', 2], ['#% increased Spirit', 2], ['Allies in your Presence deal #% increased Damage', 2]].map(([en, t]) => { const f = fam(en); return { fam: f.fam, art: 'p', min: C.mods[f.stufen.find((s) => s.t === t).i][R.LVL], kurz: en }; });
+  const p = new POE2P.Planer({ b, ilvl: 82, ziele, preise: (n) => (n === 'Omen of Whittling' ? 5 : preis(n)), basisPreis: 1, klick: 0.5 }).loese(null, 20000), pr = p.probe(400, 5, 3000);
+  assert.equal(pr.abbruch, 0); assert.ok(pr.mittel < 1.5 * p.GG && pr.mittel > 0.5 * p.GG, `gespielt ${Math.round(pr.mittel)}, gerechnet ${Math.round(p.GG)}`);
+  // Auf welcher Seite der niedrigste Mod sitzt, entscheidet: Schnitzen nur, wo es etwas bringt
+  assert.ok(p.akt.some((a) => a.typ === 'SCHNITZ' && a.nur === 1)); let nur = 0, heikel = 0;
+  for (const s of p.zaehleZustaende()) { const w = p.bewerte(s, p.zerlege(s), null); if (p._schnitz >= 0 && p.akt[p._schnitz].nur) { nur++; assert.ok(p._sW < p._best); } if (p.heikel[s]) { heikel++; assert.ok(p.F[s] >= p.V[s] - 0.005 * p.G && w <= p._best + 1e-9); } else assert.equal(p.F[s], p.V[s]); }
+  assert.ok(nur > 20 && heikel > 100, `${nur} ${heikel}`);
 });
 
 test('Der Plan ist fertig gerechnet: Kein einzelner anderer Handgriff wäre besser, und nichts dreht sich im Kreis', () => {

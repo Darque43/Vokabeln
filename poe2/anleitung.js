@@ -28,7 +28,7 @@
     m.jp1 = jp >= 1 ? 1 : 0; m.jp2 = jp >= 2 ? 1 : 0; m.js1 = js >= 1 ? 1 : 0; m.js2 = js >= 2 ? 1 : 0;
     m.blk = blk ? 1 : 0;
     m.ent = e.d || z.zu.includes('d') ? 1 : 0; m.entF = e.d === FREMD_P || e.d === FREMD_S ? 1 : 0;
-    m.her = e.c || z.zu.includes('c') ? 1 : 0; m.bru = e.f || z.zu.includes('f') ? 1 : 0; m.sb = sb ? 1 : 0; m.res = e.r ? 1 : 0;
+    m.her = e.c || z.zu.includes('c') ? 1 : 0; m.bru = e.f || z.zu.includes('f') ? 1 : 0; m.sb = sb ? 1 : 0; m.sbP = sb === 1 ? 1 : 0; m.sbS = sb === 2 ? 1 : 0; m.res = e.r ? 1 : 0;
     return m;
   }
 
@@ -51,11 +51,13 @@
       her: ['there is no crafted mod yet', 'there is already a crafted mod'], bru: ['no mod is fractured yet', 'a mod is already fractured'],
       res: ['there is no other elemental resistance in a good tier', 'there is another elemental resistance in a good tier'],
       sb: ['the mod with the lowest mod level is a target mod', 'the mod with the lowest mod level is an unwanted one'],
+      sbP: ['the mod with the lowest mod level is not an unwanted prefix', 'the mod with the lowest mod level is an unwanted prefix'],
+      sbS: ['the mod with the lowest mod level is not an unwanted suffix', 'the mod with the lowest mod level is an unwanted suffix'],
     };
     return T[k][w ? 1 : 0];
   }
   // Einfach zu prüfende Merkmale werden bevorzugt (kleiner Abzug für die anderen)
-  const ABZUG = { fr3: 0.004, fr4: 0.006, jp2: 0.003, js2: 0.003, fr2: 0.002, sb: 0.004, eng: 0, engP: 0.001, engS: 0.001 };
+  const ABZUG = { fr3: 0.004, fr4: 0.006, jp2: 0.003, js2: 0.003, fr2: 0.002, sb: 0.004, sbP: 0.005, sbS: 0.005, eng: 0, engP: 0.001, engS: 0.001 };
 
   /** Lernt eine Regelliste aus Beispielen [{ m: merkmale, a: Aktion, n: Gewicht }]. */
   function regeln(beispiele, hoechstens) {
@@ -97,6 +99,7 @@
     const nach = new Map(), spuren = new Map();
     // Wie viele Mods man zum Umschmieden markiert, hängt vom Gegenstand ab. Für die Regel zählt nur: alle, die stören.
     const klasse = (a) => {
+      if (a && a.basis) return a.basis; // Schnitzen ist eine Aktion, egal für welche Seite es gerade gilt
       if (!a || a.typ !== 'SPUR') return a;
       if (!spuren.has(a.w)) spuren.set(a.w, { typ: 'SPUR', w: a.w, o: [], preis: p.preis(a.w), mp: 0, ms: 0 });
       return spuren.get(a.w);
