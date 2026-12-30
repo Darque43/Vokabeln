@@ -122,6 +122,8 @@
   /* ---------------------------------------------------------------- Kopfzeilen und Eigenschaften */
   const SELTENHEIT = [['normal', 0], ['magisch', 1], ['magic', 1], ['selten', 2], ['rare', 2], ['einzigartig', 3], ['unique', 3], ['wahrung', 4], ['currency', 4], ['gemme', 5], ['gem', 5]];
   const EIGEN = /^(Item Class|Gegenstandsklasse|Rarity|Seltenheit|Item Level|Gegenstandsstufe|Quality|Qualität|Sockets|Fassungen|Requires|Erfordert|Requirements|Anforderungen|Armour|Rüstung|Evasion(?: Rating)?|Ausweichwert|Energy Shield|Energieschild|Runic Ward|Runenschutz|Block chance|Blockchance|Spirit|Wille|Physical Damage|Physischer Schaden|Elemental Damage|Elementarschaden|(?:Fire|Cold|Lightning|Chaos) Damage|(?:Feuer|Kälte|Blitz|Chaos)schaden|Critical Hit Chance|Kritische Trefferchance|Attacks per Second|Angriffe pro Sekunde|Reload Time|Nachladezeit|Charm Slots|Phiolen-Plätze|Weapon Range|Waffenreichweite|Note|Hinweis|Stack Size|Stapelgröße|Limited to|Beschränkt auf|Radius|Grants Skill|Gewährt Fertigkeit|Waystone Tier|Wegsteinlevel|Revives Available|Wiederbelebungen verfügbar|Monster Pack Size|Monstergruppengröße|Monster Level|Monsterstufe|Magic Monsters|Magische Monster|Rare Monsters|Seltene Monster|Item Rarity|Gegenstandsseltenheit|Monster Rarity|Monsterseltenheit|Monster Effectiveness|Monster-Schlagkraft|Waystone Drop Chance|Chance auf fallen gelassene Wegsteine|Level|Stufe|Str|Dex|Int|Stärke|Geschick|Intelligenz)\b[^:]{0,40}:/i;
+  /** Was hinter einem Mod stehen kann. */
+  const ZUSATZ = /\s*(?:\((implicit|enchant|rune|crafted|desecrated|fractured|augmented|unscalable value|mutated|implizit|verstärkung|entweiht|brüchig|angefertigt|hergestellt)\)|— (?:Unscalable Value|Nicht skalierbarer Wert))$/i;
   const FUELLSEL = /^(Recovers |Stellt |Consumes |Verbraucht |Currently has |Hat derzeit |Lasts |Dauer |Right[- ]click|Rechtsklick|Mit Rechtsklick|Place into|In .{0,40}(fassen|einsetzen|platzieren)|Can be used|Kann in|Drink|Trinken|Shift|\d+ uses? remaining)/i;
   const ZEICHEN = [[/^(corrupted|verderbt|twice corrupted|doppelt verderbt)$/i, 'verderbt'], [/^(mirrored|gespiegelt)$/i, 'gespiegelt'], [/^(sanctified|geheiligt)$/i, 'geheiligt'], [/^(unidentified|nicht identifiziert)\b/i, 'unident'], [/^(unmodifiable|nicht modifizierbar)$/i, 'fest'], [/^(fractured item|brüchiger gegenstand)$/i, 'bruechig']];
   const GUETE = [[/life|leben/i, 'life'], [/mana/i, 'mana'], [/fire|feuer/i, 'fire'], [/cold|kälte/i, 'cold'], [/lightning|blitz/i, 'lightning'], [/chaos/i, 'chaos'], [/physical|physisch/i, 'physical'], [/attack|angriff/i, 'attack'], [/caster|zauber/i, 'caster'], [/speed|geschwindigkeit|tempo/i, 'speed'], [/attribut/i, 'attribute'], [/defen[cs]e|verteidigung/i, 'defences'], [/resist|widerst/i, 'resistance'], [/critical|kritisch/i, 'critical'], [/minion|kreatur/i, 'minion'], [/elemental|elementar/i, 'elemental']];
@@ -199,7 +201,7 @@
         if (vd) { aus.verdeckt.push(/suffix/i.test(vd[1]) ? 's' : 'p'); continue; }
         const x = { roh, c: false, d: false, f: false, was: '' };
         let z = roh, m;
-        while ((m = z.match(/\s*(?:\((implicit|enchant|rune|crafted|desecrated|fractured|augmented|unscalable value|mutated|implizit|verstärkung|entweiht|brüchig|angefertigt|hergestellt)\)|— (?:Unscalable Value|Nicht skalierbarer Wert))$/i))) {
+        while ((m = z.match(ZUSATZ))) {
           const w = (m[1] || '').toLowerCase();
           if (/crafted|angefertigt|hergestellt/.test(w)) x.c = true; else if (/desecrated|entweiht/.test(w)) x.d = true; else if (/fractured|brüchig/.test(w)) x.f = true; else if (/implicit|implizit/.test(w)) x.was = 'implizit'; else if (/enchant|rune|verstärkung/.test(w)) x.was = 'extra';
           z = z.slice(0, m.index);
@@ -219,7 +221,7 @@
       // Werte nur für die Zahlen mit Spanne merken, in der Reihenfolge des englischen Texts (so erwartet sie die Regel-Engine)
       const v = [], werte = [];
       e.zeilen.forEach((z, n) => z.v.forEach(([a, b], q) => { const w = zeilen[n] && zeilen[n][q] !== undefined ? zeilen[n][q] : (a + b) / 2; werte.push([w, a, b]); if (a !== b) v.push(w); }));
-      const spannen = [...D().mods[e.i][R.TEN].matchAll(/\((-?\d+(?:\.\d+)?)[-–](-?\d+(?:\.\d+)?)\)/g)].map((y) => y[0]), frei = werte.filter(([, a, b]) => a !== b), vv = spannen.map((sp) => { const [lo, hi] = sp.slice(1, -1).split(/(?<=\d)[-–]/).map(Number), n = frei.findIndex(([, a, b]) => Math.abs(a) === Math.min(Math.abs(lo), Math.abs(hi)) || Math.abs(b) === Math.min(Math.abs(lo), Math.abs(hi))), q = frei.splice(n < 0 ? 0 : n, 1)[0]; return [sp, q ? Math.abs(q[0]) * (lo < 0 ? -1 : 1) : lo]; });
+      const spannen = [...D().mods[e.i][R.TEN].matchAll(/\((-?\d+(?:\.\d+)?)[-–](-?\d+(?:\.\d+)?)\)/g)].map((y) => [y[0], +y[1], +y[2]]), frei = werte.filter(([, a, b]) => a !== b), vv = spannen.map(([sp, lo, hi]) => { const n = frei.findIndex(([, a, b]) => Math.abs(a) === Math.min(Math.abs(lo), Math.abs(hi)) || Math.abs(b) === Math.min(Math.abs(lo), Math.abs(hi))), q = frei.splice(n < 0 ? 0 : n, 1)[0]; return [sp, q ? Math.abs(q[0]) * (lo < 0 ? -1 : 1) : lo]; });
       aus.mods.push(Object.assign({ i: e.i, a: e.a, f: false, d: false, c: false, v: vv, werte }, x));
     };
     const platzR = aus.r === 1 || R.NUR_MAGISCH.has(aus.k) ? 1 : 2, platz = R.hoechst(R.neu(aus.b, aus.ilvl || 100), platzR);
@@ -280,6 +282,14 @@
     return aus;
   }
 
+  /** Alle Mod-Zeilen eines Textes, so wie sie dastehen, auch die von Unikaten, Runen und festen Mods: ohne Kopf, Spannen und Zusätze wie „(rune)“.
+      Zeilen ohne Zahl fallen weg, sie wären von Beschreibungen nicht zu unterscheiden. */
+  const zeilen = (text) => String(text || '').replace(/\r/g, '').replace(/\u00a0/g, ' ').split('\n').map((z) => z.trim())
+    .filter((z) => /\d/.test(z) && !/^[{(]/.test(z) && !EIGEN.test(z) && !FUELLSEL.test(z) && !ZEICHEN.some((x) => x[0].test(z)) && !/[.!?“”"]$/.test(z))
+    .map((z) => { let v = spielzeile(z), alt; do { alt = v; v = v.replace(ZUSATZ, ''); } while (v !== alt); return v.trim(); }).filter(Boolean);
+  /** Fassungen: so viele stehen im Text, und ob schon eine Rune darin steckt. */
+  const fassungen = (text) => { const m = String(text || '').match(/^\s*(?:Sockets|Fassungen):\s*(.*)$/mi); return { n: m ? (m[1].match(/[A-Z]/gi) || []).length : 0, voll: /\((?:rune|verstärkung)\)/i.test(text) }; };
+
   /** Gelesenes als Gegenstand der Regel-Engine. */
   function alsGegenstand(g, themen) {
     const it = R.neu(g.b, g.ilvl || 82, themen);
@@ -290,5 +300,5 @@
     return it;
   }
 
-  W.POE2L = { lies, alsGegenstand, vorlage, glatt };
+  W.POE2L = { lies, zeilen, fassungen, alsGegenstand, vorlage, glatt };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -116,6 +116,7 @@
       <h1>What do you want to craft?</h1>
       <form id="wunsch"><label class="suchfeld gross">${ic.stift}<textarea rows="1" enterkeyhint="go" maxlength="240" placeholder="Ring with life and fire resistance" aria-label="Your wish in words" autocomplete="off">${esc(wunsch)}</textarea></label><div id="wunsch-da" aria-live="polite">${wunschHtml(true)}</div></form>
       <div class="liste bereiche"><button class="zeile" data-tu="gpruefen"><span class="bbild">${ic.liste}</span><span class="zt"><b>Check an item</b><small>Paste its text from the game: how good is it, and what can you still do?</small></span><i class="pf">${ic.rechts}</i></button>
+      <a class="zeile" href="#ausruestung"><span class="bbild">${ic.ruestung}</span><span class="zt"><b>My gear</b><small id="a-start">${W.POE2AR.startText()}</small></span><i class="pf">${ic.rechts}</i></a>
       <a class="zeile" href="#truhe"><span class="bbild">${ic.leuchte}</span><span class="zt"><b>Stash search</b><small>Texts to copy that light up the good items in your stash</small></span><i class="pf">${ic.rechts}</i></a></div>
       ${W.POE2X.startHtml()}
       ${P ? `<button class="zeile kartezeile" data-tu="weiter">${A.basisBild(P.b, 52)}<span class="zt"><small>${lauf ? 'Guide running' : 'Last edited'}</small><b>${esc(G.basisName(P.b))}</b><small>${P.w.length ? P.w.map((x) => esc(G.kurzname(x.f))).join(', ') : 'no target mods yet'}</small></span><i class="pf">${ic.rechts}</i></button>` : ''}
@@ -123,7 +124,7 @@
       ${l.length ? `<h2>Saved</h2><div class="liste">${l.map((x, n) => { const p = entpacke(x); return p ? `<div class="posten"><button class="zeile" data-tu="projekt" data-n="${n}">${A.basisBild(p.b, 44)}<span class="zt"><b>${esc(G.basisName(p.b))}</b><small>${p.w.map((y) => esc(wunschName(y))).join(', ')}</small>${x.kosten ? `<small>on average ${geld(x.kosten)}</small>` : ''}</span></button><button class="rund" data-tu="vergiss" data-n="${n}" aria-label="Delete">${ic.weg}</button></div>` : ''; }).join('')}</div>` : ''}
       <p class="klein">Axes, claws and flails are in the game data but not in the game yet in version 1.0. That is why they are missing here.</p>
     </div>`;
-    wunschHoehe(); W.POE2X.startDazu();
+    wunschHoehe(); W.POE2X.startDazu(); W.POE2AR.startDazu();
   });
   A.tippt($('#v-craften'), {
     weiter() { A.gehe(A.speicher.lies('begleiter', null) ? 'begleiter' : 'bauen'); },

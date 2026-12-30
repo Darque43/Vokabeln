@@ -99,6 +99,7 @@
     stift: s('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'), stern: s('<path d="M7 4h10v16l-5-4-5 4z"/>'), sternvoll: s('<path d="M7 4h10v16l-5-4-5 4z" fill="currentColor"/>'),
     achtung: s('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>'), info: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>'), schloss: s('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     kopie: s('<rect x="8.5" y="8.5" width="11" height="12" rx="1.5"/><path d="M15.5 8.5v-5h-11v12h4"/>'), leuchte: s('<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/>'),
+    ruestung: s('<path d="M8.5 4 4 6.3l1.6 5H7V20h10v-8.7h1.4l1.6-5L15.5 4c-.6 1.7-1.8 2.6-3.5 2.6S9.1 5.7 8.5 4z"/><path d="M12 10.5V16M9.5 13h5"/>'),
     ganz: s('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), baum: s('<circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="5.5" r="1.8"/><circle cx="19" cy="5.5" r="1.8"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="18.5" r="1.8"/><path d="m6.4 6.8 3.7 3.6M17.6 6.8l-3.7 3.6M6.4 17.2l3.7-3.6M17.6 17.2l-3.7-3.6"/>'),
     genesis: s('<path d="M12 21c4 0 6.5-2.9 6.5-7C18.5 9 15.4 3.5 12 3.5S5.5 9 5.5 14c0 4.1 2.5 7 6.5 7z"/><path d="M12 17.5v-6M12 13.5l3-2.4M12 15.3l-2.8-2.1"/>'),
     pokal: s('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H3.8c0 3 1.2 4.7 3.6 5M17 5.5h3.2c0 3-1.2 4.7-3.6 5M12 14v5M8.5 20h7"/>'),
@@ -156,10 +157,21 @@
   }
 
   /** Klicks auf Elemente mit data-tu="name" an die passende Funktion geben. */
+  /* Wer nach dem Tippen in ein Feld gleich einen Knopf antippt, löst zuerst die Änderung des Feldes aus. Zeichnet sie die Seite neu, wäre der Knopf
+     unter dem Finger weg und der Tipp verloren. Deshalb wartet die Änderung, bis der Klick sein Ziel hat, und gilt dann noch vor ihm. */
+  let gedrueckt = false, geaendert = null, spaetestens = 0;
+  const holNach = () => { const f = geaendert; clearTimeout(spaetestens); gedrueckt = false; geaendert = null; if (f && f.isConnected) f.dispatchEvent(new Event('change', { bubbles: true })); };
+  W.addEventListener('mousedown', () => { gedrueckt = true; }, true);
+  W.addEventListener('mouseup', () => setTimeout(holNach, 0), true);
+  W.addEventListener('click', holNach, true);
+  W.addEventListener('change', (e) => {
+    if (!gedrueckt || !/^(number|text|search|textarea)$/.test(e.target.type)) return;
+    e.stopImmediatePropagation(); geaendert = e.target; clearTimeout(spaetestens); spaetestens = setTimeout(holNach, 700);
+  }, true);
   function tippt(wurzel, karte) {
     wurzel.addEventListener('click', (e) => {
-      const z = e.target.closest('[data-tu]');
-      if (!z || !wurzel.contains(z) || z.disabled) return;
+      const z = e.target.closest('[data-tu]'), weg = e.composedPath(); // der Weg gilt auch, wenn holNach() die Stelle schon neu gezeichnet hat
+      if (!z || weg.indexOf(z) < 0 || weg.indexOf(z) > weg.indexOf(wurzel) || z.disabled) return;
       const f = karte[z.dataset.tu];
       if (f) f(z, e);
     });
@@ -254,6 +266,9 @@
   const lage = {};
   let jetzt = null;
   function zeige() {
+    // Ein Feld, in dem noch jemand tippt, erst abschließen: Beim Entfernen würde es seine Änderung melden, während die Seite gerade neu entsteht
+    const feld = DOK.activeElement;
+    if (feld && feld.closest && feld.closest('main > section')) feld.blur();
     const name = decodeURIComponent(location.hash.slice(1)) || 'craften', a = ansichten.get(name) || ansichten.get('craften'), n = ansichten.has(name) ? name : 'craften';
     while (fenster.length) schliesse(fenster[fenster.length - 1], true);
     const gleich = jetzt === n;

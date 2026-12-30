@@ -213,6 +213,7 @@
   const infoHoehe = () => { const i = $('#ba-info'); return i && !i.hidden && W.innerWidth < 900 ? i.offsetHeight : 0; };
 
   function miss() {
+    if (!K) return; // ohne Klasse gibt es keine Aszendenz-Karte
     const r = bild.getBoundingClientRect();
     if (!r.width || !r.height) return;
     breite = r.width; hoehe = r.height; dichte = Math.min(3, W.devicePixelRatio || 1);
@@ -279,6 +280,7 @@
     waehle(-1);
   }
   function taste(e) {
+    if (!K) return;
     const w = 60 / sicht.s, z = { ArrowLeft: [-w, 0], ArrowRight: [w, 0], ArrowUp: [0, -w], ArrowDown: [0, w] }[e.key];
     if (z) { sicht.x += z[0]; sicht.y += z[1]; klemme(); bald(); } else if (e.key === '+' || e.key === '=') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4); else if (e.key === 'Enter' || e.key === ' ') tipp(breite / 2, hoehe / 2); else if (e.key === 'Escape' && gewaehlt >= 0) waehle(-1); else return;
     e.preventDefault();
@@ -413,15 +415,15 @@
       <div class="baumfeld"><canvas id="ba-bild" tabindex="0" role="img" aria-label="${BLATT[blatt]} tree. Use the search field to find passives by name or effect."></canvas>
         <div class="chips um baumhelfer" id="ba-helfer" hidden></div>
         <div class="baumoben"><div id="ba-pille"></div><div id="ba-treffer" aria-live="polite"></div></div>
-        <div class="baumknoepfe"><button data-tu="rein" aria-label="Zoom in">${ic.plus}</button><button data-tu="raus" aria-label="Zoom out">${ic.minus}</button><button data-tu="alles" aria-label="Show the whole tree">${ic.ganz}</button></div>
+        <div class="baumknoepfe"${da ? '' : ' hidden'}><button data-tu="rein" aria-label="Zoom in">${ic.plus}</button><button data-tu="raus" aria-label="Zoom out">${ic.minus}</button><button data-tu="alles" aria-label="Show the whole tree">${ic.ganz}</button></div>
         <div id="ba-info" class="bauminfo" hidden></div>${da ? '' : '<div class="baumleer"><p>Pick your class and ascendancy to see its passives.</p><button class="haupt" data-tu="held">Pick your class</button></div>'}</div></div>`;
     bild = $('#ba-bild'); c = bild.getContext('2d');
     bild.addEventListener('pointerdown', runter); bild.addEventListener('pointermove', ziehe); for (const t of ['pointerup', 'pointercancel']) bild.addEventListener(t, hoch);
     bild.addEventListener('wheel', (x) => { x.preventDefault(); halte(); const p = ort(x); zoom(Math.exp(-(x.deltaMode ? 30 : 1) * x.deltaY / 420), p[0], p[1]); }, { passive: false });
     bild.addEventListener('keydown', taste); finger.clear(); griff = null;
     pille();
-    if (!da) return;
     if (beobachter) beobachter.disconnect();
+    if (!da) return;
     if ('ResizeObserver' in W) { beobachter = new W.ResizeObserver(() => { if (bild.isConnected) miss(); }); beobachter.observe(bild); }
     miss();
     if (suche) sucheJetzt();

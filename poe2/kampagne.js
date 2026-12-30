@@ -128,5 +128,5 @@
   });
   bereich.addEventListener('change', (e) => { if (e.target.matches('.kampagne input')) hake(e.target.dataset.id, e.target.checked); });
 
-  W.POE2K = { oeffne, zeile, text: (id) => { const x = eintrag(id); return [titel(x), [x.o || '', blank(x.wer), ...x.tu.map(blank), ...(x.wahl || []).map((y) => blank(y.t)), blank(x.tipp || ''), 'campaign permanent rewards'].join(' ')]; } };
+  W.POE2K = { oeffne, zeile, summe, text: (id) => { const x = eintrag(id); return [titel(x), [x.o || '', blank(x.wer), ...x.tu.map(blank), ...(x.wahl || []).map((y) => blank(y.t)), blank(x.tipp || ''), 'campaign permanent rewards'].join(' ')]; } };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

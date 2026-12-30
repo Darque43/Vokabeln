@@ -89,7 +89,7 @@
       <div class="liste">${teileVon(b).map((y) => {
         const mal = Q.teilMal(y.name), da = ich ? habe(b.id, y.name, s) : 0, p = Q.teilKosten(D.kosten, b, y.n, s);
         return `<div class="posten"><button class="zeile" data-tu="bteilauf" data-n="${y.n}">${A.basisBild(y.b, 48)}<span class="zt"><b>${esc(y.name)}</b><small>${y.kern.map((z) => esc(W.POE2C.abWert(z, true))).join(', ')}</small></span></button><span class="teilneben">${da >= mal ? `<span class="trend hoch">${ic.ja}Done</span>` : `${p === null ? '' : `<small>${A.geld(p * (mal - da))}</small>`}<button class="knopf" data-tu="bteil" data-n="${y.n}" aria-label="Craft: ${esc(y.name)}">Craft</button>`}</span></div>`;
-      }).join('')}</div>`;
+      }).join('')}</div>${ich ? '<p class="klein">Not sure what to replace first? <a href="#ausruestung">Save what you wear</a> and the app tells you.</p>' : ''}`;
   }
   /** Fenster zu einem Teil: wie gut, was es kostet, craften, kaufen, in der Truhe suchen, abhaken. danach() zeichnet, was dahinter liegt. */
   function zeigeTeil(b, n, danach) {
@@ -114,6 +114,8 @@
   const fuerTeil = (b, name) => ({ build: b.id, teil: name, stufe: ausbau().stufe });
   const fehltMir = (fuer) => !!fuer && istMein(fuer.build) && habe(fuer.build, fuer.teil, fuer.stufe) < Q.teilMal(fuer.teil);
   function hakeAb(fuer) { const n = habe(fuer.build, fuer.teil, fuer.stufe) + 1; merkeTeil(fuer.build, fuer.teil, fuer.stufe, n); A.meldung(n < Q.teilMal(fuer.teil) ? `One of two done: ${fuer.teil}.` : `Done: ${fuer.teil}.`); }
+
+  const enthake = (fuer) => merkeTeil(fuer.build, fuer.teil, fuer.stufe, Math.max(0, habe(fuer.build, fuer.teil, fuer.stufe) - 1));
 
   /* ---------------------------------------------------------------- Seite „Builds“ */
   let sicht = 'rang', ziel = '', klasse = '', alleNeu = false;
@@ -188,10 +190,11 @@
   let alles = false; // alle Schlüsselpassive zeigen
   const meinBuild = () => { const m = mein(); if (!m) return null; const x = D.builds ? finde(m.id) : null; return x ? x.b : D.builds ? null : { id: m.id, name: m.n }; };
   /** Welche Builds suchen so einen Gegenstand? b = Basis, l = [{ f, i }] seine Mods. Mein Build steht vorn, danach was am besten passt.
-      Antwort: [{ x: Platz in der Rangliste, t: Ausrüstungsteil, da, schwach, fehlt: Wünsche nach Erfüllung, reicht: für die gewählte Ausbaustufe gut genug, ich }] */
-  function fuerItem(b, l) {
+      Antwort: [{ x: Platz in der Rangliste, t: Ausrüstungsteil, da, schwach, fehlt: Wünsche nach Erfüllung, reicht: für die gewählte Ausbaustufe gut genug, p: 0…1, ich }]; nurMein = nur für meinen Build */
+  function fuerItem(b, l, nurMein) {
     const k = C.basen[b][2], m = mein(), stufe = (i) => C.mods[i][A.R.LVL], aus = [];
     for (const x of rang()) {
+      if (nurMein && !(m && m.id === x.b.id)) continue;
       let best = null;
       for (const t of teileVon(x.b)) {
         if (C.basen[t.b][2] !== k || !t.w.length) continue;
@@ -336,5 +339,5 @@
   /** [Name, alles andere] für die Suche. */
   const suchtext = (x) => [`${x.b.name} ${x.b.asz} ${klasseVon(x.b.asz)} build`, [x.b.kurz, x.b.so, ...x.b.gemmen.flatMap((g) => [g[0], ...g[1]]), ...x.b.unikate.map((u) => u[0]), ...x.b.art.map((k) => ZIEL[k])].join(' ')];
 
-  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, meinInWorten, inWorten, fuerItem, holen, fuerTeil, fehltMir, hakeAb, stufenName: () => STUFEN[ausbau().stufe][0] };
+  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, meinInWorten, inWorten, fuerItem, holen, fuerTeil, fehltMir, hakeAb, enthake, zeigeTeil, stufe: () => ausbau().stufe, stufenName: () => STUFEN[ausbau().stufe][0] };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

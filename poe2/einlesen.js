@@ -13,7 +13,8 @@
   A.beiFremd(['gegenstand'], () => { S = A.speicher.lies('gegenstand', { text: '', hand: {} }); g = null; });
 
   /* ---------------------------------------------------------------- Einordnen */
-  const familie = (i) => { for (const f of R.familien(C.basen[g.b][4])) { const s = f.stufen.find((x) => x.i === i); if (s) return { f, s }; } return null; };
+  /** Mod-Art und Stufe eines Mods auf der Basis b, sonst auf der des geprüften Gegenstands. */
+  const familie = (i, b) => { for (const f of R.familien(C.basen[b === undefined ? g.b : b][4])) { const s = f.stufen.find((x) => x.i === i); if (s) return { f, s }; } return null; };
   /** Stark ist ein Mod in der oberen Hälfte seiner Stufen, höchstens bis T3. */
   const stark = (x) => { const n = x.f.stufen.filter((y) => y.q === x.s.q).length; return x.s.q !== 'normal' || (x.s.t <= 3 && x.s.t <= Math.ceil(n / 2)); };
   /** Wie nah ist der Wert am Höchstwert seiner Stufe? 0…1 oder null, wenn die Stufe feste Werte hat. */
@@ -96,7 +97,8 @@
   function ergebnis() {
     if (!S.text.trim()) return '';
     g = L.lies(S.text, S.hand);
-    if (g.art === 'unikat') { zeigeUnikat(); return '<div id="g-unikat"></div>'; }
+    const vergleich = () => W.POE2AR.vergleichHtml(S.text, S.hand);
+    if (g.art === 'unikat') { zeigeUnikat(); return `<div id="g-unikat"></div>${vergleich()}`; }
     if (g.art === 'waehrung' || g.art === 'gemme') { const n = nachName(g.name); return n ? `<div class="liste">${W.POE2N.zeile('waehrung', n)}</div>` : `<p class="leerh">“${esc(g.name)}” is not an item with mods. <button class="link" data-tu="gsuche">Look it up</button></p>`; }
     if (g.art === 'ohneBasis') return `<div class="kasten"><h2>Which base is it?</h2><p>${g.name ? `“${esc(g.name)}” is not in the list of bases.` : 'There is no name in the text.'} Choose it and you can go on.</p><button class="haupt" data-tu="gbasis">Choose a base</button></div>`;
     if (g.art !== 'gegenstand' || g.b < 0) return `<p class="fehler">${ic.achtung}This does not look like an item from Path of Exile 2. Copy it in the game with Ctrl + Alt + C.</p>`;
@@ -107,6 +109,7 @@
         ${g.ilvl ? '' : `<div class="feld"><label for="g-ilvl">The text has no item level. Do you know it?</label><span class="mitex"><input id="g-ilvl" type="text" inputmode="numeric" placeholder="82"></span></div>`}
         <div class="knoepfe">${zu ? '' : `<button class="haupt" data-tu="gweiter">${g.r ? 'Keep crafting it' : 'Craft with it'}</button>`}${passt ? '<button class="knopf" data-tu="gplan">Use it for your plan</button>' : ''}${g.r && !g.unident ? `<button class="knopf" data-tu="gueben">${ic.wuerfel}Try it in the simulator</button>` : ''}</div>
         ${g.mods.length ? '<p class="klein">T1 is the best tier. “Roll” says how close the value is to the highest value of its tier. Tap a mod to see all tiers.</p>' : ''}</section>
+      ${vergleich()}
       ${g.mods.length && !A.NICHT_IM_SPIEL.has(g.k) ? '<section class="kasten" id="g-builds"><h2>Which builds want it?</h2><progress aria-label="Loading the builds"></progress></section>' : ''}
       ${alle ? `<section class="kasten"><h2>What is it worth?</h2><p>The search on the trade site is already filled in. It asks for slightly lower values than yours has.</p><div class="knoepfe">${H.link(alle, nur ? 'With all mods' : 'Find similar items on the trade site')}${H.link(nur, 'Only with the strong mods')}</div><p class="klein">Opens pathofexile.com. If it finds nothing there, log in first or remove a filter.</p></section>` : ''}`;
   }
@@ -120,24 +123,26 @@
   const nachName = (t) => { const n = L.glatt(t); for (const m of [A.wNr, A.rNr]) for (const en of m.keys()) { const x = A.eintrag(en); if (L.glatt(x[0]) === n || L.glatt(x[1]) === n) return en; } return ''; };
 
   /* ---------------------------------------------------------------- Ansicht */
-  const HILFE = `<details class="ghilfe"><summary>How to get the text${ic.runter}</summary><ol class="wliste"><li><b>On PC:</b> In the game, hold the mouse over the item and press <b>Ctrl + Alt + C</b>. Then tap into the field here and paste. Ctrl + C works too, but is less exact.</li><li><b>Playing on console, or using the app on your phone?</b> <span id="g-fotohilfe"></span></li><li>English and German item text both work.</li></ol></details>`;
+  const hilfe = (offen) => `<details class="ghilfe"${offen ? ' open' : ''}><summary>How to get the text${ic.runter}</summary><ol class="wliste"><li><b>On PC:</b> In the game, hold the mouse over the item and press <b>Ctrl + Alt + C</b>. Then tap into the field here and paste. Ctrl + C works too, but is less exact.</li><li><b>Playing on console, or using the app on your phone?</b> <span id="g-fotohilfe"></span></li><li>English and German item text both work.</li></ol></details>`;
+  /** Knopf für Fotos und sein Fortschritt, hier und unter „My gear“. Dort dürfen es mehrere auf einmal sein. */
   function fotoTeil() {
-    const h = $('#g-fotohilfe'), z = $('#g-foto');
-    if (h) h.textContent = claude ? 'Take a photo of the item with its mods on the screen and choose it here.' : 'Send the text to yourself, for example as a message, and paste it here.';
+    const h = $('#g-fotohilfe'), z = $('#g-foto'), mehrere = A.jetzt() === 'ausruestung';
+    if (!gefragt && W.claude && W.claude.use) { gefragt = true; W.claude.use('sample').then((s) => (s ? s.limits().then((x) => { if (x && x.images) { claude = s; fotoTeil(); } }) : null)).catch(() => {}); }
+    // Auf der privaten Seite ist der Speicher auf allen Geräten gleich (ablage.js)
+    if (h) h.textContent = `${claude ? 'Take a photo of the item with its mods on the screen and choose it here. ' : ''}${W.claude ? `${claude ? 'Or open' : 'Open'} this page on your PC too: what you paste there shows up on your phone as well.` : 'Send the text to yourself, for example as a message, and paste it here.'}`;
     if (!z) return;
-    z.innerHTML = foto ? `<div class="rechnet"><p><b>Claude is reading the photo …</b></p><progress aria-label="Reading the photo"></progress><button class="knopf" data-tu="gfotohalt">Cancel</button></div>`
-      : claude ? `<div class="datei"><input id="g-datei" type="file" accept="image/*"><label class="knopf" for="g-datei">${ic.bild}Choose a photo</label></div><p class="klein">The photo is sent to Claude and counts towards your Claude usage.</p>` : '';
+    z.innerHTML = foto ? `<div class="rechnet"><p><b>Claude is reading ${foto.von > 1 ? `photo ${foto.nr} of ${foto.von}` : 'the photo'} …</b></p><progress aria-label="Reading the photo"></progress><button class="knopf" data-tu="gfotohalt">Cancel</button></div>`
+      : claude ? `<div class="datei"><input id="g-datei" type="file" accept="image/*"${mehrere ? ' multiple' : ''}><label class="knopf" for="g-datei">${ic.bild}Choose ${mehrere ? 'photos' : 'a photo'}</label></div><p class="klein">${mehrere ? 'One photo per item. They are' : 'The photo is'} sent to Claude and ${mehrere ? 'count' : 'counts'} towards your Claude usage.</p>` : '';
   }
   function zeichne() {
     el().innerHTML = `<div class="spalte"><button class="zurueck" data-tu="gzurueck">${ic.links}Craft</button><h1>Check an item</h1>
       <p class="unter">Paste the text of an item. The app tells you how good it is and what to do next.</p>
       <div class="feld"><label for="g-text">Text from the game</label><textarea id="g-text" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Item Class: Rings&#10;Rarity: Rare&#10;…">${esc(S.text)}</textarea></div>
       <div class="knoepfe"><button class="knopf" data-tu="gbeispiel">Show an example</button><button class="knopf" data-tu="gleer">${ic.weg}Clear</button></div><div id="g-foto"></div>
-      ${HILFE}<div id="g-erg" aria-live="polite"></div></div>`;
+ ${hilfe(false)}<div id="g-erg" aria-live="polite"></div></div>`;
     $('#g-text').addEventListener('input', (e) => { S = { text: e.target.value.slice(0, 20000), hand: {} }; merke(); clearTimeout(uhr); uhr = setTimeout(pruefe, 250); });
     fotoTeil();
     pruefe();
-    if (!gefragt && W.claude && W.claude.use) { gefragt = true; W.claude.use('sample').then((s) => (s ? s.limits().then((x) => { if (x && x.images) { claude = s; fotoTeil(); } }) : null)).catch(() => {}); }
   }
   let uhr = 0;
   function pruefe(rollen) {
@@ -148,7 +153,7 @@
     const i = $('#g-ilvl', z); if (i) i.addEventListener('change', () => { const n = parseInt(i.value, 10); if (n > 0 && n <= 100) { S.hand.ilvl = n; merke(); pruefe(); } });
     if (rollen && S.text.trim()) A.rolle(z);
   }
-  const setzeText = (t) => { S = { text: t.slice(0, 20000), hand: {} }; merke(); if (A.jetzt() !== 'pruefen') { A.vergissLage('pruefen'); A.gehe('pruefen'); return; } $('#g-text').value = t; pruefe(true); };
+  const setzeText = (t, hand) => { S = { text: t.slice(0, 20000), hand: Object.assign({}, hand) }; merke(); if (A.jetzt() !== 'pruefen') { A.vergissLage('pruefen'); A.gehe('pruefen'); return; } $('#g-text').value = t; pruefe(true); };
   A.ansicht('pruefen', 'craften', zeichne);
 
   /* ---------------------------------------------------------------- Beispiel: ein echter Ring aus den Spieldaten */
@@ -199,28 +204,33 @@ Rules:
     } finally { URL.revokeObjectURL(u); }
   }
   const FEHLER = { not_granted: 'Claude cannot read the photo without your permission.', rate_limited: 'Your Claude usage is used up for now. Try again later.' };
-  async function liesFoto(datei) {
-    if (!datei || !claude || foto) return;
-    const halt = new AbortController(), meins = { halt };
+  /** Mehrere nacheinander, bis eines abgebrochen wird. */
+  async function liesFotos(l) { for (let n = 0; n < l.length; n++) if (!await liesFoto(l[n], n + 1, l.length)) return; }
+  /** Liefert false, wenn es nicht weitergehen soll. Unter „My gear“ gewählte Fotos landen dort, alle anderen in der Prüfung. */
+  async function liesFoto(datei, nr, von) {
+    if (!datei || !claude || foto) return false;
+    const halt = new AbortController(), meins = { halt, nr, von }, tragen = A.jetzt() === 'ausruestung' || von > 1;
     foto = meins; fotoTeil();
     try {
       const bild = await kleiner(datei), r = await claude(AUFTRAG, { images: [bild], signal: halt.signal, modelTier: 'default' });
-      if (foto !== meins) return;
+      if (foto !== meins) return false;
       const t = String((r && r.text) || '').replace(/^```\w*\n?|```\s*$/g, '').trim();
-      if (!t || /^\W*NO ITEM\b/i.test(t)) A.meldung('No item can be recognised in the photo.'); else setzeText(t);
+      if (!t || /^\W*NO ITEM\b/i.test(t)) A.meldung('No item can be recognised in the photo.'); else if (tragen) W.POE2AR.nimm(t); else setzeText(t);
+      return true;
     } catch (e) {
       if (foto === meins && !halt.signal.aborted) A.meldung(FEHLER[e && e.code] || (e && e.code ? 'Claude could not read the photo. Try again.' : (e && e.message) || 'That did not work.'));
+      return false;
     } finally { if (foto === meins) { foto = null; fotoTeil(); } }
   }
-  el().addEventListener('change', (e) => { if (e.target.id === 'g-datei') { const d = e.target.files[0]; e.target.value = ''; liesFoto(d); } });
+  el().addEventListener('change', (e) => { if (e.target.id === 'g-datei') { const l = [...e.target.files]; e.target.value = ''; liesFotos(l); } });
 
   /* Am PC reicht Strg + V irgendwo in der App */
   document.addEventListener('paste', (e) => {
     if (!e.clipboardData || (e.target.closest && e.target.closest('input, textarea'))) return;
     const t = e.clipboardData.getData('text/plain');
-    if (/^\s*(Item Class|Gegenstandsklasse|Rarity|Seltenheit):/m.test(t)) { e.preventDefault(); setzeText(t); return; }
+    if (/^\s*(Item Class|Gegenstandsklasse|Rarity|Seltenheit):/m.test(t)) { e.preventDefault(); if (A.jetzt() === 'ausruestung') W.POE2AR.nimm(t); else setzeText(t); return; }
     const b = [...e.clipboardData.files].find((x) => /^image\//.test(x.type));
-    if (b && claude && A.jetzt() === 'pruefen') { e.preventDefault(); liesFoto(b); }
+    if (b && claude && ['pruefen', 'ausruestung'].includes(A.jetzt())) { e.preventDefault(); liesFotos([b]); }
   });
 
   /* ---------------------------------------------------------------- Weitermachen */
@@ -280,5 +290,5 @@ Rules:
         satz(fazit().join(' ')), satz(zahlenHtml()), l.length ? `Builds that want it: ${l.map((y) => `${y.x.b.name}${y.ich ? ' (my build)' : ''}: has ${namen1(y.da) || 'nothing it wants'}${y.schwach.length ? `, too weak: ${namen1(y.schwach)}` : ''}${y.fehlt.length ? `, missing: ${namen1(y.fehlt)}` : ''}`).join('; ')}` : ''].filter(Boolean).join('\n');
     } finally { [S, g] = merk; }
   }
-  W.POE2E = { setzeText, inWorten };
+  W.POE2E = { setzeText, inWorten, familie, stark, hilfe, fotoTeil };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

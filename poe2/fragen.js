@@ -125,10 +125,11 @@ How to answer:
   function lage() {
     const l = [], P = K.P(), n = von.n, mein = X.meinInWorten(), plan = P && P.w.length && P.plan && P.plan.moeglich && P.schl === K.schluessel(P) ? P.plan : null, offen = n === 'build' && D.builds ? X.rang().find((x) => x.b.id === A.speicher.lies('build', '')) : null;
     l.push(mein ? `My build: ${mein}` : 'I have not picked a build of my own in the app.');
+    if (W.POE2AR.inWorten()) l.push(`What I wear, as saved under “My gear” in the app:\n${W.POE2AR.inWorten()}`);
     if (P && P.w.length) l.push(plan && (n === 'bauen' || n === 'begleiter') ? `The plan I have open in the app:\n${K.planInWorten(P, plan)}` : `The item I am planning in the app: ${G.basisName(P.b)}, item level ${P.ilvl}, with ${P.w.map((x) => K.abWert(x)).join(', ')}${P.start ? ', starting from an item I already have' : ''}${plan ? `, about ${A.geld(plan.probe.mittel)} on average` : ''}`);
     if (offen) l.push(`The build I have open in the app:\n${X.inWorten(offen).join('\n')}`);
     else if (n === 'pruefen' && W.POE2E.inWorten()) l.push(`The item I just checked in the app:\n${W.POE2E.inWorten()}`);
-    else if (von.t && !['craften', 'bauen', 'pruefen', 'mehr'].includes(n)) l.push(`What the page I came from shows${n === 'begleiter' ? ' (the crafting guide is running)' : ''}:\n${von.t}`);
+    else if (von.t && !['craften', 'bauen', 'pruefen', 'ausruestung', 'mehr'].includes(n)) l.push(`What the page I came from shows${n === 'begleiter' ? ' (the crafting guide is running)' : ''}:\n${von.t}`);
     return l.join('\n\n');
   }
   function nachricht(f, dazu) {
@@ -214,7 +215,7 @@ How to answer:
   const VORSCHLAG = {
     bauen: ['Explain this plan in simple words', 'How can I make this cheaper?', 'What can go wrong here?'], begleiter: ['Why is this the next step?', 'What do I do if this goes wrong?'],
     build: ['Which gear should I craft first for this build?', 'How do I play this build?', 'Is this build good for a beginner?'], pruefen: ['Is this item good, and what should I do with it?', 'Who would buy this item?'],
-    rezepte: ['Which of these recipes should I do today?'], neues: ['What changed that matters for my build?'], truhe: ['How do I use these texts in the game?'],
+    ausruestung: ['What should I replace first?', 'How do I get my resistances up cheaply?'], rezepte: ['Which of these recipes should I do today?'], neues: ['What changed that matters for my build?'], truhe: ['How do I use these texts in the game?'],
   }, ALLGEMEIN = ['Which build is good for a beginner?', 'What is an Omen of Whittling good for?', 'How do I make cheap boots with movement speed and life?', 'What can I craft for a profit today?'];
   const vorschlaege = () => { const schon = new Set(L.map((x) => x.f)), l = (VORSCHLAG[von.n] || []).filter((x) => !schon.has(x)); return (L.length ? l.slice(0, 2) : l.concat(ALLGEMEIN.filter((x) => von.n !== 'build' || !/build/.test(x)))).slice(0, 4); };
   const planKnopf = (o, n, k) => { const p = K.entpacke(o); return p ? `<button class="zeile kartezeile" data-tu="fplan" data-n="${n}" data-k="${k}">${A.basisBild(p.b, 44)}<span class="zt"><b>Open this plan</b><small>${esc(G.basisName(p.b))}: ${p.w.map((x) => esc(K.abWert(x))).join(', ')}</small></span><i class="pf">${ic.rechts}</i></button>` : ''; };

@@ -42,7 +42,7 @@ const wuerfel = (saat) => () => { saat = (saat * 1103515245 + 12345) & 0x7ffffff
 describe('Im Browser', { skip: chromium ? false : 'Playwright fehlt', concurrency: 4 }, () => {
 
 it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSeite(async (p) => {
-  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'builds', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues', 'truhe', 'fragen']) {
+  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'builds', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues', 'truhe', 'ausruestung', 'fragen']) {
     await p.evaluate((x) => { location.hash = x; }, h);
     await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > (x === 'baum' ? 40 : 80) && !v.querySelector('progress:not([value])'); }, h);
     await breite(p, h); await nurEnglisch(p, h);
@@ -331,6 +331,47 @@ it('Gegenstand einlesen, weitercraften, begleiten und üben', () => mitSeite(asy
   await p.click('[data-tu=gleer]'); assert.equal(await p.innerText('#g-erg'), '');
 }));
 
+it('My gear: Items merken, Widerstände, was fehlt, was zuerst ersetzen, Vergleich mit neuen Funden', () => mitSeite(async (p, u) => {
+  const stueck = (art, name, basis, ...l) => `Item Class: ${art}\nRarity: Rare\n${name}\n${basis}\n--------\n${/^(Sockets|Quality)/.test(l[0]) ? l.shift() + '\n--------\n' : ''}Item Level: 82\n--------\n${l.join('\n')}`;
+  const prozent = async () => (await p.locator('.widerstand b').allInnerTexts()).join(' '), nimm = (t) => p.evaluate((x) => POE2AR.nimm(x), t);
+  await p.click('.bereiche a[href="#ausruestung"]'); await p.waitForFunction(() => APP.jetzt() === 'ausruestung'); assert.equal(await p.locator('.widerstand').count(), 0); assert.equal(await p.locator('[data-tu=aleer]').count(), 10);
+  await p.click('[data-tu=aleer][data-p=fuss]'); assert.equal(await p.innerText('label[for=a-text]'), 'Paste the text of your boots'); assert.equal(await p.evaluate(() => document.activeElement.id), 'a-text');
+  // Ins Feld eingefügt: erkannt, gespeichert, Feld wieder leer. Rückgängig geht auch.
+  await p.fill('#a-text', stueck('Boots', 'Test Track', 'Sandsworn Sandals', '30% increased Movement Speed', '+72 to maximum Life', '+29% to Cold Resistance')); await p.waitForSelector('.gemerkt'); assert.match(await p.innerText('.gemerkt'), /Your boots are saved/); assert.equal(await p.inputValue('#a-text'), '');
+  assert.equal(await prozent(), '−60% −31% −60% 0%'); assert.match(await p.innerText('#a-inhalt'), /7 pieces are not saved yet/); await p.click('[data-tu=azurueck]'); assert.equal(await p.locator('[data-tu=aleer]').count(), 10);
+  // Anderes als getragene Items wird freundlich abgelehnt
+  await p.fill('#a-text', 'Rarity: Currency\nChaos Orb\n--------\nStack Size: 3/20'); await p.waitForSelector('#a-info .fehler'); await p.fill('#a-text', 'Item Class: Jewels\nRarity: Rare\nX\nRuby\n--------\nItem Level: 80'); await p.waitForFunction(() => /only weapons, armour and jewellery/.test(document.querySelector('#a-info').textContent));
+  // Einfügen irgendwo auf der Seite speichert ebenfalls
+  await p.evaluate((x) => { const d = new DataTransfer(); d.setData('text/plain', x); document.activeElement.blur(); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, stueck('Boots', 'Test Track', 'Sandsworn Sandals', '30% increased Movement Speed', '+72 to maximum Life', '+29% to Cold Resistance')); assert.equal(await p.evaluate(() => APP.jetzt()), 'ausruestung');
+  for (const t of [stueck('Helmets', 'Test Veil', 'Ancestral Tiara', 'Sockets: S', '+88 to maximum Life', '+41% to Fire Resistance', '+24% to Cold Resistance'), stueck('Body Armours', 'Test Shell', 'Vile Robe', 'Sockets: S S', '+36% to Fire Resistance (rune)', '+140 to maximum Life', '+38% to Lightning Resistance', '+61 to Spirit'),
+    stueck('Gloves', 'Test Grip', 'Vaal Gloves', 'Sockets: S', '+41 to maximum Life', '12% increased Attack Speed'), stueck('Amulets', 'Test Noose', 'Stellar Amulet', '+90 to maximum Life', '+20% to all Elemental Resistances'), stueck('Belts', 'Test Strap', 'Heavy Belt', '+110 to maximum Life', '+36% to Cold Resistance'),
+    stueck('Rings', 'Erster', 'Topaz Ring', '+28% to Lightning Resistance (implicit)', '+33% to Lightning Resistance'), stueck('Rings', 'Zweiter', 'Amethyst Ring', '+10% to Chaos Resistance (implicit)', '+95 to maximum Life', '+35% to Fire Resistance')]) await nimm(t);
+  // Feuer 41+36+20+35−60 = 72, Kälte 29+24+20+36−60 = 49, Blitz 38+20+28+33−60 = 59, Chaos 10
+  assert.equal(await prozent(), '72% 49% 59% 10%'); let t = await p.innerText('#a-inhalt'); assert.match(t, /How to fill them up[\s\S]*Put runes into your helmet, gloves and boots/); assert.match(t, /After that all three are full/); assert.match(t, /Life\s+636/); assert.match(t, /Pick your build/); await breite(p, 'My gear'); await nurEnglisch(p, 'My gear');
+  // Der Abzug wächst mit den Akten, Belohnungen der Kampagne zählen, eingetippte Zahlen gelten auch nach einem Tausch
+  await p.selectOption('#a-wo', '1'); assert.equal(await prozent(), '75% 75% 75% 10%'); await p.selectOption('#a-wo', '7'); await p.click('#a-inhalt a[href="#kampagne"]'); await p.waitForSelector('.kampagne input'); await p.check('.kampagne input >> nth=0'); await p.goBack(); await p.waitForFunction(() => APP.jetzt() === 'ausruestung'); assert.equal(await prozent(), '72% 59% 59% 10%', 'Beira gibt 10% Kälte');
+  await p.click('#a-spiel summary'); await p.fill('#a-feuer', '101'); await p.fill('#a-kalt', '60'); await p.fill('#a-blitz', '-5'); await p.click('#a-zahlen button'); assert.match(await prozent(), /^75% 60% −5% /); assert.match(await p.innerText('.widerstand'), /26% spare[\s\S]*15% missing[\s\S]*80% missing/);
+  // Ein dritter Ring: gefragt wird, welchen er ersetzt
+  await nimm(stueck('Rings', 'Dritter', 'Ruby Ring', '+24% to Fire Resistance (implicit)', '+70 to maximum Life', '+40% to Cold Resistance')); await p.waitForSelector('dialog[open] [data-tu=hier]'); assert.equal(await p.locator('dialog [data-tu=hier]').count(), 2); await p.click('dialog [data-p=ring1]'); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  assert.match(await prozent(), /^75% 75% −66% /); await p.click('[data-tu=azurueck]'); assert.match(await prozent(), /^75% 60% −5% /); await p.click('#a-spiel summary'); await p.click('[data-tu=aohne]'); assert.ok(!/Based on the numbers/.test(await p.innerText('#a-inhalt')));
+  // Mit Build: das Schlechteste zuerst, von dort zum Craften. Ein Stab statt der Waffe des Builds fällt auf.
+  await p.evaluate(async () => { await POE2X.laden(); const b = POE2D.builds.liste.find((x) => x.id === 'ice-strike-invoker') || POE2D.builds.liste.find((x) => x.teile.some((y) => y[0] === 'Rings')); APP.speicher.schreib('meinbuild', { id: b.id, n: b.name, s: 'A' }); APP.zeige(); });
+  await p.waitForSelector('[data-tu=aersatz]'); assert.ok(await p.locator('.posten .zeile[data-tu=aersatz]').count() >= 2); await breite(p, 'ersetzen'); await nurEnglisch(p, 'ersetzen'); await p.click('.posten .knopf[data-tu=aersatz] >> nth=0'); await p.waitForSelector('dialog[open] [data-tu=los]'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  // Ein Teil antippen: alle Zeilen, prüfen, ablegen
+  await p.click('[data-tu=ateil][data-p=hand]'); await p.waitForSelector('dialog[open] [data-tu=pruef]'); assert.match(await p.innerText('dialog'), /12% increased Attack Speed/); await nurEnglisch(p, 'Teil'); await p.click('dialog [data-tu=pruef]'); await p.waitForFunction(() => APP.jetzt() === 'pruefen'); await p.waitForSelector('#a-vergleich'); assert.match(await p.innerText('#a-vergleich'), /You wear this/);
+  // Neuer Fund in der Prüfung: Unterschiede, Folgen für die Widerstände, anziehen
+  await p.evaluate((x) => POE2E.setzeText(x), stueck('Gloves', 'Neuer Fund', 'Vaal Gloves', 'Sockets: S', '+78 to maximum Life', '16% increased Attack Speed', '+30% to Lightning Resistance')); t = await p.innerText('#a-vergleich'); assert.match(t, /Better in every value that differs/); assert.match(t, /Life\s+37\s+better\s+41 → 78/); assert.match(t, /Lightning Resistance\s+30%\s+better/); assert.match(t, /Your resistances with it: lightning/); await breite(p, 'Vergleich'); await nurEnglisch(p, 'Vergleich');
+  await p.click('[data-tu=atragen]'); assert.match(await p.innerText('#a-vergleich'), /You wear this/); await p.evaluate((x) => POE2E.setzeText(x), stueck('Rings', 'Vierter', 'Ruby Ring', '+24% to Fire Resistance (implicit)', '+30 to maximum Mana')); assert.equal(await p.locator('[data-tu=agegen]').count(), 2); await p.click('[data-tu=agegen][aria-pressed=false]'); assert.equal(await p.locator('[data-tu=agegen][aria-pressed=true]').count(), 1);
+  await p.evaluate(() => POE2E.setzeText('Item Class: Boots\nRarity: Unique\nWanderlust\nWrapped Sandals\n--------\nItem Level: 20\n--------\n20% increased Movement Speed')); await p.waitForSelector('#g-unikat .zeile'); assert.match(await p.innerText('#a-vergleich'), /Worse in every value/);
+  // Freies Suffix: „Add it“ übernimmt das Item in den Planer
+  await nimm(stueck('Helmets', 'Schwach', 'Ancestral Tiara', 'Sockets: S', '+88 to maximum Life')); await p.goto(u + '#ausruestung'); await p.waitForSelector('[data-tu=asuffix]', { timeout: 4000 }); await p.click('[data-tu=asuffix] >> nth=0'); await p.waitForFunction(() => APP.jetzt() === 'bauen'); assert.ok(await p.locator('.wunsch').count() >= 1); await p.goBack(); await p.waitForFunction(() => APP.jetzt() === 'ausruestung');
+  await p.reload(); await p.waitForSelector('.widerstand'); assert.equal(await p.locator('[data-tu=ateil]').count(), 8); await p.click('[data-tu=ateil][data-p=guertel]'); await p.click('dialog [data-tu=ab]'); assert.equal(await p.locator('[data-tu=ateil]').count(), 7); assert.equal(await p.evaluate(() => APP.speicher.lies('ausruestung').s.guertel), null);
+  // Die Startseite sagt, was ansteht
+  await p.goto(u + '#craften'); await p.waitForFunction(() => /^Missing: .*\d+% \w+ resistance$/.test((document.querySelector('#a-start') || {}).textContent)); await breite(p, 'Startseite'); await p.goto(u + '#ausruestung');
+  // Kaputtes im Speicher stört nicht
+  for (const x of ['Unsinn', { s: { helm: 7, brust: { t: 5 }, hand: { t: 'Quatsch' } }, wo: 'x', spiel: { wo: 'y' } }]) { await p.evaluate((y) => APP.speicher.schreib('ausruestung', y), x); await p.reload(); await p.waitForSelector('#a-text'); assert.ok(await p.locator('[data-tu=aleer]').count() >= 9); }
+}));
+
 it('Foto eines Gegenstands: Knopf erscheint nur mit Claude, Abbrechen und Fehler klappen', () => mitSeite(async (p, u) => {
   const bild = { name: 'foto.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(ORT, 'symbol-192.png')) };
   await p.goto(u + '#pruefen'); await p.waitForSelector('#g-text'); assert.equal(await p.locator('#g-datei').count(), 0);
@@ -348,6 +389,11 @@ it('Foto eines Gegenstands: Knopf erscheint nur mit Claude, Abbrechen und Fehler
   for (const [tun, soll] of [['nein({ code: "rate_limited" })', /used up for now/], ['nein({ code: "not_granted" })', /permission/], ['ok({ text: "NO ITEM" })', /No item can be recognised/]]) {
     await p.evaluate(() => { window.antwort = null; }); await p.setInputFiles('#g-datei', bild); await p.waitForFunction(() => window.antwort); await p.evaluate('window.antwort.' + tun); await p.waitForFunction((x) => new RegExp(x).test(document.body.innerText), soll.source);
   }
+  // My gear: mehrere Fotos auf einmal, eins nach dem anderen; Fragen dazu kommen nacheinander
+  const ring = (n) => `Item Class: Rings\nRarity: Rare\n${n}\nRuby Ring\n--------\nItem Level: 80\n--------\n+${50 + n.length} to maximum Life`, bringe = async (l) => { await p.evaluate(() => { window.antwort = null; }); await p.setInputFiles('#g-datei', l.map(() => bild)); for (const n of l) { await p.waitForFunction(() => window.antwort); await p.evaluate((t) => { const a = window.antwort; window.antwort = null; a.ok({ text: t }); }, ring(n)); } await p.waitForSelector('#g-datei', { state: 'attached' }); };
+  await p.goto(u + '#ausruestung'); await p.waitForSelector('#g-datei', { state: 'attached' }); await breite(p, 'Fotos'); await bringe(['Eins', 'Zwei']); assert.equal(await p.locator('[data-tu=ateil]').count(), 2);
+  await bringe(['Drei', 'Vier']); await p.waitForSelector('dialog[open] [data-tu=hier]'); assert.equal(await p.locator('dialog').count(), 1); assert.match(await p.innerText('dialog'), /Drei[\s\S]*Eins[\s\S]*Zwei/); await p.click('dialog [data-p=ring1]'); await p.waitForFunction(() => /Vier[\s\S]*Drei[\s\S]*Zwei/.test(document.querySelector('dialog').innerText)); await p.click('dialog [data-p=ring2]'); await p.waitForFunction(() => !document.querySelector('dialog'));
+  assert.deepEqual(await p.locator('[data-tu=ateil] b').allInnerTexts(), ['Drei', 'Vier']); await p.goto(u + '#pruefen'); await p.waitForSelector('#g-datei', { state: 'attached' });
   await p.setInputFiles('#g-datei', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('kein Bild') }); await p.waitForFunction(() => /cannot be opened/.test(document.body.innerText)); await p.waitForSelector('#g-datei', { state: 'attached' });
 }));
 
@@ -437,6 +483,19 @@ it('Bauplan: halbfertig kaufen, Wege vergleichen, sicher einkaufen, umschmieden'
   await p.click('#frage .antwort:has-text("Fire Resistance") >> nth=0'); await p.waitForFunction(() => /And the second one/.test(document.querySelector('#frage').innerText)); await p.click('#frage .antwort:has-text("Other suffix")');
   await p.waitForFunction(() => /Chilling Flux/.test(document.querySelector('#schritt').innerText)); assert.match(await p.innerText('#schritt'), /Then it is done/);
   assert.equal((await p.innerText('.begleiter .item')).match(/fractured/g).length, 2); assert.ok(Math.abs(await p.evaluate(() => APP.speicher.lies('begleiter').kosten - 2 * APP.preise.ex('Scarlet Hide'))) < 1e-9);
+}));
+
+it('Nach dem Tippen in ein Feld genügt ein Tipp, Seitenwechsel dabei stört nicht', () => mitSeite(async (p, u) => {
+  const tippe = async (feld, wert) => { await p.waitForSelector(feld); await p.locator(feld).focus(); await p.keyboard.press('Control+A'); await p.keyboard.type(wert); };
+  const drauf = async (sel) => { const e = p.locator(sel).first(); await e.evaluate((x) => x.scrollIntoView({ block: 'center' })); const q = await e.boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); };
+  await p.click('#v-craften [data-k="Ring"]'); await p.click('dialog [data-tu=basis] >> nth=0'); await p.click('[data-tu=vorlage] >> nth=0'); await p.waitForSelector('.wunsch');
+  // Die Änderung zeichnet die Seite neu, der angetippte Knopf wirkt trotzdem und kennt den neuen Wert
+  const n = await p.locator('.wunsch').count(); await tippe('#f-ilvl', '79'); await drauf('.wunsch [data-tu=weg]'); await p.waitForFunction((x) => document.querySelectorAll('.wunsch').length === x - 1, n); assert.equal(await p.evaluate(() => APP.speicher.lies('bau').ilvl), 79);
+  await tippe('#f-ilvl', '80'); await drauf('[data-tu=rechne]'); await p.waitForSelector('.rechnet, p.gross'); assert.equal(await p.evaluate(() => APP.speicher.lies('bau').ilvl), 80);
+  // Mitten im Tippen die Seite wechseln, zurückgehen, neu laden: der Wert bleibt, nichts bricht ab
+  await p.goto(u + '#craften'); await p.evaluate(() => APP.speicher.schreib('plan', null)); await p.goto(u + '#bauen'); await tippe('#f-ilvl', '78'); await p.evaluate(() => { location.hash = 'waehrung'; }); await p.waitForFunction(() => APP.jetzt() === 'waehrung' && document.querySelector('#v-nachschlagen').innerText.length > 200); assert.equal(await p.evaluate(() => APP.speicher.lies('bau').ilvl), 78);
+  // Aszendenz-Karte ohne gewählte Klasse, nachdem eine andere Karte offen war
+  await p.goto(u + '#baum'); await p.waitForSelector('#ba-bild'); await p.click('[data-tu=blatt][data-v=s]'); await p.waitForSelector('.baumleer'); await p.setViewportSize({ width: 360, height: 700 }); await p.waitForTimeout(200); await p.locator('#ba-bild').focus(); await p.keyboard.press('Enter'); assert.equal(await p.locator('.baumknoepfe:visible').count(), 0);
 }));
 
 it('Zurück-Taste, Neuladen und eigene Preise', () => mitSeite(async (p, u) => {

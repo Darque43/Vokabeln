@@ -1,6 +1,7 @@
 /* Was ist neu, neueste zuerst, auf Englisch. Spieldaten trägt quellen/aktualisieren.js ein, Neues in der App von Hand.
    d = Tag, art = app | spiel, t = Titel, x = Text, h = Seite dazu */
 (globalThis.POE2D = globalThis.POE2D || {}).neues = [
+{"d":"2026-12-30","art":"app","t":"My gear","x":"Save what you wear, by text or photo. The app adds up your resistances, life and more, says how to fill them up cheaply and which piece to replace first for your build. Check an item then compares every new find with what you wear.","h":"ausruestung"},
 {"d":"2026-12-30","art":"app","t":"Ask Claude","x":"Tap Ask Claude at the top and ask in your own words, in any language: what an omen does, which build suits you, how to make an item. Claude looks it up in this app and works out a real plan that you can open with one tap. It also knows your build and the page you came from. Waystone wishes like “waystone tier 15 with pack size and rarity” work now too.","h":"fragen"},
 {"d":"2026-12-30","art":"app","t":"Recipes that pay off","x":"The recipes now show what you can combine at the Forgemaster’s Bench for a profit today, and on how many of the last days it paid off. Also new: a price that jumps for a single day no longer upsets your plans.","h":"rezepte"},
 {"d":"2026-12-30","art":"app","t":"A build for every ascendancy","x":"Nine new builds: now even Blood Mage, Chronomancer, Disciple of Varashta, Invoker and Abyssal Lich have one. Popular ones like Explosive Bleed, Chaos Trap, Lightning Arrow and Totem Shaman are in too.","h":"builds"},

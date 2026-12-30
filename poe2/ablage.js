@@ -8,10 +8,10 @@
 (function (W) {
   'use strict';
   const A = W.APP, S = A.speicher, DOK = W.document;
-  const GRUPPEN = { schmiede: ['bau', 'plan', 'begleiter', 'budget'], gemerkt: ['projekte'], kampagne: ['kampagne'], einstellungen: ['einst', 'preise', 'gesehen'], ueben: ['ueben', 'gegenstand'], baum: ['baum'], builds: ['meinbuild', 'ausbau'], truhe: ['truhe'] };
+  const GRUPPEN = { schmiede: ['bau', 'plan', 'begleiter', 'budget'], gemerkt: ['projekte'], kampagne: ['kampagne'], einstellungen: ['einst', 'preise', 'gesehen'], ueben: ['ueben', 'gegenstand'], baum: ['baum'], builds: ['meinbuild', 'ausbau'], truhe: ['truhe'], ausruestung: ['ausruestung'] };
   const NAMEN = Object.keys(GRUPPEN), gruppeVon = Object.fromEntries(NAMEN.flatMap((g) => GRUPPEN[g].map((k) => [k, g]))), ALLE = Object.keys(gruppeVon);
   /** Welche Ansicht zeigt was? Nur sie wird neu gezeichnet, wenn von woanders etwas kommt. Sprache und Preise stecken überall drin. */
-  const UEBERALL = ['einst', 'preise'], ZEIGT = { craften: ['projekte', 'bau', 'begleiter', 'gesehen', 'meinbuild', 'ausbau'], bauen: ['bau', 'plan', 'begleiter', 'budget'], begleiter: ['bau', 'plan', 'begleiter'], pruefen: ['gegenstand', 'bau'], ueben: ['ueben', 'bau', 'plan'], kampagne: ['kampagne'], baum: ['baum'], builds: ['meinbuild'], build: ['meinbuild', 'ausbau'], truhe: ['truhe', 'meinbuild', 'ausbau'] };
+  const UEBERALL = ['einst', 'preise'], ZEIGT = { craften: ['projekte', 'bau', 'begleiter', 'gesehen', 'meinbuild', 'ausbau', 'ausruestung'], bauen: ['bau', 'plan', 'begleiter', 'budget'], begleiter: ['bau', 'plan', 'begleiter'], pruefen: ['gegenstand', 'bau', 'ausruestung'], ausruestung: ['ausruestung', 'kampagne', 'meinbuild', 'ausbau'], ueben: ['ueben', 'bau', 'plan'], kampagne: ['kampagne'], baum: ['baum'], builds: ['meinbuild'], build: ['meinbuild', 'ausbau'], truhe: ['truhe', 'meinbuild', 'ausbau'] };
   const HOECHSTENS = 200000; // Zeichen je Dokument; erlaubt sind 256 KiB
 
   /* ---------------------------------------------------------------- Inhalt vergleichen und zusammenführen */
@@ -34,6 +34,7 @@
     preise: (vorn, hinten) => Object.assign({}, hinten, vorn),
     projekte(vorn, hinten) { const schon = new Set(vorn.map(wer)); return vorn.concat(hinten.filter((x) => !schon.has(wer(x)))).slice(0, 40); },
     ausbau(vorn, hinten) { const f = Object.assign({}, hinten.fertig, vorn.fertig); for (const b of Object.keys(f)) f[b] = Object.assign({}, (hinten.fertig || {})[b], (vorn.fertig || {})[b]); return Object.assign({}, vorn, { fertig: f }); }, // je Build und Teil
+    ausruestung: (vorn, hinten) => Object.assign({}, vorn, { s: Object.assign({}, hinten.s, vorn.s) }), // je Platz; abgelegt steht dort null
     baum(vorn, hinten) { return Object.assign({}, vorn, { p: Object.assign({}, hinten.p, vorn.p), s: Object.assign({}, hinten.s, vorn.s), t: vorn.t.length ? vorn.t : hinten.t, g: vorn.g.length ? vorn.g : hinten.g }); }, // je Klasse und Aszendenz ein eigener Baum
     kampagne(vorn, hinten) {
       const c = vorn.c.map((x) => { const y = hinten.c.find((z) => z.n === x.n); return y ? { n: x.n, f: Object.assign({}, y.f, x.f), w: Object.assign({}, y.w, x.w) } : x; });

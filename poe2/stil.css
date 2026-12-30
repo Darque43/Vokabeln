@@ -151,7 +151,7 @@ a.knopf { text-decoration: none; } .knopf > svg:last-child, .raus > svg { width:
 
 /* Ergebnis */
 .kasten { background: var(--karte); border-radius: 6px; padding: 18px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-.kasten .liste { background: none; margin: 0 -16px; border-radius: 0; } .kasten > .chips { margin: 0 -16px; }
+.kasten .liste { background: none; margin: 0 -16px; border-radius: 0; } .kasten .zeile, .kasten .posten > .zt:first-child { padding-left: 16px; } .kasten .liste > .zeile, .kasten .teilneben { padding-right: 16px; } .kasten .posten > .knopf, .kasten .posten > .mitex { margin-right: 16px; } .kasten > .chips { margin: 0 -16px; }
 p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .streifen { margin: 2px 0 4px; } .bahn { position: relative; height: 10px; background: var(--feld); border-radius: 5px; } .kern { position: absolute; inset: 0 auto 0; background: var(--rune); opacity: .85; border-radius: 5px; } .strich { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--tinte); border-radius: 2px; box-shadow: 0 0 0 2px var(--karte); }
 .marken { position: relative; height: 44px; margin-top: 8px; font-size: 15px; color: var(--matt); line-height: 1.25; } .marken span { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; } .marken .r { right: 0; transform: none; text-align: right; } .marken b { display: block; color: var(--tinte); font-size: 17px; }
@@ -275,6 +275,13 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .suchtext .knopf, .posten > .knopf { flex: none; } .versteckt { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 .leuchte > :not(summary) { margin-bottom: 12px; } .leuchte > :last-child { margin-bottom: 4px; } .leuchte h3 { font: 700 16px/1.3 "Alegreya Sans", system-ui, sans-serif; margin-bottom: 6px; }
 .haken.zeile { cursor: pointer; } #t-bau { gap: 16px; } #t-eigene:empty, #t-mein:empty { display: none; } #t-mein { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+/* My gear */
+.widerstand { list-style: none; display: grid; gap: 12px; } .widerstand li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; } .widerstand b { display: inline-block; min-width: 2.8em; text-align: right; } .widerstand .balken { flex: 1 1 100%; height: 6px; border-radius: 3px; }
+.vierer { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 12px 0; } .vierer .mitex { justify-self: stretch; } .vierer input { flex: 1; min-width: 0; }
+.gemerkt { display: flex; align-items: center; gap: 8px; min-height: 44px; } .gemerkt svg { width: 20px; height: 20px; flex: none; color: var(--rune); } #a-info:empty, #g-foto:empty { display: none; }
+.unterschied dt { color: var(--tinte); min-width: 0; overflow-wrap: anywhere; } .unterschied dd { flex: none; display: flex; align-items: baseline; gap: 12px; } .kasten .unterschied dd small { display: inline; order: -1; } .unterschied .trend { min-width: 3.4em; justify-content: flex-end; } .unterschied .trend { font-size: 17px; } #a-vergleich:empty { display: none; } #a-vergleich .knopf { justify-self: start; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Was ist neu, Preisverlauf */
 .neuband { display: flex; align-items: center; gap: 4px; background: var(--runentief); border-radius: 6px; padding: 2px 4px 2px 14px; } .neuband .zt { flex: 1; min-height: 52px; align-content: center; } .neuband small { color: #bfe3e4; } .neuband .rund { color: #d5f7f8; }
