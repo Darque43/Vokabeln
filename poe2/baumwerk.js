@@ -151,14 +151,15 @@
     }
     return best;
   }
-  /** Genommene Knoten so ordnen, wie man sie am besten nimmt: erst der Weg zum nächsten Ziel, dann zum übernächsten. */
-  function folge(k, z, genommen, ziele) {
-    const g = new Set(), aus = [], rest = new Set(ziele.filter((n) => genommen.has(n))), eng = { start: z.start, zu: new Uint8Array(k.N).fill(1) };
+  /** Genommene Knoten so ordnen, wie man sie am besten nimmt: erst der Weg zum nächsten Ziel, dann zum übernächsten.
+      zug = so viel zählt jeder Platz weiter hinten in der Liste der Ziele wie Umweg (100 = ein Punkt); 0 = nur die Nähe zählt. */
+  function folge(k, z, genommen, ziele, zug) {
+    const g = new Set(), aus = [], rest = new Set(ziele.filter((n) => genommen.has(n))), eng = { start: z.start, zu: new Uint8Array(k.N).fill(1) }, platz = new Map(ziele.map((n, i) => [n, (zug || 0) * i]));
     for (const n of genommen) eng.zu[n] = 0;
     while (rest.size) {
       const { weit, von } = suche(k, eng, g, -1);
       let b = -1;
-      for (const n of rest) if (weit[n] < 1e9 && (b < 0 || weit[n] < weit[b])) b = n;
+      for (const n of rest) if (weit[n] < 1e9 && (b < 0 || weit[n] + platz.get(n) < weit[b] + platz.get(b))) b = n;
       if (b < 0) break;
       const l = rueck(von, b, weit);
       for (const n of l) { g.add(n); rest.delete(n); }
@@ -204,14 +205,21 @@
     }
     return (aus.length ? aus : verstreut).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[1]);
   }
-  /** Knoten nach genauem Namen, wichtige Arten zuerst. Bei mehreren gewinnt der nächste zum Start der Klasse. */
+  /** Knoten nach genauem Namen, wichtige Arten zuerst. Bei mehreren gewinnt der nächste zum Start der Klasse.
+      Heißt ein Knoten bei dieser Klasse anders, findet ihn auch der Name, den er bei den übrigen trägt: Anleitungen nennen oft den. */
   function nachName(k, name, lage) {
     const l = [], ziel = klein(name), z = zugang(k, lage);
     for (let n = 0; n < k.N; n++) if (k.art[n] !== START && !z.zu[n] && klein(text(k, n, lage)[0]) === ziel) l.push(n);
+    if (!l.length) for (const h in B().anders) { const n = k.nr.get(+h); if (n !== undefined && !z.zu[n] && [k.text[n], ...Object.values(B().anders[h])].some((t) => klein(B().texte[t][0]) === ziel)) l.push(n); }
     if (l.length < 2) return l;
     const s = z.start[0], weit = (n) => (s === undefined ? 0 : Math.hypot(k.x[n] - k.x[s], k.y[n] - k.y[s])), wichtig = (n) => (k.art[n] === SCHLUESSEL ? 0 : k.art[n] === BEKANNT ? 1 : 2);
     return l.sort((a, b) => wichtig(a) - wichtig(b) || weit(a) - weit(b));
   }
 
-  W.POE2V = { KLEIN, BEKANNT, SCHLUESSEL, FASSUNG, START, ATTRIBUT, PUNKTE, karte, klasse, aszendenz, lageVon, text, nurMit, zugang, suche, weg, verbunden, ohne, punkte, verbinde, folge, summe, finde, nachName };
+  /** Ungefähr ab dieser Stufe hat man so viele Punkte; die 24 Punkte aus Aufgaben verteilen sich über die Kampagne bis Stufe 60. */
+  const abStufe = (p) => (p >= 83 ? p - 23 : Math.max(1, Math.round(1 + p / (1 + 24 / 59))));
+  /** Umgekehrt: so viele Punkte hat man ungefähr auf dieser Stufe. */
+  const punkteBei = (s) => (s >= 60 ? s + 23 : Math.max(0, Math.round((s - 1) * (1 + 24 / 59))));
+
+  W.POE2V = { KLEIN, BEKANNT, SCHLUESSEL, FASSUNG, START, ATTRIBUT, PUNKTE, karte, klasse, aszendenz, lageVon, text, nurMit, zugang, suche, weg, verbunden, ohne, punkte, verbinde, folge, summe, finde, nachName, abStufe, punkteBei };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -3,7 +3,8 @@
 
    Stand „baum“ im Speicher: { k: Klasse, a: Aszendenz, blatt: p | s | a | g, p: { Klasse: [Kennungen] }, s: { Aszendenz: [Kennungen] },
    t: Atlas, g: Genesis }. Gespeichert werden die Kennungen des Spiels, nicht die Nummern: Die ändern sich mit neuen Daten.
-   schau = ein fremder Baum zum Ansehen (Build), der den eigenen nicht anfasst. */
+   schau = ein fremder Baum zum Ansehen (Build), der den eigenen nicht anfasst. Hat er eine reihe (Kennungen in der Reihenfolge des
+   Nehmens), lässt er sich mit dem Regler für jede Stufe des Charakters zeigen. */
 (function (W) {
   'use strict';
   const A = W.APP, V = W.POE2V, G = W.POE2G, D = W.POE2D, DOK = W.document, { $, esc, br, ic, nf, worte } = A;
@@ -20,7 +21,10 @@
   const q = () => schau || Z, lage = () => ({ klasse: q().k, asz: q().a });
   let K = null, zug = null, genommen = new Set(), blatt = 'p';
   let gewaehlt = -1, vorschau = [], verlust = null, treffer = [], trefferSet = new Set(), trefferNr = -1, ziele = new Set();
-  const listeVon = (o) => (blatt === 'p' ? o.p[o.k] : blatt === 's' ? o.s[o.a] : blatt === 'a' ? o.t : o.g) || [];
+  /** Alles, was man auf dieser Stufe schon hat. */
+  const bisStufe = (o) => { const p = V.punkteBei(o.stufe), l = []; let n = 0; for (const h of o.reihe) { const x = K.nr.get(h); if (x === undefined) continue; n += V.punkte(K, [x]); if (n > p) break; l.push(h); } return l; };
+  const mitRegler = () => !!(schau && schau.reihe && blatt === 'p');
+  const listeVon = (o) => (o.reihe && blatt === 'p' ? bisStufe(o) : blatt === 'p' ? o.p[o.k] : blatt === 's' ? o.s[o.a] : blatt === 'a' ? o.t : o.g) || [];
   function schreibe() {
     const l = [...genommen].map((n) => K.id[n]);
     if (blatt === 'p') Z.p = Object.assign({}, Z.p, { [Z.k]: l }); else if (blatt === 's') Z.s = Object.assign({}, Z.s, { [Z.a]: l }); else if (blatt === 'a') Z.t = l; else Z.g = l;
@@ -202,7 +206,7 @@
     if (!l.length) return;
     let a = 1e9, b = 1e9, x = -1e9, y = -1e9;
     for (const n of l) { a = Math.min(a, K.x[n]); x = Math.max(x, K.x[n]); b = Math.min(b, K.y[n]); y = Math.max(y, K.y[n]); }
-    const unten = infoHoehe(), oben = 56, h = Math.max(120, hoehe - unten - oben), s = grenze(Math.min((breite - (blatt === 's' ? 150 : 70)) / Math.max(300, x - a), (h - 50) / Math.max(300, y - b)), weit, Math.min(nah, hoechstens || 0.3));
+    const unten = infoHoehe(), oben = Math.max(56, ($('.baumoben') || {}).offsetHeight + 16 || 0), h = Math.max(120, hoehe - unten - oben), s = grenze(Math.min((breite - (blatt === 's' ? 150 : 70)) / Math.max(300, x - a), (h - 50) / Math.max(300, y - b)), weit, Math.min(nah, hoechstens || 0.3));
     fliege((a + x) / 2, (b + y) / 2 + (unten - oben) / 2 / s, s, ms);
   }
   const alleKnoten = () => { const l = []; for (let n = 0; n < K.N; n++) if (sichtbar[n]) l.push(n); return l; };
@@ -304,7 +308,7 @@
     if (n < 0) { i.hidden = true; i.innerHTML = ''; return; }
     const [name, zeilen] = V.text(K, n, lage()), z = D.baum.dazu[K.id[n]], nur = V.nurMit(K, n), mein = genommen.has(n), p = V.punkte(K, mein ? verlust || [] : vorschau), wichtig = K.art[n] === V.BEKANNT && blatt === 'p' && D.passive && D.passive.liste.find((x) => x[0] === name && x[5].length);
     const knopf = schau ? '' : !darf() ? '<button class="haupt" data-tu="held">Pick your class to plan</button>' : mein ? `<button class="knopf" data-tu="weg">Give back${p > 1 ? ` ${p} points` : ''}</button>` : vorschau.length ? `<button class="haupt" data-tu="nimm">${p ? `Take it, ${mz(p, 'point')}` : 'Take it, no points'}</button>` : '';
-    i.innerHTML = `<div class="ikopf2"><div><h2>${esc(name || ARTNAME[K.art[n]])}</h2><p class="klein">${[ARTNAME[K.art[n]], nur && `only ${V.aszendenz(nur).name}`, mein && 'taken'].filter(Boolean).join(' · ')}</p></div><button class="rund" data-tu="infozu" aria-label="Close">${ic.zu}</button></div>
+    i.innerHTML = `<div class="ikopf2"><div><h2>${esc(name || ARTNAME[K.art[n]])}</h2><p class="klein">${[ARTNAME[K.art[n]], nur && `only ${V.aszendenz(nur).name}`, mitRegler() && schau.reihe.includes(K.id[n]) ? `at about level ${Math.min(100, V.abStufe(schau.reihe.indexOf(K.id[n]) + 1))}` : mein && 'taken'].filter(Boolean).join(' · ')}</p></div><button class="rund" data-tu="infozu" aria-label="Close">${ic.zu}</button></div>
       ${zeilen ? `<div class="iuni">${zeilen.split('\n').map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
       ${z && z[0] === 'w' ? `<p><b>Choose one:</b></p><ul class="wahlen">${z[1].map((o) => `<li><b>${esc(o[0])}</b>${o[1] ? `<span>${br(o[1])}</span>` : ''}</li>`).join('')}</ul>` : z ? `<ul class="wahlen">${z[1].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${wichtig ? `<p class="rezept klein">Amulet anointing: ${wichtig[5].map((x) => G.chip(x)).join(' ')}</p>` : ''}${knopf}`;
@@ -321,8 +325,19 @@
     if (!z) return;
     if (!K) { z.innerHTML = ''; return; }
     const p = V.punkte(K, genommen), m = hoechst();
-    z.innerHTML = schau ? `<div class="baumschau"><span class="zt"><b>${esc(schau.titel)}</b><small>${schau.gast ? 'just looking' : m ? `${p} of ${m} points` : mz(p, 'point')}</small></span>${schau.gast ? '' : '<button class="knopf" data-tu="uebernimm">Use it</button>'}<button class="rund" data-tu="schauzu" aria-label="Back to your own tree">${ic.zu}</button></div>`
+    z.innerHTML = schau ? `<div class="baumschau"><span class="zt"><b>${esc(schau.titel)}</b><small>${schau.gast ? 'just looking' : m ? `${p} of ${m} points` : mz(p, 'point')}</small></span>${schau.gast ? '' : '<button class="knopf" data-tu="uebernimm">Use it</button>'}<button class="rund" data-tu="schauzu" aria-label="${schau.zurueck ? 'Back to the build' : 'Back to your own tree'}">${ic.zu}</button></div>${mitRegler() ? `<div class="baumstufe"><label for="ba-regler">Level <b>${schau.stufe}</b></label><input type="range" id="ba-regler" min="2" max="100" value="${schau.stufe}"><small>${naechstes()}</small></div>` : ''}`
       : !darf() ? '<button class="baumpille" data-tu="held">Pick your class to plan</button>' : `<button class="baumpille${m && p > m ? ' rot' : ''}" data-tu="summe">${m ? `${p} of ${m} points` : mz(p, 'point')}${ic.rechts}</button>`;
+  }
+  /** Welches wichtige Passiv kommt auf der eingestellten Stufe als Nächstes dran? */
+  function naechstes() {
+    const h = schau.ziele.find((x) => !genommen.has(K.nr.get(x))), n = h === undefined ? -1 : K.nr.get(h);
+    return n < 0 ? 'Complete. Slide down to see how it grows' : `Next: ${esc(V.text(K, n, lage())[0] || ARTNAME[K.art[n]])}`;
+  }
+  function stelleStufe(s) {
+    schau.stufe = s;
+    genommen = V.verbunden(K, zug, new Set(bisStufe(schau).map((h) => K.nr.get(h))));
+    faerbe(); if (gewaehlt >= 0) infoZeigen();
+    const z = $('#ba-pille'); $('label b', z).textContent = s; $('.baumstufe small', z).innerHTML = naechstes(); $('.baumschau small', z).textContent = `${V.punkte(K, genommen)} of ${hoechst()} points`;
   }
   function trefferZeigen() {
     const z = $('#ba-treffer');
@@ -376,12 +391,10 @@
       A.tippt(e, { wer(z) { const neu = z.dataset.k !== Z.k; Z.k = z.dataset.k; Z.a = z.dataset.a; merke(); f.zu(); zeichne(neu || blatt === 's'); } });
     } });
   }
-  /** Ungefähr ab dieser Stufe hat man so viele Punkte; die 24 Punkte aus Aufgaben verteilen sich über die Kampagne bis Stufe 60. */
-  const abStufe = (p) => (p >= 83 ? p - 23 : Math.max(1, Math.round(1 + p / (1 + 24 / 59))));
   function ueberblick() {
     const p = V.punkte(K, genommen), da = lage(), namen = [...genommen].filter((n) => K.art[n] === V.SCHLUESSEL || K.art[n] === V.BEKANNT).sort((a, b) => (K.art[b] === V.SCHLUESSEL) - (K.art[a] === V.SCHLUESSEL)), l = V.summe(K, genommen, da), attribute = [...genommen].filter((n) => K.art[n] === V.ATTRIBUT).length;
     const f = A.sheet({ titel: schau ? esc(schau.titel) : blatt === 'p' ? `Your ${esc(heldName())} tree` : blatt === 's' ? esc(heldName()) : `Your ${BLATT[blatt]} tree`, bei(e) {
-      e.innerHTML = `${genommen.size ? `<p><b>${mz(p, 'point')}</b>${blatt === 'p' && p ? `. You have that many at about level ${Math.min(100, abStufe(p))}.` : ''}${blatt === 'p' && p > hoechst() ? ` That is more than the ${hoechst()} points a character can get.` : ''}</p>
+      e.innerHTML = `${genommen.size ? `<p><b>${mz(p, 'point')}</b>${blatt === 'p' && p ? `. You have that many at about level ${Math.min(100, V.abStufe(p))}.` : ''}${blatt === 'p' && p > hoechst() ? ` That is more than the ${hoechst()} points a character can get.` : ''}</p>
         ${namen.length ? `<h3>Keystones and notables</h3><div class="liste">${namen.map((n) => { const t = V.text(K, n, da); return `<button class="zeile" data-tu="hin" data-n="${n}"><span class="zt"><b${K.art[n] === V.SCHLUESSEL ? ' class="fu"' : ''}>${esc(t[0])}</b><small>${esc(t[1].replace(/\n/g, ' / '))}</small></span></button>`; }).join('')}</div>` : ''}
         ${l.length ? `<h3>Everything added up</h3><ul class="summen">${l.slice(0, 80).map((x) => `<li>${esc(x.text)}${!x.zahl && x.mal > 1 ? ` <small>× ${x.mal}</small>` : ''}</li>`).join('')}</ul>${attribute ? `<p class="klein">${mz(attribute, 'attribute passive')}: you choose Strength, Dexterity or Intelligence for each.</p>` : ''}` : ''}
         ${schau ? '' : '<button class="knopf" data-tu="leeren">Clear this tree</button>'}` : '<p>Nothing taken yet. Tap a passive on the map, then <b>Take it</b>. The app finds the shortest way and takes everything in between.</p>'}`;
@@ -395,7 +408,7 @@
   function zeichne(neuerPlatz) {
     const e = $('#v-builds');
     const da = bereite();
-    e.innerHTML = `<div class="baumseite"><div class="baumkopf"><div class="seg" role="group" aria-label="Which tree">${Object.entries(BLATT).map(([k, t]) => `<button data-tu="blatt" data-v="${k}" aria-pressed="${k === blatt}">${t}</button>`).join('')}</div>
+    e.innerHTML = `<div class="baumseite"><div class="baumkopf"><div class="seg" role="group" aria-label="Which tree">${Object.entries(BLATT).filter(([k]) => !schau || schau.gast || k === 'p' || k === 's').map(([k, t]) => `<button data-tu="blatt" data-v="${k}" aria-pressed="${k === blatt}">${t}</button>`).join('')}</div>
         <div class="baumzeile">${schau ? '' : `<button class="knopf" data-tu="held">${esc(heldName() || 'Class')}${ic.runter}</button>`}<label class="suchfeld">${ic.lupe}<input id="ba-suche" type="search" placeholder="Search, e.g. life" aria-label="Search this tree" autocomplete="off" enterkeyhint="search" value="${esc(suche)}"></label></div></div>
       <div class="baumfeld"><canvas id="ba-bild" tabindex="0" role="img" aria-label="${BLATT[blatt]} tree. Use the search field to find passives by name or effect."></canvas>
         <div class="chips um baumhelfer" id="ba-helfer" hidden></div>
@@ -439,7 +452,7 @@
     }
     const w = wunsch; wunsch = null;
     if (w && w.schau) schau = w.schau;
-    if (w && w.name) gastFuer(w);
+    if (w && w.name && !w.schau) gastFuer(w);
     if (w && w.blatt) { if (schau) schau.blatt = w.blatt; else { Z.blatt = w.blatt; merke(); } }
     if (w) suche = '';
     zeichne(!!w);
@@ -454,14 +467,15 @@
     rein: () => { halte(); fliege(sicht.x, sicht.y, sicht.s * 1.7, 220); }, raus: () => { halte(); fliege(sicht.x, sicht.y, sicht.s / 1.7, 220); }, alles: () => passe(alleKnoten(), 420),
     naechster: () => blaettere(1), vorher: () => blaettere(-1), liste: trefferListe,
     helfer(z) { suche = z.dataset.v; const i = $('#ba-suche'); i.value = suche; i.blur(); $('#ba-helfer').hidden = true; sucheJetzt(true); },
-    schauzu() { schau = null; zeichne(true); },
-    uebernimm() {
-      const o = schau; Z.k = o.k; Z.a = o.a; Z.p = Object.assign({}, Z.p, { [o.k]: (o.p[o.k] || []).slice() }); if (o.a) Z.s = Object.assign({}, Z.s, { [o.a]: (o.s[o.a] || []).slice() });
+    schauzu() { const n = schau && schau.zurueck; schau = null; if (n) A.gehe(n); else zeichne(true); },
+    uebernimm(z) {
+      const o = schau, da = (Z.p[o.k] || []).length, gleich = da === o.p[o.k].length && o.p[o.k].every((h) => Z.p[o.k].includes(h));
+      if (da && !gleich && !z.dataset.sicher) { z.dataset.sicher = 1; z.textContent = 'Replace yours?'; A.meldung(`You already have a ${V.klasse(o.k)[1]} tree. Tap again to replace it.`); return; } Z.k = o.k; Z.a = o.a; Z.p = Object.assign({}, Z.p, { [o.k]: (o.p[o.k] || []).slice() }); if (o.a) Z.s = Object.assign({}, Z.s, { [o.a]: (o.s[o.a] || []).slice() });
       Z.blatt = o.blatt; merke(); schau = null; zeichne(false); A.meldung('This is your tree now. Change it as you like.');
     },
     waehrung: (z) => W.POE2N.zeigeWaehrung(z.dataset.n),
   });
-  V0.addEventListener('input', (e) => { if (e.target.id !== 'ba-suche') return; suche = e.target.value; helferZeigen(); clearTimeout(sucheUhr); sucheUhr = setTimeout(() => sucheJetzt(true), 220); });
+  V0.addEventListener('input', (e) => { if (e.target.id === 'ba-regler' && mitRegler()) { stelleStufe(+e.target.value); return; } if (e.target.id !== 'ba-suche') return; suche = e.target.value; helferZeigen(); clearTimeout(sucheUhr); sucheUhr = setTimeout(() => sucheJetzt(true), 220); });
   V0.addEventListener('keydown', (e) => { if (e.target.id === 'ba-suche' && e.key === 'Enter') { e.preventDefault(); clearTimeout(sucheUhr); if (!treffer.length) sucheJetzt(true); else blaettere(1); e.target.blur(); } });
   function helferZeigen() { const h = $('#ba-helfer'), i = $('#ba-suche'); if (!h || !i) return; const zeig = DOK.activeElement === i && !i.value.trim(); if (zeig) h.innerHTML = VORSCHLAEGE().map((t) => `<button data-tu="helfer" data-v="${esc(t)}">${esc(t)}</button>`).join(''); h.hidden = !zeig; }
   V0.addEventListener('focusin', (e) => { if (e.target.id === 'ba-suche') helferZeigen(); });

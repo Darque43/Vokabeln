@@ -46,6 +46,7 @@
         <li><b>Mod chances and guaranteed mods</b>: estimates from ${L('https://poe2db.tw', 'PoE2DB')}, prepared by ${L('https://github.com/thirstyfishx/affixsmith', 'affixsmith')}. Licence ${L('https://creativecommons.org/licenses/by-nc-sa/3.0/', 'CC BY-NC-SA 3.0')}: not for commercial use.</li>
         <li><b>Uniques, search ids for trading</b>: ${L('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2', 'Path of Building Community')}, MIT licence</li>
         <li><b>Prices</b>, as of ${A.preise.standGenau}: ${L('https://poe.ninja/poe2/economy', 'poe.ninja')} and the in-game currency exchange</li>
+        <li><b>Builds</b>: grades from public tier lists, all named with links under <a href="#builds">Builds</a>. The texts were written for this app.</li>
         <li><b>Fonts</b>: Marcellus and Alegreya Sans, SIL Open Font License</li></ul>
       <h2>Calculated by the app itself</h2><p>The planner, simulator and guide were written for this app and run entirely on your device.</p><p><a href="#wissen">“Basics” explains how the app calculates.</a></p></div>`;
   });

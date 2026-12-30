@@ -41,7 +41,7 @@
 
   /* ---------------------------------------------------------------- Mods: Muster → Mod-Arten (Wortlaut im Spiel, # statt Zahl), beliebteste zuerst */
   const NAME = { feuer: 'Fire', fire: 'Fire', kalte: 'Cold', cold: 'Cold', blitz: 'Lightning', lightning: 'Lightning', chaos: 'Chaos', phys: 'Physical' };
-  const RES = '(?:widerst\\w*|resi\\w*|res\\b)', ELE = `(${EL})`, MAX = '(?:max\\w*\\.? ?(?:zu ?)?)', r = (s) => new RegExp('\\b(?:' + s + ')', 'g');
+  const RES = '(?:widerst\\w*|resi\\w*|res\\b)', ELE = `(${EL})`, MAX = '(?:max\\w*\\.? ?(?:zu ?)?)', ANGRIFF = '(?: (?:to|with|for|on|fur|zu|mit|bei) (?:attacks?|angriffen?))?', r = (s) => new RegExp('\\b(?:' + s + ')', 'g');
   const res = (e) => `+#% to ${NAME[e]} Resistance`, dreiRes = ['Fire', 'Cold', 'Lightning', 'Chaos'].map((x) => `+#% to ${x} Resistance`);
   const VERT = ['Armour', 'Evasion Rating', 'Energy Shield', 'Armour and Evasion', 'Armour and Energy Shield', 'Evasion and Energy Shield', 'Armour, Evasion and Energy Shield'].map((x) => `#% increased ${x}`);
   const MODS = [
@@ -59,11 +59,12 @@
     [r('(?:energieschild)[ -]?(?:auflad\\w*|wiederauf\\w*|recharge\\w*)(?: rate)?'), ['#% increased Energy Shield Recharge Rate']],
     [r('(?:rustung\\w*|armou?r) ?(?:und|&|\\+|/|and) ?(?:ausweich\\w*|evasion)'), ['#% increased Armour and Evasion', '+# to Armour / +# to Evasion Rating']], [r('(?:rustung\\w*|armou?r) ?(?:und|&|\\+|/|and) ?energieschild'), ['#% increased Armour and Energy Shield', '+# to Armour / +# to maximum Energy Shield']],
     [r('(?:(?:ausweich\\w*|evasion) ?(?:und|&|\\+|/|and) ?energieschild|energieschild ?(?:und|&|\\+|/|and) ?(?:ausweich\\w*|evasion))'), ['#% increased Evasion and Energy Shield', '+# to Evasion Rating / +# to maximum Energy Shield']],
+    [r('(?:rustung\\w*|armou?r) ?(?:also |auch |is |wird )?(?:appl\\w*|gilt|wirkt|zahlt|counts?|works?)? ?(?:also |auch )?(?:to|for|against|on|fur|gegen|bei|auf) (chaos|ele\\w*) ?(?:schaden\\w*|damage|dmg)'), (m) => [`+#% of Armour also applies to ${m[1] === 'chaos' ? 'Chaos' : 'Elemental'} Damage`]],
     [r('alle? verteidigung\\w*|all defen[cs]es?'), VERT.slice().reverse()], [r('verteidigung\\w*|defen[cs]es?'), VERT],
     [r('(?:lebenspunkte?n?|lebens?|life|hp|lp)\\b'), ['+# to maximum Life', '#% increased maximum Life']],
     [r('wille\\w*|geist|spirit'), ['+# to Spirit', '#% increased Spirit']],
-    [r('energieschild'), ['+# to maximum Energy Shield', '#% increased Energy Shield', '#% increased maximum Energy Shield', '+# to Armour / +# to maximum Energy Shield', '+# to Evasion Rating / +# to maximum Energy Shield', '#% increased Armour, Evasion and Energy Shield']],
-    [r('ausweich\\w*|evasion(?: rating)?|eva\\b'), ['+# to Evasion Rating', '#% increased Evasion Rating', '+# to Armour / +# to Evasion Rating', '+# to Evasion Rating / +# to maximum Energy Shield', '#% increased Armour, Evasion and Energy Shield']],
+    [r('energieschild'), ['+# to maximum Energy Shield', '#% increased Energy Shield', '#% increased maximum Energy Shield', '+# to Armour / +# to maximum Energy Shield', '+# to Evasion Rating / +# to maximum Energy Shield', '#% increased Evasion and Energy Shield', '#% increased Armour and Energy Shield', '#% increased Armour, Evasion and Energy Shield']],
+    [r('ausweich\\w*|evasion(?: rating)?|eva\\b'), ['+# to Evasion Rating', '#% increased Evasion Rating', '+# to Armour / +# to Evasion Rating', '+# to Evasion Rating / +# to maximum Energy Shield', '#% increased Evasion and Energy Shield', '#% increased Armour and Evasion', '#% increased Armour, Evasion and Energy Shield']],
     [r('betaubungs ?(?:aufbau|anhauf\\w*)|stun ?build ?up'), ['Causes #% increased Stun Buildup']], [r('betaubungs? ?(?:schwelle)?|stun ?(?:threshold)?\\b'), ['+# to Stun Threshold', 'Causes #% increased Stun Buildup']],
     [r('dornen\\w*|thorns?'), ['# to # Physical Thorns damage']], [r('block\\w*(?: ?chance)?'), ['#% increased Block chance']],
     [r('(?:weniger |verringerte |reduced )?(?:attribute? ?)?(?:anforderung\\w*|requirements?)'), ['#% reduced Attribute Requirements']],
@@ -85,16 +86,16 @@
     }],
     [r('(?:zusatzliche[rsnm]? |extra |additional |mehr |\\+ ?\\d? ?)(?:projektile?|pfeile?|arrows?|projectiles?)'), ['Bow Attacks have +#% Surpassing chance to fire an additional Projectile', '#% chance for Spell Skills to fire # additional Projectiles', 'Grenade Skills Fire # additional Projectiles', '#% increased Projectile Speed']],
     [r(`(?:extra|zusatzliche[rnm]?) ?${ELE} ?(?:schaden|damage|dmg)|${ELE} ?(?:schaden|damage|dmg) als extra`), (m) => [`Gain #% of Damage as Extra ${NAME[m[1] || m[2]]} Damage`]],
-    [r(ELE + ' ?(?:schaden\\w*|damage|dmg)'), (m) => { const e = NAME[m[1]]; return [`Adds # to # ${e} Damage`, `Adds # to # ${e} damage to Attacks`, `Gain #% of Damage as Extra ${e} Damage`, `#% increased ${e} Damage`, `Allies in your Presence deal # to # added Attack ${e} Damage`]; }],
+    [r(ELE + ' ?(?:schaden\\w*|damage|dmg)' + ANGRIFF), (m) => { const e = NAME[m[1]]; return [`Adds # to # ${e} Damage`, `Adds # to # ${e} damage to Attacks`, `Gain #% of Damage as Extra ${e} Damage`, `#% increased ${e} Damage`, `Allies in your Presence deal # to # added Attack ${e} Damage`]; }],
     [r('(?:zauber|spell) ?(?:schaden\\w*|damage|dmg)'), ['#% more Spell Damage', '#% increased Spell Damage']],
     [r('ele\\w* ?(?:schaden\\w*|damage|dmg)(?: (?:mit|with) (?:angriffen|attacks))?'), ['#% increased Elemental Damage with Attacks', '#% increased Elemental Damage']],
-    [r('(?:flache[rn]? |flat |added )phys\\w*\\.?(?: ?(?:schaden\\w*|damage|dmg))?'), ['Adds # to # Physical Damage', 'Adds # to # Physical Damage to Attacks']],
-    [r('phys\\w*\\.?(?: ?(?:schaden\\w*|damage|dmg|dps))?(?: (?:fur|zu|mit) angriffen?)?'), ['#% increased Physical Damage', 'Adds # to # Physical Damage to Attacks', 'Adds # to # Physical Damage']],
+    [r('(?:flache[rn]? |flat |added )phys\\w*\\.?(?: ?(?:schaden\\w*|damage|dmg))?' + ANGRIFF), ['Adds # to # Physical Damage', 'Adds # to # Physical Damage to Attacks']],
+    [r('phys\\w*\\.?(?: ?(?:schaden\\w*|damage|dmg|dps))?' + ANGRIFF), ['#% increased Physical Damage', 'Adds # to # Physical Damage to Attacks', 'Adds # to # Physical Damage']],
     [r('bogen ?schaden|schaden mit bogen|bow ?(?:damage|dmg)|damage with bows?'), ['#% increased Damage with Bow Skills', '#% increased Physical Damage']],
     [r('schaden\\w*|damage|dmg|dps\\b'), ['#% increased Physical Damage', '#% more Spell Damage', '#% increased Damage with Bow Skills', 'Allies in your Presence deal #% increased Damage', 'Adds # to # Physical Damage to Attacks', '#% increased Spell Damage']],
     [r('(?:dauer )?(?:einfr\\w*|freeze)(?: ?dauer| duration)?'), ['#% reduced Freeze Duration on you', '#% increased Freeze Buildup']],
     [r('mana\\b'), ['+# to maximum Mana', '#% increased maximum Mana']],
-    [r('rustung\\w*|armou?r\\b'), ['+# to Armour', '#% increased Armour', '+# to Armour / +# to Evasion Rating', '+# to Armour / +# to maximum Energy Shield', '#% increased Armour, Evasion and Energy Shield']],
+    [r('rustung\\w*|armou?r\\b'), ['+# to Armour', '#% increased Armour', '+# to Armour / +# to Evasion Rating', '+# to Armour / +# to maximum Energy Shield', '#% increased Armour and Evasion', '#% increased Armour and Energy Shield', '#% increased Armour, Evasion and Energy Shield']],
     [r('tempo|geschwindigkeit|speed'), ['#% increased Movement Speed', '#% increased Attack Speed', '#% increased Cast Speed']],
   ];
   const STOPP = new Set(('mit und oder aber sowie auch noch dazu ein eine einen einem einer eines der die das den dem des ich will mochte willst wunsche brauche hatte hab habe gern gerne bitte fur auf an am in im zu zum zur vom von viel viele vielen viele hohe hohes hoher hohen hohem hoch gut gute guter gutes guten beste besten bester bestes moglichst mindestens mindest mind min wenigstens maximal maximalem maximales maximale max ab circa ca etwa ungefahr so mehr erhohte erhohter erhohtes prozent craften craft crafte craftet bauen machen macht mach kommt komme bekomme bekommen kriege kriegen suche spiele konnte kann kannst wurde ware dass denen deren dieser diese dieses diesen damit womit dafur gegen pro je bei als fugt fugen hinzu verkurzte verkurzter verringerte verringerter verlangerte verlangerter dauer euch eure ihr werden wird wenn dann eben halt also ok okay hallo hey nur neu neue neuen neuer neues jetzt zusammen beides zwei es gibt da mal tier mir mich mein meine meinen meiner gegenstand item selten seltener seltenes seltenen seltene gelb gelber gelbes gelbe weiss weisse blau poe poe2 soll sollte haben hat sein ist wie was etwas paar bisschen einfach drauf darauf drin perfekt perfekte perfekter perfektes top stufe stufen level oder besser alle allen welche egal irgendein irgendeine ' +
@@ -315,7 +316,9 @@
       return aus;
     }
     const faelle = z.b >= 0 ? [versuche(z.arten[0], { pool: C.basen[z.b][4], l: [z.b], ar: '' })] : z.arten.flatMap((k) => toepfe(k).map((x) => versuche(k, x)));
-    const bonus = (x) => (!z.ar && art && x.topf.ar === art ? 1 : 0) + (z.ar && x.topf.ar === z.ar ? 30 : 0) + (z.ar && x.topf.ar && [...z.ar].some((y) => x.topf.ar.includes(y)) ? 5 : 0) - (/Time-Lost/.test(C.basen[x.topf.l[0]][0]) ? 20 : 0);
+    // „Ausweichen, Energieschild und Leben“ meint eine Basis mit genau diesen beiden Werten
+    const verlangt = [['S', 'Armour'], ['G', 'Evasion'], ['I', 'Energy Shield']].filter(([, n]) => z.wuensche.some((x) => x.en && new RegExp(`^(?:\\+#|#%).*(?:to|increased|and|maximum) ${n}(?: Rating)?(?: and |$)`).test(x.en[0]))).map((x) => x[0]).join('');
+    const bonus = (x) => (verlangt.length > 1 && x.topf.ar === verlangt ? 25 : 0) + (!z.ar && art && x.topf.ar === art ? 1 : 0) + (z.ar && x.topf.ar === z.ar ? 30 : 0) + (z.ar && x.topf.ar && [...z.ar].some((y) => x.topf.ar.includes(y)) ? 5 : 0) - (/Time-Lost/.test(C.basen[x.topf.l[0]][0]) ? 20 : 0);
     const best = faelle.sort((a, b) => b.wert + bonus(b) - a.wert - bonus(a))[0];
     Object.assign(aus, { k: best.k, w: best.w, fehlt: best.fehlt, zuviel: best.zuviel, knapp: best.knapp });
     aus.b = z.b >= 0 ? z.b : basisAus(best.k, best.topf.l, best.w, z.level);

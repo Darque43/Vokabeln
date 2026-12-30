@@ -23,6 +23,10 @@ as well: name the source, no commercial use, changed versions only under the sam
 **Campaign** (`daten/kampagne.js`, `quellen/kampagne.py`): written for this app. Names and images from the game data (© Grinding Gear
 Games), places and values checked against PoE2DB, PoExile, ConquestCapped, PoE2Box, Outputlag, games.gg and PoE2 Atlas (December 2026).
 
+**Builds** (`daten/builds.js`): written for this app, in its own words. The grades are the tiers that public tier lists give (Maxroll,
+RaidDex, RankedBoost, PaceStat, Game8, Blazing Boost, MetaRoad, Mobalytics, ARPG Meta, Overgear, PoE2 Guide, CFNBoost, MGN); each one
+is named with a link in the app, and every build links to its full guides. No texts or images were taken from them.
+
 Only used for comparing and checking, no program code taken: Craft of Exile, POE2_HTC, poe2brain, Craftbench.
 
 ## MIT licence texts

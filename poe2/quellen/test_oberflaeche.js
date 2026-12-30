@@ -42,7 +42,7 @@ const wuerfel = (saat) => () => { saat = (saat * 1103515245 + 12345) & 0x7ffffff
 describe('Im Browser', { skip: chromium ? false : 'Playwright fehlt', concurrency: 4 }, () => {
 
 it('Alle Ansichten öffnen sich und passen auf ein schmales Handy', () => mitSeite(async (p) => {
-  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues']) {
+  for (const h of ['craften', 'nachschlagen', 'basen', 'mods', 'waehrung', 'runen', 'unikate', 'gemmen', 'passive', 'glossar', 'rezepte', 'wissen', 'kampagne', 'baum', 'builds', 'ueben', 'mehr', 'preise', 'quellen', 'pruefen', 'neues']) {
     await p.evaluate((x) => { location.hash = x; }, h);
     await p.waitForFunction((x) => { const v = document.querySelector('main > section:not([hidden])'); return APP.jetzt() === x && v.innerText.length > (x === 'baum' ? 40 : 80) && !v.querySelector('progress:not([value])'); }, h);
     await breite(p, h); await nurEnglisch(p, h);
@@ -143,6 +143,37 @@ it('Baumkarte: Klasse wählen, suchen, Weg nehmen und zurückgeben, zu Besuch au
   const von = async (name) => { await p.goto(u + '#nachschlagen'); await p.fill('#alles-suche', name); await p.click(`#treffer [data-tu=passiv]:has(b:text-is("${name}"))`); await p.click('dialog[open] [data-tu=aufkarte]'); await p.waitForFunction((n) => { const s = window.POE2I.stand(); return APP.jetzt() === 'baum' && s.gewaehlt >= 0 && POE2D.baum.texte[s.K.text[s.gewaehlt]][0] === n; }, name); await breite(p, name); };
   await von('Altered Flesh'); assert.match(await pille(), /Infernalist\s+just looking/); assert.equal(await p.locator('#ba-info [data-tu=nimm]').count(), 0); assert.equal((await stand()).a, 'Ranger1'); await p.click('#ba-pille [data-tu=schauzu]'); assert.equal((await stand()).karte, 'p');
   await von('Chaos Inoculation'); assert.match(await pille(), new RegExp(`^${punkte - 1} of 123`)); await p.waitForSelector('#ba-info [data-tu=nimm]');
+}));
+
+it('Builds: Rangliste filtern, Seite eines Builds, Baum mit Regler, Ausrüstung craften, mein Build meldet sich', () => mitSeite(async (p, u) => {
+  const ansicht = (n) => p.waitForFunction((x) => APP.jetzt() === x, n), inhalt = () => p.innerText('#b-inhalt'), n = (s) => p.locator(s).count(), alles = async (wo) => { await breite(p, wo); await nurEnglisch(p, wo); };
+  await p.goto(u + '#builds'); await p.waitForSelector('#b-inhalt .tierkopf'); const anzahl = await p.evaluate(() => POE2D.builds.liste.length); assert.equal(await n('#b-inhalt .zeile'), anzahl);
+  // Filter: Klasse und Ziel, zusammen auch leer
+  await p.selectOption('#b-klasse', 'Monk'); const moenche = await n('#b-inhalt .zeile'); assert.ok(moenche > 0 && moenche < anzahl); assert.equal(moenche, await p.evaluate(() => POE2D.builds.liste.filter((b) => POE2D.builds.klassen.Monk.includes(b.asz)).length));
+  await p.click('[data-tu=bziel][data-v=starter]'); assert.ok(await n('#b-inhalt .zeile') <= moenche); await alles('gefiltert'); await p.click('[data-tu=bziel][data-v=starter]'); await p.selectOption('#b-klasse', ''); assert.equal(await n('#b-inhalt .zeile'), anzahl);
+  await p.click('[data-tu=bsicht][data-v=neu]'); assert.match(await inhalt(), /last two weeks/); await alles('Änderungen'); if (await n('[data-tu=balle]')) await p.click('[data-tu=balle]'); await p.click('[data-tu=bsicht][data-v=viel]'); assert.match(await inhalt(), /%/); await alles('meistgespielt');
+  await p.click('.mehrda summary'); assert.match(await p.innerText('.mehrda'), /Maxroll/); await alles('Erklärung'); await p.click('[data-tu=bsicht][data-v=rang]');
+  // Seite des ersten Builds
+  await p.click('#b-inhalt .zeile >> nth=0'); await ansicht('build'); await p.waitForSelector('#b-baum [data-tu=bbaum]'); const name = await p.innerText('#v-builds h1'); await alles(name); const vorne = await n('#b-baum [data-tu=bpassiv]'); await p.click('[data-tu=bmehr]'); assert.ok(await n('#b-baum [data-tu=bpassiv]') > vorne);
+  await p.click('#v-builds [data-tu=bgemme] >> nth=0'); await p.waitForSelector('dialog[open] [data-tu=bauf]'); assert.ok((await p.innerText('dialog[open]')).includes(name)); await alles('Gemme mit Builds'); await p.goBack(); await p.waitForFunction(() => !document.querySelector('dialog[open]'));
+  // auf der Karte: Regler zurück heißt weniger Knoten, „Use it“ übernimmt trotzdem den ganzen Baum
+  const stand = () => p.evaluate(() => { const s = POE2I.stand(); return { n: s.genommen.size, meins: (s.Z.p[s.Z.k] || []).length, schau: !!s.schau }; }), regler = (v) => p.evaluate((x) => { const r = document.querySelector('#ba-regler'); r.value = x; r.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  await p.click('[data-tu=bbaum][data-v=p]'); await ansicht('baum'); await p.waitForSelector('#ba-regler'); const ganz = (await stand()).n; assert.ok(ganz > 90); await alles('Baum des Builds');
+  await regler(20); const wenig = (await stand()).n; assert.ok(wenig > 5 && wenig < 40, 'mit Level 20: ' + wenig); assert.match(await p.innerText('.baumstufe'), /Next: /); await regler(2); assert.ok((await stand()).n <= wenig); await alles('Regler');
+  await p.click('[data-tu=blatt][data-v=s]'); await p.waitForFunction(() => /^Duelist|\d$/.test(POE2I.stand().K.name) && POE2I.stand().K.name !== 'p'); await alles('Aszendenz des Builds'); await p.click('[data-tu=schauzu]'); await ansicht('build'); assert.equal((await stand()).schau, false);
+  await p.waitForSelector('#b-baum [data-tu=bpassiv]'); const passiv = await p.innerText('#b-baum [data-tu=bpassiv] b >> nth=0'); await p.click('#b-baum [data-tu=bpassiv] >> nth=0'); await ansicht('baum'); await p.waitForSelector('#ba-info:not([hidden])'); assert.ok((await p.innerText('#ba-info')).includes(passiv));
+  await regler(30); await p.click('[data-tu=uebernimm]'); assert.deepEqual(await stand(), { n: ganz, meins: ganz, schau: false });
+  // ein eigener Baum wird nicht einfach überschrieben
+  await p.evaluate(() => { const s = POE2I.stand(), k = s.Z.k, b = POE2D.builds.liste.filter((x) => POE2V.lageVon(x.asz).klasse === k); return POE2X.oeffne(b[1].id); }); await ansicht('build'); await p.waitForSelector('#b-baum [data-tu=bbaum]'); await p.click('[data-tu=bbaum][data-v=p]'); await p.waitForSelector('[data-tu=uebernimm]');
+  await p.click('[data-tu=uebernimm]'); assert.match(await p.innerText('[data-tu=uebernimm]'), /Replace yours\?/); assert.equal((await stand()).schau, true); await p.click('[data-tu=uebernimm]'); assert.equal((await stand()).schau, false);
+  // mein Build: Startseite kennt seine Ausrüstung und führt zum Craften
+  await p.goto(u + '#craften'); await p.waitForSelector('#c-build [data-tu=mbliste]'); await p.click('#c-build [data-tu=mbliste]'); await ansicht('builds'); await p.waitForSelector('#b-inhalt .zeile'); const letzter = await p.locator('#b-inhalt .zeile').last().locator('b').first().innerText(); await p.locator('#b-inhalt .zeile').last().click(); await ansicht('build'); await p.click('[data-tu=bmein]'); assert.match(await p.innerText('.stern'), /My build/);
+  await p.click('[data-tu=bteil] >> nth=0'); await ansicht('bauen'); assert.ok(await p.evaluate(() => POE2C.P().w.length) > 0); await p.goto(u + '#craften'); await p.reload(); await p.waitForSelector('#c-build [data-tu=mbteil]'); assert.ok((await p.innerText('#c-build')).includes(letzter)); await alles('Startseite mit Build');
+  await p.locator('#c-build [data-tu=mbteil]').last().click(); await ansicht('bauen'); assert.ok(await p.evaluate(() => POE2C.P().w.length) > 0);
+  // schlechter geworden, dann aus der Liste gefallen
+  await p.goto(u + '#craften'); await p.waitForSelector('#c-build [data-tu=mbteil]'); await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('poe2.meinbuild')); localStorage.setItem('poe2.meinbuild', JSON.stringify(Object.assign(m, { s: 'S' }))); }); await p.reload(); await p.waitForSelector('#c-build .warn'); assert.match(await p.innerText('#c-build'), /Got worse, it was S/); await alles('schlechter');
+  await p.click('#c-build [data-tu=mbauf]'); await ansicht('build'); await p.waitForSelector('.kasten.warn .zeile'); assert.match(await p.innerText('.kasten.warn'), /better right now/); await alles('schlechter, Seite'); await p.evaluate(() => { location.hash = 'craften'; }); await ansicht('craften'); assert.equal(await n('#c-build .warn'), 0, 'einmal angesehen reicht');
+  await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('poe2.meinbuild')); localStorage.setItem('poe2.meinbuild', JSON.stringify(Object.assign(m, { id: 'weg', n: 'Old Build' }))); }); await p.reload(); await p.waitForSelector('#c-build .warn'); assert.match(await p.innerText('#c-build'), /Old Build\s+Left the list/); await p.click('#c-build button'); await ansicht('builds'); await p.click('[data-tu=bmeinweg]'); assert.equal((await p.innerText('#b-mein')).trim(), '');
 }));
 
 it('Suche findet auf Deutsch und Englisch, Fenster lassen sich öffnen', () => mitSeite(async (p, u) => {

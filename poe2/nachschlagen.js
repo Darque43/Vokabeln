@@ -36,7 +36,7 @@
 
   /* ---------------------------------------------------------------- Fenster mit Einzelheiten */
   const verweise = {
-    waehrung: (z) => zeigeWaehrung(z.dataset.n), basisinfo: (z) => zeigeBasis(+z.dataset.b), unikat: (z) => zeigeUnikat(+z.dataset.n), gemme: (z) => zeigeGemme(+z.dataset.n), passiv: (z) => zeigePassiv(+z.dataset.n), aufkarte: (z) => aufKarte(+z.dataset.n), begriff: (z) => zeigeBegriff(z.dataset.n), artikel: (z) => zeigeArtikel(z.dataset.id), kampagne: (z) => W.POE2K.oeffne(z.dataset.id), modinfo: (z) => zeigeMod(z.dataset.n),
+    waehrung: (z) => zeigeWaehrung(z.dataset.n), basisinfo: (z) => zeigeBasis(+z.dataset.b), unikat: (z) => zeigeUnikat(+z.dataset.n), gemme: (z) => zeigeGemme(+z.dataset.n), passiv: (z) => zeigePassiv(+z.dataset.n), aufkarte: (z) => aufKarte(+z.dataset.n), begriff: (z) => zeigeBegriff(z.dataset.n), artikel: (z) => zeigeArtikel(z.dataset.id), kampagne: (z) => W.POE2K.oeffne(z.dataset.id), bauf: (z) => W.POE2X.oeffne(z.dataset.id), modinfo: (z) => zeigeMod(z.dataset.n),
     crafte(z) { const b = +z.dataset.b; W.POE2C.starte(b, []); },
     crafteMod(z) { const l = varianten(z.dataset.k).find((v) => v.pool === +z.dataset.p), f = R.familien(+z.dataset.p).find((x) => x.schl === z.dataset.f), s = f.stufen.find((x) => x.i === +z.dataset.i); W.POE2C.starte(besteBasis(l.l), [{ f, i: s.i }]); },
   };
@@ -142,13 +142,13 @@
   /** Unikat-Bild; fehlt es, steht das der Basis da. */
   const uBild = (x, px) => (x[5] < 0 && A.bNr.has(x[3]) ? A.basisBild(A.bNr.get(x[3]), px) : A.bild('unikate', x[5], px));
   async function zeigeUnikat(n) {
-    await A.daten('unikate', 'rezepte');
+    await A.daten('unikate', 'rezepte'); await W.POE2X.laden();
     const x = D.unikate[n], l = x[6].filter((y, i) => x[6].findIndex((z) => z[0] === y[0] && z[1] === y[1]) === i), zeilen = (m) => m.map((y) => `<p>${br(y[0])}</p>`).join(''), imp = l.filter((y) => y[1] & 1), fest = l.filter((y) => !(y[1] & 3)), va = l.filter((y) => (y[1] & 3) === 2), einz = D.rezepte.einzig.find((y) => y[1] === x[0]);
     fenster(x[0], `<article class="item r3"><header class="ikopf"><span class="ibild">${uBild(x, 84)}</span><div><h1>${esc(x[0])}</h1><p>${esc(x[3])}</p></div></header>
         ${imp.length ? `<div class="iimp">${zeilen(imp)}</div>` : ''}<div class="iuni">${zeilen(fest)}</div>${va.length ? `<h3>Differs from item to item</h3><div class="iuni">${zeilen(va)}</div>` : ''}</article>
       <p class="klein">${[x[2] ? esc(A.klasse(x[2])) : '', x[7] ? `from level ${x[7]}` : '', x[8] ? esc(x[8]) : ''].filter(Boolean).join(' · ')}</p>
       ${l.length ? '' : `<p class="tipp">${UNBEKANNT[x[0]] || 'The values of this unique are not in the free game data yet.'}</p>`}${unikatPreisHtml(x)}
-      ${einz ? `<h3>Upgrade at the Verisium Anvil</h3><p class="rezept">${einz[3].map(([m, z]) => rTeil(m, z)).join(' ')} ${ic.rechts} ${rTeil(einz[0], 1)}</p>` : ''}
+      ${einz ? `<h3>Upgrade at the Verisium Anvil</h3><p class="rezept">${einz[3].map(([m, z]) => rTeil(m, z)).join(' ')} ${ic.rechts} ${rTeil(einz[0], 1)}</p>` : ''}${W.POE2X.mitHtml('unikat', x[0])}
       <div class="knoepfe">${H.link(H.unikat(x), 'Find on the trade site')}${A.bNr.has(x[3]) ? `<button class="knopf" data-tu="basisinfo" data-b="${A.bNr.get(x[3])}">View base</button>` : ''}</div>`);
   }
 
@@ -156,14 +156,14 @@
 
   const GART = { f: 'Skill', w: 'Spirit', u: 'Support' }, GFARBE = { r: 'Strength', g: 'Dexterity', b: 'Intelligence', w: 'no attribute' };
   async function zeigeGemme(n) {
-    await A.daten('gemmen');
+    await A.daten('gemmen'); await W.POE2X.laden();
     const x = D.gemmen[n];
     fenster(x[0], `<div class="dkopf">${A.bild('gemmen', x[12], 64)}<div><p class="klein">${GART[x[2]]}${x[13] ? ', Lineage' : ''} · ${GFARBE[x[3]]}</p>${x[4].length ? `<p class="klein">${x[4].map(esc).join(', ')}</p>` : ''}</div></div>
       <p>${br(x[5])}</p>
       <dl class="werte">${x[6] ? `<div><dt>Uncut gem from level</dt><dd>${x[6]}</dd></div>` : ''}${x[7] ? `<div><dt>${x[4].includes('Spell') ? 'Cast time' : 'Use time'}</dt><dd>${A.nf(x[7], 2)} s</dd></div>` : ''}${x[8] ? `<div><dt>Cost</dt><dd>${esc(x[8])}</dd></div>` : ''}${x[11].length ? `<div><dt>Group</dt><dd>${x[11].map(esc).join(', ')}</dd></div>` : ''}</dl>
       ${gemmePreis(x) ? `<h3>Price</h3><p class="wert"><b>${geld(gemmePreis(x))}</b></p><p class="klein">Market price from ${A.preise.standGenau}.</p><div class="knoepfe">${H.link(H.gemme(x), 'Find on the trade site')}</div>` : ''}
       ${x[9].length ? `<h3>Stats${x[10] > 1 ? ` at level ${x[10]}` : ''}</h3><div class="iuni blau">${x[9].map((t) => `<p>${br(t)}</p>`).join('')}</div>` : ''}
-      ${x[14].length ? `<h3>Recommended supports</h3><div class="wolke">${x[14].map((y) => { const g = D.gemmen[y]; return `<button class="wchip" data-tu="gemme" data-n="${y}">${A.bild('gemmen', g[12], 26)}<span>${esc(g[0])}</span></button>`; }).join('')}</div>` : ''}`);
+      ${x[14].length ? `<h3>Recommended supports</h3><div class="wolke">${x[14].map((y) => { const g = D.gemmen[y]; return `<button class="wchip" data-tu="gemme" data-n="${y}">${A.bild('gemmen', g[12], 26)}<span>${esc(g[0])}</span></button>`; }).join('')}</div>` : ''}${W.POE2X.mitHtml('gemme', x[0])}`);
   }
   const gemmePreis = (x) => (x[0] in D.preise.liste ? D.preise.liste[x[0]] : 0);
   const PART = { k: 'Keystone', n: 'Notable', a: 'Ascendancy' };
@@ -212,6 +212,7 @@
     unikate: { t: 'Uniques', d: 'All unique items', laden: ['unikate'], bild: () => A.bild('basen', A.artBild.Amulet[1], 40), daten: () => D.unikate.map((_, i) => i), text: (i) => { const x = D.unikate[i]; return [x[0] + ' ' + x[1], x[3] + ' ' + x[4] + ' ' + x[6].map((y) => y[0]).join(' ')]; }, zeile: Z.unikat },
     gemmen: { t: 'Gems', d: 'Skills, Spirit, supports', laden: ['gemmen'], bild: () => A.wBild('Uncut Skill Gem (Level 20)', 40), daten: () => D.gemmen.map((_, i) => i), text: (i) => { const x = D.gemmen[i]; return [x[0] + ' ' + x[1], x[4].join(' ') + ' ' + x[5]]; }, zeile: Z.gemme },
     passive: { t: 'Passives and anointing', d: 'Keystones, ascendancies, amulet recipes', laden: ['passive'], bild: () => A.wBild('Concentrated Liquid Isolation', 40), daten: () => D.passive.liste.map((_, i) => i).filter((i) => { const x = D.passive.liste[i]; return kein(x[0]) && (!x[4] || kein(D.passive.asz[x[4]][0])); }), text: (i) => { const x = D.passive.liste[i]; return [x[0] + ' ' + x[1], x[3] + (x[4] ? ' ' + D.passive.asz[x[4]].join(' ') : '') + ' ' + x[5].join(' ')]; }, zeile: Z.passiv },
+    builds: { t: 'Builds', d: 'The best ones right now, with tree, skills and gear', laden: ['builds'], bild: () => ic.pokal, daten: () => W.POE2X.rang(), text: (x) => W.POE2X.suchtext(x), zeile: (x) => W.POE2X.zeile(x, true) },
     kampagne: { t: 'Campaign', d: 'Permanent rewards to tick off', laden: ['kampagne'], bild: () => ic.karte, daten: () => D.kampagne.liste.map((x) => x.id), text: (id) => W.POE2K.text(id), zeile: (id) => W.POE2K.zeile(id) },
     glossar: { t: 'Glossary', d: 'What does this word mean in the game?', laden: ['glossar'], bild: () => ic.buch, daten: () => D.glossar.map((_, i) => i).filter((i) => kein(D.glossar[i][1])), text: (i) => { const x = D.glossar[i]; return [x[1] + ' ' + x[2], ohneMarke(x[3])]; }, zeile: Z.begriff },
     rezepte: { t: 'Recipes', d: 'Bench, rune shapes, Verisium Anvil', laden: ['rezepte'], bild: () => A.wBild('Verisium', 40) },
@@ -246,10 +247,10 @@
     const w = worte(suchtext), z = $('#treffer'), meins = ++suchNr;
     if (!z) return;
     if (suchtext.trim().length < 2) { z.innerHTML = `<div class="liste bereiche">${Object.entries(BEREICHE).map(([k, b]) => `<a class="zeile" href="#${k}"><span class="bbild">${b.bild()}</span><span class="zt"><b>${b.t}</b><small>${b.d}</small></span><i class="pf">${ic.rechts}</i></a>${k === 'passive' ? `<a class="zeile" href="#baum"><span class="bbild">${ic.baum}</span><span class="zt"><b>Tree maps</b><small>Passive tree, ascendancies, atlas and Genesis tree</small></span><i class="pf">${ic.rechts}</i></a>` : ''}`).join('')}</div>`; return; }
-    if (!D.gemmen || !D.unikate || !D.glossar || !D.passive || !D.kampagne) { z.innerHTML = '<div class="rechnet"><progress aria-label="Loading"></progress></div>'; try { await A.daten('unikate', 'gemmen', 'glossar', 'passive', 'kampagne'); } catch (e) { /* dann eben ohne */ } }
+    if (!D.gemmen || !D.unikate || !D.glossar || !D.passive || !D.kampagne || !D.builds) { z.innerHTML = '<div class="rechnet"><progress aria-label="Loading"></progress></div>'; try { await A.daten('unikate', 'gemmen', 'glossar', 'passive', 'kampagne', 'builds'); } catch (e) { /* dann eben ohne */ } }
     if (meins !== suchNr || !z.isConnected) return;
     let html = '';
-    for (const k of ['waehrung', 'mods', 'basen', 'unikate', 'gemmen', 'runen', 'passive', 'kampagne', 'glossar', 'wissen']) {
+    for (const k of ['waehrung', 'mods', 'basen', 'unikate', 'gemmen', 'builds', 'runen', 'passive', 'kampagne', 'glossar', 'wissen']) {
       if (BEREICHE[k].laden.some((x) => !D[x])) continue;
       const l = finde(k, w);
       if (l.length) html += `<h2 class="mitlink">${BEREICHE[k].t}${l.length > 5 ? `<button class="link" data-tu="alle" data-k="${k}">All ${A.nf(l.length, 0)}</button>` : ''}</h2><div class="liste">${l.slice(0, 5).map(BEREICHE[k].zeile).join('')}</div>`;
@@ -341,7 +342,7 @@
   });
 
   A.tippt(el(), Object.assign({}, verweise, {
-    alle(z) { const k = z.dataset.k; if (k === 'mods' || k === 'kampagne') { alleIm(k); return; } Object.assign(zust(k), { suche: suchtext, f1: '', f2: '' }); A.vergissLage(k); A.gehe(k); },
+    alle(z) { const k = z.dataset.k; if (k === 'mods' || k === 'kampagne' || k === 'builds') { alleIm(k); return; } Object.assign(zust(k), { suche: suchtext, f1: '', f2: '' }); A.vergissLage(k); A.gehe(k); },
     bteuer() { const s = zust(bereich.k); s.teuer = !s.teuer; bereich.zeig(); },
     bchip(z) { const s = zust(bereich.k); s.f2 = z.dataset.v; if (bereich.k === 'passive') s.f1 = ''; bereich.zeig(); },
     mvar(z) { modAnsicht.pool = +z.dataset.p; modAnsicht.zeig(); }, milvl(z) { modAnsicht.ilvl = Math.max(1, Math.min(100, modAnsicht.ilvl + +z.dataset.d)); modAnsicht.zeig(); },

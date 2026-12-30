@@ -1,6 +1,8 @@
 /* Was ist neu, neueste zuerst, auf Englisch. Spieldaten trägt quellen/aktualisieren.js ein, Neues in der App von Hand.
    d = Tag, art = app | spiel, t = Titel, x = Text, h = Seite dazu */
 (globalThis.POE2D = globalThis.POE2D || {}).neues = [
+{"d":"2026-12-30","art":"app","t":"Best builds right now","x":"A ranking of 26 builds, made from the grades of well-known tier lists and checked again every day. Each build has its skills, a passive tree you can slide to your level, and gear you can craft right away. Pick yours and the start page tells you when it gets worse.","h":"builds"},
+{"d":"2026-12-28","art":"spiel","t":"Game data 1.0.1","x":"14 new passives."},
 {"d":"2026-12-27","art":"app","t":"Tree maps","x":"The passive tree, all ascendancies, the atlas tree and the Genesis tree as maps. Search by name or effect, tap a passive and the app takes the shortest way. Your trees stay saved.","h":"baum"},
 {"d":"2026-12-27","art":"app","t":"Cheaper crafting plans","x":"The planner now uses Forgemarks at the Reforging Bench and calculates every plan exactly. Many plans got cheaper, most of all below item level 65.","h":"craften"},
 {"d":"2026-12-27","art":"app","t":"Can you save by buying?","x":"Every plan shows which half-finished items are worth buying and up to which price, with a ready-made search. You can also compare tiers, ways and a safe shopping list.","h":"craften"},

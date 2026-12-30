@@ -24,6 +24,9 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
   Eine Suche über alles, deutsch und englisch.
 - **Karte:** Passivbaum, alle Aszendenzen, Atlasbaum und Genesis-Baum zum Zoomen. Suchen nach Name oder Wirkung, den kürzesten Weg
   zu einem Passiven nehmen und wieder zurückgeben, Punkte und Summe aller Werte ansehen. Je Klasse bleibt ein eigener Baum gespeichert.
+- **Builds:** Rangliste der besten Builds aus den Noten bekannter Ranglisten, was sich geändert hat, was am meisten gespielt wird. Zu
+  jedem Build Gemmen, Passivbaum mit Regler für das eigene Level, Unikate mit Preis und Ausrüstung, die man direkt craften kann. Der
+  eigene Build steht auf der Startseite und meldet sich dort, wenn er schlechter wird.
 - **Kampagne:** Alle dauerhaften Belohnungen (Waffenset-Punkte, Wille, Widerstände, Aszendenz, Werkbänke) zum Abhaken, für mehrere
   Charaktere, mit Gebiet, Boss und Schritten.
 - **Üben:** Simulator mit allen Währungen und den echten Regeln, mit Rückgängig-Knopf. Kostet nichts.
@@ -49,6 +52,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `wunsch.js` | macht aus einem Satz wie „ring with life and fire resistance“ Basis und Wunsch-Mods, deutsch oder englisch |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `baumwerk.js`, `karte.js` | Wege und Punkte auf den Bäumen berechnen; Bäume zeichnen, suchen, planen |
+| `buildwerk.js`, `builds.js` | Rangliste und Passivbaum zu jedem Build berechnen; die Seiten dazu |
 | `daten/`, `bilder/` | fertig gebaute Daten, nicht von Hand ändern |
 | `sw.js` | macht die App offline nutzbar |
 
@@ -68,5 +72,6 @@ node poe2/quellen/aktualisieren.js /tmp/poe2-quellen   # Spieldaten, Bilder, Pre
 ```
 
 Eine geplante Aufgabe macht das regelmäßig, der genaue Ablauf steht in [quellen/AKTUALISIEREN.md](quellen/AKTUALISIEREN.md).
+Die Builds pflegt `quellen/builds_pflegen.js`, ohne Angaben zeigt es die Rangliste und welche Quellen an der Reihe sind.
 Nur Preise: `node poe2/quellen/preise_holen.js` (mit `--zeigen` nur ansehen). Preise, die in keiner Liste stehen, kommen aus
 `quellen/preise_hand.js`. Das App-Symbol kommt aus `symbol.svg` (`quellen/symbol_bauen.js`).

@@ -244,6 +244,21 @@ p.gross { font: 400 52px/1 var(--titel); margin: -4px 0 2px; }
 .helden { display: grid; gap: 14px; } .helden h3 { margin-bottom: 6px; } .summen { list-style: none; display: grid; gap: 6px; color: var(--blau); line-height: 1.35; }
 @media (min-width: 900px) { .baumseite { inset: 56px 0 0; } .baumkopf { grid-template-columns: 420px minmax(0, 560px); } .bauminfo { left: auto; right: 16px; bottom: 16px; width: 380px; border: 1px solid var(--linie); border-radius: 8px; } }
 
+.baumstufe { margin-top: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; background: rgb(37 27 30 / .94); border: 1px solid var(--linie); border-radius: 8px; padding: 2px 14px 8px; } .baumstufe b { display: inline-block; min-width: 1.7em; } .baumstufe input { width: 100%; min-width: 0; min-height: 40px; margin: 0; accent-color: var(--rune); } .baumstufe small { grid-column: 1 / -1; line-height: 1.25; }
+
+/* Builds: Rangliste und Seite eines Builds */
+#b-inhalt, #b-baum { max-width: none; margin: 0; }
+.kacheln.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); } .drei .kachel { gap: 5px; padding: 8px 2px 9px; } .kachel > i { color: var(--rune); } .kachel > i svg { width: 25px; height: 25px; }
+.tier { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid transparent; font: 400 20px/1 var(--titel); background: var(--feld); color: var(--matt); } .tier.tS { background: var(--rune); color: #10282b; } .tier.tA { background: var(--runentief); border-color: var(--rune); color: #d5f7f8; } .tier.tB { background: var(--kachel); color: var(--tinte); }
+.tierkopf { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.trends { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; } .trend { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: var(--tinte); } .trend svg { width: 11px; height: 11px; } .trend.hoch { color: var(--rune); } .trend.runter { color: var(--warn); }
+.chips select { flex: none; width: auto; min-height: 44px; padding: 0 38px 0 16px; border: 1px solid var(--linie); border-radius: 22px; background-color: var(--karte); background-position: right 12px center; } .chips select.an { border-color: var(--rune); background-color: var(--runentief); color: #d5f7f8; }
+.viel .betrag { width: 3em; text-align: right; } .viel .balken { margin-top: 6px; }
+.kartezeile.warn, .kasten.warn { border: 1px solid var(--warn); } .kartezeile.platz { min-height: 72px; } #c-build { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } #b-mein:empty { display: none; }
+.bstufe { display: flex; align-items: center; gap: 12px; } .bstufe .tier { width: 44px; height: 44px; font-size: 26px; } .stern[aria-pressed=true] { background: var(--runentief); border-color: var(--rune); color: #d5f7f8; }
+.fuerwider, .aenderung { list-style: none; display: grid; gap: 8px; } .fuerwider li, .aenderung li { display: flex; gap: 10px; align-items: flex-start; } .fuerwider svg { width: 20px; height: 20px; margin-top: 2px; color: var(--matt); } .fuerwider .gut svg { color: var(--rune); } .aenderung .trend { flex: none; width: 12px; height: 1.45em; }
+.bgemme { background: var(--karte); border-radius: 6px; } .bgemme .wolke { padding: 0 12px 12px; } .bgemme + .bgemme { margin-top: -6px; }
+
 /* Was ist neu, Preisverlauf */
 .neuband { display: flex; align-items: center; gap: 4px; background: var(--runentief); border-radius: 6px; padding: 2px 4px 2px 14px; } .neuband .zt { flex: 1; min-height: 52px; align-content: center; } .neuband small { color: #bfe3e4; } .neuband .rund { color: #d5f7f8; }
 .neuliste { list-style: none; display: grid; gap: 14px; } .neuliste li { display: grid; gap: 2px; justify-items: start; } .neuliste a { font-weight: 700; padding: 10px 0; margin: -10px 0; }

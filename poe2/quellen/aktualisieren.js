@@ -3,6 +3,7 @@
      node poe2/quellen/aktualisieren.js <Arbeitsordner> --alles   baut die Spieldaten auf jeden Fall neu
      … --nur-preise       lässt die Spieldaten, wie sie sind
      … --seite <Ordner>   übernimmt vorher den Stand der privaten Seite (deren daten/*.js liegen in <Ordner>/daten)
+   Die Builds pflegt danach builds_pflegen.js, hier wird nur geprüft, ob sie noch zu den Spieldaten passen.
    Der Arbeitsordner darf nicht im Projekt liegen, dort landen die heruntergeladenen Quellen (etwa 600 MB).
    Rückgabe 0: alles gut, kann hochgeladen werden. 1: Prüfungen schlagen fehl, nichts hochladen. 2: Spieldaten ließen sich nicht
    bauen, die Preise sind trotzdem frisch und geprüft. Was danach zu tun ist, steht in AKTUALISIEREN.md. */
@@ -95,7 +96,7 @@ function trageEin(eintrag) {
   F.schreibeNeues(NEUES, [eintrag, ...l.filter((x) => !(x.d === eintrag.d && x.t === eintrag.t))]);
 }
 
-/* ---- Stand der privaten Seite: Dort sind Preisverlauf und Neuigkeiten immer vollständig, auch wenn ein Lauf nicht pushen durfte */
+/* ---- Stand der privaten Seite: Dort sind Preisverlauf, Neuigkeiten und Builds immer vollständig, auch wenn ein Lauf nicht pushen durfte */
 let VORHER = DATEN; // womit neue Spieldaten verglichen werden
 function vonDerSeite(ordner) {
   const da = (n) => path.join(ordner, n + '.js'), hier = (n) => path.join(DATEN, n + '.js'), teil = [];
@@ -105,6 +106,8 @@ function vonDerSeite(ordner) {
   const v0 = F.lies(hier('verlauf')).verlauf, v = F.verlaufVereint(v0, F.lies(da('verlauf')).verlauf), n0 = F.kopie(F.lies(hier('neues')).neues), n = F.neuesVereint(n0, F.kopie(F.lies(da('neues')).neues));
   if (JSON.stringify(v) !== JSON.stringify(v0)) { F.schreibeVerlauf(hier('verlauf'), v); teil.push(`Verlauf mit ${v.tage.length} Tagen`); }
   if (n.length > n0.length) { F.schreibeNeues(hier('neues'), n); teil.push(`${n.length - n0.length} Neuigkeiten`); }
+  // Builds gibt es auf der Seite erst seit dem 27.12.2026. Der jüngere Stand gilt ganz
+  if (fs.existsSync(da('builds'))) { const zeit = (d) => F.lies(d).builds.zeit || ''; if (zeit(da('builds')) > zeit(hier('builds'))) { fs.copyFileSync(da('builds'), hier('builds')); teil.push('Builds vom ' + F.lies(hier('builds')).builds.stand); } }
   if (TABELLEN.every((t) => fs.existsSync(da(t)))) VORHER = ordner;
   sage(teil.length ? `Von der privaten Seite übernommen: ${teil.join(', ')}` : 'Die private Seite hat nichts, was hier fehlt.');
 }
@@ -157,9 +160,13 @@ function vonDerSeite(ordner) {
   const p = spawnSync(process.execPath, [path.join(__dirname, 'preise_holen.js')], { encoding: 'utf8' });
   sage((p.stdout + p.stderr).trim());
 
-  /* 4. Prüfen */
+  /* 4. Passen die Builds noch zu den Spieldaten? Wenn nicht, zeigt die App den Rest, und neue Preise kommen trotzdem an */
+  const bp = spawnSync(process.execPath, [path.join(__dirname, 'builds_pflegen.js'), 'pruefe'], { encoding: 'utf8' });
+  sage(bp.status ? `*** BUILDS NACHZIEHEN: Diese Angaben passen nicht mehr zu den Spieldaten. ***\n${(bp.stdout + bp.stderr).trim()}` : `Builds: ${bp.stdout.trim()}`);
+
+  /* 5. Prüfen */
   lauf(process.execPath, [path.join(__dirname, 'version_setzen.js')]);
-  const q = spawnSync(process.execPath, [path.join(__dirname, 'pruefen.js'), ...(geaendert ? [] : ['kurz'])], { encoding: 'utf8', maxBuffer: 5e7 });
+  const q = spawnSync(process.execPath, [path.join(__dirname, 'pruefen.js'), ...(geaendert ? [] : ['kurz'])], { encoding: 'utf8', maxBuffer: 5e7, env: Object.assign({}, process.env, { BUILDS_WARNEN: '1' }) });
   sage((q.stdout + q.stderr).trim());
   sage(`Fertig nach ${Math.round((Date.now() - t0) / 1000)} s. ${q.status ? 'PRÜFUNG FEHLGESCHLAGEN, nichts hochladen.' : 'Alle Prüfungen bestanden.'}${p.status ? ' Preise nicht erneuert.' : ''}`);
   process.exit(q.status ? 1 : baufehler ? 2 : 0);
