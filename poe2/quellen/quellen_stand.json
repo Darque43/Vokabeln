@@ -11,11 +11,11 @@
   },
   "pob": {
    "projekt": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
-   "commit": "2ebddded5d487e4fd1ae2df3d62381d34b6b4c39"
+   "commit": "be2046acc880e44a6d072692f375a7d8185ed7c3"
   },
   "exilemcp": {
    "projekt": "grayslawson/exile-mcp",
-   "commit": "a0f7ff3579569b3b371682bdb7af051bfed8d71a"
+   "commit": "1cf0437783bed6d5e4c5b1f6e639bfc12c2343dd"
   }
  },
  "bilder": {

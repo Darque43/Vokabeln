@@ -4,7 +4,7 @@
    VERSION setzt „node quellen/version_setzen.js“ (Prüfsumme über alle Dateien), nicht von Hand ändern.
    Räumt der Browser oder eine andere Seite auf derselben Adresse den Speicher weg, füllt er sich bei jedem Zugriff von
    selbst wieder auf. */
-const VERSION = 'poe2-225e0c5a6c';
+const VERSION = 'poe2-75f2132e74';
 const KERN = ['./', 'index.html', 'stil.css', 'kern.js', 'handel.js', 'texte.js', 'gemeinsam.js', 'wunsch.js', 'suchtext.js', 'craften.js', 'begleiter.js', 'nachschlagen.js', 'kampagne.js', 'baumwerk.js', 'karte.js', 'buildwerk.js', 'builds.js', 'truhe.js', 'ueben.js', 'einlesen.js', 'mehr.js', 'markt.js', 'fragen.js', 'ablage.js', 'regeln.js', 'leser.js', 'werte.js', 'planer.js', 'anleitung.js', 'rechner.js', 'manifest.webmanifest', 'daten/craft.js', 'daten/waehrung.js', 'daten/preise.js', 'daten/handel.js', 'daten/neues.js', 'schrift/marcellus.woff2', 'schrift/alegreya-sans-400.woff2', 'schrift/alegreya-sans-500.woff2', 'schrift/alegreya-sans-700.woff2', 'bilder/basen.webp', 'bilder/waehrung.webp', 'symbol-180.png', 'symbol-192.png'];
 const REST = ['daten/verlauf.js', 'daten/unikate.js', 'daten/gemmen.js', 'daten/passive.js', 'daten/glossar.js', 'daten/rezepte.js', 'daten/kampagne.js', 'daten/baum.js', 'daten/builds.js', 'daten/kosten.js', 'bilder/unikate.webp', 'bilder/gemmen.webp', 'bilder/kampagne.webp', 'symbol-512.png'];
 const frisch = (u) => new Request(u, { cache: 'reload' });
