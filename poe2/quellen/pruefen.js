@@ -18,7 +18,7 @@ const lauf = (dateien, env) => new Promise((fertig) => {
 });
 (async () => {
   if (nurBuilds) { execFileSync(process.execPath, [path.join(__dirname, 'version_setzen.js')]); process.exit((await Promise.all([lauf(['test_builds.js']), lauf(['test_daten.js'])])).every(Boolean) ? 0 : 1); }
-  const a = await Promise.all([lauf(['test_daten.js', 'test_regeln.js', 'test_texte.js', 'test_leser.js', 'test_wunsch.js', 'test_baum.js', 'test_builds.js', 'test_suchtext.js']), lauf(['test_planer.js']), lauf(['test_klassen.js'], { TEIL: '0/2' }), lauf(['test_klassen.js'], { TEIL: '1/2' })]);
+  const a = await Promise.all([lauf(['test_daten.js', 'test_regeln.js', 'test_texte.js', 'test_leser.js', 'test_wunsch.js', 'test_baum.js', 'test_builds.js', 'test_suchtext.js', 'test_werte.js']), lauf(['test_planer.js']), lauf(['test_klassen.js'], { TEIL: '0/2' }), lauf(['test_klassen.js'], { TEIL: '1/2' })]);
   a.push(...await Promise.all([lauf(['test_oberflaeche.js'], { ARTEN: kurz ? '' : 'alle' }), lauf(['test_ablage.js'])]));
   process.exit(a.every(Boolean) ? 0 : 1);
 })();

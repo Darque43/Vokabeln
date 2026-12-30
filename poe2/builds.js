@@ -4,7 +4,7 @@
    wenn er schlechter geworden ist oder aus der Liste gefallen ist. */
 (function (W) {
   'use strict';
-  const A = W.APP, G = W.POE2G, H = W.POE2H, D = W.POE2D, V = W.POE2V, Q = W.POE2Q, { $, esc, ic, nf } = A;
+  const A = W.APP, G = W.POE2G, H = W.POE2H, D = W.POE2D, V = W.POE2V, Q = W.POE2Q, { C, $, esc, ic, nf } = A;
   const STUFE = { S: 'The strongest right now', A: 'Very strong', B: 'Good, but others do more', C: 'Only if you love it' };
   const ZIEL = { starter: 'First character', cheap: 'Cheap', maps: 'Fast maps', bosses: 'Bosses', tanky: 'Hard to kill', easy: 'Easy to play' };
   const SICHT = { rang: 'Ranking', neu: 'What changed', viel: 'Most played' };
@@ -128,6 +128,23 @@
   /** Alle Teile mit gelesenem Wunsch: [{ name, n: Nummer, b: Basis, w, ilvl }] */
   const teileVon = (b) => b.teile.map(([name], n) => Object.assign({ name, n }, teil(b, n))).filter((x) => x.k);
   const meinBuild = () => { const m = mein(); if (!m) return null; const x = D.builds ? finde(m.id) : null; return x ? x.b : D.builds ? null : { id: m.id, name: m.n }; };
+  /** Welche Builds suchen so einen Gegenstand? b = Basis, l = [{ f, i }] seine Mods. Mein Build steht vorn, danach was am besten passt.
+      Antwort: [{ x: Platz in der Rangliste, t: Ausrüstungsteil, da, schwach, fehlt: Wünsche nach Erfüllung, ich }] */
+  function fuerItem(b, l) {
+    const k = C.basen[b][2], m = mein(), stufe = (i) => C.mods[i][A.R.LVL], aus = [];
+    for (const x of rang()) {
+      let best = null;
+      for (const t of teileVon(x.b)) {
+        if (C.basen[t.b][2] !== k || !t.w.length) continue;
+        const y = { x, t, da: [], schwach: [], fehlt: [], ich: !!m && m.id === x.b.id };
+        for (const w of t.w) { const z = l.find((q) => q.f.art === w.f.art && q.f.en === w.f.en); (!z ? y.fehlt : stufe(z.i) >= stufe(w.i) ? y.da : y.schwach).push(w); }
+        y.p = (y.da.length + y.schwach.length / 2) / t.w.length;
+        if (!best || y.p > best.p) best = y;
+      }
+      if (best && (best.ich || best.da.length + best.schwach.length >= Math.min(2, best.t.w.length))) aus.push(best);
+    }
+    return aus.sort((p, q) => q.ich - p.ich || q.p - p.p || q.x.p - p.x.p);
+  }
   function crafte(b, n) { const x = teil(b, n); if (x && x.k) W.POE2C.starte(x.b, x.w, x.ilvl); }
   const uNr = (n) => D.unikate.findIndex((x) => x[0] === n);
 
@@ -242,5 +259,5 @@
   /** [Name, alles andere] für die Suche. */
   const suchtext = (x) => [`${x.b.name} ${x.b.asz} ${klasseVon(x.b.asz)} build`, [x.b.kurz, x.b.so, ...x.b.gemmen.flatMap((g) => [g[0], ...g[1]]), ...x.b.unikate.map((u) => u[0]), ...x.b.art.map((k) => ZIEL[k])].join(' ')];
 
-  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, teileVon, meinBuild };
+  W.POE2X = { oeffne, startHtml, startDazu, laden, mitHtml, suchtext, zeile, rang, schild, teileVon, meinBuild, fuerItem };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

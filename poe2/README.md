@@ -17,7 +17,8 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 - **Begleiten:** Die App nennt immer genau den nächsten Schritt. Du tippst an, was im Spiel herausgekommen ist, und bekommst den
   nächsten. Geht etwas schief, steht dort auch, ob sich Weitermachen lohnt. Ein angefangener Gegenstand lässt sich eintragen.
 - **Gegenstand prüfen:** Den im Spiel kopierten Text einfügen (Strg + Alt + C, deutsch oder englisch). Die App zeigt zu jedem Mod
-  Stufe und Wurf, was noch frei ist, sucht ähnliche im Handel und rechnet auf Wunsch von genau diesem Gegenstand aus weiter.
+  Stufe und Wurf, was noch frei ist, Schaden pro Sekunde und Summe der Widerstände, sagt, welche Builds so etwas suchen, sucht
+  ähnliche im Handel und rechnet auf Wunsch von genau diesem Gegenstand aus weiter.
   Auf der privaten Seite bei Claude geht auch ein Foto.
 - **Stash search:** Fertige Suchtexte zum Kopieren. Ins Suchfeld der Truhe oder eines Händlers eingefügt, leuchtet im Spiel auf, was
   passt: die Ausrüstung für den eigenen Build, gute Funde, ungefährliche Karten oder beim Craften das Item, sobald der richtige Mod
@@ -52,6 +53,7 @@ Inoffizielles Fan-Projekt, nicht mit Grinding Gear Games verbunden. Woher die Da
 | `ablage.js` | gleicht den Speicher auf der privaten Seite mit Claude ab |
 | `handel.js` | baut Adressen für die offizielle Handelsseite, fragt sie nie selbst ab |
 | `leser.js` | macht aus dem kopierten Text eines Gegenstands wieder Mods |
+| `werte.js` | berechnet Schaden pro Sekunde, Verteidigung und Summen eines Gegenstands |
 | `wunsch.js` | macht aus einem Satz wie „ring with life and fire resistance“ Basis und Wunsch-Mods, deutsch oder englisch |
 | `craften.js`, `einlesen.js`, `begleiter.js`, `nachschlagen.js`, `kampagne.js`, `ueben.js`, `mehr.js`, `markt.js` | die Bereiche der App |
 | `suchtext.js`, `truhe.js` | macht aus Wunsch-Mods Suchtexte fürs Spiel (höchstens 250 Zeichen); Seite „Stash search“ und Kopieren |

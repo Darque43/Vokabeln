@@ -26,7 +26,7 @@
   function basisWerte(b) {
     const e = C.basen[b][8], l = [];
     if (e.ru) l.push('Armour ' + e.ru); if (e.aw) l.push('Evasion ' + e.aw); if (e.es) l.push('Energy Shield ' + e.es); if (e.wa) l.push('Runic Ward ' + e.wa); if (e.bl) l.push('Block ' + e.bl + '%');
-    if (e.ph) l.push(`Damage ${e.ph[0]}–${e.ph[1]}`); if (e.kr) l.push(`Crit ${A.nf(e.kr)}%`); if (e.at) l.push(`${A.nf(e.at, 2)} attacks/s`);
+    if (e.ph) l.push(`Damage ${e.ph[0]}–${e.ph[1]}`); if (e.kr) l.push(`Crit ${A.nf(e.kr)}%`); if (e.at) l.push(`${A.nf(e.at, 2)} attacks/s`); if (e.ph && e.at) l.push(`DPS ${A.nf(e.at * (e.ph[0] + e.ph[1]) / 2, 0)}`);
     if (e.le) l.push(`${e.le} Life`); if (e.ma) l.push(`${e.ma} Mana`); if (e.la) l.push(`${e.la[0]} of ${e.la[1]} charges`); if (e.da) l.push(`${A.nf(e.da)} s`);
     return l;
   }

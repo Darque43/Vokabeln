@@ -2,7 +2,7 @@
    und rechnet auf Wunsch von genau diesem Gegenstand aus weiter. Das Lesen selbst macht leser.js. */
 (function (W) {
   'use strict';
-  const A = W.APP, G = W.POE2G, H = W.POE2H, L = W.POE2L, { C, R, $, esc, br, ic } = A;
+  const A = W.APP, G = W.POE2G, H = W.POE2H, L = W.POE2L, O = W.POE2O, { C, R, $, esc, br, ic } = A;
   const el = () => $('#v-craften');
 
   let S = A.speicher.lies('gegenstand', { text: '', hand: {} }); // hand = von Hand ergänzte Basis und Itemlevel
@@ -50,6 +50,41 @@
     }
     return l;
   }
+  /** Schaden, Verteidigung und Summen: was im Text steht und was mit 20 % Qualität daraus wird. */
+  function zahlenHtml() {
+    const w = O.ausText(S.text), q = g.guete, l = [], n = (x) => A.nf(x, 0), mehr = q < 20 && !g.verderbt && !g.gespiegelt && !g.geheiligt;
+    if (w.schaden) {
+      const s = w.schaden, art = [['physical', s.ph], ['elemental', s.el], ['chaos', s.ch]].filter((x) => x[1] >= 0.5);
+      l.push(['Damage per second', n(s.ges), art.length > 1 ? art.map(([t, x]) => `${n(x)} ${t}`).join(', ') : art.length ? `all ${art[0][0]}` : '']);
+      if (mehr && s.ph >= 0.5) l.push(['With 20% quality', n(O.mitGuete(s, q).ges), '']);
+      if (w.krit) l.push(['Critical hit chance', `${A.nf(w.krit, 2)}%`, '']);
+    } else if (w.vert && C.basen[g.b][8].ar) for (const [k, t] of O.VERT) if (w.vert[k]) l.push([t, n(w.vert[k]), mehr && k !== 'wa' ? `${n(w.vert[k] * O.hoch(q))} with 20% quality` : '']);
+    const u = O.summen([...g.implizit, ...g.extra, ...g.mods.map(modText)]);
+    if (u.zr > 1 && u.res) l.push(['Elemental resistances together', `${u.res > 0 ? '+' : ''}${n(u.res)}%`, '']);
+    return l.length ? `<dl class="werte">${l.map(([t, x, z]) => `<div><dt>${t}</dt><dd>${x}${z ? ` <small>${z}</small>` : ''}</dd></div>`).join('')}</dl>` : '';
+  }
+
+  /* Für welche Builds ist das etwas? Die Builds werden erst geladen, wenn sie gebraucht werden. */
+  const namen = (l) => l.map((x) => esc(G.kurzname(x.f))).join(', ');
+  let passende = [], alleBuilds = false;
+  function buildsHtml() {
+    passende = W.POE2X.fuerItem(g.b, g.mods.map((m) => { const x = familie(m.i); return x ? { f: x.f, i: m.i } : null; }).filter(Boolean));
+    const fest = festes(), offen = (y) => y.fehlt.length + y.schwach.length, geht = (y) => !fest && offen(y) && offen(y) < y.t.w.length + y.schwach.length;
+    const wie = (y) => (!offen(y) ? `Has everything it wants: ${namen(y.da)}.` : [y.da.length ? `${y.da.length} of ${y.t.w.length} wanted mods: ${namen(y.da)}.` : `None of the ${y.t.w.length} wanted mods is good enough.`, y.schwach.length ? `Too weak: ${namen(y.schwach)}.` : '', y.fehlt.length ? `Missing: ${namen(y.fehlt)}.` : ''].filter(Boolean).join(' '));
+    const zeig = alleBuilds ? passende : passende.slice(0, 3);
+    if (!passende.length) return `<h2>Which builds want it?</h2><p>None of the builds in the ranking looks for this combination. Someone else may still want it, so check the price below.</p>`;
+    return `<h2>Which builds want it?</h2><div class="liste">${zeig.map((y, n) => `<div class="posten"><button class="zeile" data-tu="gbuild" data-n="${n}">${W.POE2X.schild(y.x.stufe)}<span class="zt"><b>${esc(y.x.b.name)}</b>${y.ich ? '<small class="ich">My build</small>' : ''}<small>${wie(y)}</small></span></button>${geht(y) ? `<button class="knopf" data-tu="gfertig" data-n="${n}" aria-label="Finish it for ${esc(y.x.b.name)}">Finish it</button>` : ''}</div>`).join('')}</div>
+      ${passende.length > zeig.length ? `<button class="link" data-tu="galle">Show all ${passende.length}</button>` : ''}${zeig.some(geht) ? '<p class="klein">“Finish it” works out the cheapest way to add what is missing.</p>' : ''}`;
+  }
+  async function buildsDazu() {
+    const da = () => $('#g-builds'), meins = g;
+    if (!da()) return;
+    try { await A.daten('builds', 'gemmen'); } catch (e) { if (da()) da().remove(); return; }
+    if (da() && g === meins) da().innerHTML = buildsHtml();
+  }
+
+  /** Kann daran nichts mehr geändert werden? */
+  const festes = () => g.verderbt || g.gespiegelt || g.fest || g.geheiligt || g.unident || g.verdeckt.length || A.NICHT_IM_SPIEL.has(g.k);
   function meldungen() {
     const l = [];
     if (!g.sicher && g.mods.length) l.push('Several combinations of mods match these values, and the most likely one is shown. If you copy the item with Ctrl + Alt + C, it is unambiguous.');
@@ -65,13 +100,14 @@
     if (g.art === 'waehrung' || g.art === 'gemme') { const n = nachName(g.name); return n ? `<div class="liste">${W.POE2N.zeile('waehrung', n)}</div>` : `<p class="leerh">“${esc(g.name)}” is not an item with mods. <button class="link" data-tu="gsuche">Look it up</button></p>`; }
     if (g.art === 'ohneBasis') return `<div class="kasten"><h2>Which base is it?</h2><p>${g.name ? `“${esc(g.name)}” is not in the list of bases.` : 'There is no name in the text.'} Choose it and you can go on.</p><button class="haupt" data-tu="gbasis">Choose a base</button></div>`;
     if (g.art !== 'gegenstand' || g.b < 0) return `<p class="fehler">${ic.achtung}This does not look like an item from Path of Exile 2. Copy it in the game with Ctrl + Alt + C.</p>`;
-    const zu = g.verderbt || g.gespiegelt || g.fest || g.geheiligt || g.unident || g.verdeckt.length || A.NICHT_IM_SPIEL.has(g.k), K = W.POE2C, P = K.P(), passt = !zu && P && P.w.length && C.basen[P.b][4] === C.basen[g.b][4], gut = g.mods.filter((m) => { const x = familie(m.i); return x && stark(x); });
+    const zu = festes(), K = W.POE2C, P = K.P(), passt = !zu && P && P.w.length && C.basen[P.b][4] === C.basen[g.b][4], gut = g.mods.filter((m) => { const x = familie(m.i); return x && stark(x); });
     const heutig = (l) => l.filter((m) => !m.ausser), alle = H.aehnlich(g.b, heutig(g.mods)), nur = gut.length && gut.length < g.mods.length ? H.aehnlich(g.b, heutig(gut)) : '';
     return `${karte()}${meldungen()}
-      <section class="kasten"><h2>${g.r ? 'How good it is' : 'What you can do with it'}</h2><ul class="wliste">${fazit().map((t) => `<li>${t}</li>`).join('')}</ul>
+      <section class="kasten"><h2>${g.r ? 'How good it is' : 'What you can do with it'}</h2><ul class="wliste">${fazit().map((t) => `<li>${t}</li>`).join('')}</ul>${zahlenHtml()}
         ${g.ilvl ? '' : `<div class="feld"><label for="g-ilvl">The text has no item level. Do you know it?</label><span class="mitex"><input id="g-ilvl" type="text" inputmode="numeric" placeholder="82"></span></div>`}
         <div class="knoepfe">${zu ? '' : `<button class="haupt" data-tu="gweiter">${g.r ? 'Keep crafting it' : 'Craft with it'}</button>`}${passt ? '<button class="knopf" data-tu="gplan">Use it for your plan</button>' : ''}${g.r && !g.unident ? `<button class="knopf" data-tu="gueben">${ic.wuerfel}Try it in the simulator</button>` : ''}</div>
         ${g.mods.length ? '<p class="klein">T1 is the best tier. “Roll” says how close the value is to the highest value of its tier. Tap a mod to see all tiers.</p>' : ''}</section>
+      ${g.mods.length && !A.NICHT_IM_SPIEL.has(g.k) ? '<section class="kasten" id="g-builds"><h2>Which builds want it?</h2><progress aria-label="Loading the builds"></progress></section>' : ''}
       ${alle ? `<section class="kasten"><h2>What is it worth?</h2><p>The search on the trade site is already filled in. It asks for slightly lower values than yours has.</p><div class="knoepfe">${H.link(alle, nur ? 'With all mods' : 'Find similar items on the trade site')}${H.link(nur, 'Only with the strong mods')}</div><p class="klein">Opens pathofexile.com. If it finds nothing there, log in first or remove a filter.</p></section>` : ''}`;
   }
   /** Unikate stehen in einer eigenen Datei, die erst geladen wird. */
@@ -107,7 +143,7 @@
   function pruefe(rollen) {
     const z = $('#g-erg');
     if (!z) return;
-    z.innerHTML = ergebnis();
+    alleBuilds = false; z.innerHTML = ergebnis(); buildsDazu();
     const d = $('.ghilfe', el()); if (d) d.open = !S.text.trim();
     const i = $('#g-ilvl', z); if (i) i.addEventListener('change', () => { const n = parseInt(i.value, 10); if (n > 0 && n <= 100) { S.hand.ilvl = n; merke(); pruefe(); } });
     if (rollen && S.text.trim()) A.rolle(z);
@@ -201,6 +237,13 @@ Rules:
     } });
   }
 
+  /** Weitercraften, bis der Gegenstand hat, was der Build sucht. Was es auf dieser Basis nicht gibt, fällt weg. */
+  function fertigFuer(y) {
+    const l = y.t.w.map((w) => { const f = R.familien(C.basen[g.b][4]).find((x) => x.art === w.f.art && x.en === w.f.en && x.quelle === w.f.quelle); if (!f) return null; const s = f.stufen.filter((x) => C.mods[x.i][R.LVL] >= C.mods[w.i][R.LVL]).pop() || f.stufen[0]; return { f, i: s.i }; }).filter(Boolean);
+    W.POE2C.starte(g.b, l, ilvlFuer(l), start());
+    if (l.length < y.t.w.length) A.meldung('One of the mods does not exist on this base.');
+  }
+
   A.tippt(el(), {
     gpruefen() { A.vergissLage('pruefen'); A.gehe('pruefen'); },
     gzurueck() { A.gehe('craften'); },
@@ -215,6 +258,8 @@ Rules:
       } });
     },
     gmod(z) { const m = g.mods[+z.dataset.n], x = familie(m.i); if (x) A.sheet({ titel: esc(G.kurzname(x.f)), bei(e) { G.modListe(e, { pool: C.basen[g.b][4], ilvl: g.ilvl || 82, art: m.a, offen: x.f.schl, gewaehlt: m.i }); } }); },
+    gbuild(z) { W.POE2X.oeffne(passende[+z.dataset.n].x.b.id); }, galle() { alleBuilds = true; $('#g-builds').innerHTML = buildsHtml(); },
+    gfertig(z) { fertigFuer(passende[+z.dataset.n]); },
     gsuche() { W.POE2N.suche(g.name); },
     gweiter() { weiter(); },
     gplan() { W.POE2C.nimmStart(g.b, ilvlFuer(g.mods), start()); },

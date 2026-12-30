@@ -445,6 +445,12 @@
     try { await sichere(); const r = await A.rechne('vonDort', { it: p.start.it }); if (P !== p || hierSchl() !== schl) return; hier = { schl, r }; merkePlan(); const z = $('#von-hier'); if (z) z.innerHTML = vonHierHtml(); } catch (e) { const z = $('#von-hier'); if (z && P === p) z.innerHTML = `<p class="fehler">${ic.achtung}The calculation is not responding.</p>`; }
   }
 
+  /** Was der fertige Gegenstand mindestens kann, wenn die Wünsche Schaden oder Verteidigung betreffen. */
+  function ergibt(p) {
+    const w = W.POE2O.mindestens(p.b, p.w.map((x) => x.i)), will = (r) => p.w.some((x) => r.test(x.f.en)), n = (x) => `<b>${A.nf(x, 0)}</b>`;
+    if (!w || !will(w.schaden ? /^Adds .* Damage$|increased Physical Damage|increased Attack Speed/ : /(?:Armour|Evasion|Energy Shield|Runic Ward)(?: Rating)?(?: \/|$)/)) return '';
+    return `<p>With 20% quality the finished item has at least ${w.schaden ? `${n(w.schaden.ges)} damage per second` : W.POE2O.VERT.filter(([k]) => w.vert[k]).map(([k, t]) => `${n(w.vert[k])} ${t}`).join(' and ')}.</p>`;
+  }
   function ergebnisHtml() {
     const plan = P.plan, max = hoechst(P);
     if (!plan.moeglich) return `<div class="kasten"><h2>There is no way to make this</h2><p>These mods cannot be combined with the allowed currencies. Usually the reason is that two of them only exist as crafted mods or only as desecrated mods, and an item can only have one of each.</p>${gesperrteHtml()}<p>Remove a mod or choose a lower tier.</p></div>`;
@@ -453,7 +459,7 @@
       <section class="kasten preis"><h2>${P.start ? 'For comparison: with a new base' : 'Average cost'}</h2><p class="gross">${geld(pr.mittel)}</p>${streifen(pr)}
         ${P.preisStand === A.D.preise.stand ? '' : `<p class="hinweis">There are new prices. <button class="link" data-tu="rechne">Recalculate with the prices of ${A.preise.stand}</button></p>`}
         <p class="fakten"><span><b>${A.nf(A.rund(pr.basen), 0)}</b> ${A.rund(pr.basen) === 1 ? 'base' : 'bases'}</span><span><b>${A.nf(A.rund(klicks), 0)}</b> currency uses</span></p>${klicks > 150 ? `<p class="klein">That is a lot of clicking. <button class="link" data-tu="hinpassen">${A.einst.klick < A.KLICK[2][0] ? 'Loosen tiers or calculate a faster way' : 'Loosen mods or tiers'}</button></p>` : ''}
-        ${P.start ? '' : budgetHtml(pr)}
+        ${ergibt(P)}${P.start ? '' : budgetHtml(pr)}
         <p class="klein">Chances and prices are estimates. <button class="link" data-tu="artikel" data-id="rechnung">How the app calculates</button></p>
         <div class="knoepfe">${P.start ? '<button class="knopf" data-tu="neueBasis">Guide me with a new base</button>' : `<button class="haupt" data-tu="begleiten">Guide me step by step</button><button class="knopf" data-tu="ueben">${ic.wuerfel}Practice first</button>`}<button class="knopf" data-tu="merken">${ic.stern}Save</button></div>
         ${P.start ? '' : '<button class="link" data-tu="vorhanden">I already have a half-finished item</button>'}</section>
