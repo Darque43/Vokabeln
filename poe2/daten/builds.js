@@ -4,10 +4,10 @@
    asz: Noten für ganze Aszendenzen · liste: die Builds · weg: herausgenommene. Eine Note ist [jetzt, geändert am, davor].
    klassen: { Klasse: [Aszendenzen] }, beim Schreiben aus daten/baum.js übernommen. */
 (globalThis.POE2D = globalThis.POE2D || {}).builds = {
-"stand":"2026-12-30","zeit":"2026-12-30T05:27:57.786Z","patch":"1.0.1","liga":"Conquerors of Wraeclast",
+"stand":"2026-12-30","zeit":"2026-12-30T19:17:07.799Z","patch":"1.0.1","liga":"Conquerors of Wraeclast",
 "klassen":{"Druid":["Oracle","Shaman"],"Duelist":["Master at Arms","Knight"],"Huntress":["Amazon","Spirit Walker","Ritualist"],"Mercenary":["Tactician","Witchhunter","Gemling Legionnaire"],"Monk":["Martial Artist","Invoker","Acolyte of Chayula"],"Ranger":["Deadeye","Pathfinder"],"Shadow":["Assassin","Infiltrator"],"Sorceress":["Stormweaver","Chronomancer","Disciple of Varashta"],"Warrior":["Titan","Warbringer","Smith of Kitava"],"Witch":["Infernalist","Blood Mage","Lich","Abyssal Lich"]},
 "quellen":{
-"maxroll":{"n":"Maxroll","u":"https://maxroll.gg/poe2/build-guides","d":"2026-12-23"},
+"maxroll":{"n":"Maxroll","u":"https://maxroll.gg/poe2/build-guides","d":"2026-12-30"},
 "raiddex":{"n":"RaidDex","u":"https://raiddex.com/en/path-of-exile-2/tier-list","d":"2026-12-30"},
 "rankedboost":{"n":"RankedBoost","u":"https://rankedboost.com/path-of-exile-2/builds/","d":"2026-12-30"},
 "pacestat":{"n":"PaceStat","u":"https://www.pacestat.com/poe2","d":"2026-12-30"},
@@ -765,7 +765,28 @@
  "notizen":[],
  "links":[["Conquest Capped","https://conquestcapped.com/guides/path-of-exile-2/chaos-trapper-chayula-build/"],["Mobalytics","https://mobalytics.gg/poe-2/builds/chaos-trapper-chayula-league-starter"],["PaceStat","https://www.pacestat.com/poe2"]],
  "neu":"2026-12-30",
- "stufe":["S"]}],
+ "stufe":["S"]},
+
+{"id":"sandblast-master-at-arms",
+ "name":"Sandblast Master at Arms",
+ "asz":"Master at Arms",
+ "bild":"Dread Longsword",
+ "kurz":"Fubgun's autobomber: a storm of sand follows you and kills packs while you walk.",
+ "so":"Walk into a pack and use Infernal Cry, then Shock and Awe, then Sandblast. The Sand Disk stays around you for about ten seconds, and every enemy you Heavy Stun makes it last longer. Eviscerate takes care of bosses. In Formative Years pick Sand of the Dunes, without it the build does not work. If Glory fills too slowly, put a Rune of Renown into your gloves and save up for Zerphi's Infamy.",
+ "gut":["Packs die while you just walk through them","Two good swords cost much less when you craft them yourself"],
+ "schlecht":["Needs two strong swords, with weak ones the sand stops killing","Only from about level 80. Until then play Eviscerate, it uses the same kind of sword","Two Greatswords need 274 Strength and 98 Dexterity"],
+ "art":["maps"],
+ "stimmen":{"pacestat":["C"]},
+ "gemmen":[["Sandblast",["Zerphi's Infamy","Expanse","Stun II","Pursuit III","Close Combat II"]],["Shock and Awe",["Dominus' Grasp","Elemental Armament II","Retreat III","Glorious Carnage"]],["Eviscerate",["Rapid Attacks II","Momentum","Vampirism","Heavy Swing","Close Combat II"]],["Shroud",["Beguiling Shades","Deatheater","Second Wind III","Rapid Attacks II","Uhtred's Rite"]],["Infernal Cry",[]]],
+ "asz_folge":["Formative Years","Manifold Master","Traditions of Combat","Defensive Styles"],
+ "passive":["Overwhelm","Perfect Opportunity","Colossal Weapon","Giant's Blood","Singular Purpose","Ripping Blade","Battle-hardened","Guided Hand","Titanic","Tempered Defences","Crushing Verdict","Frantic Fighter","Shockwaves","Devastation","Iron Reflexes","Goring","Protraction","Honourless","Blade Flurry","Unforgiving"],
+ "profil":["sword","twohand","dual","physical","melee","strike","stun","glory","rage","leech","armour","warcry"],
+ "teile":[["Vampiric sword","greatsword with vampiric sand disks, T3 physical damage and T4 added physical damage"],["Second sword","greatsword with T3 physical damage, T4 added physical damage and attack skill levels"],["Amulet","amulet with all attributes, life and strength"],["Gloves","gloves with attack speed, life and strength"],["Boots","boots with movement speed, life and fire resistance"],["Rings","ring with life, physical damage to attacks and strength"]],
+ "unikate":[["Svalinn","shield for your first weapon set, with a cheap dagger next to it for Shroud"],["Constricting Command","life and attributes, and you count as Surrounded with fewer enemies around you"],["Morior Invictus","get one with attributes for each filled socket, your big swords need them. A good rare armour is fine at first"],["Greentusk","two of them in your third weapon set: Engage fills your Frenzy Charges"]],
+ "notizen":[["2026-12-28","-","Fubgun had it in his top 6 endgame builds in week 2. His new top 5 for patch 1.0.1 has Eviscerate instead."]],
+ "links":[["Fubgun","https://mobalytics.gg/poe-2/profile/fubgun/builds/fubgun-sandblast-master-at-arms"],["Phylaris (cheap version)","https://mobalytics.gg/poe-2/builds/phylaris-duelist-swords"],["Kami-Labs","https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-duelliste-sandblast-autobomber-master-at-arms-saison-1-0/"],["PaceStat","https://www.pacestat.com/poe2/builds/sandblast-sandstorm-master-at-arms-duelist"]],
+ "stufe":["B"],
+ "neu":"2026-12-30"}],
 "weg":[
 ]
 };

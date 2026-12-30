@@ -126,7 +126,8 @@ bekannten Ranglisten. Ablauf an jedem Tag, zusammen etwa fünf Suchen:
    sind Sätze, die auch das Wunschfeld der App versteht, die zwei wichtigsten Mods zuerst (mehr craftet „Basic“ nicht). Das Skript
    sagt, was nicht stimmt, und rechnet die Kosten der Ausrüstung aus. Höchstens einer am Tag.
 5. **Build am Ende?** Führt ihn keine Rangliste mehr oder hat ein Patch ihn unspielbar gemacht: `raus <build> "<Grund auf Englisch>"`.
-   Bloß schwächer geworden ist kein Grund, dafür gibt es die Stufen.
+   Bloß schwächer geworden ist kein Grund, dafür gibt es die Stufen. Der `sandblast-master-at-arms` (Fubguns Autobomber) steht auf
+   Wunsch des Besitzers in der Liste, obwohl ihn nur eine Rangliste benotet. Er bleibt, solange er spielbar ist.
 
 ## Neue Spielversion
 

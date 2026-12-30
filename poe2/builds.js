@@ -84,7 +84,7 @@
   const naechste = (b, s) => { const k = s < 2 ? Q.kosten(D.kosten, b, s + 1) : null; return s < 2 ? `<button class="knopf" data-tu="bausbau" data-v="${s + 1}">Go for ${STUFEN[s + 1][0]} gear${k ? `, about ${A.geld(k)}` : ''}</button>` : ''; };
   function teileHtml(b) {
     const s = ausbau().stufe, ich = istMein(b.id), k = Q.kosten(D.kosten, b, s), w = ich ? weit(b) : null;
-    return `${stufenHtml(b)}<p class="klein">${STUFEN[s][1]}${k === null ? '' : ` Crafting all of it costs about ${A.geld(k)} on average, at the prices of ${tag(D.kosten.stand.slice(0, 10))}.`}</p>
+    return `${stufenHtml(b)}<p class="klein">${STUFEN[s][1]}${k === null ? '' : ` Crafting all of it costs about ${A.geld(k)} on average, at the prices of ${tag(D.kosten.stand.slice(0, 10))}.${gesamt(b, k)}`}</p>
       ${w ? `<div class="weit"><progress value="${w.da}" max="${w.alle}" aria-label="Pieces you have"></progress><span>${w.offen.length ? weitText(w) : `Your ${STUFEN[s][0]} gear is complete.`}</span></div>${w.offen.length ? '' : naechste(b, s)}` : ''}
       <div class="liste">${teileVon(b).map((y) => {
         const mal = Q.teilMal(y.name), da = ich ? habe(b.id, y.name, s) : 0, p = Q.teilKosten(D.kosten, b, y.n, s);
@@ -208,12 +208,22 @@
     return aus.sort((p, q) => q.ich - p.ich || q.p - p.p || q.x.p - p.x.p);
   }
   const uNr = (n) => D.unikate.findIndex((x) => x[0] === n);
+  /** Preis eines Unikats auf seiner üblichen Basis: [Basis, ex, Angebote], oder undefined, wenn keiner bekannt ist. */
+  const uPreis = (n) => { const u = D.unikate[uNr(n)], p = A.preise.unikat(n); return u && p.find((y) => y[0] === u[3]) || p[0]; };
+  /** Was außer der gecrafteten Ausrüstung noch zu kaufen ist, in ex: Unikate und Gemmen, die gehandelt werden (Lineage). */
+  const summeU = (b) => (D.unikate ? b.unikate.reduce((s, [n]) => s + (uPreis(n) || [0, 0])[1], 0) : 0);
+  const summeG = (b) => [...new Set(b.gemmen.flatMap(([g, l]) => [g, ...l]))].reduce((s, n) => s + (A.preise.bekannt(n) || 0), 0);
+  /** Der ganze Build zusammen, als Satz. Leer, wenn außer der Ausrüstung kaum etwas zu bezahlen ist. */
+  function gesamt(b, k) {
+    const u = summeU(b), g = summeG(b);
+    return k === null || u + g < 0.1 * A.preise.divine() ? '' : ` With the ${[u ? 'uniques' : '', g ? 'Lineage supports' : ''].filter(Boolean).join(' and ')} on this page it comes to about ${A.geld(k + u + g)}.`;
+  }
 
   function gemmenHtml(b) {
     const ART = { f: 'Skill', w: 'Spirit skill' };
     // Hat ein Patch eine Gemme umbenannt, steht sie hier ohne Verweis, bis die Builds nachgezogen sind
     const auf = (g, kl, innen) => (gNr(g) === undefined ? `<span class="${kl}">${innen}</span>` : `<button class="${kl}" data-tu="bgemme" data-n="${gNr(g)}">${innen}</button>`);
-    return b.gemmen.map(([g, l]) => { const x = D.gemmen[gNr(g)] || []; return `<div class="bgemme">${auf(g, 'zeile', `${gBild(g, 48)}<span class="zt"><b>${esc(g)}</b><small>${[ART[x[2]], x[6] > 1 ? `from level ${x[6]}` : ''].filter(Boolean).join(', ')}</small></span><i class="pf">${ic.rechts}</i>`)}${l.length ? `<div class="wolke">${l.map((s) => auf(s, 'wchip', `${gBild(s, 26)}<span>${esc(s)}</span>`)).join('')}</div>` : ''}</div>`; }).join('');
+    return b.gemmen.map(([g, l]) => { const x = D.gemmen[gNr(g)] || []; return `<div class="bgemme">${auf(g, 'zeile', `${gBild(g, 48)}<span class="zt"><b>${esc(g)}</b><small>${[ART[x[2]], x[6] > 1 ? `from level ${x[6]}` : ''].filter(Boolean).join(', ')}</small></span><i class="pf">${ic.rechts}</i>`)}${l.length ? `<div class="wolke">${l.map((s) => { const p = A.preise.bekannt(s); return auf(s, 'wchip', `${gBild(s, 26)}<span>${esc(s)}${p ? ` <small>${A.geld(p)}</small>` : ''}</span>`); }).join('')}</div>` : ''}</div>`; }).join('');
   }
   function baumHtml(b) {
     const e = Q.baum(b), k = V.karte('p'), ka = V.karte(V.aszendenz(e.lage.asz).karte);
@@ -264,7 +274,7 @@
       <h2>Skills and supports</h2>${gemmenHtml(b)}
       <h2>Gear to craft</h2><div class="spalte" id="b-teile">${teileHtml(b)}</div>
       <button class="knopf" data-tu="btruhe">${ic.leuchte}Is it in your stash already?</button>
-      ${b.unikate.length ? `<h2>Uniques that help</h2><div class="liste">${b.unikate.filter((y) => uNr(y[0]) >= 0).map(([n, t]) => { const i = uNr(n), u = D.unikate[i], p = A.preise.unikat(n), q = p.find((y) => y[0] === u[3]) || p[0]; return `<button class="zeile" data-tu="bunikat" data-n="${i}">${u[5] < 0 && A.bNr.has(u[3]) ? A.basisBild(A.bNr.get(u[3]), 48) : A.bild('unikate', u[5], 48)}<span class="zt"><b class="fu">${esc(n)}</b><small>${esc(t[0].toUpperCase() + t.slice(1))}</small></span>${q ? `<span class="betrag knapp">${A.geld(q[1])}</span>` : ''}</button>`; }).join('')}</div>` : ''}
+      ${b.unikate.length ? `<h2>Uniques that help</h2><div class="liste">${b.unikate.filter((y) => uNr(y[0]) >= 0).map(([n, t]) => { const i = uNr(n), u = D.unikate[i], q = uPreis(n); return `<button class="zeile" data-tu="bunikat" data-n="${i}">${u[5] < 0 && A.bNr.has(u[3]) ? A.basisBild(A.bNr.get(u[3]), 48) : A.bild('unikate', u[5], 48)}<span class="zt"><b class="fu">${esc(n)}</b><small>${esc(t[0].toUpperCase() + t.slice(1))}</small></span>${q ? `<span class="betrag knapp">${A.geld(q[1])}</span>` : ''}</button>`; }).join('')}</div>` : ''}
       <h2>Passive tree</h2><div class="spalte" id="b-baum" data-id="${b.id}">${LAEDT('Laying out the tree …')}</div>
       <h2>Full guides</h2><div class="knoepfe">${b.links.map(([n, u]) => H.link(u, esc(n))).join('')}</div>
       <h2>Who says so?</h2>
@@ -324,8 +334,8 @@
     const b = x.b, k = (n) => [0, 1, 2].map((s) => { const p = Q.teilKosten(D.kosten, b, n, s); return p === null ? '?' : A.geld(p); }).join(' / '), alle = [0, 1, 2].map((s) => Q.kosten(D.kosten, b, s));
     const preis = (n) => { const l = A.preise.unikat(n); return l.length ? `, from ${A.geld(l[0][1])}` : ''; }, g = Q.gruende(B(), b).slice(0, 4), noten = Q.noten(B(), b).filter((n) => !n.asz).map((n) => `${quelle(n.q).n} ${n.s}`);
     return [`${b.name} (${klasseVon(b.asz)}, ${b.asz}), tier ${x.stufe}: ${STUFE[x.stufe].toLowerCase()}`, `${b.kurz} ${b.so}`, `Good: ${b.gut.join('; ')}`, `Bad: ${b.schlecht.join('; ')}`, `Good for: ${b.art.map((y) => ZIEL[y].toLowerCase()).join(', ')}`,
-      `Skills: ${b.gemmen.map(([n, l]) => n + (l.length ? ` (supports: ${l.join(', ')})` : '')).join('; ')}`, `Gear to craft, most important mods first, average cost Basic / Strong / Top: ${b.teile.map(([n, w], i) => `${n}: ${w} (${k(i)})`).join('; ')}`,
-      alle.every((y) => y !== null) ? `All gear together costs ${alle.map((y) => A.geld(y)).join(' / ')}` : '', b.unikate.length ? `Uniques that help: ${b.unikate.map(([n, t]) => `${n} (${t}${preis(n)})`).join('; ')}` : '',
+      `Skills: ${b.gemmen.map(([n, l]) => n + (l.length ? ` (supports: ${l.map((s) => s + (A.preise.bekannt(s) ? ` for ${A.geld(A.preise.bekannt(s))}` : '')).join(', ')})` : '')).join('; ')}`, `Gear to craft, most important mods first, average cost Basic / Strong / Top: ${b.teile.map(([n, w], i) => `${n}: ${w} (${k(i)})`).join('; ')}`,
+      alle.every((y) => y !== null) ? `All gear together costs ${alle.map((y) => A.geld(y)).join(' / ')}.${gesamt(b, alle[1]).replace('it comes', 'Strong comes')}` : '', b.unikate.length ? `Uniques that help: ${b.unikate.map(([n, t]) => `${n} (${t}${preis(n)})`).join('; ')}` : '',
       `Key passives in this order: ${b.passive.slice(0, 16).join(', ')}`, `Ascendancy passives in this order: ${b.asz_folge.join(', ')}`, noten.length ? `Grades for this build: ${noten.join(', ')}` : '', g.length ? `What changed lately: ${g.map((y) => satz(y)).join(' ')}` : ''].filter(Boolean);
   }
   /** Mein Build und was ihm noch fehlt, in Worten; leer ohne Build. */
